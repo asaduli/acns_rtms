@@ -1,0 +1,135 @@
+@if (!$targetArr->isEmpty())
+@if(!empty($msg)) 
+<div class="alert alert-danger alert-dismissable">
+    <p><i class="fa fa-bell-o fa-fw"></i>{!!$msg!!}</p>
+</div>
+@endif
+@if(!empty($moduleOrSubjectInfo))
+<div class="row margin-bottom-10">
+    <div class="col-md-12">
+        <span><strong>@lang('label.MODULE'): </strong>{!! $moduleOrSubjectInfo->module_name or '' !!} | </span>
+        <span><strong>@lang('label.SUBJECT'):</strong> {!! $moduleOrSubjectInfo->subject_name or '' !!}</span>
+        {!! Form::hidden('module_id', $moduleOrSubjectInfo->module_id,  ['id' => 'moduleId']) !!}
+        {!! Form::hidden('subject_id', $moduleOrSubjectInfo->subject_id,  ['id' => 'subjectId']) !!}
+    </div>
+</div>
+@endif
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th class="vcenter">@lang('label.SL_NO')</th>
+            <th class="vcenter" width="15%">
+                <div class="md-checkbox">
+                    {!! Form::checkbox('check_all',1,false, ['id' => 'checkedAll', 'class'=> 'md-check']) !!}
+                    <label for="checkedAll">
+                        <span></span>
+                        <span class="check"></span>
+                        <span class="box"></span>@lang('label.CHECK_ALL')
+                    </label>
+                </div>
+            </th>
+            <th class="vcenter">@lang('label.PARTICULAR')</th>
+            <th class="vcenter">@lang('label.ASSIGEND_TO_EVENT')</th>
+            <th class="vcenter">@lang('label.ASSIGEND_TO_TRADE')</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!$targetArr->isEmpty())
+        <?php
+        $sl = 0;
+        ?>
+        @foreach($targetArr as $key=>$item)
+        <?php
+        //disable
+        $disabled = in_array($item->id, array_keys($disabledArr)) ? 'disabled' : '';
+        $title = in_array($item->id, array_keys($disabledArr)) ? 'Assign To ' . $tradeList[$disabledArr[$item->id]] : '';
+        $tradeName = in_array($item->id, array_keys($disabledArr)) ? $tradeList[$disabledArr[$item->id]] : '';
+        $eventName = in_array($item->id, array_keys($assignEventArr)) ? $eventArr[$assignEventArr[$item->id]] : '';
+        //end disabled
+
+        $checked = '';
+        if (!empty($previousDataList[$item->id])) {
+            if (in_array($previousDataList[$item->id], $previousDataList)) {
+                $checked = 'checked';
+            }
+        }
+        ?>
+        <tr>
+            <td class="vcenter">{!! ++$sl!!}</td>
+            <td class="vcenter">
+                <div class="md-checkbox has-success tooltips" title="{!!$title!!}" >
+                    {!! Form::checkbox('particular_id['.$item->id.']',$item->id, false, ['id' => $item->id, 'data-id'=>$item->id,'class'=> 'md-check particular-to-event-check', $checked,$disabled,$disabled2]) !!}
+                    <label for="{!! $item->id !!}">
+                        <span class="inc"></span>
+                        <span class="check mark-caheck"></span>
+                        <span class="box mark-caheck"></span>
+                    </label>
+                </div>
+            </td>
+            <td class="vcenter">{!! $item->name!!}</td>
+            <td class="vcenter">{!! $eventName!!}</td>
+            <td class="vcenter">{!! $tradeName!!}</td>
+            @endforeach
+            @else
+        <tr>
+            <td colspan="5" class="vcenter">@lang('label.NO_PARTICULAR_FOUND')</td>
+        </tr>
+        @endif
+    </tbody>
+</table>
+@if(empty($msg)) 
+<div class = "form-actions">
+    <div class = "col-md-offset-5 col-md-8">
+        <button class = "button-submit btn btn-circle green" type="button">
+            <i class = "fa fa-check"></i> @lang('label.SUBMIT')
+        </button>
+        <a href = "{{ URL::to('particularToEvent') }}" class = "btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
+    </div>
+</div>
+@endif
+@else
+<div class="col-md-12">
+    <div class="alert alert-danger alert-dismissable">
+        <p><i class="fa fa-bell-o fa-fw"></i>@lang('label.NO_PARTICULAR_FOUND')</p>
+    </div>
+</div>
+@endif
+@if (!$targetArr->isEmpty())
+<script type="text/javascript">
+//    CHECK ALL
+    $(document).ready(function () {
+        // this code for  database 'check all' if all checkbox items are checked
+        if ($('.particular-to-event-check:checked').length == $('.particular-to-event-check').length) {
+            $('#checkedAll')[0].checked = true; //change 'check all' checked status to true
+        }
+
+        $("#checkedAll").change(function () {
+            if (this.checked) {
+                $(".md-check").each(function () {
+                    if (!this.hasAttribute("disabled")) {
+                        this.checked = true;
+                    }
+                });
+            } else {
+                $(".md-check").each(function () {
+                    this.checked = false;
+                });
+            }
+        });
+
+        $('.particular-to-event-check').change(function () {
+            if (this.checked == false) { //if this item is unchecked
+                $('#checkedAll')[0].checked = false; //change 'check all' checked status to false
+            }
+
+            //check 'check all' if all checkbox items are checked
+            if ($('.particular-to-event-check:checked').length == $('.particular-to-event-check').length) {
+                $('#checkedAll')[0].checked = true; //change 'check all' checked status to true
+            }
+        });
+
+    });
+//    CHECK ALL
+</script>
+<script src="{{asset('public/js/custom.js')}}" type="text/javascript"></script>
+@endif

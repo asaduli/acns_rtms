@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App;
+use App\Models\RecruitBatch;
+use App\Models\TermToBatch;
+use App\Models\TrainingYear;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Redirect;
+use Response;
+use Session;
+use Validator;
+use View;
+
+class RecruitBatchController extends Controller
+{
+
+    public function index(Request $request)
+    {
+
+        //passing param for custom function
+        $qpArr = $request->all();
+        $targetArr = RecruitBatch::join('training_year', 'training_year.id', '=', 'recruit_batch.training_year_id')
+            ->select(
+                'recruit_batch.id',
+                'recruit_batch.name',
+                'recruit_batch.total_wt',
+                'recruit_batch.initial_date',
+                'recruit_batch.termination_date',
+                'recruit_batch.no_of_weeks',
+                'recruit_batch.short_info',
+                'recruit_batch.status',
+                'training_year.name as tranining_year_name'
+            )
+            ->orderBy('recruit_batch.id', 'asc');
+
+        //begin filtering
+        $searchText = $request->fil_search;
+        if (!empty($searchText)) {
+            $targetArr->where(function ($query) use ($searchText) {
+                $query->where('name', 'LIKE', '%' . $searchText . '%');
+            });
+        }
+        //end filtering
+        $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
+
+        //change page number after delete if no data has current page
+        if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
+            $page = ($qpArr['page'] - 1);
+            return redirect('/recruitBatch?page=' . $page);
+        }
+
+        return view('recruitBatch.index')->with(compact('targetArr', 'qpArr'));
+    }
+
+    public function create(Request $request)
+    { //passing param for custom function
+        $qpArr = $request->all();
+        $trainingYearList = array('0' => __('label.SELECT_TRAINING_YEAR_OPT')) + TrainingYear::orderBy('id', 'desc')->pluck('name', 'id')->toArray();
+        return view('recruitBatch.create')->with(compact('qpArr', 'trainingYearList'));
+    }
+
+    public function store(Request $request)
+    {
+        //begin back same page after update
+        $qpArr = $request->all();
+        $pageNumber = !empty($qpArr['page']) ? '?page=' . $qpArr['page'] : '';
+        //end back same page after update
+        $messages = array(
+            'name.required' => 'The Batch ID field is required.',
+        );
+        $validator = Validator::make($request->all(), [
+            'training_year_id' => 'required|not_in:0',
+            'name' => 'required',
+            'initial_date' => 'required|date',
+            'total_wt' => 'required|numeric',
+            'termination_date' => 'required|date|after_or_equal:initial_date',
+            'no_of_weeks' => 'required',
+        ], $messages);
+
+        if ($validator->fails()) {
+            return redirect('recruitBatch/create' . $pageNumber)
+                ->withInput()
+                ->withErrors($validator);
+        }
+
+        $target = new RecruitBatch;
+        $target->training_year_id = $request->training_year_id;
+        $target->name = $request->name;
+        $target->total_wt = $request->total_wt;
+        $target->initial_date = $request->initial_date;
+        $target->termination_date = $request->termination_date;
+        $target->no_of_weeks = $request->no_of_weeks;
+        $target->short_info = $request->short_info;
+        $target->status = $request->status;
+
+        if ($target->save()) {
+            Session::flash('success', __('label.RECRUIT_BATCH_CREATED_SUCCESSFULLY'));
+            return redirect('recruitBatch');
+        } else {
+            Session::flash('error', __('label.RECRUIT_BATCH_COULD_NOT_BE_CREATED'));
+            return redirect('recruitBatch/create' . $pageNumber);
+        }
+    }
+
+    public function edit(Request $request, $id)
+    {
+        $target = RecruitBatch::find($id);
+
+        if (empty($target)) {
+            Session::flash('error', trans('label.INVALID_DATA_ID'));
+            return redirect('recruitBatch');
+        }
+
+        //passing param for custom function
+        $qpArr = $request->all();
+        $trainingYearList = array('0' => __('label.SELECT_TRAINING_YEAR_OPT')) + TrainingYear::orderBy('year', 'asc')->pluck('name', 'id')->toArray();
+        return view('recruitBatch.edit')->with(compact('target', 'trainingYearList', 'qpArr'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $target = RecruitBatch::find($id);
+
+        //begin back same page after update
+        $qpArr = $request->all();
+        $pageNumber = $qpArr['filter'];
+        //end back same page after update
+
+        $messages = array(
+            'name.required' => 'The Batch ID field is required.',
+        );
+        $validator = Validator::make($request->all(), [
+            'training_year_id' => 'required|not_in:0',
+            'name' => 'required',
+            'initial_date' => 'required|date',
+            'total_wt' => 'required|numeric',
+            'termination_date' => 'required|date|after_or_equal:initial_date',
+            'no_of_weeks' => 'required',
+        ], $messages);
+
+        if ($validator->fails()) {
+            return redirect('recruitBatch/' . $id . '/edit' . $pageNumber)
+                ->withInput()
+                ->withErrors($validator);
+        }
+
+        $target->training_year_id = $request->training_year_id;
+        $target->name = $request->name;
+        $target->total_wt = $request->total_wt;
+        $target->initial_date = $request->initial_date;
+        $target->termination_date = $request->termination_date;
+        $target->no_of_weeks = $request->no_of_weeks;
+        $target->short_info = $request->short_info;
+        $target->status = $request->status;
+
+        if ($target->save()) {
+            Session::flash('success', __('label.RECRUIT_BATCH_UPDATED_SUCCESSFULLY'));
+            return redirect('recruitBatch' . $pageNumber);
+        } else {
+            Session::flash('error', __('label.RECRUIT_BATCH_COULD_NOT_BE_UPDATED'));
+            return redirect('recruitBatch/' . $id . '/edit' . $pageNumber);
+        }
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $target = RecruitBatch::find($id);
+
+        //begin back same page after update
+        $qpArr = $request->all();
+        $pageNumber = !empty($qpArr['page']) ? '?page=' . $qpArr['page'] : '?page=';
+        //end back same page after update
+
+        if (empty($target)) {
+            Session::flash('error', __('label.INVALID_DATA_ID'));
+        }
+
+        //Check Dependency before deletion
+        $dependencyArr = [
+             'CenterToBatch' => 'batch_id', 'CourseReport' => 'batch_id'
+            , 'EventMarkingLock' => 'batch_id', 'EventWtDistr' => 'batch_id'
+            , 'Marking' => 'batch_id', 'ObservationMarking' => 'batch_id', 'ObservationWtDistr' => 'batch_id'
+            , 'ParticularMarkingLock' => 'batch_id', 'ParticularWtDistr' => 'batch_id'
+            , 'PlatoonToBatch' => 'batch_id', 'RctState' => 'batch_id', 'Recruit' => 'batch_id'
+            , 'RecruitToPlatoon' => 'batch_id', 'RecruitToTrade' => 'batch_id'
+            , 'ModuleWtDistr' => 'batch_id', 'TermToBatch' => 'batch_id'
+            , 'TermToEvent' => 'batch_id', 'TermToParticular' => 'batch_id'
+        ];
+
+
+        foreach ($dependencyArr as $model => $key) {
+            $namespacedModel = '\\App\\Models\\' . $model;
+            $dependentData = $namespacedModel::where($key, $id)->first();
+            if (!empty($dependentData)) {
+                Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
+                return redirect('recruitBatch' . $pageNumber);
+            }
+        }
+
+        if ($target->delete()) {
+            Session::flash('error', __('label.RECRUIT_BATCH_DELETED_SUCCESSFULLY'));
+        } else {
+            Session::flash('error', __('label.RECRUIT_BATCH_COULD_NOT_BE_DELETED'));
+        }
+        return redirect('recruitBatch' . $pageNumber);
+    }
+
+    public function filter(Request $request)
+    {
+        $url = 'fil_search=' . $request->fil_search;
+        return Redirect::to('recruitBatch?' . $url);
+    }
+
+    public function close(Request $request)
+    {
+
+        $target = RecruitBatch::find($request->id);
+        if (empty($target)) {
+            return Response::json(array('success' => false, 'message' => __('label.INVALID_DATA_ID')), 401);
+        }
+        //dependency check
+
+         $closeTermInfo = TermToBatch::where('batch_id',$request->id)->where('center_id',1)->where('status','2')->select(DB::raw('count(*) as term_count'))->pluck('term_count')->first();
+
+        //end dependency check
+
+        if($closeTermInfo != 2){
+            return Response::json(array('success' => false, 'message' => __('label.SINCE_TERM_NOT_CLOSED_YET_BATCH_COULD_NOT_BE_CLOSED')), 401);
+        }
+        else{
+            $target->status = '2';
+
+            if ($target->save()) {
+                return Response::json(['success' => true, 'message' => $target->name . ' ' . __('label.HAS_BEEN_CLOSED')], 200);
+            } else {
+                return Response::json(array('success' => false, 'message' => __('label.BATCH_COULD_NOT_BE_CLOSED')), 401);
+            }
+
+        }
+
+
+    }
+}

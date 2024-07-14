@@ -1,0 +1,1 @@
+{!! Form::select('permanent_thana_id', $thanaList, null, ['class' => 'form-control js-source-states', 'id' => 'presentThanaId']) !!}

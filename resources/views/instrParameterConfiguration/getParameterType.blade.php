@@ -1,0 +1,1 @@
+{!! Form::select('type_id', $typeList, null,  ['class' => 'form-control js-source-states', 'id' => 'parameterTypeId']) !!}
