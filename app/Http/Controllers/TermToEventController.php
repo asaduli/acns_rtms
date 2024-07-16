@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CenterToBatch;
-use App\PlatoonToBatch;
-use App\PlCmdrToPlatoon;
+use App\SquadToBatch;
+use App\PlCmdrToSquad;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
 use App\Models\TrainingYear;
@@ -26,7 +26,7 @@ class TermToEventController extends Controller {
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
         if (empty($activeTrainingYearInfo)) {
-            $void['header'] = __('label.PL_CMDR_TO_PLATOON');
+            $void['header'] = __('label.PL_CMDR_TO_SQUAD');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }

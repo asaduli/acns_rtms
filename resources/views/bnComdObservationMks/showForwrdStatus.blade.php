@@ -48,7 +48,7 @@
                             @endforeach
                             @else
                             <tr>
-                                <td class="vcenter" colspan="5">@lang('label.PLATOON_NOT_AVAILABLE')</td>
+                                <td class="vcenter" colspan="5">@lang('label.SQUAD_NOT_AVAILABLE')</td>
                             </tr>
                             @endif
                         </tbody>

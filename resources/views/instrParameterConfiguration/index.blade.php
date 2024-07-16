@@ -45,7 +45,7 @@
                                 </div>
                             </div>
                         </div>
-                        <!--get Platoon data-->
+                        <!--get Squad data-->
                         <div id="showParameter"></div>
                     </div>
                 </div>

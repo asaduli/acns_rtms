@@ -6,13 +6,13 @@ use App\Models\BnComdObservationMarkingLock;
 use App\Models\BonusPenaltyMks;
 use App\Models\BonusPenaltyMksLock;
 use App\Models\ComdtObservationMarkingLock;
-use App\Models\CompanyInstObservationMarkingLock;
+use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\DyComdtObservationMarkingLock;
 use App\Models\InstObservationMarkingLock;
 use App\Models\MutualAssessment;
 use App\Models\MutualAssessmentMarkingLock;
 use App\Models\ObservationMarking;
-use App\Models\PlatoonInstObservationMarkingLock;
+use App\Models\SquadInstObservationMarkingLock;
 use App\Models\RecruitBatch;
 
 use App\Models\TermToBatch;
@@ -36,23 +36,23 @@ class UnlockInstructorRequestController extends Controller
         }
         // --End Security Check ------ access only Admin
 
-        $targetArr = CompanyInstObservationMarkingLock::leftjoin('users', 'users.id', '=', 'company_inst_obsn_marking_lock.locked_by')
+        $targetArr = BatteryInstObservationMarkingLock::leftjoin('users', 'users.id', '=', 'battery_inst_obsn_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'company_inst_obsn_marking_lock.batch_id')
-            ->join('term','term.id','company_inst_obsn_marking_lock.term_id')
-            ->join('instructor_parameters','instructor_parameters.id','company_inst_obsn_marking_lock.coy_role_id')
-            ->join('company','company.id','company_inst_obsn_marking_lock.company_id')
-            // ->where('company_inst_obsn_marking_lock.term_id',    $activeTerm->term_id)
-            ->where('company_inst_obsn_marking_lock.status', '2')
-            ->where('company_inst_obsn_marking_lock.batch_id', $activeBatch->id)
+            ->join('recruit_batch', 'recruit_batch.id', '=', 'battery_inst_obsn_marking_lock.batch_id')
+            ->join('term','term.id','battery_inst_obsn_marking_lock.term_id')
+            ->join('instructor_parameters','instructor_parameters.id','battery_inst_obsn_marking_lock.coy_role_id')
+            ->join('battery','battery.id','battery_inst_obsn_marking_lock.battery_id')
+            // ->where('battery_inst_obsn_marking_lock.term_id',    $activeTerm->term_id)
+            ->where('battery_inst_obsn_marking_lock.status', '2')
+            ->where('battery_inst_obsn_marking_lock.batch_id', $activeBatch->id)
             ->select(
-                'company_inst_obsn_marking_lock.*',
+                'battery_inst_obsn_marking_lock.*',
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
                 'recruit_batch.name as batch',
                 'term.name as term',
-                'company.name as company',
+                'battery.name as battery',
                 'instructor_parameters.name as instrRole'
             )
             ->orderBy('recruit_batch.id', 'asc')
@@ -84,12 +84,12 @@ class UnlockInstructorRequestController extends Controller
         }
         // --End Security Check ------ access only Bn Comd
 
-        $target = CompanyInstObservationMarkingLock::find($request->id);
+        $target = BatteryInstObservationMarkingLock::find($request->id);
 
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
         } else {
-            CompanyInstObservationMarkingLock::where('id', $request->id)->delete();
+            BatteryInstObservationMarkingLock::where('id', $request->id)->delete();
             BnComdObservationMarkingLock::where('batch_id', $batchInfo->id)
             ->where('center_id', 1)
             ->where('term_id', $termInfo->id)
@@ -112,7 +112,7 @@ class UnlockInstructorRequestController extends Controller
         }
         // --End Security Check ------ access only Admin
 
-        $target = CompanyInstObservationMarkingLock::find($request->id);
+        $target = BatteryInstObservationMarkingLock::find($request->id);
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
         } else {
@@ -136,28 +136,28 @@ class UnlockInstructorRequestController extends Controller
         }
         // --End Security Check ------ access only Admin
 
-        $targetArr = PlatoonInstObservationMarkingLock::leftjoin('users', 'users.id', '=', 'platoon_inst_obsn_marking_lock.locked_by')
+        $targetArr = SquadInstObservationMarkingLock::leftjoin('users', 'users.id', '=', 'squad_inst_obsn_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'platoon_inst_obsn_marking_lock.batch_id')
-            ->join('term','term.id','platoon_inst_obsn_marking_lock.term_id')
-            ->join('instructor_parameters','instructor_parameters.id','platoon_inst_obsn_marking_lock.pl_role_id')
-            ->join('platoon','platoon.id','platoon_inst_obsn_marking_lock.platoon_id')
-            // ->where('platoon_inst_obsn_marking_lock.term_id',    $activeTerm->term_id)
-            ->where('platoon_inst_obsn_marking_lock.status', '2')
-            ->where('platoon_inst_obsn_marking_lock.batch_id', $activeBatch->id)
+            ->join('recruit_batch', 'recruit_batch.id', '=', 'squad_inst_obsn_marking_lock.batch_id')
+            ->join('term','term.id','squad_inst_obsn_marking_lock.term_id')
+            ->join('instructor_parameters','instructor_parameters.id','squad_inst_obsn_marking_lock.pl_role_id')
+            ->join('squad','squad.id','squad_inst_obsn_marking_lock.squad_id')
+            // ->where('squad_inst_obsn_marking_lock.term_id',    $activeTerm->term_id)
+            ->where('squad_inst_obsn_marking_lock.status', '2')
+            ->where('squad_inst_obsn_marking_lock.batch_id', $activeBatch->id)
             ->select(
-                'platoon_inst_obsn_marking_lock.*',
+                'squad_inst_obsn_marking_lock.*',
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
                 'recruit_batch.name as batch',
                 'term.name as term',
-                'platoon.name as platoon',
+                'squad.name as squad',
                 'instructor_parameters.name as instrRole'
             )
             ->orderBy('recruit_batch.id', 'asc')
             ->get()->toArray();
-        return view('unlockInstructorReq.platoonLabelReq.index')->with(compact('targetArr'));
+        return view('unlockInstructorReq.squadLabelReq.index')->with(compact('targetArr'));
     }
 
     public function unlockPlInstrReq(Request $request)
@@ -179,12 +179,12 @@ class UnlockInstructorRequestController extends Controller
         }
         // --End Security Check ------ access only Admin
 
-        $target = PlatoonInstObservationMarkingLock::find($request->id);
+        $target = SquadInstObservationMarkingLock::find($request->id);
 
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
         } else {
-            PlatoonInstObservationMarkingLock::where('id', $request->id)->delete();
+            SquadInstObservationMarkingLock::where('id', $request->id)->delete();
             BnComdObservationMarkingLock::where('batch_id', $batchInfo->id)
             ->where('center_id', 1)
             ->where('term_id', $termInfo->id)
@@ -211,7 +211,7 @@ class UnlockInstructorRequestController extends Controller
         }
         // --End Security Check ------ access only Admin
 
-        $target = PlatoonInstObservationMarkingLock::find($request->id);
+        $target = SquadInstObservationMarkingLock::find($request->id);
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
         } else {

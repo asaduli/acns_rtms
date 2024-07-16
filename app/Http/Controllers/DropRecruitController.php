@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ArmsService;
-use App\Models\Company;
+use App\Models\Battery;
 use App\Models\DropStatus; //model class
 use App\Models\Recruit; //model class
 use App\Models\RecruitBatch; //model class
@@ -36,34 +36,34 @@ class DropRecruitController extends Controller {
         $armsServiceList = array('0' => __('label.SELECT_ARMS_AND_SVC')) + ArmsService::orderBy('order', 'asc')
                         ->where('status', '1')
                         ->pluck('code', 'id')->toArray();
-      $companyList =  array('0' => __('label.SELECT_COMPANY_OPT')) + Company::where('company.center_id', '1') ->pluck('company.name', 'company.id')->toArray();                           
-        $chestNo = '';   
+      $batteryList =  array('0' => __('label.SELECT_BATTERY_OPT')) + Battery::where('battery.center_id', '1') ->pluck('battery.name', 'battery.id')->toArray();
+        $chestNo = '';
         if (!empty($request->chest_no)) {
             $chestNo = explode(',', $request->chest_no);
         }
         $recruitNo = '';
         if (!empty($request->temp_no)) {
             $recruitNo = explode(',', $request->temp_no);
-        }            
+        }
 
         $targetArr = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
                             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                            ->leftJoin('recruit_to_platoon',function($join){
-                                $join->on('recruit_to_platoon.recruit_id','recruit.id')
-                                ->join('platoon','platoon.id','recruit_to_platoon.platoon_id');
+                            ->leftJoin('recruit_to_squad',function($join){
+                                $join->on('recruit_to_squad.recruit_id','recruit.id')
+                                ->join('squad','squad.id','recruit_to_squad.squad_id');
                             })
-                            ->leftJoin('company_to_platoon', function ($join) {
-                                $join->on('company_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
-                                ->join('company','company.id','company_to_platoon.company_id');
-                                
+                            ->leftJoin('battery_to_squad', function ($join) {
+                                $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                                ->join('battery','battery.id','battery_to_squad.battery_id');
+
                             })
-                            ->distinct('recruit_to_platoon.recruit_id')
-                            ->select('arms_service.code as arms_service_code', 'recruit_batch.name as batch_name','recruit.*','company.name AS company','platoon.name As platoon')
+                            ->distinct('recruit_to_squad.recruit_id')
+                            ->select('arms_service.code as arms_service_code', 'recruit_batch.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
                             ->orderBy('recruit.army_no', 'asc');
 
-   
 
-   
+
+
                             //begin filtering
     $searchText = $request->fil_search;
 
@@ -86,8 +86,8 @@ class DropRecruitController extends Controller {
     // if (!empty($request->fil_arms_svc_id)) {
     //     $targetArr = $targetArr->where('recruit.arms_svc_id', '=', $request->fil_arms_svc_id);
     // }
-    if (!empty($request->company_id)) {
-        $targetArr = $targetArr->where('company.id', $request->company_id);
+    if (!empty($request->battery_id)) {
+        $targetArr = $targetArr->where('battery.id', $request->battery_id);
     }
 
     // if (!empty($request->fil_recruit_trade)) {
@@ -97,7 +97,7 @@ class DropRecruitController extends Controller {
     //end filtering
 
 
-       
+
     $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
 
 
@@ -110,7 +110,7 @@ class DropRecruitController extends Controller {
         }
 
         return view('dropRecruit.index')->with(compact('qpArr', 'targetArr', 'batchList'
-                                , 'armsServiceList','companyList', 'nameArr'));
+                                , 'armsServiceList','batteryList', 'nameArr'));
     }
 
     public function getDropRecruit(Request $request) {
@@ -188,7 +188,7 @@ class DropRecruitController extends Controller {
     public function filter(Request $request) {
         $recruitNo = Helper::arrayToStringUseComma($request->recruit_no);
         $chestNo = Helper::arrayToStringUseComma($request->chest_no);
-        $url ='fil_search=' . $request->fil_search . '&fil_batch_id=' . $request->fil_batch_id. '&temp_no=' . $recruitNo.'&chest_no='.$chestNo . '&company_id=' .$request->company_id ;
+        $url ='fil_search=' . $request->fil_search . '&fil_batch_id=' . $request->fil_batch_id. '&temp_no=' . $recruitNo.'&chest_no='.$chestNo . '&battery_id=' .$request->battery_id ;
         return Redirect::to('dropRecruit?' . $url);
     }
 

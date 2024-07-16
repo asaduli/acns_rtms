@@ -43,12 +43,12 @@
                     <div class="col-md-12">
                         <br>
                         <div class="form-group">
-                            <label class="control-label col-md-2" for="platoonId">@lang('label.PLATOON') :<span
+                            <label class="control-label col-md-2" for="squadId">@lang('label.SQUAD') :<span
                                     class="text-danger"> *</span></label>
                             <div class="col-md-3">
-                                {!! Form::select('platoon_id', $platoonListArr, isset($request->platoon_id) ? $request->platoon_id :null, [
+                                {!! Form::select('squad_id', $squadListArr, isset($request->squad_id) ? $request->squad_id :null, [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'platoonId',
+                                    'id' => 'squadId',
                                 ]) !!}
                             </div>
                         </div>
@@ -66,14 +66,14 @@
     <script type="text/javascript">
         $(function() {
 
-            $(document).on("change", "#platoonId", function() {
+            $(document).on("change", "#squadId", function() {
 
                 $('#showRecruit').html('');
                 // var subjecId = $("#subjectId").val();
                 var batchId = $("#batchId").val();
                 var trainingYearId = $("#trainingYearId").val();
                 var termId = $("#termId").val();
-                var platoonId = $(this).val();
+                var squadId = $(this).val();
                 var options = {
                     closeButton: true,
                     debug: false,
@@ -91,7 +91,7 @@
                     data: {
                         batch_id: batchId,
                         term_id: termId,
-                        platoon_id: platoonId,
+                        squad_id: squadId,
                     },
                     beforeSend: function() {
                         App.blockUI({
@@ -142,7 +142,7 @@
                 var trainingYearId = $('#trainingYearId').val();
                 var batchId = $('#batchId').val();
                 var termId = $('#termId').val();
-                var platoonId = $('#platoonId').val();
+                var squadId = $('#squadId').val();
 
                 var options = {
                     closeButton: true,
@@ -200,7 +200,7 @@
                                 data: {
                                     batch_id: batchId,
                                     term_id: termId,
-                                    platoon_id: platoonId,
+                                    squad_id: squadId,
                                 },
                                 beforeSend: function() {
                                     App.blockUI({
@@ -254,7 +254,7 @@
                 var moduleId = $('#moduleId').val();
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
-                var platoonId = $('#platoonId').val();
+                var squadId = $('#squadId').val();
                 var tradeId = $('#tradeId').val();
 
 
@@ -297,7 +297,7 @@
                                 subject_id: subjectId,
                                 event_id: eventId,
                                 particular_id: particularId,
-                                platoon_id: platoonId,
+                                squad_id: squadId,
                                 trade_id: tradeId,
                             },
                             beforeSend: function() {
@@ -326,7 +326,7 @@
                                             subject_id: subjectId,
                                             event_id: eventId,
                                             particular_id: particularId,
-                                            platoon_id: platoonId,
+                                            squad_id: squadId,
                                             trade_id: tradeId,
                                         },
                                         beforeSend: function() {
@@ -376,7 +376,7 @@
                 e.preventDefault();
                 var termId = $(this).data('id');
                 var batchId = $("#batchId").val();
-                var platoonId = $("#platoonId").val();
+                var squadId = $("#squadId").val();
                 $.ajax({
                     url: "{!! URL::to('allInstAssessment/forwrdedStatus') !!}",
                     type: "POST",
@@ -387,7 +387,7 @@
                     data: {
                         batch_id: batchId,
                         term_id: termId,
-                        platoon_id: platoonId
+                        squad_id: squadId
                     },
                     success: function(res) {
                         $('#showStatus').html(res.html);
@@ -456,9 +456,9 @@
                                 var moduleId = $('#moduleId').val();
                                 var eventId = $("#eventId").val();
                                 var particularId = $('#particularId').val();
-                                var platoonId = $('#platoonId').val();
+                                var squadId = $('#squadId').val();
 
-                                if (particularId != '0' && platoonId != '0') {
+                                if (particularId != '0' && squadId != '0') {
                                     $.ajax({
                                         url: "{{ URL::to('assessment/getRecruit') }}",
                                         type: "POST",
@@ -475,7 +475,7 @@
                                             subject_id: subjectId,
                                             event_id: eventId,
                                             particular_id: particularId,
-                                            platoon_id: platoonId,
+                                            squad_id: squadId,
                                         },
                                         beforeSend: function() {
                                             App.blockUI({

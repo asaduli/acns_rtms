@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\TrainingYear;
 use App\Models\TermToBatch;
-use App\Models\Platoon;
+use App\Models\Squad;
 use App\Models\RecruitBatch;
 use App\Models\RctState;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use Auth;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -51,11 +51,11 @@ class StateWiseDetailsReportController extends Controller
                         ->pluck('term.name', 'term.id')
                         ->prepend(__('label.SELECT_TERM_OPT'),'0')->toArray();
 
-        $platoonList = Platoon::orderBy('platoon.order', 'asc')
-                                ->join('platoon_to_batch', 'platoon_to_batch.platoon_id', '=', 'platoon.id')
-                                ->where('platoon_to_batch.batch_id', $request->batch_id)
-                                ->where('platoon_to_batch.center_id', 1)
-                                ->pluck('platoon.name', 'platoon.id')->prepend(__('label.SELECT_PLATOON_OPT'),'0')->toArray();
+        $squadList = Squad::orderBy('squad.order', 'asc')
+                                ->join('squad_to_batch', 'squad_to_batch.squad_id', '=', 'squad.id')
+                                ->where('squad_to_batch.batch_id', $request->batch_id)
+                                ->where('squad_to_batch.center_id', 1)
+                                ->pluck('squad.name', 'squad.id')->prepend(__('label.SELECT_SQUAD_OPT'),'0')->toArray();
 
 
 
@@ -95,7 +95,7 @@ class StateWiseDetailsReportController extends Controller
                                     ->where('rct_state.batch_id', $request->batch_id)
                                     ->where('rct_state.center_id', 1);
 
-            $rctStateInfo = $rctStateInfo->where('rct_state.platoon_id', $request->platoon_id)
+            $rctStateInfo = $rctStateInfo->where('rct_state.squad_id', $request->squad_id)
                                         ->where('rct_state.state_date', $request->date_of_state)
                                         ->where('rct_state.status', '1') //1=lock
                                         ->where('rct_state.term_id', $request->term_id)
@@ -134,12 +134,12 @@ class StateWiseDetailsReportController extends Controller
                     $totalStateArr = !empty($rctStateArr) ? count($rctStateArr) : '';
                     // count total state
 
-                    $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+                    $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                                                     ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                                    ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                                                    ->where('recruit_to_platoon.center_id', 1)
-                                                    ->where('recruit_to_platoon.term_id', $request->term_id)
-                                                    ->whereIn('recruit_to_platoon.recruit_id', $recruitIds)
+                                                    ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                                    ->where('recruit_to_squad.center_id', 1)
+                                                    ->where('recruit_to_squad.term_id', $request->term_id)
+                                                    ->whereIn('recruit_to_squad.recruit_id', $recruitIds)
                                                     ->where('recruit.status', '1')
                                                     ->where('recruit.drop_status', '0')
                                                     ->select('recruit.*', 'arms_service.code as arms_service')
@@ -171,7 +171,7 @@ class StateWiseDetailsReportController extends Controller
                 'trainingYearList',
                 'trainingYearInfo',
                 'batchList',
-                'platoonList',
+                'squadList',
                 'recruitArr',
                 'termList',
                 'absentList',
@@ -190,7 +190,7 @@ class StateWiseDetailsReportController extends Controller
             //     'trainingYearList',
             //     'trainingYearInfo',
             //     'batchList',
-            //     'platoonList',
+            //     'squadList',
             //     'recruitArr',
             //     'termList',
             //     'absentList',
@@ -212,7 +212,7 @@ class StateWiseDetailsReportController extends Controller
                 'trainingYearList',
                 'trainingYearInfo',
                 'batchList',
-                'platoonList',
+                'squadList',
                 'recruitArr',
                 'termList',
                 'absentList',
@@ -264,25 +264,25 @@ class StateWiseDetailsReportController extends Controller
         return response()->json(['term' => $showTerm, 'center' => $center]);
     }
 
-    public function getPlatoon(Request $request)
+    public function getSquad(Request $request)
     {
         // empty variable
-        $platoon = '';
+        $squad = '';
 
-        //get platoon list
-        $platoonList = Platoon::orderBy('platoon.order', 'asc');
+        //get squad list
+        $squadList = Squad::orderBy('squad.order', 'asc');
 
-            $platoonList = $platoonList->join('platoon_to_batch', 'platoon_to_batch.platoon_id', '=', 'platoon.id')
-                ->where('platoon_to_batch.batch_id', $request->batch_id)->where('platoon_to_batch.center_id', 1);
-            $platoonList = $platoonList->pluck('platoon.name', 'platoon.id')->toArray();
+            $squadList = $squadList->join('squad_to_batch', 'squad_to_batch.squad_id', '=', 'squad.id')
+                ->where('squad_to_batch.batch_id', $request->batch_id)->where('squad_to_batch.center_id', 1);
+            $squadList = $squadList->pluck('squad.name', 'squad.id')->toArray();
 
 
-            if (!empty($platoonList)) {
-                $platoonList = ['0' => __('label.SELECT_PLATOON_OPT')] + $platoonList;
-                $platoon = view('report.stateWiseDetails.showPlatoon', compact('platoonList'))->render();
+            if (!empty($squadList)) {
+                $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadList;
+                $squad = view('report.stateWiseDetails.showSquad', compact('squadList'))->render();
             }
 
-        return response()->json(['platoon' => $platoon]);
+        return response()->json(['squad' => $squad]);
     }
 
     public function filter(Request $request)
@@ -303,7 +303,7 @@ class StateWiseDetailsReportController extends Controller
             'training_year_id' => 'required|not_in:0',
             'batch_id' => 'required|not_in:0',
             'term_id' => 'required|not_in:0',
-            'platoon_id'=> 'required|not_in:0',
+            'squad_id'=> 'required|not_in:0',
             'date_of_state' => 'required|date',
             //            'on_parade' => 'required',
         ];
@@ -313,7 +313,7 @@ class StateWiseDetailsReportController extends Controller
         if ($validator->fails()) {
             return redirect('stateWiseDetails?training_year_id=' . $request->training_year_id .
                 '&batch_id=' . $request->batch_id .
-                '&term_id=' . $request->term_id . '&platoon_id=' . $request->platoon_id .
+                '&term_id=' . $request->term_id . '&squad_id=' . $request->squad_id .
                 '&date_of_state=' . $request->date_of_state . '&present_id=' . $presentIds.
                 '&absent_id=' . $absentIds)
                 ->withInput()
@@ -321,7 +321,7 @@ class StateWiseDetailsReportController extends Controller
         }
 
         return redirect('stateWiseDetails?generate=true&training_year_id=' . $request->training_year_id .
-            '&batch_id=' . $request->batch_id . '&term_id=' . $request->term_id . '&platoon_id=' . $request->platoon_id .
+            '&batch_id=' . $request->batch_id . '&term_id=' . $request->term_id . '&squad_id=' . $request->squad_id .
             '&date_of_state=' . $request->date_of_state . '&present_id=' . $presentIds. '&absent_id=' . $absentIds);
     }
 }

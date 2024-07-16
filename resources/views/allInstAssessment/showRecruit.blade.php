@@ -26,11 +26,11 @@
                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
-                        <th class=" vcenter text-center" rowspan="3">@lang('label.PLATOON')</th>
+                        <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">
                             @lang('label.EVENT')</th>
-                        <th class=" vcenter text-center" rowspan="2" colspan="3">@lang('label.COMPANY_INSTR_OBSN')</th>
-                        {{-- <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.COMPANY_INSTR_OBSN')</th> --}}
+                        <th class=" vcenter text-center" rowspan="2" colspan="3">@lang('label.BATTERY_INSTR_OBSN')</th>
+                        {{-- <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.BATTERY_INSTR_OBSN')</th> --}}
                         <th class=" vcenter text-center" rowspan="2" colspan="1">@lang('label.G_TOTAL')</th>
                         <th class="vcenter text-center" rowspan="3">@lang('label.POSITION')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
@@ -75,10 +75,10 @@
                             </th>
 
 
-                            <!-- Company Instructor obsn mark and weight header -->
+                            <!-- Battery Instructor obsn mark and weight header -->
 
                             <th class="vcenter text-center" rowspan="2">@lang('label.RECRUIT_POSITION')</th>
-                            <th class="vcenter text-center" rowspan="2">@lang('label.COMPANY_POSITION')</th>
+                            <th class="vcenter text-center" rowspan="2">@lang('label.BATTERY_POSITION')</th>
                             <th class="vcenter text-center">@lang('label.WT') <span
                                     id="instrObsnWt">({!! isset($instructorAssmtInfo->weight) ? Helper::numberFormat($instructorAssmtInfo->weight) : 0 !!})</span></th>
 
@@ -136,7 +136,7 @@
                                     @endif
                                 </td>
                                 <td class="vcenter">{!! $target->full_name . (!empty($recruit->nick_name) ?' (' . $recruit->nick_name . ')':'' ) !!}</td>
-                                <td class="vcenter text-center" rowspan="">{!! $platoonList[$target->platoon_id] !!}</td>
+                                <td class="vcenter text-center" rowspan="">{!! $squadList[$target->squad_id] !!}</td>
                                 <!--show recruit wise mark/weight data-->
                                 @if (!empty($eventMksWtArr))
                                     <!-- check eventMksWtArr -->
@@ -181,9 +181,9 @@
 
                                     <td class="vcenter text-right">
                                         {!! Form::select(
-                                            'company_tier_id[' . $target->id . ']',
+                                            'battery_tier_id[' . $target->id . ']',
                                             $coyTierList,
-                                            isset($previousDataArr['company_tier_id'][$target->id]) ? $previousDataArr['company_tier_id'][$target->id] : null,
+                                            isset($previousDataArr['battery_tier_id'][$target->id]) ? $previousDataArr['battery_tier_id'][$target->id] : null,
                                             [
                                                 'id' => 'tierId-' . $target->id,
                                                 'class' => 'form-control coy-tier-id obsn-mark-width',
@@ -288,7 +288,7 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
 
-                        {{-- @if (empty($request->platoon_id)) --}}
+                        {{-- @if (empty($request->squad_id)) --}}
 
                         @canany(['trg_cell_oic'])
                             <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">

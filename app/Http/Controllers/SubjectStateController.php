@@ -9,7 +9,7 @@ use App\Models\Event;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\Subject;
 use App\Models\SubjectWtDistr;
 use App\Models\TermToBatch;
@@ -116,9 +116,9 @@ class SubjectStateController extends Controller
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
                 ->where('active', '1')->where('center_id', 1)->select('term_id')->first();
 
-            $lastCloseTerm = RecruitToPlatoon::join('term', 'term.id', '=', 'recruit_to_platoon.term_id')
+            $lastCloseTerm = RecruitToSquad::join('term', 'term.id', '=', 'recruit_to_squad.term_id')
                 ->where('term.status', '1')
-                ->where('recruit_to_platoon.batch_id', $request->batch_id)->where('recruit_to_platoon.center_id', 1)->orderBy('term.order', 'desc')
+                ->where('recruit_to_squad.batch_id', $request->batch_id)->where('recruit_to_squad.center_id', 1)->orderBy('term.order', 'desc')
                 ->select('term.id as term_id')->first();
 
             $termId = '';
@@ -130,12 +130,12 @@ class SubjectStateController extends Controller
                 }
             }
 
-            $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+            $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                ->where('recruit_to_platoon.term_id', $termId)->where('recruit_to_platoon.center_id', 1);
+                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                ->where('recruit_to_squad.term_id', $termId)->where('recruit_to_squad.center_id', 1);
             $recruitArr = $recruitArr->where('recruit.status', '1')->where('recruit.drop_status', '0')
-                ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id');
+                ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id');
 
             $recruitArr = $recruitArr->get();
 

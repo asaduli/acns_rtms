@@ -89,7 +89,7 @@
 
                 </div>
                 <div class="row">
-                    
+
 
                     <div class="col-md-3">
                         <div id="eventShow">
@@ -111,24 +111,24 @@
 
                     <div class="col-md-3">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY'):</label>
+                            <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY'):</label>
                             <div class="col-md-8">
-                                {!! Form::select('company_id', $companyList, Request::get('company_id'), [
+                                {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'companyId',
+                                    'id' => 'batteryId',
                                 ]) !!}
                             </div>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <div id="platoonShow">
+                        <div id="squadShow">
                             <div class="form-group">
-                                <label class="control-label col-md-4" for="platoonId">@lang('label.PLATOON'):</label>
+                                <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD'):</label>
                                 <div class="col-md-8">
                                     <span class="multiselect-native-select">
-                                        {!! Form::select('platoon_id[]', $platoonList, !empty($platoonIdArr) ? $platoonIdArr : null, [
+                                        {!! Form::select('squad_id[]', $squadList, !empty($squadIdArr) ? $squadIdArr : null, [
                                             'class' => 'mt-multiselect btn btn-default',
-                                            'id' => 'platoonId',
+                                            'id' => 'squadId',
                                             'multiple',
                                             'data-width' => '100%',
                                         ]) !!}
@@ -155,10 +155,10 @@
                             </div>
                         </div>
                     </div>
-              
+
                 </div>
                 <div class="row">
-               
+
                     <!--hiden input-->
                     @if (empty($request->check_id))
                         {!! Form::hidden('check_id', 1, ['id' => 'hiddenCheckID']) !!}
@@ -194,7 +194,7 @@
                                     'placeholder' => __('label.WT'),
                                     'title' => __('label.WT'),
                                 ]) !!}%</span>
-                
+
                             <span>
                                 <input type="radio" name="check" id="checkId3" class="icheck"> @lang('label.BELOW'):
                                 {!! Form::text('wt_below', Request::get('wt_below'), [
@@ -209,7 +209,7 @@
                         <span class="text-danger">{{ $errors->first('wt_above') }}</span>
                         </div>
                     </div>
-                  
+
                     <div class="col-md-3 text-center">
                         <div class="form-group">
                             <span>
@@ -235,15 +235,15 @@
                             <span class="text-danger">{{ $errors->first('wt_to') }}</span>
                         </div>
 
-                    </div>  
+                    </div>
                     <div class="text-left col-md-2 col-md-offset-1 ">
                         <button type="submit" class="btn btn-md green  filter-submit margin-bottom-20">
                             <i class="fa fa-search"></i> @lang('label.GENERATE')
                         </button>
-                    </div>      
+                    </div>
                 </div>
 
-       
+
                 @if ($request->generate == 'true')
                 <div class="row">
                             <div class=" text-right col-md-4 col-md-offset-8">
@@ -270,9 +270,9 @@
                                 |
                                 <span>@lang('label.TERM'): {{ $termList[$request->term_id] }}</span>
                             @endif
-                            @if (!empty($request->company_id))
+                            @if (!empty($request->battery_id))
                                 |
-                                <span>@lang('label.COMPANY'): {{ $companyList[$request->company_id] }}</span>
+                                <span>@lang('label.BATTERY'): {{ $batteryList[$request->battery_id] }}</span>
                             @endif
                             @if (isset($request->wt_above))
                                 |
@@ -298,7 +298,7 @@
                                         <th class="text-center vcenter" rowspan="4">@lang('label.CHEST_NO')</th>
                                         <th class="text-center vcenter" rowspan="4">@lang('label.TRADE')</th>
                                         <th class=" vcenter" rowspan="4">@lang('label.NAME')</th>
-                                        <th class=" vcenter text-center" rowspan="4">@lang('label.PLATOON')</th>
+                                        <th class=" vcenter text-center" rowspan="4">@lang('label.SQUAD')</th>
                                         <!-- show subject -->
                                         @if (!empty($eventList2))
                                             <!-- check eventList -->
@@ -564,7 +564,7 @@
                                                 <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
                                                 <td class="vcenter text-center">{!! $target['trade'] !!}</td>
                                                 <td class="vcenter">{!! $target['name'] !!}</td>
-                                                <td class="vcenter text-center">{!! $target['platoon'] !!}</td>
+                                                <td class="vcenter text-center">{!! $target['squad'] !!}</td>
                                                 <!-- show mark-->
                                                 @if (!empty($eventList2))
                                                     <!-- check eventList -->
@@ -715,9 +715,9 @@
                     allSelected = false;
                 }
             });
-            // platoon multiple select
+            // squad multiple select
             var allSelected = false;
-            $('#platoonId').multiselect({
+            $('#squadId').multiselect({
                 numberDisplayed: 0,
                 buttonWidth: '100%',
                 enableCaseInsensitiveFiltering: true,
@@ -840,7 +840,7 @@
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
                 $('#centerId').html('<option value="0">@lang('label.SELECT_CENTER_OPT')</option>');
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#companyId').html('<option value="0">@lang('label.SELECT_COMPANY_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
                 $('#reportBody').html('');
                 var trainingYearId = $("#trainingYearId").val();
 
@@ -891,7 +891,7 @@
             $(document).on("change", "#batchId", function() {
                 $('#centerId').html('<option value="0">@lang('label.SELECT_CENTER_OPT')</option>');
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#companyId').html('<option value="0">@lang('label.SELECT_COMPANY_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
 
@@ -940,10 +940,10 @@
                 }); //ajax
             });
 
-            //BATCH & CENTER WISE TERM & COMPANY
+            //BATCH & CENTER WISE TERM & BATTERY
             $(document).on("change", "#batchId,#centerId", function() {
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#companyId').html('<option value="0">@lang('label.SELECT_COMPANY_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 var centerId = $("#centerId").val();
@@ -956,7 +956,7 @@
                     onclick: null
                 };
                 $.ajax({
-                    url: "{{ URL::to('resultAnalysis/getTermCompany') }}",
+                    url: "{{ URL::to('resultAnalysis/getTermBattery') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -979,8 +979,8 @@
                             $('#reportBody').html('');
                         }
 
-                        if (res.company != '') {
-                            $('#companyId').html(res.company);
+                        if (res.battery != '') {
+                            $('#batteryId').html(res.battery);
                             $('.js-source-states').select2();
                         } else {
                             $('#reportBody').html('');
@@ -995,13 +995,13 @@
                 }); //ajax
             });
 
-            //BATCH & CENTER OR TERM OR COMPANY WISE PLATOON
-            $(document).on("change", "#batchId,#centerId,#termId,#companyId", function() {
+            //BATCH & CENTER OR TERM OR BATTERY WISE SQUAD
+            $(document).on("change", "#batchId,#centerId,#termId,#batteryId", function() {
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 var centerId = $("#centerId").val();
                 var termId = $("#termId").val();
-                var companyId = $("#companyId").val();
+                var batteryId = $("#batteryId").val();
 
                 $('#reportBody').html('');
                 var options = {
@@ -1011,7 +1011,7 @@
                     onclick: null
                 };
                 $.ajax({
-                    url: "{{ URL::to('resultAnalysis/getPlatoon') }}",
+                    url: "{{ URL::to('resultAnalysis/getSquad') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -1021,7 +1021,7 @@
                         batch_id: batchId,
                         center_id: centerId,
                         term_id: termId,
-                        company_id: companyId,
+                        battery_id: batteryId,
                     },
                     beforeSend: function() {
                         App.blockUI({
@@ -1029,8 +1029,8 @@
                         });
                     },
                     success: function(res) {
-                        if (res.platoon != '') {
-                            $('#platoonShow').html(res.platoon);
+                        if (res.squad != '') {
+                            $('#squadShow').html(res.squad);
                             $('.js-source-states').select2();
                         } else {
                             $('#reportBody').html('');
@@ -1096,12 +1096,12 @@
             });
 
 
-            //platoon set if term selected
-            $(document).on("change", "#platoonId", function() {
+            //squad set if term selected
+            $(document).on("change", "#squadId", function() {
                 var termId = $("#termId").val();
                 var batchId = $("#batchId").val();
                 var centerId = $("#centerId").val();
-                var companyId = $("#companyId").val();
+                var batteryId = $("#batteryId").val();
 
                 var options = {
                     closeButton: true,
@@ -1112,7 +1112,7 @@
                 if (!(termId) || termId == '0') {
                     toastr.error('Please Select Term', 'Error', options);
                     $.ajax({
-                        url: "{{ URL::to('resultAnalysis/getPlatoon') }}",
+                        url: "{{ URL::to('resultAnalysis/getSquad') }}",
                         type: "POST",
                         dataType: "json",
                         headers: {
@@ -1122,7 +1122,7 @@
                             batch_id: batchId,
                             center_id: centerId,
                             term_id: termId,
-                            company_id: companyId,
+                            battery_id: batteryId,
                         },
                         beforeSend: function() {
                             App.blockUI({
@@ -1130,8 +1130,8 @@
                             });
                         },
                         success: function(res) {
-                            if (res.platoon != '') {
-                                $('#platoonShow').html(res.platoon);
+                            if (res.squad != '') {
+                                $('#squadShow').html(res.squad);
                                 $('.js-source-states').select2();
                             } else {
                                 $('#reportBody').html('');

@@ -70,7 +70,7 @@ class ExecutorToCellController extends Controller
 
            $disableCell = ExecutorToCell::join('training_cell', 'training_cell.id', '=', 'executor_to_cell.cell_id')
            ->where('executor_to_cell.batch_id', $activeBatchInfo->id)
-           // ->where('recruit_to_platoon.center_id', Auth::user()->center_id)
+           // ->where('recruit_to_squad.center_id', Auth::user()->center_id)
            ->pluck('training_cell.name', 'training_cell.id')->toArray();
 
           //  endof disable

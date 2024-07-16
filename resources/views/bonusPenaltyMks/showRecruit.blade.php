@@ -26,7 +26,7 @@
                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
-                        <th class=" vcenter text-center" rowspan="3">@lang('label.PLATOON')</th>
+                        <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">@lang('label.EVENT')</th>
                         <th class=" vcenter text-center" colspan="{{ count($instructorArr) + 2 }}">@lang('label.CHARACTER_ASSESSMENT')
                         </th>
@@ -163,7 +163,7 @@
                                     @endif
                                 </td>
                                 <td class="vcenter">{!! $target->full_name . (!empty($recruit->nick_name) ?' (' . $recruit->nick_name . ')':'' ) !!}</td>
-                                <td class="vcenter text-center" rowspan="">{!! isset($platoonList[$target->platoon_id]) ? $platoonList[$target->platoon_id] : '--' !!}</td>
+                                <td class="vcenter text-center" rowspan="">{!! isset($squadList[$target->squad_id]) ? $squadList[$target->squad_id] : '--' !!}</td>
                                 <!--show recruit wise mark/weight data-->
                                 @if (!empty($eventMksWtArr))
                                     <!-- check eventMksWtArr -->
@@ -202,9 +202,9 @@
                                 <td class="vcenter text-right">
                                     {{ !empty($allInstrMksArr[$roleId][$target->id]) ? Helper::numberFormat($allInstrMksArr[$roleId][$target->id]) : '--' }}
                                 </td>
-                               
+
                                 @endforeach
-                           
+
 
                                 <td class="vcenter text-right">{!! isset($muaDataArr['term_weight'][$target->id])
                                     ? Helper::numberFormat($muaDataArr['term_weight'][$target->id])
@@ -495,7 +495,7 @@
                                 </td>
                                 <td class="vcenter">
                                     @if (!empty($previousDataArr))
-                                          
+
                                     @php
                                         if(!empty($previousDataArr['total_weight'][$target->id])){
                                             $totalWt = $previousDataArr['total_weight'][$target->id];
@@ -519,7 +519,7 @@
                                     @elseif (!empty($independentBonusPenaltyWtData))
 
 
-                                    @php 
+                                    @php
                                      $totalInpdtWt = 0;
 
                                      if(!empty($comdtDataArr)){
@@ -532,9 +532,9 @@
                                         $totalInpdtWt =   $bnComdDataArr['total_weight'][$target->id] + $independentBonusPenaltyWtData[$target->id]['addlWt'];
 
                                      }else if(!empty($characterAssmtAchievedWtArr)){
-                                        
+
                                         $totalInpdtWt =  ($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id]) + $independentBonusPenaltyWtData[$target->id]['addlWt'];
-            
+
                                     }
 
 
@@ -686,7 +686,7 @@
 
                         @canany(['trg_cell_oic'])
 
-                        @if(empty($request->platoon_id))
+                        @if(empty($request->squad_id))
                             <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
                                 @lang('label.LOCK_AND_FORWARD')</button>
                         @endif

@@ -202,7 +202,7 @@
     $('#termId').html('<option value="0">@lang("label.SELECT_TERM_OPT")</option>');
     $('#eventId').html('<option value="0">@lang("label.SELECT_EVENT_OPT")</option>');
     $('#particularId').html('<option value="0">@lang("label.SELECT_PARTICULAR_OPT")</option>');
-    $('#platoonId').html('<option value="0">@lang("label.SELECT_PLATOON_OPT")</option>');
+    $('#squadId').html('<option value="0">@lang("label.SELECT_SQUAD_OPT")</option>');
     $('#reportBody').html('');
     var trainingYearId = $("#trainingYearId").val();
     var options = {
@@ -245,7 +245,7 @@
     $('#subjectId').html('<option value="0">@lang("label.SELECT_SUBJECT_OPT")</option>');
     $('#eventId').html('<option value="0">@lang("label.SELECT_EVENT_OPT")</option>');
     $('#particularId').html('<option value="0">@lang("label.SELECT_PARTICULAR_OPT")</option>');
-    $('#platoonId').html('<option value="0">@lang("label.SELECT_PLATOON_OPT")</option>');
+    $('#squadId').html('<option value="0">@lang("label.SELECT_SQUAD_OPT")</option>');
     $('#reportBody').html('');
     var batchId = $("#batchId").val();
     var options = {
@@ -297,7 +297,7 @@
 
     $('#eventId').html('<option value="0">@lang("label.SELECT_EVENT_OPT")</option>');
     $('#particularId').html('<option value="0">@lang("label.SELECT_PARTICULAR_OPT")</option>');
-    $('#platoonId').html('<option value="0">@lang("label.SELECT_PLATOON_OPT")</option>');
+    $('#squadId').html('<option value="0">@lang("label.SELECT_SQUAD_OPT")</option>');
     $('#reportBody').html('');
     var batchId = $("#batchId").val();
     var termId = $("#termId").val();
@@ -330,7 +330,7 @@
             } else {
             $('#eventId').html('<option value="0">@lang("label.SELECT_EVENT_OPT")</option>');
             $('#particularId').html('<option value="0">@lang("label.SELECT_PARTICULAR_OPT")</option>');
-            $('#platoonId').html('<option value="0">@lang("label.SELECT_PLATOON_OPT")</option>');
+            $('#squadId').html('<option value="0">@lang("label.SELECT_SQUAD_OPT")</option>');
             toastr.error('@lang("label.EVENT_TO_SUBJECT_NOT_ASSIGNED")', 'Error', options);
             }
             App.unblockUI();

@@ -48,7 +48,7 @@
         if (!empty($dashboardLayout[1]) && in_array(1, $dashboardLayout[1])) {
             $col1Slider = 'slider-div';
         }
-        
+
         ?>
         <div class="row margin-top-20 {{ $col1Slider }}">
             <div class="col-md-6">
@@ -335,7 +335,7 @@
             </div>
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 purple-plum tooltips"
-                    href="{{ URL::to('platoonToBatch') }}" title="@lang('label.RELATIONSHIP_SETUP')">
+                    href="{{ URL::to('squadToBatch') }}" title="@lang('label.RELATIONSHIP_SETUP')">
                     <div class="visual">
                         <i class="fa fa-arrows-h"></i>
                     </div>
@@ -343,7 +343,7 @@
                         <div class="number">
                             <i class="fa fa-arrows-h"></i>
                         </div>
-                        <div class="desc">@lang('label.PLATOON_TO_BATCH')</div>
+                        <div class="desc">@lang('label.SQUAD_TO_BATCH')</div>
                     </div>
                 </a>
             </div>
@@ -377,7 +377,7 @@
             </div>
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 green tooltips"
-                    href="{{ URL::to('pLCmdrToPlatoon') }}" title="@lang('label.RELATIONSHIP_SETUP')">
+                    href="{{ URL::to('pLCmdrToSquad') }}" title="@lang('label.RELATIONSHIP_SETUP')">
                     <div class="visual">
                         <i class="fa fa-plus-circle"></i>
                     </div>
@@ -385,7 +385,7 @@
                         <div class="number">
                             <i class="fa fa-plus-circle"></i>
                         </div>
-                        <div class="desc">@lang('label.PL_CMDR_TO_PLATOON')</div>
+                        <div class="desc">@lang('label.PL_CMDR_TO_SQUAD')</div>
                     </div>
                 </a>
             </div>
@@ -439,7 +439,7 @@
         @if (in_array(Auth::user()->group_id, [4]))
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 red-soft tooltips"
-                    href="{{ URL::to('platoonWiseResult') }}" title="@lang('label.REPORT')">
+                    href="{{ URL::to('squadWiseResult') }}" title="@lang('label.REPORT')">
                     <div class="visual">
                         <i class="fa fa-file-text-o"></i>
                     </div>
@@ -447,7 +447,7 @@
                         <div class="number">
                             <i class="fa fa-file-text-o"></i>
                         </div>
-                        <div class="desc">@lang('label.PLATOON_WISE_RESULT')</div>
+                        <div class="desc">@lang('label.SQUAD_WISE_RESULT')</div>
                     </div>
                 </a>
             </div>
@@ -577,7 +577,7 @@
             </div>
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 yellow-gold tooltips"
-                    href="{{ URL::to('platoonWiseResult') }}" title="@lang('label.REPORT')">
+                    href="{{ URL::to('squadWiseResult') }}" title="@lang('label.REPORT')">
                     <div class="visual">
                         <i class="fa fa-file-text-o"></i>
                     </div>
@@ -585,7 +585,7 @@
                         <div class="number">
                             <i class="fa fa-file-text-o"></i>
                         </div>
-                        <div class="desc">@lang('label.PLATOON_WISE_RESULT')</div>
+                        <div class="desc">@lang('label.SQUAD_WISE_RESULT')</div>
                     </div>
                 </a>
             </div>

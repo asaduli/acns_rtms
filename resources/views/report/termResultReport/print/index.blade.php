@@ -20,8 +20,8 @@
                 <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[$request['training_year_id']] }}</span> |
                 <span>@lang('label.BATCH'): {{ $batchList[$request['batch_id']] }}</span> |
                 <span>@lang('label.TERM'): {{ $termList[request()->term_id]}}</span> |
-                <span>@lang('label.COMPANY'):  {{ !empty($request->company_id) ? $companyList[$request->company_id] : __('label.ALL') }}</span> |
-                <span>@lang('label.PLATOON'):  {{ !empty($request->platoon_id) ? $platoonList[$request->platoon_id] : __('label.ALL') }}</span>
+                <span>@lang('label.BATTERY'):  {{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
+                <span>@lang('label.SQUAD'):  {{ !empty($request->squad_id) ? $squadList[$request->squad_id] : __('label.ALL') }}</span>
 
             </th>
         </tr>
@@ -38,9 +38,9 @@
             <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
             rowspan="3">@lang('label.NAME')</th>
             <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
-                rowspan="3">@lang('label.COMPANY')</th>
+                rowspan="3">@lang('label.BATTERY')</th>
             <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
-                rowspan="3">@lang('label.PLATOON')</th>
+                rowspan="3">@lang('label.SQUAD')</th>
             <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
             rowspan="3">@lang('label.TRADE')</th>
             <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
@@ -122,7 +122,7 @@
                     @lang('label.WT') <span>({!! isset($headerMksWtTotalArr['total_weight']) ? Helper::numberFormat($headerMksWtTotalArr['total_weight']) : 0 !!})</span>
                 </th>
 
-                
+
                 @foreach ($instructorList as $roleId=>$roleName)
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">@lang('label.WT') <span >
                     ({{ isset($instructorAssessmentInfo[$roleId] )  ?Helper::numberFormat ($instructorAssessmentInfo[$roleId]) : 0 }})</span> </th>
@@ -176,9 +176,9 @@
                     <td style="border:1px solid #000; text-align : center;  vertical-align: middle;">
                         {{ $target['name'] }}</td>
                     <td style="border:1px solid #000; text-align : center;  vertical-align: middle;">
-                        {{ $companyList[$target['company_id']] }}</td>
+                        {{ $batteryList[$target['battery_id']] }}</td>
                     <td style="border:1px solid #000; text-align : center;  vertical-align: middle;">
-                        {{  $platoonList [$target['platoon_id']]  }}</td>
+                        {{  $squadList [$target['squad_id']]  }}</td>
                     <td style="border:1px solid #000; text-align : center;  vertical-align: middle;">
                         {{ !empty($target['trade'] ) ? $target['trade']: __('label.NOT_ASSIGNED_YET') }}</td>
                     <!-- show mark-->
@@ -215,8 +215,8 @@
                         {!! !empty($allInstrMksArr[$roleId][$recruitId])? Helper::numberFormat($allInstrMksArr[$roleId][$recruitId]) : '--' !!}
                     </td>
                     @endforeach
-                  
-                  
+
+
                     <td style="border:1px solid #000; text-align : center;  vertical-align: middle;">
                         {!! !empty($targetArr[$recruitId]['mutual_assmt_wt'])
                             ? Helper::numberFormat($targetArr[$recruitId]['mutual_assmt_wt'])

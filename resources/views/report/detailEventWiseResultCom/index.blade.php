@@ -4,7 +4,7 @@
         <div class="portlet box green">
             <div class="portlet-title">
                 <div class="caption">
-                    <i class="fa fa-line-chart"></i>@lang('label.PLATOON_WISE_RESULT') (@lang('label.COMBINATION'))
+                    <i class="fa fa-line-chart"></i>@lang('label.SQUAD_WISE_RESULT') (@lang('label.COMBINATION'))
                 </div>
                 @if (!empty($targetArr))
                     <div class="actions">
@@ -117,14 +117,14 @@
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY') :
+                            <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY') :
                             </label>
                             <div class="col-md-8">
-                                {!! Form::select('company_id', $companyList, Request::get('company_id'), [
+                                {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'companyId',
+                                    'id' => 'batteryId',
                                 ]) !!}
-                                <span class="text-danger">{{ $errors->first('company_id') }}</span>
+                                <span class="text-danger">{{ $errors->first('battery_id') }}</span>
                             </div>
                         </div>
                     </div>
@@ -174,8 +174,8 @@
                             <span>@lang('label.BATCH'): {{ $batchList[request()->batch_id] }}</span> |
                             <span>@lang('label.SUBJECT'): {{ $subjectInfo->name ?? '' }}</span> |
                             <span>@lang('label.EVENT'): {{ $eventList[request()->event_id] }}</span> |
-                            <span>@lang('label.COMPANY'):
-                                {{ !empty($request->company_id) ? $companyList[request()->company_id] : __('label.ALL') }}</span>
+                            <span>@lang('label.BATTERY'):
+                                {{ !empty($request->battery_id) ? $batteryList[request()->battery_id] : __('label.ALL') }}</span>
                         </h5>
                         <div class="sample webkit-scrollbar" style="max-height: 550px;">
                             <table class="table table-bordered table-hover table-head-fixer-color"
@@ -199,7 +199,7 @@
                                             @lang('label.RECRUIT_NO')</th>
                                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
                                         <th class="text-center vcenter" rowspan="3">
-                                            @lang('label.COMPANY')</th>
+                                            @lang('label.BATTERY')</th>
                                         <th class="text-center vcenter" rowspan="3">
                                             @lang('label.TRADE')</th>
                                         <!-- show event name-->
@@ -297,7 +297,7 @@
                                                     {!! $target['recruit_no'] !!}</td>
                                                 <td class="vcenter">{!! $target['name'] !!}</td>
                                                 <td class="vcenter text-center">
-                                                    {!! $companyList[$target['company_id']] !!}</td>
+                                                    {!! $batteryList[$target['battery_id']] !!}</td>
                                                 <td class="vcenter text-center">
                                                     {!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
 
@@ -519,7 +519,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('detailEventWiseResultCom/getCompanyParticular') }}",
+                    url: "{{ URL::to('detailEventWiseResultCom/getBatteryParticular') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -545,8 +545,8 @@
                             toastr.error('@lang('label.TERM_TO_EVENT_NOT_ASSIGNED')', 'Error',
                                 options);
                         }
-                        if (res.companyId != '') {
-                            $('#companyId').html(res.companyId);
+                        if (res.batteryId != '') {
+                            $('#batteryId').html(res.batteryId);
 
                         } else {
                             toastr.error('@lang('label.TERM_TO_EVENT_NOT_ASSIGNED')', 'Error',
@@ -562,7 +562,7 @@
                 }); //ajax
             });
 
-            $(document).on("change", "#companyId", function() {
+            $(document).on("change", "#batteryId", function() {
                 $('#reportBody').html('');
 
             });

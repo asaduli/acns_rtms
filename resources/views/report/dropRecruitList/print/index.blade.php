@@ -30,7 +30,7 @@
         </div>
         <h5 class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
             <span>@lang('label.BATCH'):{{ !empty($request->fil_batch_id) ? $batchList[$request->fil_batch_id] : __('label.ALL') }}</span> |
-            <span>@lang('label.COMPANY'):{{ !empty($request->company_id) ? $companyList[$request->company_id] : __('label.ALL') }}</span> |
+            <span>@lang('label.BATTERY'):{{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
             <span>@lang('label.SEARCH'): {{ !empty($request->fil_search) ? $request->fil_search : __('label.ALL') }}</span>  |
             <span>@lang('label.DROP_STATUS'): {{ !empty($request->fil_drop_sts_id) ? $dropStatusList[$request->fil_drop_sts_id] : __('label.ALL') }}</span>
         </h5>
@@ -43,7 +43,7 @@
                     <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                     <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
                     <th class="text-center vcenter">@lang('label.BATCH')</th>
-                    <th class="text-center vcenter">@lang('label.COMPANY')</th>
+                    <th class="text-center vcenter">@lang('label.BATTERY')</th>
                     <th class="text-center vcenter">@lang('label.DROP_STATUS')</th>
                     <th class="text-center vcenter">@lang('label.DROP_DATE')</th>
                     <th class="text-center vcenter">@lang('label.DROP_REMARKS')</th>
@@ -75,7 +75,7 @@
                             <td class="vcenter">{!! $target->recruit_no !!}</td>
                             <td class="vcenter">{!! $target->full_name !!}</td>
                             <td class="text-center vcenter">{!! $target->batch_name !!}</td>
-                            <td class="text-center vcenter">{!! $target->company !!}</td>
+                            <td class="text-center vcenter">{!! $target->battery !!}</td>
                             <td class="text-center vcenter">{!! $target->drop_status_name !!}</td>
                             <td class="text-center vcenter">{!! !empty($target->drop_date) ? Helper::formatDate2($target->drop_date) : '' !!}</td>
                             <td class="text-center vcenter">{!! $target->drop_remarks !!}</td>
@@ -120,12 +120,12 @@
             </table>
         <table class="table table-bordered table-hover">
             <thead>
-              
+
                 <tr>
                    <th colspan="11" rowspan="2"
                         style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
                     <span>@lang('label.BATCH'):{{ !empty($request->fil_batch_id) ? $batchList[$request->fil_batch_id] : __('label.ALL') }}</span> |
-                    <span>@lang('label.COMPANY'):{{ !empty($request->company_id) ? $companyList[$request->company_id] : __('label.ALL') }}</span> |
+                    <span>@lang('label.BATTERY'):{{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
                     <span>@lang('label.SEARCH'): {{ !empty($request->fil_search) ? $request->fil_search : __('label.ALL') }}</span>  |
                     <span>@lang('label.DROP_STATUS'): {{ !empty($request->fil_drop_sts_id) ? $dropStatusList[$request->fil_drop_sts_id] : __('label.ALL') }}</span>
                    </th>
@@ -152,9 +152,9 @@
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
                         @lang('label.FULL_NAME')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.BATCH')</th>        
+                        @lang('label.BATCH')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        {{ __('label.COMPANY') }}</th>
+                        {{ __('label.BATTERY') }}</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
                         @lang('label.DROP_STATUS')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
@@ -201,7 +201,7 @@
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                 {!! $target['recruit_no'] !!}
                             </td>
-                       
+
 
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
@@ -214,7 +214,7 @@
 
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!!  $target['company'] !!}
+                                {!!  $target['battery'] !!}
                             </td>
 
                             <td class="vcenter text-center"

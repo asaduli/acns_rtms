@@ -11,7 +11,7 @@ use App\Models\Recruit;
 use App\Models\Unit;
 use App\Models\RecruitToUnit;
 use App\Models\TermToBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use Response;
 use Auth;
 use Session;
@@ -48,16 +48,16 @@ class RecruitToUnitController extends Controller
     public function getRecruit(Request $request)
     {
 
-        //recruit platoon
+        //recruit squad
         $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
             ->where('status', '1')
             ->where('active', '1')
             ->select('term_id')->first();
 
 
-        $lastCloseTerm = RecruitToPlatoon::join('term', 'term.id', '=', 'recruit_to_platoon.term_id')
+        $lastCloseTerm = RecruitToSquad::join('term', 'term.id', '=', 'recruit_to_squad.term_id')
             ->where('term.status', '1')
-            ->where('recruit_to_platoon.batch_id', $request->batch_id)
+            ->where('recruit_to_squad.batch_id', $request->batch_id)
             ->orderBy('term.order', 'desc')
             ->select('term.id as term_id')->first();
 
@@ -72,15 +72,15 @@ class RecruitToUnitController extends Controller
             $termId = $lastCloseTerm->term_id;
         }
 
-        $platoonArr = RecruitToPlatoon::join('platoon', 'platoon.id', '=', 'recruit_to_platoon.platoon_id')
-            ->join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
-            ->where('recruit_to_platoon.batch_id', $request->batch_id)
-            ->where('recruit_to_platoon.term_id', $termId)
-            // ->where('recruit_to_platoon.center_id', Auth::user()->center_id)
+        $squadArr = RecruitToSquad::join('squad', 'squad.id', '=', 'recruit_to_squad.squad_id')
+            ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+            ->where('recruit_to_squad.batch_id', $request->batch_id)
+            ->where('recruit_to_squad.term_id', $termId)
+            // ->where('recruit_to_squad.center_id', Auth::user()->center_id)
             ->where('recruit.status', '1')->where('recruit.drop_status', '0')
-            ->orderBy('recruit_to_platoon.platoon_id', 'asc')
-            ->pluck('platoon.name', 'recruit.id')->toArray();
-        //recruit platoon
+            ->orderBy('recruit_to_squad.squad_id', 'asc')
+            ->pluck('squad.name', 'recruit.id')->toArray();
+        //recruit squad
         // get recruit data
         $targetArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
             ->where('recruit.batch_id', $request->batch_id)
@@ -116,7 +116,7 @@ class RecruitToUnitController extends Controller
             ->where('status', '1')
             ->pluck('name', 'id')->toArray();
 
-        // list of recruit assigned in the selected platoon
+        // list of recruit assigned in the selected squad
         $previousDataArr = RecruitToUnit::where('batch_id', $request->batch_id)
             // ->where('center_id', Auth::user()->center_id)
             // ->where('trade_id', $request->trade_id)
@@ -132,7 +132,7 @@ class RecruitToUnitController extends Controller
         }
 
 
-        // number of assigned recruit selected platoon
+        // number of assigned recruit selected squad
         $numberOfRecruit = RecruitToUnit::where('batch_id', $request->batch_id)
             // ->where('center_id', Auth::user()->center_id)
             ->where('unit_id', $request->unit_id)
@@ -146,7 +146,7 @@ class RecruitToUnitController extends Controller
             'previousDataList',
             'unitArr',
             'numberOfRecruit',
-            'platoonArr',
+            'squadArr',
             'recruitEduDivArr'
         ))->render();
         return response()->json(['html' => $html]);

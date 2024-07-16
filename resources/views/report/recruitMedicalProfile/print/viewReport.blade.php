@@ -45,7 +45,7 @@
                             <th class="vcenter text-center">@lang('label.AGE')</th>
                             <th class="vcenter text-center">@lang('label.HEIGHT')</th>
                             <th class="vcenter text-center">@lang('label.WEIGHT')</th>
-                            <th class="vcenter text-center">@lang('label.COMPANY')</th>
+                            <th class="vcenter text-center">@lang('label.BATTERY')</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -56,7 +56,7 @@
                             <td class="text-center"></td>
                             <td class="text-center">{{ $recruit->height }}</td>
                             <td class="text-center"></td>
-                            <td class="text-center">{{ $recruit->company }}</td>
+                            <td class="text-center">{{ $recruit->battery }}</td>
                         </tr>
                     </tbody>
                 </table>

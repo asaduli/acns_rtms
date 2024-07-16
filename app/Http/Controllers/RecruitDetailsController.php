@@ -110,10 +110,10 @@ class RecruitDetailsController extends Controller
         ->pluck('unit.name','recruit_to_unit.recruit_id')->toArray();
 
         $recruitProfile = Recruit::select('recruit.*', 'recruit_batch.name as batch_name'
-            , 'recruit_to_trade.trade_id', 'recruit_to_platoon.platoon_id as platoon_id')
+            , 'recruit_to_trade.trade_id', 'recruit_to_squad.squad_id as squad_id')
             ->leftJoin('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
             ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
-            ->leftJoin('recruit_to_platoon', 'recruit_to_platoon.recruit_id', '=', 'recruit.id')
+            ->leftJoin('recruit_to_squad', 'recruit_to_squad.recruit_id', '=', 'recruit.id')
             ->where('recruit.id', $id)
             ->first();
 
@@ -193,7 +193,7 @@ class RecruitDetailsController extends Controller
 
         if (!empty($recruitProfile)) {
             $paradeStateInfo = RctState::where('batch_id', $recruitProfile->batch_id)
-                ->where('platoon_id', $recruitProfile->platoon_id)
+                ->where('squad_id', $recruitProfile->squad_id)
                 ->where('status', '1')
                 ->select('state_date', 'info')
                 ->orderBy('state_date', 'desc')

@@ -8,7 +8,7 @@ use Illuminate\Support\ServiceProvider;
 use App\Models\TrainingYear;
 use App\Models\Slider;
 use App\Models\RecruitBatch;
-use App\Models\PlCmdrToPlatoon;
+use App\Models\PlCmdrToSquad;
 use App\Models\Recruit;
 use App\Models\RctState;
 use Illuminate\Pagination\Paginator;

@@ -12,7 +12,7 @@ class RctState extends Model {
     protected $table = 'rct_state';
     public $timestamps = false;
 
-    protected $fillable = ['batch_id', 'term_id', 'center_id', 'platoon_id', 'state_date', 'status', 'info'];
+    protected $fillable = ['batch_id', 'term_id', 'center_id', 'squad_id', 'state_date', 'status', 'info'];
 
     // public function getInfoAttribute($value){
     //     return json_decode($value, true);

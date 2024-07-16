@@ -6,7 +6,7 @@ use App\Exports\ExcelExport;
 use App\Models\BonusPenaltyMks;
 use App\Models\CenterToBatch;
 use App\Models\CharacterAssmtWtDistr;
-use App\Models\CompanyToPlatoon;
+use App\Models\BatteryToSquad;
 use App\Models\CoyAdminJcoMarking;
 use App\Models\CoyComdMarking;
 use App\Models\CoyTrgCoordMarking;
@@ -18,7 +18,7 @@ use App\Models\MutualAssessment;
 use App\Models\ObservationMarking;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularWtDistr;
-use App\Models\Platoon;
+use App\Models\Squad;
 use App\Models\PlBmrInstrMarking;
 use App\Models\PlDrillInstrMarking;
 use App\Models\PlPtInstrMarking;
@@ -26,7 +26,7 @@ use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
 use App\Models\Recruit;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TermToBatch;
 use App\Models\Trade;
@@ -57,12 +57,12 @@ class RecruitProfileReportController extends Controller
 
         $tradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
 
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-                                        ->where('company_to_platoon.batch_id', $request->batch_id)
-                                        ->where('company_to_platoon.center_id', 1)
-                                        ->pluck('company.name', 'company.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+                                        ->where('battery_to_squad.batch_id', $request->batch_id)
+                                        ->where('battery_to_squad.center_id', 1)
+                                        ->pluck('battery.name', 'battery.id')->toArray();
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
         //        FILTER END
         $recruitInfoArr = [];
@@ -73,23 +73,23 @@ class RecruitProfileReportController extends Controller
             //recruit info without drop recruit
             $batchId = RecruitBatch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
 
-            //company wise recruit
-            $companyWisePlatoon = CompanyToPlatoon::where('company_to_platoon.batch_id', $request->batch_id)
-                                                    ->where('company_to_platoon.company_id', $request->company_id)
-                                                    ->where('company_to_platoon.center_id', 1)
-                                                    ->pluck('company_to_platoon.platoon_id')->toArray();
+            //battery wise recruit
+            $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
+                                                    ->where('battery_to_squad.battery_id', $request->battery_id)
+                                                    ->where('battery_to_squad.center_id', 1)
+                                                    ->pluck('battery_to_squad.squad_id')->toArray();
 
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id)->where('center_id', 1)->where('status', '1')->where('active','1')->first();
 
-            $recruitToPlatoonArr = [];
+            $recruitToSquadArr = [];
             if (!empty($activeTerm)) {
-                $recruitToPlatoonArr = RecruitToPlatoon::where('batch_id', $request->batch_id)
+                $recruitToSquadArr = RecruitToSquad::where('batch_id', $request->batch_id)
                                                         ->where('term_id', $activeTerm->term_id)
-                                                        ->whereIn('platoon_id', $companyWisePlatoon)->where('center_id', 1)
+                                                        ->whereIn('squad_id', $batteryWiseSquad)->where('center_id', 1)
                                                         ->pluck('recruit_id')->toArray();
             }
 
-            // endOF Company Wise Recruit Show
+            // endOF Battery Wise Recruit Show
 
             $recruitNo = '';
             if (!empty($request->recruit_no)) {
@@ -109,8 +109,8 @@ class RecruitProfileReportController extends Controller
                 ->where('recruit.drop_status', '0')
                 ->where('recruit.center_id', 1);
 
-            if (!empty($request->company_id)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToPlatoonArr);
+            if (!empty($request->battery_id)) {
+                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToSquadArr);
             }
             if (!empty($recruitNo)) {
                 $recruitInfoArr = $recruitInfoArr->whereIn('recruit.recruit_no', $recruitNo);
@@ -159,7 +159,7 @@ class RecruitProfileReportController extends Controller
                 'batchDuration',
                 'trainingYearArr',
                 'tradeArr',
-                'companyList'
+                'batteryList'
             ));
         }
     }
@@ -185,7 +185,7 @@ class RecruitProfileReportController extends Controller
                 $value = $recruitNo;
 
             }
-           
+
             $recruitInfo = Recruit::whereIn($columnName, $value)->first();
             $request->recruit_id = $recruitInfo->id;
             $request->batch_id = $recruitInfo->batch_id;
@@ -214,8 +214,8 @@ class RecruitProfileReportController extends Controller
             ->first();
         //get course result data for term wise course result option aggregated profile option
         $termList = Term::pluck('term.name', 'term.id')->toArray();
-        $platoonList = Platoon::join('recruit_to_platoon', 'recruit_to_platoon.platoon_id', '=', 'platoon.id')
-            ->pluck('platoon.name', 'recruit_to_platoon.recruit_id')->toArray();
+        $squadList = Squad::join('recruit_to_squad', 'recruit_to_squad.squad_id', '=', 'squad.id')
+            ->pluck('squad.name', 'recruit_to_squad.recruit_id')->toArray();
 
         //get total event and particular mark / wt
 
@@ -289,12 +289,12 @@ class RecruitProfileReportController extends Controller
         $markArr = $markArr->where('marking.recruit_id', $request->recruit_id)
             ->select(DB::raw('sum(marking.mark) as mark'), DB::raw('sum(marking.weight) as weight'), 'marking.term_id')
             ->groupBy('marking.term_id')
-        // ->groupBy('marking.platoon_id')
+        // ->groupBy('marking.squad_id')
             ->get();
         $markList = $totalMark = [];
         if (!empty($markArr)) {
             foreach ($markArr as $mark) {
-                // $markList[$mark->term_id]['platoon'] = $mark->platoon_id;
+                // $markList[$mark->term_id]['squad'] = $mark->squad_id;
                 $markList[$mark->term_id]['mark'] = $mark->mark;
                 $markList[$mark->term_id]['weight'] = $mark->weight;
 
@@ -383,15 +383,15 @@ class RecruitProfileReportController extends Controller
                                   $instrWtArr[$roleId] =(Helper::getCoyPlInfo($roleId)):: where('batch_id', $request->batch_id)
                                   ->where('center_id', 1)
                                   ->where('recruit_id',$request->recruit_id)
-                                  ->groupBy('recruit_id')   
+                                  ->groupBy('recruit_id')
                                   ->select(DB::raw('sum(weight) as weight'))->pluck('weight')->first();
 
         }
 
 
         $allInstrTotalWt =0;
-       
-            
+
+
             foreach($instrWtArr As $roleId=>$weight){
                 $allInstrTotalWt +=isset($weight)? $weight:0;
                  }
@@ -401,13 +401,13 @@ class RecruitProfileReportController extends Controller
 
 
 
- 
+
      //get assigned All Instr wt data (instr obsn marking table)
         $mutualAssmtMarkArr = MutualAssessment::where('batch_id', $request->batch_id)
                                             ->where('recruit_id', $request->recruit_id)
                                             ->where('mutual_assessment_marking.center_id', 1)
                                             ->select(DB::raw('sum(achieved_wt) as achieved_wt'), DB::raw('sum(weight) as weight'), DB::raw('sum(total_weight) as total_weight'))
-                                            ->groupBy('recruit_id')   
+                                            ->groupBy('recruit_id')
                                             ->first();
 
                 $mutualAssmtMarkData = [];
@@ -428,7 +428,7 @@ class RecruitProfileReportController extends Controller
                                             ->select(DB::raw('sum(achieved_weight) as achieved_weight'), DB::raw('sum(bn_comd_weight) as bn_comd_weight')
                                                 , DB::raw('sum(dy_comdt_weight) as dy_comdt_weight'), DB::raw('sum(comdt_weight) as comdt_weight')
                                                 , DB::raw('sum(total_weight) as total_weight'))
-                                           ->groupBy('recruit_id')      
+                                           ->groupBy('recruit_id')
                                             ->first();
 
         $ObsnMarkData = [];
@@ -448,10 +448,10 @@ class RecruitProfileReportController extends Controller
                                                 ->select(DB::raw('sum(achieved_weight) as achieved_weight'), DB::raw('sum(bonus_weight) as bonus_weight')
                                                     , DB::raw('sum(penalty_weight) as penalty_weight'), DB::raw('sum(additional_weight) as additional_weight')
                                                     , DB::raw('sum(total_weight) as total_weight'))
-                                                 ->groupBy('recruit_id')   
+                                                 ->groupBy('recruit_id')
                                                 ->first();
 
-                  
+
 
         $bonusPenaltyAddlWtData = [];
         if (!empty($bonusPenaltyAddlWtArr)) {
@@ -475,13 +475,13 @@ class RecruitProfileReportController extends Controller
 
         if (!empty($bonusPenaltyAddlWtData)) {
             $markData['total_weight'] = isset($bonusPenaltyAddlWtData['total_weight']) ? $bonusPenaltyAddlWtData['total_weight'] : null;
-      
+
         } else if (!empty($ObsnMarkData)) {
             $markData['total_weight'] = isset($ObsnMarkData['obsn_total_weight']) ? $ObsnMarkData['obsn_total_weight'] : null;
-        
+
         } else if (!empty($characterAssmtAchievedWtArr)) {
             $markData['total_weight'] = (isset($characterAssmtAchievedWtArr['total_wt']) ? $characterAssmtAchievedWtArr['total_wt'] : null) + (isset($eventMarkData['achieved_wt']) ? $eventMarkData['achieved_wt'] : null);
-           
+
         } else {
             $markData['total_weight'] = isset($eventMarkData['achieved_wt']) ? $eventMarkData['achieved_wt'] : null;
         }
@@ -494,7 +494,7 @@ class RecruitProfileReportController extends Controller
                 'recruitInfo',
                 'markList',
                 'termList',
-                'platoonList',
+                'squadList',
                 'totalMark',
                 'headerMksWtTotalArr',
                 'markData',
@@ -515,7 +515,7 @@ class RecruitProfileReportController extends Controller
             //     'recruitInfo',
             //     'markList',
             //     'termList',
-            //     'platoonList',
+            //     'squadList',
             //     'totalMark',
             //     'headerMksWtTotalArr',
             //     'markData',
@@ -543,7 +543,7 @@ class RecruitProfileReportController extends Controller
             'recruitInfo',
             'markList',
             'termList',
-            'platoonList',
+            'squadList',
             'totalMark',
             'headerMksWtTotalArr',
             'markData',
@@ -575,7 +575,7 @@ class RecruitProfileReportController extends Controller
             $data['recruitInfo'] = $recruitInfo;
             $data['markList'] = $markList;
             $data['termList'] = $termList;
-            $data['platoonList'] = $platoonList;
+            $data['squadList'] = $squadList;
             $data['totalMark'] = $totalMark;
             $data['headerMksWtTotalArr'] = $headerMksWtTotalArr;
             $data['markData'] = $markData;
@@ -597,7 +597,7 @@ class RecruitProfileReportController extends Controller
                 'recruitInfo',
                 'markList',
                 'termList',
-                'platoonList',
+                'squadList',
                 'totalMark',
                 'headerMksWtTotalArr',
                 'markData',
@@ -655,22 +655,22 @@ class RecruitProfileReportController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function getCompany(Request $request)
+    public function getBattery(Request $request)
     {
-        $company = '';
+        $battery = '';
         //get center list
 
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-            ->where('company_to_platoon.batch_id', $request->batch_id)
-            ->where('company_to_platoon.center_id', 1)
-            ->pluck('company.name', 'company.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+            ->where('battery_to_squad.batch_id', $request->batch_id)
+            ->where('battery_to_squad.center_id', 1)
+            ->pluck('battery.name', 'battery.id')->toArray();
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
-        if (!empty($companyList)) {
-            $company = view('report.recruitList.showCompany', compact('companyList'))->render();
+        if (!empty($batteryList)) {
+            $battery = view('report.recruitList.showBattery', compact('batteryList'))->render();
         }
-        return response()->json(['company' => $company]);
+        return response()->json(['battery' => $battery]);
     }
 
     public function filter(Request $request)
@@ -679,7 +679,7 @@ class RecruitProfileReportController extends Controller
         $chestNo = Helper::arrayToStringUseComma($request->chest_no);
         return redirect('recruitProfile?generate=true&training_year_id='
             . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1'
-            . '&recruit_id=' . $request->recruit_id . '&recruit_no=' . $recruitNo . '&chest_no=' . $chestNo.'&company_id=' . $request->company_id);
+            . '&recruit_id=' . $request->recruit_id . '&recruit_no=' . $recruitNo . '&chest_no=' . $chestNo.'&battery_id=' . $request->battery_id);
     }
 
     public function loadRecruitName(Request $request)

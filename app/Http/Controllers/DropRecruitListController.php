@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ExcelExport;
-use App\Models\Company;
+use App\Models\Battery;
 use Helper;
 use Redirect;
 use Session;
@@ -26,18 +26,18 @@ class DropRecruitListController extends Controller {
     private $parentArr = [];
 
     public function index(Request $request) {
-       
 
-        
+
+
         $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::where('status', '!=', '0')
                                                                     ->orderBy('id', 'desc')
                                                                     ->pluck('name', 'id')->toArray();
 
-        
-        $companyList =  array('0' => __('label.SELECT_COMPANY_OPT')) + Company::where('company.center_id', '1')
-                                                                     ->pluck('company.name', 'company.id')->toArray();                
 
-        $dropStatusList = array('0' => __('label.SELECT_DROPSTATUS_OPT')) + DropStatus::pluck('name', 'id')->toArray();    
+        $batteryList =  array('0' => __('label.SELECT_BATTERY_OPT')) + Battery::where('battery.center_id', '1')
+                                                                     ->pluck('battery.name', 'battery.id')->toArray();
+
+        $dropStatusList = array('0' => __('label.SELECT_DROPSTATUS_OPT')) + DropStatus::pluck('name', 'id')->toArray();
 
         $nameArr = Recruit::select('full_name')->where('recruit.drop_status', '1')->where('recruit.center_id', 1)->orderBy('id', 'asc')->get();
 
@@ -45,12 +45,12 @@ class DropRecruitListController extends Controller {
 
         $qpArr = $request->all();
 
-        $chestNo = '';   
+        $chestNo = '';
         if (!empty($request->chest_no)) {
             $chestNo = explode(',', $request->chest_no);
         }
 
-        
+
 
         // $targetArr = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
         //                     ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
@@ -90,36 +90,36 @@ class DropRecruitListController extends Controller {
         $targetArr = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
                             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                             ->leftJoin('drop_status', 'drop_status.id', '=', 'recruit.drop_sts_id')
-                            ->leftJoin('recruit_to_platoon',function($join){
-                                $join->on('recruit_to_platoon.recruit_id','recruit.id')
-                                ->join('platoon','platoon.id','recruit_to_platoon.platoon_id');
+                            ->leftJoin('recruit_to_squad',function($join){
+                                $join->on('recruit_to_squad.recruit_id','recruit.id')
+                                ->join('squad','squad.id','recruit_to_squad.squad_id');
                             })
-                            ->leftJoin('company_to_platoon', function ($join) {
-                                $join->on('company_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
-                                ->join('company','company.id','company_to_platoon.company_id');
-                                
+                            ->leftJoin('battery_to_squad', function ($join) {
+                                $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                                ->join('battery','battery.id','battery_to_squad.battery_id');
+
                             })
                             ->where('recruit.drop_status', '1')
-                            ->distinct('recruit_to_platoon.recruit_id')
-                            ->select('arms_service.code as arms_service_code','drop_status.name as drop_status_name', 'recruit_batch.name as batch_name','recruit.*','company.name AS company','platoon.name As platoon')
+                            ->distinct('recruit_to_squad.recruit_id')
+                            ->select('arms_service.code as arms_service_code','drop_status.name as drop_status_name', 'recruit_batch.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
                             ->orderBy('recruit.army_no', 'asc')
                             ->when($request->fil_search, function($query, $searchText ){
                                 return $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');
                             })->when($request->fil_batch_id, function($query, $batchId){
                                 return $query->where('recruit.batch_id', '=', $batchId);
-                            })->when($request->company_id, function($query, $companyId){
-                                return $query->where('company.id', $companyId);
+                            })->when($request->battery_id, function($query, $batteryId){
+                                return $query->where('battery.id', $batteryId);
                             })->when($chestNo,function($query,$chestNo){
                                 return $query->whereIn('recruit.army_no', $chestNo);
                             });
-                  
+
              if(isset($request->view)){
                 $targetArr = $targetArr->get();
              }else{
-                $targetArr = $targetArr->paginate(Session::get('paginatorCount'));   
-             }              
-                                  
-                 
+                $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
+             }
+
+
 
         if (!$targetArr->isEmpty()) {
             foreach ($targetArr as $target) {
@@ -139,7 +139,7 @@ class DropRecruitListController extends Controller {
 
         if ($request->view == 'print') {
             return view('report.dropRecruitList.print.index')->with(compact('qpArr', 'request', 'targetArr', 'batchList'
-                                    , 'nameArr', 'dropStatusList', 'parentArr','companyList'));
+                                    , 'nameArr', 'dropStatusList', 'parentArr','batteryList'));
         } elseif ($request->view == 'pdf') {
 
             $mpdf = new \Mpdf\Mpdf([
@@ -147,7 +147,7 @@ class DropRecruitListController extends Controller {
                 'default_font' => 'nikosh',
                 'mode' => 'utf-8',
             ]);
-            $html = view('report.dropRecruitList.print.index', compact('qpArr', 'request', 'targetArr', 'batchList','companyList'
+            $html = view('report.dropRecruitList.print.index', compact('qpArr', 'request', 'targetArr', 'batchList','batteryList'
             , 'nameArr', 'dropStatusList'))->render();
             $mpdf->defaultfooterfontsize=7;
             $mpdf->defaultfooterfontstyle='R';
@@ -170,13 +170,13 @@ class DropRecruitListController extends Controller {
             $data['targetArr'] = $targetArr;
             $data['batchList'] = $batchList;
             $data['dropStatusList'] = $dropStatusList;
-            $data['companyList'] = $companyList;
+            $data['batteryList'] = $batteryList;
 
             return Excel::download(new ExcelExport($viewFile, $data), $downLoadFileName);
 
         } else {
             return view('report.dropRecruitList.index')->with(compact('qpArr', 'request', 'targetArr', 'batchList'
-                                    , 'nameArr', 'dropStatusList', 'parentArr','companyList'));
+                                    , 'nameArr', 'dropStatusList', 'parentArr','batteryList'));
         }
     }
 
@@ -191,7 +191,7 @@ class DropRecruitListController extends Controller {
 
     public function filter(Request $request) {
         $chestNo = Helper::arrayToStringUseComma($request->chest_no);
-        $url = 'fil_search=' . $request->fil_search . '&fil_batch_id=' . $request->fil_batch_id .'&company_id='.$request->company_id.'&chest_no='.$chestNo. '&fil_drop_sts_id=' . $request->fil_drop_sts_id;
+        $url = 'fil_search=' . $request->fil_search . '&fil_batch_id=' . $request->fil_batch_id .'&battery_id='.$request->battery_id.'&chest_no='.$chestNo. '&fil_drop_sts_id=' . $request->fil_drop_sts_id;
         return Redirect::to('dropRecruitList?' . $url);
     }
 }

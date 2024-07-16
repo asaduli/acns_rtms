@@ -11,7 +11,7 @@
         <div class="dynamic-padding-5">
             <table>
                 <tbody>
-                   
+
                     <tr>
                         <td width="50%">
                             <label for="chestNo">@lang('label.CHEST_NO'):</label>
@@ -28,7 +28,7 @@
                             {!! Form::text('recruit_no', Request::get('recruit_no'), ['data-placement'=>'bottom','class' => 'dynamic-form-control width-inherit tooltips margin-top-10', 'id' => 'recruitNo', 'title' => __('label.FORMAT_SUPPORT'),'autocomplete' => 'off']) !!}
                         </td>
                     </tr>
-              
+
                     <tr>
                         <td width="50%">
                             <label for="filSearch" class="label-margin-20">@lang('label.NAME')</label>:
@@ -299,7 +299,7 @@
                             <label for="status" class="label-margin-20">@lang('label.COY')</label>:
                         </td>
                         <td width="50%" class="width-180">
-                            {!! Form::select('company_id', $companyList,Request::get('company_id'), ['class' => 'form-control js-source-states width-inherit tooltips margin-top-10','title'=>__('label.COMPANY'), 'id' => 'status']) !!}
+                            {!! Form::select('battery_id', $batteryList,Request::get('battery_id'), ['class' => 'form-control js-source-states width-inherit tooltips margin-top-10','title'=>__('label.BATTERY'), 'id' => 'status']) !!}
                         </td>
                     </tr>
 

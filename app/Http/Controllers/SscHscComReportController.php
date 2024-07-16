@@ -36,7 +36,7 @@ class SscHscComReportController extends Controller {
             $allStudentsMarkingTupleFromAllTabel = Marking::whereIn('batch_id', $batchIdArr)
                                                     ->selectRaw('sum(weight) as total_weight, recruit_id, batch_id')
                                                     ->groupBy('recruit_id')
-                                                    #region company instructor marking union
+                                                    #region battery instructor marking union
                                                     ->unionAll(
                                                         CoyAdminJcoMarking::whereIn('batch_id', $batchIdArr)
                                                                         ->selectRaw('sum(weight) as total_weight, recruit_id, batch_id')
@@ -57,8 +57,8 @@ class SscHscComReportController extends Controller {
                                                                         ->selectRaw('sum(weight) as total_weight, recruit_id, batch_id')
                                                                         ->groupBy('recruit_id')
                                                     )
-                                                    #endregion company instructor marking union
-                                                    #region platoon instructor marking union
+                                                    #endregion battery instructor marking union
+                                                    #region squad instructor marking union
                                                     ->unionAll(
                                                         PlBmrInstrMarking::whereIn('batch_id', $batchIdArr)
                                                                         ->selectRaw('sum(weight) as total_weight, recruit_id, batch_id')
@@ -84,7 +84,7 @@ class SscHscComReportController extends Controller {
                                                                         ->selectRaw('sum(weight) as total_weight, recruit_id, batch_id')
                                                                         ->groupBy('recruit_id')
                                                     )
-                                                    #endregion platoon instructor marking union
+                                                    #endregion squad instructor marking union
                                                     #region mutual assessment marking union
                                                     ->unionAll(
                                                         MutualAssessment::whereIn('batch_id', $batchIdArr)

@@ -35,7 +35,7 @@
                     <th class=" vcenter" rowspan="4">@lang('label.NAME')</th>
                     <th class="text-center vcenter" rowspan="4">@lang('label.ARMS_SVC')</th>
                     <th class="text-center vcenter" rowspan="4">@lang('label.TRADE')</th>
-                    <th class=" vcenter text-center" rowspan="4">@lang('label.PLATOON')</th>
+                    <th class=" vcenter text-center" rowspan="4">@lang('label.SQUAD')</th>
                     <!-- show subject -->
                     @if (!empty($eventList2))
                         <!-- check eventList -->
@@ -280,7 +280,7 @@
                             <td class="vcenter">{!! $target['name'] !!}</td>
                             <td class="vcenter text-center">{!! $target['arms_service'] !!}</td>
                             <td class="vcenter text-center">{!! $target['trade'] !!}</td>
-                            <td class="vcenter text-center">{!! $target['platoon'] !!}</td>
+                            <td class="vcenter text-center">{!! $target['squad'] !!}</td>
                             <!-- show mark-->
                             @if (!empty($eventList2))
                                 <!-- check eventList -->
@@ -345,7 +345,7 @@
 
                             @foreach ($instructorList as $roleId=>$roleName )
                              <td class="vcenter text-right"> {!! !empty($instrWtArr[$roleId][$recruitId]) ? Helper::numberFormat($instrWtArr[$roleId][$recruitId]) : null !!}</td>
-                             @endforeach   
+                             @endforeach
                             <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['mutual_assmt_wt'])
                                 ? Helper::numberFormat($targetArr[$recruitId]['mutual_assmt_wt'])
                                 : null !!}</td>
@@ -425,9 +425,9 @@
                             |
                             <span>@lang('label.TERM'): {{ $termList[$request->term_id] }}</span>
                         @endif
-                        @if (!empty($request->company_id))
+                        @if (!empty($request->battery_id))
                             |
-                            <span>@lang('label.COMPANY'): {{ $companyList[$request->company_id] }}</span>
+                            <span>@lang('label.BATTERY'): {{ $batteryList[$request->battery_id] }}</span>
                         @endif
                         @if (isset($request->wt_above))
                             |
@@ -459,7 +459,7 @@
                     <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
                     rowspan="4">@lang('label.NAME')</th>
                     <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
-                        rowspan="4">@lang('label.PLATOON')</th>
+                        rowspan="4">@lang('label.SQUAD')</th>
                     @if (!empty($eventList2))<!-- check eventList -->
                         @foreach ($eventList2 as $subjectId => $values)
                             <!-- foreach eventList -->
@@ -787,7 +787,7 @@
                             <td style="border:1px solid #000; text-align : center; vertical-align: middle;">
                                 {{ $target['name'] }}</td>
                             <td style="border:1px solid #000; text-align : center; vertical-align: middle;">
-                                {{ $target['platoon'] }}</td>
+                                {{ $target['squad'] }}</td>
                             <!-- show mark-->
                             @if (!empty($eventList2))
                                 <!-- check eventList -->
@@ -857,7 +857,7 @@
                                {{-- show instructor assessment mks --}}
 
                                 @foreach ($instructorList as $roleId=>$roleName)
-                                <td style="border:1px solid #000; text-align : center;  vertical-align: middle;"> {!! !empty($instrWtArr[$roleId][$recruitId]['termTotalWeight'])  ? Helper::numberFormat($instrWtArr[$roleId][$recruitId]['termTotalWeight']): '--' !!}</td>                    
+                                <td style="border:1px solid #000; text-align : center;  vertical-align: middle;"> {!! !empty($instrWtArr[$roleId][$recruitId]['termTotalWeight'])  ? Helper::numberFormat($instrWtArr[$roleId][$recruitId]['termTotalWeight']): '--' !!}</td>
                                 @endforeach
 
                             {{-- end of show instructor assessment mks --}}

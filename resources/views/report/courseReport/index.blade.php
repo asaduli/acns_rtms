@@ -31,7 +31,7 @@
                             <div class="form-group">
                                 <label class="control-label col-md-4" for="recruitNo">@lang('label.RECRUIT_NO'):</label>
                                 <div class="col-md-8">
-                                    {!! Form::text('recruit_no[]', Request::get('recruit_no'), 
+                                    {!! Form::text('recruit_no[]', Request::get('recruit_no'),
                                     ['class' =>'form-control tooltips','placeholder'=>'Enter Recruit No','autocomplete'=>'off','id' => 'recruitNo',' data-placement'=>'bottom','title' =>__('label.FORMAT_SUPPORT')]) !!}
                                     {{-- <span class="font-blue-steel">@lang('label.FORMAT_SUPPORT')</span> --}}
                                     <span class="text-danger">{{ $errors->first('recruit_no') }}</span>
@@ -49,7 +49,7 @@
                                 </div>
                             </div>
                         </div>
-                      
+
                     </div>
                 </div>
                 <div class="row">
@@ -77,18 +77,18 @@
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY'):</label>
+                            <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY'):</label>
                             <div class="col-md-8">
-                                {!! Form::select('company_id', $companyList, Request::get('company_id'), ['class' =>'form-control js-source-states', 'id' => 'companyId']) !!}
-                                <span class="text-danger">{{ $errors->first('company_id') }}</span>
+                                {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), ['class' =>'form-control js-source-states', 'id' => 'batteryId']) !!}
+                                <span class="text-danger">{{ $errors->first('battery_id') }}</span>
                             </div>
                         </div>
                     </div>
-                  
-                </div>  
+
+                </div>
                 </div>
                 <div class="row">
-                   
+
                     <div class=" col-md-4 col-md-offset-5">
                         <button type="submit" class="btn btn-md green  filter-submit margin-bottom-20">
                             <i class="fa fa-search"></i> @lang('label.GENERATE')
@@ -217,7 +217,7 @@
             $('#centerId').html('<option value="0">@lang("label.SELECT_CENTER_OPT")</option>');
             $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
             $('#recruitId').html('<option value="0">@lang("label.SELECT_RECRUIT_OPT")</option>');
-            $('#companyId').html('<option value="0">@lang("label.SELECT_COMPANY_OPT")</option>');
+            $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
             $('#reportBody').html('');
             var trainingYearId = $("#trainingYearId").val();
             var options = {
@@ -258,9 +258,9 @@
         });
 
 
-        //get company
+        //get battery
         $(document).on("change", "#batchId", function () {
-            $('#companyId').html('<option value="0">@lang("label.SELECT_COMPANY_OPT")</option>');
+            $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
             $('#reportBody').html('');
             var batchId = $("#batchId").val();
             if (batchId == '0') {
@@ -274,7 +274,7 @@
                 onclick: null
             };
             $.ajax({
-                url: "{{ URL::to('courseReport/getCompany')}}",
+                url: "{{ URL::to('courseReport/getBattery')}}",
                 type: "POST",
                 dataType: "json",
                 headers: {
@@ -288,8 +288,8 @@
                 },
                 success: function (res) {
 
-                    if (res.company != '') {
-                        $('#companyId').html(res.company);
+                    if (res.battery != '') {
+                        $('#batteryId').html(res.battery);
                         $('.js-source-states').select2();
                     } else {
                         $('#reportBody').html('');

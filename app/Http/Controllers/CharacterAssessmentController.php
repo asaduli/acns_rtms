@@ -146,7 +146,7 @@ class CharacterAssessmentController extends Controller
         }
         // $dependencyArr = ['character_assessmentToBatch' => 'character_assessment_id', 'character_assessmentToEvent' => 'character_assessment_id', 'character_assessmentToParticular' => 'character_assessment_id'
         //     , 'EventMarkingLock' => 'character_assessment_id', 'ParticularMarkingLock' => 'character_assessment_id'
-        //     , 'Marking' => 'character_assessment_id', 'PlCmdrToPlatoon' => 'character_assessment_id', 'RecruitToPlatoon' => 'character_assessment_id'];
+        //     , 'Marking' => 'character_assessment_id', 'PlCmdrToSquad' => 'character_assessment_id', 'RecruitToSquad' => 'character_assessment_id'];
         // foreach ($dependencyArr as $model => $key) {
         //     $namespacedModel = '\\App\\Models\\' . $model;
         //     $dependentData = $namespacedModel::where($key, $id)->first();

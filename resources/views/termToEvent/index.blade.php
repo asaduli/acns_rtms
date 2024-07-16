@@ -1,4 +1,4 @@
-@extends('layouts.default.master') 
+@extends('layouts.default.master')
 @section('data_count')
 <div class="col-md-12">
     @include('layouts.flash')
@@ -49,7 +49,7 @@
     $(function () {
         $(document).on("change", "#batchId", function () {
             var batchId = $("#batchId").val();
-            $('#showPlatoon').html('');
+            $('#showSquad').html('');
             var options = {
                 closeButton: true,
                 debug: false,

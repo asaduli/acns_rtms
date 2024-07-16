@@ -71,8 +71,8 @@
                     <div id="showEvent"> </div>
                     <div id="showTrade"></div>
                     <div id="showParticular"></div>
-                    <div id="showCompany"></div>
-                    <div id="showPlatoon"></div>
+                    <div id="showBattery"></div>
+                    <div id="showSquad"></div>
 
 
                     <!--get module data-->
@@ -158,7 +158,7 @@
             if(subjectId){
 
                     var batchId = $("#batchId").val();
-                
+
                     var termId = $("#termId").val();
                     var options = {
                         closeButton: true,
@@ -209,7 +209,7 @@
             $(document).on("change", "#subjectId", function() {
                 $('#showEvent').html('');
                 $('#showParticular').html('');
-                $('#showPlatoon').html('');
+                $('#showSquad').html('');
                 $('#showRecruit').html('');
 
                 var batchId = $("#batchId").val();
@@ -262,7 +262,7 @@
 
             $(document).on("change", "#eventId", function() {
                 $('#showParticular').html('');
-                $('#showPlatoon').html('');
+                $('#showSquad').html('');
                 $('#showRecruit').html('');
                 var subjecId = $("#subjectId").val();
                 var moduleId = $("#moduleId").val();
@@ -308,17 +308,17 @@
                             } else {
                                 $('#showRecruit').html('');
                             }
-                            if (res.viewPlatoon != '') {
-                                $('#showPlatoon').html(res.viewPlatoon);
+                            if (res.viewSquad != '') {
+                                $('#showSquad').html(res.viewSquad);
                                 $('.js-source-states').select2();
                             } else {
-                                $('#showPlatoon').html('');
+                                $('#showSquad').html('');
                             }
-                           if(res.viewCompany!= ''){
-                               $('#showCompany').html(res.viewCompany);
+                           if(res.viewBattery!= ''){
+                               $('#showBattery').html(res.viewBattery);
                                 $('.js-source-states').select2();
                            }else{
-                            $('#showCompany').html('');
+                            $('#showBattery').html('');
                            }
                         }
 
@@ -332,12 +332,12 @@
                 }); //ajax
             });
 
-            $(document).on('change','#companyId',function(){
-                $('#platoonId').html('<option value="0">@lang("label.ALL_PLATOON")</option>');
+            $(document).on('change','#batteryId',function(){
+                $('#squadId').html('<option value="0">@lang("label.ALL_SQUAD")</option>');
             })
 
-            $(document).on("change", "#particularId, #platoonId, #companyId", function() {
-                // $('#showPlatoon').html('');
+            $(document).on("change", "#particularId, #squadId, #batteryId", function() {
+                // $('#showSquad').html('');
                 $('#showRecruit').html('');
                 var batchId = $("#batchId").val();
                 var moduleId = $("#moduleId").val();
@@ -345,8 +345,8 @@
                 var termId = $("#termId").val();
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
-                var companyId = $('#companyId').val();
-                var platoonId = $('#platoonId').val();
+                var batteryId = $('#batteryId').val();
+                var squadId = $('#squadId').val();
                 var tradeId = $('#tradeId').val();
 
                 var options = {
@@ -371,8 +371,8 @@
                             term_id: termId,
                             event_id: eventId,
                             particular_id: particularId,
-                            company_id:companyId,
-                            platoon_id: platoonId,
+                            battery_id:batteryId,
+                            squad_id: squadId,
                             trade_id: tradeId,
                         },
                         beforeSend: function() {
@@ -388,15 +388,15 @@
                                 // $('#showRecruit').html('');
                             }
 
-                            if (res.viewPlatoon != '') {
+                            if (res.viewSquad != '') {
 
-                                $('#showPlatoon').html(res.viewPlatoon);
+                                $('#showSquad').html(res.viewSquad);
 
                                 $('.js-source-states').select2();
                             }
-                            if (res.viewCompany != '') {
+                            if (res.viewBattery != '') {
 
-                                $('#showCompany').html(res.viewCompany);
+                                $('#showBattery').html(res.viewBattery);
 
                                 $('.js-source-states').select2();
                                 }
@@ -413,7 +413,7 @@
             });
 
             $(document).on("click","#setMarkBtn",function(){
-            
+
 
                 //get mark value from modal
                 var mark = $("#markModal").val();
@@ -424,7 +424,7 @@
 
                 //check wather input field are empty !
                if(chestNo=="" || mark =="" ){
-                
+
                 //showing validation msg in chest no input feild
                 if(chestNo == ""){
                     $("#chestErrorMsg").text("Chest no feild is required");
@@ -441,7 +441,7 @@
                 $("#chestErrorMsg").text("");
                 $("#mrkErrorMsg").text("");
 
-               
+
                 //covert array from chest no input stirng.
                 var chestNoArray =  chestNo.split(",");
 
@@ -450,17 +450,17 @@
                 //remove while space from array & convert string into number
                 chestNoArray.forEach((element,index) => {
 
-                    if(isNaN(Number(element))){  
+                    if(isNaN(Number(element))){
                         $("#chestErrorMsg").text("Supported Format not matched");
-                        $("#chestNo").val("");             
+                        $("#chestNo").val("");
                     }
                     else{
                         chestNoIntArr.push(Number(element.trim()));
-                   }     
-                  
+                   }
+
                 });
               if(chestNoArray.length == chestNoIntArr.length){
-              
+
                 var batchId = $("#batchId").val();
 
                 $.ajax({
@@ -472,7 +472,7 @@
                     },
                     data: {
                         batch_id: batchId,
-                    
+
                         chest_arr: chestNoIntArr,
                     },
                     beforeSend: function() {
@@ -484,25 +484,25 @@
                         if (res != '') {
 
                        let rectIdArr = Object.values(res);
-                           
+
                             rectIdArr.forEach(recruitId=>{
 
                                 $('#mark-' + recruitId).val(mark);
                                 $('#mark-' + recruitId).css({ "border-color": "#21b581"  });
                                 $('#mark-' + recruitId).trigger("blur");
-                             
+
                             });
-                         
+
                         } else {
                             toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error')
-                
+
                         }
 
 
-                         
+
                          $('#setMksModal').modal('toggle');
-                         $("#markModal").val("");  
-                         $("#chestNo").val(""); 
+                         $("#markModal").val("");
+                         $("#chestNo").val("");
                         App.unblockUI();
                     },
                     error: function(jqXhr, ajaxOptions, thrownError) {
@@ -510,16 +510,16 @@
                         App.unblockUI();
                     }
                 }); //ajax
-             
-               
-                  
+
+
+
               }
-            
-               
+
+
                }
-              
-              
-                  
+
+
+
             });
 
             $(document).on("blur", ".mark", function() {
@@ -616,7 +616,7 @@
                 var moduleId = $('#moduleId').val();
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
-                var platoonId = $('#platoonId').val();
+                var squadId = $('#squadId').val();
                 var tradeId = $('#tradeId').val();
 
                 var options = {
@@ -686,7 +686,7 @@
                                             subject_id: subjectId,
                                             event_id: eventId,
                                             particular_id: particularId,
-                                            platoon_id: platoonId,
+                                            squad_id: squadId,
                                             trade_id: tradeId,
                                         },
                                         beforeSend: function() {
@@ -768,7 +768,7 @@
                 var moduleId = $('#moduleId').val();
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
-                var platoonId = $('#platoonId').val();
+                var squadId = $('#squadId').val();
                 var tradeId = $('#tradeId').val();
 
 
@@ -811,7 +811,7 @@
                                 subject_id: subjectId,
                                 event_id: eventId,
                                 particular_id: particularId,
-                                platoon_id: platoonId,
+                                squad_id: squadId,
                                 trade_id: tradeId,
                             },
                             beforeSend: function() {
@@ -840,7 +840,7 @@
                                             subject_id: subjectId,
                                             event_id: eventId,
                                             particular_id: particularId,
-                                            platoon_id: platoonId,
+                                            squad_id: squadId,
                                             trade_id: tradeId,
                                         },
                                         beforeSend: function() {
@@ -940,9 +940,9 @@
                                 var moduleId = $('#moduleId').val();
                                 var eventId = $("#eventId").val();
                                 var particularId = $('#particularId').val();
-                                var platoonId = $('#platoonId').val();
+                                var squadId = $('#squadId').val();
 
-                                if (particularId != '0' && platoonId != '0') {
+                                if (particularId != '0' && squadId != '0') {
                                     $.ajax({
                                         url: "{{ URL::to('assessment/getRecruit') }}",
                                         type: "POST",
@@ -959,7 +959,7 @@
                                             subject_id: subjectId,
                                             event_id: eventId,
                                             particular_id: particularId,
-                                            platoon_id: platoonId,
+                                            squad_id: squadId,
                                         },
                                         beforeSend: function() {
                                             App.blockUI({

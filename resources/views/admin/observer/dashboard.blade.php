@@ -18,7 +18,7 @@
             </li>
         </ul>
         <div class="page-toolbar margin-top-15">
-            <h5 class="dashboard-date bold" style="color: #006400"><span class="icon-calendar"></span> Today is <span class="bold" style="color: #006400">{!! date('d F Y') !!}</span> </h5>   
+            <h5 class="dashboard-date bold" style="color: #006400"><span class="icon-calendar"></span> Today is <span class="bold" style="color: #006400">{!! date('d F Y') !!}</span> </h5>
         </div>
     </div>-->
     @if(!$majorEvent->isEmpty())
@@ -78,7 +78,7 @@
 <!--REPORT SHORT ICON-->
 <div class="row">
     <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-        <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips" href="{{URL::to('platoonWiseResult')}}" title="@lang('label.REPORT')">
+        <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips" href="{{URL::to('squadWiseResult')}}" title="@lang('label.REPORT')">
             <div class="visual">
                 <i class="fa fa-file-text-o"></i>
             </div>
@@ -86,7 +86,7 @@
                 <div class="number">
                     <i class="fa fa-file-text-o"></i>
                 </div>
-                <div class="desc">@lang('label.PLATOON_WISE_RESULT')</div>
+                <div class="desc">@lang('label.SQUAD_WISE_RESULT')</div>
             </div>
         </a>
     </div>
@@ -164,7 +164,7 @@
         </a>
     </div>
     <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-        <a class="dashboard-stat dashboard-stat-v2 green-seagreen tooltips" href="{{URL::to('platoonList')}}" title="@lang('label.REPORT')">
+        <a class="dashboard-stat dashboard-stat-v2 green-seagreen tooltips" href="{{URL::to('squadList')}}" title="@lang('label.REPORT')">
             <div class="visual">
                 <i class="fa fa-reorder"></i>
             </div>
@@ -174,7 +174,7 @@
                         <i class="fa fa-reorder" ></i>
                     </span>
                 </div>
-                <div class="desc">@lang('label.PLATOON_LIST')</div>
+                <div class="desc">@lang('label.SQUAD_LIST')</div>
             </div>
         </a>
     </div>

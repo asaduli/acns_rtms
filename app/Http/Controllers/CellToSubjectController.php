@@ -23,7 +23,7 @@ class CellToSubjectController extends Controller
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
         if (empty($activeTrainingYearInfo)) {
-            $void['header'] = __('label.PL_CMDR_TO_PLATOON');
+            $void['header'] = __('label.PL_CMDR_TO_SQUAD');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
@@ -47,7 +47,7 @@ class CellToSubjectController extends Controller
 
            $disableCell = CellToSubject::join('training_cell', 'training_cell.id', '=', 'cell_to_subject.cell_id')
            ->where('cell_to_subject.batch_id', $activeBatchInfo->id)
-           // ->where('recruit_to_platoon.center_id', Auth::user()->center_id)
+           // ->where('recruit_to_squad.center_id', Auth::user()->center_id)
            ->pluck('training_cell.name', 'training_cell.id')->toArray();
 
      //endof disable

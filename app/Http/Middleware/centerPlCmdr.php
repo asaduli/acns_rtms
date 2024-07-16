@@ -16,7 +16,7 @@ class centerPlCmdr {
      */
     public function handle($request, Closure $next) {
 
-        //START:: Access for Center Platoon Cmder
+        //START:: Access for Center Squad Cmder
         if (Auth::check()) {
             if (!in_array(Auth::user()->group_id, [8])) {
                 return redirect('dashboard');
@@ -24,7 +24,7 @@ class centerPlCmdr {
         } else {
             return redirect('/');
         }
-        //END:: Access for Center Platoon Cmder
+        //END:: Access for Center Squad Cmder
         return $next($request);
     }
 

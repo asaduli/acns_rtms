@@ -51,10 +51,10 @@
                    <span>@lang('label.CENTER'):
                        {{ !empty($request->center_id) ? $centerList[$request->center_id] : __('label.ALL') }}</span> |
                @endif
-               <span>@lang('label.COMPANY'):
-                   {{ !empty($request->company_id) ? $companyList[$request->company_id] : __('label.ALL') }}</span> |
-               <span>@lang('label.PLATOON'):
-                   {{ !empty($request->platoon_id) ? $platoonList[$request->platoon_id] : __('label.ALL') }}</span>
+               <span>@lang('label.BATTERY'):
+                   {{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
+               <span>@lang('label.SQUAD'):
+                   {{ !empty($request->squad $sqsqsqsquadt->squasquasquasquadLL') }}</span>
            </h5>
            <table class="table table-bordered table-hover">
                <thead>
@@ -97,23 +97,23 @@
                    @if ($targetArr->isNotEmpty())
                        <?php
                        $sl = 0;
-                       $platoonId = null;
+                       $squadull;
                        ?>
                        @foreach ($targetArr as $item)
                            <?php
-                           if ($item->platoon_id != $platoonId) {
-                               $platoonId = $item->platoon_id;
+                           if ($item->squad $sqsqsqsquad
+                               $squaditem->sqsqsqsquad
 
-                               if (!empty($platoonList[$item->platoon_id])) {
-                                   $platoonName = $platoonList[$item->platoon_id];
+                               if (!empty($squaditem->sqsqsqsquad
+                                   $squad $sqsqsqsquadsquasquasquasquad
                                } else {
-                                   $platoonName = null;
+                                   $squad null;
                                }
                                echo '<tr class="bg-grey-steel">
                                                                                                                                                                                                              <th colspan="' .
                                    $numCol .
                                    '" class="text-center">' .
-                                   $platoonName .
+                                   $squad
                                    '</th>
                                                                                                                                                                                                          </tr>';
                            }
@@ -228,11 +228,11 @@
                        @endif --}}
                        <th class="text-left"
                            style="text-align : center; display: inline-block; vertical-align: middle;">
-                           @lang('label.COMPANY')
+                           @lang('label.BATTERY')
                        </th>
                        <th class="text-left"
                            style="text-align : center; display: inline-block; vertical-align: middle;">
-                           @lang('label.PLATOON')
+                           @lang('label.SQUAD')
                        </th>
                    </tr>
 
@@ -257,11 +257,11 @@
                        @endif --}}
                        <th class="text-left"
                            style="text-align : center; display: inline-block; vertical-align: middle;">
-                           {!! !empty($request->company_id) ? $companyList[$request->company_id] : __('label.ALL') !!}
+                           {!! !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') !!}
                        </th>
                        <th class="text-left"
                            style="text-align : center; display: inline-block; vertical-align: middle;">
-                           {!! !empty($request->platoon_id) ? $platoonList[$request->platoon_id] : __('label.ALL') !!}
+                           {!! !empty($request->squad $sqsqsqsquadt->squasquasquasquadLL') !!}
                        </th>
                    </tr>
 
@@ -339,24 +339,24 @@
                    @if ($targetArr->isNotEmpty())
                        <?php
                        $sl = 0;
-                       $platoonId = null;
+                       $squadull;
                        ?>
                        @foreach ($targetArr as $item)
                            <?php
-                           if ($item->platoon_id != $platoonId) {
-                               $platoonId = $item->platoon_id;
+                           if ($item->squad $sqsqsqsquad
+                               $squaditem->sqsqsqsquad
 
-                               if (!empty($platoonList[$item->platoon_id])) {
-                                   $platoonName = $platoonList[$item->platoon_id];
+                               if (!empty($squaditem->sqsqsqsquad
+                                   $squad $sqsqsqsquadsquasquasquasquad
                                } else {
-                                   $platoonName = null;
+                                   $squad null;
                                }
 
                                echo '<tr class="bg-grey-steel">
                                                                                                                                                                                                          <th colspan="' .
                                    $numCol .
                                    '" class="text-center" style="border:1px solid #000; text-align : center;">' .
-                                   $platoonName .
+                                   $squad
                                    '</th>
                                                                                                                                                                                                      </tr>';
                            }

@@ -1,4 +1,4 @@
-@extends('layouts.default.master') 
+@extends('layouts.default.master')
 @section('data_count')
 <div class="col-md-12">
     @include('layouts.flash')
@@ -18,7 +18,7 @@
                                     <th class="vcenter">@lang('label.SL_NO')</th>
                                     <th class="vcenter">@lang('label.DATE_OF_STATE')</th>
                                     <th class="vcenter">@lang('label.BATCH')</th>
-                                    <th class="vcenter">@lang('label.PLATOON')</th>
+                                    <th class="vcenter">@lang('label.SQUAD')</th>
                                     <th class="vcenter">@lang('label.UNLOCK_REASON')</th>
                                     <th class="vcenter">@lang('label.REQUEST_BY')</th>
                                     <th class="text-center vcenter">@lang('label.ACTION')</th>
@@ -32,7 +32,7 @@
                                     <td class="vcenter">{!! ++$sl !!}</td>
                                     <td class="vcenter">{!! $target['state_date'] !!}</td>
                                     <td class="vcenter">{!! $target['batch'] !!}</td>
-                                    <td class="vcenter">{!! $target['platoon'] !!}</td>
+                                    <td class="vcenter">{!! $target['squad'] !!}</td>
                                     <td class="vcenter">{!! $target['unlock_message'] !!}</td>
                                     <td class="vcenter">{!! $target['rank'] .' '. $target['full_name'] .'('. $target['official_name'] .')' !!}</td>
                                     <td>
@@ -58,7 +58,7 @@
                         </table>
                     </div>
                 </div>
-            </div> 
+            </div>
         </div>
     </div>
 </div>

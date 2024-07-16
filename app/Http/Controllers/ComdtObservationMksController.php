@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\BonusPenaltyMksLock;
 use App\Models\CellToSubject;
 use App\Models\ComdtObservationMarkingLock;
-use App\Models\CompanyToPlatoon;
+use App\Models\BatteryToSquad;
 use App\Models\CoyAdminJcoMarking;
 use App\Models\CoyComdMarking;
 use App\Models\CoyTrgCoordMarking;
@@ -23,15 +23,15 @@ use App\Models\ObservationMarking;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
-use App\Models\Platoon;
-use App\Models\PlatoonToBatch;
+use App\Models\Squad;
+use App\Models\SquadToBatch;
 use App\Models\PlBmrInstrMarking;
 use App\Models\PlDrillInstrMarking;
 use App\Models\PlPtInstrMarking;
 use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
@@ -52,7 +52,7 @@ class ComdtObservationMksController extends Controller
     {
         //get only active training year
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
-        $batchList = $platoonList  = [];
+        $batchList = $squadList  = [];
         $msg = '';
         if (empty($activeTrainingYearInfo)) {
             $void['header'] = __('label.OIC_DONATION_MKS');
@@ -64,10 +64,10 @@ class ComdtObservationMksController extends Controller
             ->where('status', '1')->first();
         if (!empty($batchInfo)) {
 
-             //get companyList
-             $companyList=$this->getCompany($batchInfo->id);
-            //get fixed batch wise platoon list
-            $platoonList = $this->getPlatoon($batchInfo->id);
+             //get batteryList
+             $batteryList=$this->getBattery($batchInfo->id);
+            //get fixed batch wise squad list
+            $squadList = $this->getSquad($batchInfo->id);
             $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
                 ->where('term_to_batch.batch_id', $batchInfo->id)
                 ->where('term_to_batch.active', '1')
@@ -75,35 +75,35 @@ class ComdtObservationMksController extends Controller
         } else {
             $msg = __('label.NO_RECRUIT_BATCH_FOUND');
         }
-        return view('comdtObservationMks.index')->with(compact('activeTrainingYearInfo', 'batchInfo', 'termInfo', 'batchList', 'msg', 'platoonList','companyList'));
+        return view('comdtObservationMks.index')->with(compact('activeTrainingYearInfo', 'batchInfo', 'termInfo', 'batchList', 'msg', 'squadList','batteryList'));
     }
-    private function getPlatoon($batchId = null)
+    private function getSquad($batchId = null)
     {
-        $platoonArr = PlatoonToBatch::join('platoon', 'platoon.id', '=', 'platoon_to_batch.platoon_id')
-            ->where('platoon_to_batch.center_id', 1)
-            ->where('platoon_to_batch.batch_id', $batchId)
-            ->where('platoon.status', '1')
+        $squadArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+            ->where('squad_to_batch.center_id', 1)
+            ->where('squad_to_batch.batch_id', $batchId)
+            ->where('squad.status', '1')
             ->get()->toArray();
-        if (!empty($platoonArr)) {
-            foreach ($platoonArr as $platoon) {
-                $platoonList[$platoon['id']] = $platoon['name'];
+        if (!empty($squadArr)) {
+            foreach ($squadArr as $squad) {
+                $squadList[$squad['id']] = $squad['name'];
             }
-            $platoonList = ['0' => __('label.ALL_PLATOON')] + $platoonList;
-            return $platoonList;
+            $squadList = ['0' => __('label.ALL_SQUAD')] + $squadList;
+            return $squadList;
         }
     }
 
-    public function getCompany($batchId = null)
+    public function getBattery($batchId = null)
     {
-       $companyList = [];
+       $batteryList = [];
        if ($batchId != null) {
-           $companyList = ['0' => __('label.ALL_COMPANY')] + CompanyToPlatoon::join('company', 'company.id', 'company_to_platoon.company_id')
-               ->where('company_to_platoon.batch_id', $batchId)
-               ->where('company_to_platoon.center_id', 1)
-               ->pluck('company.name', 'company.id')->toArray();
+           $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
+               ->where('battery_to_squad.batch_id', $batchId)
+               ->where('battery_to_squad.center_id', 1)
+               ->pluck('battery.name', 'battery.id')->toArray();
        }
-       return $companyList;
-         
+       return $batteryList;
+
        }
     public function getRecruit(Request $request)
     {
@@ -112,7 +112,7 @@ class ComdtObservationMksController extends Controller
         $html = $errorMsg = '';
         $recruitArr = [];
         $totalMark = [];
-        $platoonList = Platoon::pluck('name', 'id')->toArray();
+        $squadList = Squad::pluck('name', 'id')->toArray();
         $eventList = Event::pluck('name', 'id')->toArray();
         $termArr = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
             ->where('term_to_batch.center_id', 1)
@@ -133,22 +133,22 @@ class ComdtObservationMksController extends Controller
             $errorMsg = __('label.THERE_IS_NO_ACTIVE_TARM');
         } else {
          //get recruit data
-         $recruitArr = RecruitToPlatoon::join('company_to_platoon','company_to_platoon.platoon_id','recruit_to_platoon.platoon_id')
-                                        ->join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+         $recruitArr = RecruitToSquad::join('battery_to_squad','battery_to_squad.squad_id','recruit_to_squad.squad_id')
+                                        ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                                         ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                        ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                                        ->where('recruit_to_platoon.center_id', 1)
+                                        ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                        ->where('recruit_to_squad.center_id', 1)
                                         ->where('recruit.drop_status', '0')
-                                        ->where('recruit_to_platoon.term_id', $activeTermermInfo->term_id)
-                                        ->distinct('recruit_to_platoon.recruit_id')
-                                        ->when($request->company_id,function($collection,$companyId){
-                                            $collection->where('company_to_platoon.company_id',$companyId);
+                                        ->where('recruit_to_squad.term_id', $activeTermermInfo->term_id)
+                                        ->distinct('recruit_to_squad.recruit_id')
+                                        ->when($request->battery_id,function($collection,$batteryId){
+                                            $collection->where('battery_to_squad.battery_id',$batteryId);
                                         })
-                                        ->when($request->platoon_id,function($collection,$platoonId){
-                                        $collection->where('recruit_to_platoon.platoon_id', $platoonId);
+                                        ->when($request->squad_id,function($collection,$squadId){
+                                        $collection->where('recruit_to_squad.squad_id', $squadId);
                                         })
-                                    ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id')
-                                        ->orderBy('recruit_to_platoon.platoon_id', 'asc')
+                                    ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+                                        ->orderBy('recruit_to_squad.squad_id', 'asc')
                                         ->orderBy('recruit.army_no', 'asc')
                                         ->get();
                                         }
@@ -243,7 +243,7 @@ class ComdtObservationMksController extends Controller
             $mutualAssessmentInfo = $mutualAssessmentInfo->select('term2_weight AS weight')->first();
         }
 
-      
+
       //get instructor observation wt
       $instructorAssessmentInfo = InstructorWtDistr::join('instructor_parameter_configuration',function($join) use ($batchId) {
                                     $join->on('instructor_parameter_configuration.instr_parameter_id','instructor_wt_distr.instructor_id')
@@ -288,7 +288,7 @@ class ComdtObservationMksController extends Controller
         }
 
 
-        $pendingStatusArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->platoon_id);
+        $pendingStatusArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->squad_id);
         //        echo '<pre>';
         //        print_r($pendingStatusArr);exit;
         // get previous data
@@ -309,50 +309,50 @@ class ComdtObservationMksController extends Controller
         */
 
 
-          //get active company instr parameter id list
+          //get active battery instr parameter id list
           $activeCoyInstrArr = InstructorParameterConfiguration::where('batch_id',$request->batch_id)->where('type_id',1)->pluck('instr_parameter_id');
 
-          //get company instr mks data 
-  
-          $companyInstrWt=[];
-  
-          //get Company Instr Mrk using Dynamic Model Name By Helper
+          //get battery instr mks data
+
+          $batteryInstrWt=[];
+
+          //get Battery Instr Mrk using Dynamic Model Name By Helper
           //this helper take instructor Parameter Id As argument and return Instructor Marking Model name
               foreach($activeCoyInstrArr As $roleId){
-              $companyInstrWt[$roleId]=(Helper::getCoyPlInfo($roleId))::where('batch_id', $request->batch_id)
+              $batteryInstrWt[$roleId]=(Helper::getCoyPlInfo($roleId))::where('batch_id', $request->batch_id)
               ->where('center_id', 1)->where('term_id',$termId)->get()->KeyBy('recruit_id');
-  
+
               }
-  
-            
-            //get Active Platoon Instructor id list
-  
-            $activePlatoonInstrArr = InstructorParameterConfiguration::where('batch_id',$request->batch_id)->where('type_id',2)->pluck('instr_parameter_id');
-            
-  
-            //get Platoon Instr mark using dynamic model name
-            $platoonInstrWt=[];
-            foreach($activePlatoonInstrArr As $roleId){
-              $platoonInstrWt[$roleId]=(Helper::getCoyPlInfo($roleId))::where('batch_id', $request->batch_id)
+
+
+            //get Active Squad Instructor id list
+
+            $activeSquadInstrArr = InstructorParameterConfiguration::where('batch_id',$request->batch_id)->where('type_id',2)->pluck('instr_parameter_id');
+
+
+            //get Squad Instr mark using dynamic model name
+            $squadInstrWt=[];
+            foreach($activeSquadInstrArr As $roleId){
+              $squadInstrWt[$roleId]=(Helper::getCoyPlInfo($roleId))::where('batch_id', $request->batch_id)
               ->where('center_id', 1)->where('term_id',$termId)->get()->KeyBy('recruit_id');
-  
+
             }
 
             $allInstrMksArr = [];
             foreach($recruitArr as $recruit){
-    
+
                $allInstrMksArr['total_instr_weight'][$recruit->id] = 0;
-               foreach($companyInstrWt As $roleId=>$data){
+               foreach($batteryInstrWt As $roleId=>$data){
                    $allInstrMksArr[$roleId] [$recruit->id] = isset($data[$recruit->id]) ? $data[$recruit->id]->weight :0;
                    $allInstrMksArr['total_instr_weight'][$recruit->id] += $allInstrMksArr[$roleId] [$recruit->id];
                 }
-                foreach($platoonInstrWt As $roleId=>$data){
+                foreach($squadInstrWt As $roleId=>$data){
                    $allInstrMksArr[$roleId] [$recruit->id] = isset($data[$recruit->id]) ? $data[$recruit->id]->weight :0;
                    $allInstrMksArr['total_instr_weight'][$recruit->id] += $allInstrMksArr[$roleId] [$recruit->id];
                 }
-    
+
             }
-  
+
 
         $characterAssmtAchievedWtArr =[];
 
@@ -486,7 +486,7 @@ if (!empty($prevDataArr)) {
         $html = view('comdtObservationMks.showRecruit', compact(
             'recruitArr',
             'eventMksWtArr',
-            'platoonList',
+            'squadList',
             'tradeList',
             'eventList',
             'headerMksWtTotalArr',
@@ -518,11 +518,11 @@ if (!empty($prevDataArr)) {
         return response()->json(['html' => $html, 'errorMsg' => $errorMsg]);
     }
     public function forwrdedStatus(Request $request) {
-        $finalArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->platoon_id);
+        $finalArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->squad_id);
         $html = view('comdtObservationMks.showForwrdStatus', compact('finalArr'))->render();
         return response()->json(['html' => $html]);
     }
-    private function getForwrdedStatus($batchId = null, $termId = null, $platoonId = null)
+    private function getForwrdedStatus($batchId = null, $termId = null, $squadId = null)
     {
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
@@ -599,11 +599,11 @@ if (!empty($prevDataArr)) {
 
         $eventInfo = Event::where('event.trade', '1')->first();
 
-        $rectList = RecruitToPlatoon::where('recruit_to_platoon.batch_id', $batchId)
+        $rectList = RecruitToSquad::where('recruit_to_squad.batch_id', $batchId)
             ->join("recruit_to_trade", function ($join) {
-                $join->on("recruit_to_trade.batch_id", "=", "recruit_to_platoon.batch_id")
-                    ->on("recruit_to_trade.center_id", "=", "recruit_to_platoon.center_id")
-                    ->on("recruit_to_trade.recruit_id", "=", "recruit_to_platoon.recruit_id");
+                $join->on("recruit_to_trade.batch_id", "=", "recruit_to_squad.batch_id")
+                    ->on("recruit_to_trade.center_id", "=", "recruit_to_squad.center_id")
+                    ->on("recruit_to_trade.recruit_id", "=", "recruit_to_squad.recruit_id");
             })
             ->join("particular_wt_distr", function ($join) {
                 $join->on("particular_wt_distr.batch_id", "=", "recruit_to_trade.batch_id")
@@ -611,18 +611,18 @@ if (!empty($prevDataArr)) {
                     ->on("particular_wt_distr.trade_id", "=", "recruit_to_trade.trade_id");
             });
         if (!empty($termId)) {
-            $rectList = $rectList->where('recruit_to_platoon.term_id', $termId);
+            $rectList = $rectList->where('recruit_to_squad.term_id', $termId);
         }
-        // if (!empty($platoonId)) {
-        //     $rectList = $rectList->where('recruit_to_platoon.platoon_id', $platoonId);
+        // if (!empty($squadId)) {
+        //     $rectList = $rectList->where('recruit_to_squad.squad_id', $squadId);
         // }
-        $rectList = $rectList->where('recruit_to_platoon.center_id', 1);
+        $rectList = $rectList->where('recruit_to_squad.center_id', 1);
 
-        $rectList = $rectList->get(['particular_wt_distr.particular_id', 'recruit_to_platoon.platoon_id']);
+        $rectList = $rectList->get(['particular_wt_distr.particular_id', 'recruit_to_squad.squad_id']);
 
         $recData = [];
         foreach ($rectList as $rect) {
-            $recData[$rect->platoon_id][$rect->particular_id] = $rect->particular_id;
+            $recData[$rect->squad_id][$rect->particular_id] = $rect->particular_id;
         }
 
         $totalTradeParticularArr = [];
@@ -646,8 +646,8 @@ if (!empty($prevDataArr)) {
         if (!empty($termId)) {
             $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.term_id', $termId);
         }
-        // if (!empty($platoonId)) {
-        //     $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.platoon_id', $platoonId);
+        // if (!empty($squadId)) {
+        //     $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.squad_id', $squadId);
         // }
         $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.status', '1')
             ->select(
@@ -697,7 +697,7 @@ if (!empty($prevDataArr)) {
                 $targetArr[$cell->id]['forwarded_event'] = isset($totalLockedEventList[$cell->id]) ? $totalLockedEventList[$cell->id] : 0;
                 $targetArr[$cell->id]['pending_event'] = $targetArr[$cell->id]['total_event'] - $targetArr[$cell->id]['forwarded_event'];
 
-                //get total platoon pending status
+                //get total squad pending status
                 $pending = !empty($pending) ? $pending : 0;
                 $pending += $targetArr[$cell->id]['pending_event'];
             }

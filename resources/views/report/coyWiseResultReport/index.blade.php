@@ -5,7 +5,7 @@
         <div class="portlet box green">
             <div class="portlet-title">
                 <div class="caption">
-                    <i class="fa fa-line-chart"></i>@lang('label.COMPANY_WISE_RESULT')
+                    <i class="fa fa-line-chart"></i>@lang('label.BATTERY_WISE_RESULT')
                 </div>
                 @if (!empty($targetArr))
                     <div class="actions">
@@ -71,26 +71,26 @@
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY') :<span
+                            <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY') :<span
                                     class="text-danger"> *</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('company_id', $companyList, Request::get('company_id'), [
+                                {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'companyId',
+                                    'id' => 'batteryId',
                                 ]) !!}
-                                <span class="text-danger">{{ $errors->first('company_id') }}</span>
+                                <span class="text-danger">{{ $errors->first('battery_id') }}</span>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-4">
 
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="platoonId">@lang('label.PLATOON'):</label>
+                            <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD'):</label>
                             <div class="col-md-8">
 
-                                {!! Form::select('platoon_id', $platoonList, Request::get('platoon_id'), [
+                                {!! Form::select('squad_id', $squadList, Request::get('squad_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'platoonId',
+                                    'id' => 'squadId',
                                 ]) !!}
                             </div>
                         </div>
@@ -124,8 +124,8 @@
                             <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[request()->training_year_id] }}</span> |
                             <span>@lang('label.BATCH'): {{ $batchList[request()->batch_id] }}</span> |
                             <span>@lang('label.TERM'): {{ $termList[request()->term_id] }}</span> |
-                            <span>@lang('label.COMPANY'): {{ $companyList[request()->company_id] }}</span> |
-                            <span>@lang('label.PLATOON'):  {{ !empty($request->platoon_id) ? $platoonList[request()->platoon_id] : __('label.ALL') }}</span>
+                            <span>@lang('label.BATTERY'): {{ $batteryList[request()->battery_id] }}</span> |
+                            <span>@lang('label.SQUAD'):  {{ !empty($request->squad_id) ? $squadList[request()->squad_id] : __('label.ALL') }}</span>
                         </h5>
                         <div class="sample webkit-scrollbar" style="max-height: 550px;">
                             <table class="table table-bordered table-hover table-head-fixer-color" id="fixTable">
@@ -137,8 +137,8 @@
                                         <th class="text-center vcenter" rowspan="3">@lang('label.CHEST_NO')</th>
                                         <th class="text-center vcenter" rowspan="3">@lang('label.RECRUIT_NO')</th>
                                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
-                                        <th class=" vcenter text-center" rowspan="3">@lang('label.COMPANY')</th>
-                                        <th class=" vcenter text-center" rowspan="3">@lang('label.PLATOON')</th>
+                                        <th class=" vcenter text-center" rowspan="3">@lang('label.BATTERY')</th>
+                                        <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
                                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}"> @lang('label.EVENT')</th>
                                         <th class=" vcenter text-center" colspan="{{ count($instructorList) + 2 }}"> @lang('label.CHARACTER_ASSESSMENT') </th>
@@ -240,7 +240,7 @@
                                         <!-- end check eventMksWtArr -->
                                     </tr>
 
-                                
+
 
                                 </thead>
                                 <tbody>
@@ -263,8 +263,8 @@
                                                 <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
                                                 <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                                                 <td class="vcenter">{!! $target['name'] !!}</td>
-                                                <td class="vcenter text-center">{!! $companyList[$target['company_id']] !!}</td>
-                                                <td class="vcenter text-center">{!! $platoonList[ $target['platoon_id']] !!}</td>
+                                                <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
+                                                <td class="vcenter text-center">{!! $squadList[ $target['squad_id']] !!}</td>
                                                 <td class="vcenter text-center">{!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
                                                 <!-- show mark-->
                                                 @if (!empty($target['marking']))
@@ -332,7 +332,7 @@
                                     @endif
                                     <!-- end check targetArr -->
                                 </tbody>
-                              
+
 
                             </table>
                         </div>
@@ -355,8 +355,8 @@
             $(document).on("change", "#trainingYearId", function() {
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#companyId').html('<option value="0">@lang('label.SELECT_COMPANY_OPT')</option>');
-                $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
                 var trainingYearId = $("#trainingYearId").val();
                 var options = {
@@ -400,8 +400,8 @@
             $(document).on("change", "#batchId", function() {
 
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#companyId').html('<option value="0">@lang('label.SELECT_COMPANY_OPT')</option>');
-                $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 //alert(centerId);return false;
@@ -442,8 +442,8 @@
 
 
             $(document).on("change", "#termId", function() {
-                $('#companyId').html('<option value="0">@lang('label.SELECT_COMPANY_OPT')</option>');
-                $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
@@ -455,7 +455,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('coyWiseResult/getCompany') }}",
+                    url: "{{ URL::to('coyWiseResult/getBattery') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -472,11 +472,11 @@
                     },
                     success: function(res) {
                         if (res.html != '') {
-                            $('#companyId').html(res.company);
+                            $('#batteryId').html(res.battery);
                             $('.js-source-states').select2()
                         } else {
-                            $('#companyId').html(
-                                '<option value="0">@lang('label.SELECT_COMPANY_OPT')</option>');
+                            $('#batteryId').html(
+                                '<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
                         }
                         App.unblockUI();
                     },
@@ -486,15 +486,15 @@
                     }
                 }); //ajax
             });
-            $(document).on("change", "#companyId", function() {
-                $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+            $(document).on("change", "#batteryId", function() {
+                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
-                var companyId = $(this).val();
+                var batteryId = $(this).val();
 
-                if(companyId=='0'){
-                    ('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                if(batteryId=='0'){
+                    ('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                     return false;
                 }
                 var options = {
@@ -505,7 +505,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('coyWiseResult/getPlatoon') }}",
+                    url: "{{ URL::to('coyWiseResult/getSquad') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -514,7 +514,7 @@
                     data: {
                         batch_id: batchId,
                         term_id: termId,
-                        company_id: companyId
+                        battery_id: batteryId
                     },
                     beforeSend: function() {
                         App.blockUI({
@@ -523,11 +523,11 @@
                     },
                     success: function(res) {
                         if (res.html != '') {
-                            $('#platoonId').html(res.platoon);
+                            $('#squadId').html(res.squad);
                             $('.js-source-states').select2()
                         } else {
-                            $('#platoonId').html(
-                                '<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                            $('#squadId').html(
+                                '<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                         }
                         App.unblockUI();
                     },
@@ -538,7 +538,7 @@
                 }); //ajax
             });
 
-            $(document).on("change", "#platoonId", function() {
+            $(document).on("change", "#squadId", function() {
                 $('#reportBody').html('');
 
             });

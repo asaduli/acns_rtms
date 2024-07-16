@@ -67,10 +67,10 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div id="showCompany"></div>
+                        <div id="showBattery"></div>
                     </div>
                     <div class="col-md-3">
-                        <div id="showPlatoon"></div>
+                        <div id="showSquad"></div>
                     </div>
                 </div>
 
@@ -87,9 +87,9 @@
                 var termId = $(this).val();
                 var batchId = $("#batchId").val();
                 if (termId == 0) {
-                    
-                    $('#showCompany').html('');
-                    $('#showPlatoon').html('');
+
+                    $('#showBattery').html('');
+                    $('#showSquad').html('');
                     $('#showRecruit').html('');
 
                 } else {
@@ -126,17 +126,17 @@
                             } else {
                                 $('#showRecruit').html(res.html);
                             }
-                            if (res.viewPlatoon != '') {
-                                $('#showPlatoon').html(res.viewPlatoon);
+                            if (res.viewSquad != '') {
+                                $('#showSquad').html(res.viewSquad);
                                 $('.js-source-states').select2();
                             } else {
-                                $('#showPlatoon').html('');
+                                $('#showSquad').html('');
                             }
-                            if (res.viewCompany != '') {
-                                $('#showCompany').html(res.viewCompany);
+                            if (res.viewBattery != '') {
+                                $('#showBattery').html(res.viewBattery);
                                 $('.js-source-states').select2();
                             } else {
-                                $('#showCompany').html('');
+                                $('#showBattery').html('');
                             }
                             App.unblockUI();
                         },
@@ -149,16 +149,16 @@
                 }
             });
 
-            $(document).on("change", "#platoonId, #companyId", function() {
+            $(document).on("change", "#squadId, #batteryId", function() {
                 $('#showRecruit').html('');
                 var batchId = $("#batchId").val();
-                var companyId = $('#companyId').val();
-                var platoonId = $('#platoonId').val();
+                var batteryId = $('#batteryId').val();
+                var squadId = $('#squadId').val();
                 var termId = $('#termId').val();
 
                 console.log('batch' + batchId);
-                console.log('companyId' + companyId);
-                console.log('platoonId' + platoonId);
+                console.log('batteryId' + batteryId);
+                console.log('squadId' + squadId);
                 console.log('termId' + termId);
 
                 var options = {
@@ -177,8 +177,8 @@
                     },
                     data: {
                         batch_id: batchId,
-                        company_id: companyId,
-                        platoon_id: platoonId,
+                        battery_id: batteryId,
+                        squad_id: squadId,
                         term_id: termId,
                     },
                     beforeSend: function() {
@@ -268,7 +268,7 @@
                                 }
 
                                 var batchId = $("#batchId").val();
-                                var platoonId = $('#platoonId')
+                                var squadId = $('#squadId')
                                     .val();
                                 var termId = $('#termId').val();
                                 var options = {
@@ -289,7 +289,7 @@
                                     },
                                     data: {
                                         batch_id: batchId,
-                                        platoon_id: platoonId,
+                                        squad_id: squadId,
                                         term_id: termId,
                                     },
                                     beforeSend: function() {
@@ -420,7 +420,7 @@
                                 // recall recruit after assign mark
 
                                 var batchId = $("#batchId").val();
-                                var platoonId = $('#platoonId')
+                                var squadId = $('#squadId')
                                     .val();
                                 var termId = $('#termId').val();
 
@@ -442,7 +442,7 @@
                                     },
                                     data: {
                                         batch_id: batchId,
-                                        platoon_id: platoonId,
+                                        squad_id: squadId,
                                         term_id: termId,
                                     },
                                     beforeSend: function() {
@@ -499,7 +499,7 @@
                 var dataId = $(this).data('id');
                 var termId = $('#termId').val();
                 var batchId = $("#batchId").val();
-                var platoonId = $("#platoonId").val();
+                var squadId = $("#squadId").val();
                 e.preventDefault();
                 var options = {
                     closeButton: true,
@@ -524,7 +524,7 @@
                         rect_id: dataId,
                         batch_id: batchId,
                         term_id: termId,
-                        platoon_id: platoonId
+                        squad_id: squadId
                     },
                     success: function(res) {
                         $("#dataModal").modal();

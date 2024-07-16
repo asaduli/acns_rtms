@@ -1,8 +1,8 @@
 <div class="row">
     <div class="col-md-10">
 
-        <span><strong>@lang('label.COMPANY'): </strong> {!! $recruitArr['companyInfo']->name ?? 'ALL' !!} | </span>
-        <span><strong>@lang('label.PLATOON'): </strong> {!! $recruitArr['platoonInfo']->name ?? 'ALL' !!} | </span>
+        <span><strong>@lang('label.BATTERY'): </strong> {!! $recruitArr['batteryInfo']->name ?? 'ALL' !!} | </span>
+        <span><strong>@lang('label.SQUAD'): </strong> {!! $recruitArr['squadInfo']->name ?? 'ALL' !!} | </span>
 
         <span><strong>@lang('label.MODULE'): </strong>{!! $recruitArr['moduleInfo']->name ?? '' !!} | </span>
         <span><strong>@lang('label.SUBJECT'):</strong> {{ $recruitArr['subjectInfo']->name ?? '' }}</span>
@@ -63,7 +63,7 @@
                                 <td class="vcenter">{!! ++$sl !!}</td>
                                 <td class="vcenter text-center">{!! $target->army_no !!}</td>
                                 <td class="vcenter text-center">
-                                    {!! $target->recruit_no !!} 
+                                    {!! $target->recruit_no !!}
                                     {!! Form::hidden('chest_number[' . $target->id . ']', $target->army_no, [
                                         'id' => 'recruitNo-' . $target->army_no,
                                     ]) !!}
@@ -303,7 +303,7 @@
                         <!-- foreach recruitArr -->
                     @else
                         <tr>
-                            <td class="vcenter" colspan="8">@lang('label.RECRUIT_NOT_ASSIGNED_THIS_PLATOON')</td>
+                            <td class="vcenter" colspan="8">@lang('label.RECRUIT_NOT_ASSIGNED_THIS_SQUAD')</td>
                         </tr>
                     @endif
                     <!-- check recruitArr-->
@@ -320,7 +320,7 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
                         @canany(['trg_cell_oic', 'cell_oic'])
-                        @if (empty($request->platoon_id) && empty($request->company_id))
+                        @if (empty($request->squad_id) && empty($request->battery_id))
 
                             <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
                                 @lang('label.LOCK_AND_FORWARD')</button>
@@ -406,7 +406,7 @@
                 'border-color': '#E1E1E1'
             });
         });
-        
+
         $('.form-control.remarks').on('change', function() {
         var targetId = $(this).data('recruit');
         var selectedValue = $(this).val().toLowerCase();

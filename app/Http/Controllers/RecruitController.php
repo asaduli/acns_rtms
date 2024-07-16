@@ -19,7 +19,7 @@ use App\Models\SpecialSkill; //model class
 use App\Models\AcademicActivity; //model class
 use App\Models\BattalionAppointment;
 use App\Models\BRU;
-use App\Models\Company;
+use App\Models\Battery;
 use App\Models\CovidVaccineDose;
 use App\Models\PoliticalActivity; //model class
 use Session;
@@ -56,25 +56,25 @@ class RecruitController extends Controller {
         $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::orderBy('id', 'asc')
                         ->where('status', '1')
                         ->pluck('name', 'id')->toArray();
-         $companyList =  array('0' => __('label.SELECT_COMPANY_OPT')) + Company::where('company.center_id', '1') ->pluck('company.name', 'company.id')->toArray();              
+         $batteryList =  array('0' => __('label.SELECT_BATTERY_OPT')) + Battery::where('battery.center_id', '1') ->pluck('battery.name', 'battery.id')->toArray();
         $armsServiceList = array('0' => __('label.SELECT_ARMS_AND_SVC')) + ArmsService::orderBy('order', 'asc')
                         ->where('status', '1')
                         ->pluck('code', 'id')->toArray();
 
         $targetArr = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->leftJoin('recruit_to_platoon',function($join){
-                    $join->on('recruit_to_platoon.recruit_id','recruit.id')
-                    ->join('platoon','platoon.id','recruit_to_platoon.platoon_id');
+                ->leftJoin('recruit_to_squad',function($join){
+                    $join->on('recruit_to_squad.recruit_id','recruit.id')
+                    ->join('squad','squad.id','recruit_to_squad.squad_id');
                 })
-                ->leftJoin('company_to_platoon', function ($join) {
-                    $join->on('company_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
-                       ->join('company','company.id','company_to_platoon.company_id');
-                     
+                ->leftJoin('battery_to_squad', function ($join) {
+                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                       ->join('battery','battery.id','battery_to_squad.battery_id');
+
                 })
                 ->distinct('recruit.id')
-                // ->leftJoin('recruit_to_platoon', 'recruit_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
-                ->select('arms_service.code as arms_service_code', 'recruit_batch.name as batch_name','recruit.*','company.name AS company','platoon.name As platoon')
+                // ->leftJoin('recruit_to_squad', 'recruit_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                ->select('arms_service.code as arms_service_code', 'recruit_batch.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
                 // ->where('recruit.center_id', 1 )
                 ->orderBy('recruit.army_no', 'asc');
 
@@ -104,8 +104,8 @@ class RecruitController extends Controller {
         // if (!empty($request->fil_arms_svc_id)) {
         //     $targetArr = $targetArr->where('recruit.arms_svc_id', '=', $request->fil_arms_svc_id);
         // }
-        if (!empty($request->company_id)) {
-            $targetArr = $targetArr->where('company.id', $request->company_id);
+        if (!empty($request->battery_id)) {
+            $targetArr = $targetArr->where('battery.id', $request->battery_id);
         }
 
         // if (!empty($request->fil_recruit_trade)) {
@@ -127,24 +127,24 @@ class RecruitController extends Controller {
 
 
         return view('recruit.index')->with(compact('qpArr', 'targetArr', 'batchList'
-                                , 'armsServiceList', 'nameArr', 'tradeArr','companyList'));
+                                , 'armsServiceList', 'nameArr', 'tradeArr','batteryList'));
     }
 
     public function create(Request $request) {
 
-    
+
         // create method can be accessable only for Super Admin
 
-        //   Security Check   
+        //   Security Check
         if (! Gate::allows('super_admin')) {
             return redirect('dashboard');
         }
-        // End: Security Check 
+        // End: Security Check
 
-        //gate facade method will check if the performing user is superadmin or not. 
+        //gate facade method will check if the performing user is superadmin or not.
         //if user is not super admin then it will show en unauthorized  exception.
 
- 
+
         // Gate::authorize('super_admin');
 
 
@@ -190,7 +190,7 @@ class RecruitController extends Controller {
 
 
 
-        
+
 
         return view('recruit.create')->with(compact('qpArr', 'batchList', 'armsServiceList', 'religionList', 'tradeArr','bloodGroupList','covidVaccineDoseList','bruList','battalionAppointmentList'));
     }
@@ -200,13 +200,13 @@ class RecruitController extends Controller {
 
          // store method can be accessable only for Super Admin
 
-         //   Security Check   
+         //   Security Check
         if (! Gate::allows('super_admin')) {
             return redirect('dashboard');
         }
-        // End: Security Check 
+        // End: Security Check
 
-        //gate facade method will check if the performing user is superadmin or not. 
+        //gate facade method will check if the performing user is superadmin or not.
         //if user is not super admin then it will show en unauthorized  exception.
 
         // Gate::authorize('super_admin');
@@ -228,12 +228,12 @@ class RecruitController extends Controller {
             'date_of_birth' => 'required|date',
             'religion_id' => 'required|not_in:0',
             'blood_group_id' => 'required|not_in:0',
-           
+
         ];
         if (!empty($request->photo)) {
             $rules['photo'] = 'max:250|mimes:jpeg,png,jpg';
         }
-     
+
         $validator = Validator::make($request->all(), $rules,$messages,[
             'recruit_no' => 'temporary no',
             'army_no' =>'chest no',
@@ -294,13 +294,13 @@ class RecruitController extends Controller {
 
         // Edit method can be accessable only for Super Admin
 
-            //   Security Check   
+            //   Security Check
             if (! Gate::allows('super_admin')) {
                 return redirect('dashboard');
             }
             // End: Security Check
 
-        //gate facade method will check if the performing user is superadmin or not. 
+        //gate facade method will check if the performing user is superadmin or not.
         //if user is not super admin then it will show en unauthorized  exception.
 
 
@@ -352,17 +352,17 @@ class RecruitController extends Controller {
 
         // Update method can be accessable only for Super Admin
 
-                //   Security Check   
+                //   Security Check
                 if (! Gate::allows('super_admin')) {
                     return redirect('dashboard');
                 }
                 // End: Security Check
 
-        //gate facade method will check if the performing user is superadmin or not. 
+        //gate facade method will check if the performing user is superadmin or not.
         //if user is not super admin then it will show en unauthorized  exception.
 
         // Gate::authorize('super_admin');
- 
+
 
         $target = Recruit::find($id);
         $previousFileName = !empty($target->photo) ? $target->photo : '';
@@ -386,9 +386,9 @@ class RecruitController extends Controller {
             'date_of_birth' => 'required|date',
             'religion_id' => 'required|not_in:0',
             'blood_group_id' => 'required|not_in:0',
-           
+
         ];
-        
+
 
         $validator = Validator::make($request->all(), $rules,$messages,[
             'recruit_no' => 'temporary no',
@@ -461,13 +461,13 @@ class RecruitController extends Controller {
 
 
          // Delete method can be accessable only for Super Admin
-          //   Security Check   
+          //   Security Check
         if (! Gate::allows('super_admin')) {
             return redirect('dashboard');
         }
         // End: Security Check
 
-        //gate facade method will check if the performing user is superadmin or not. 
+        //gate facade method will check if the performing user is superadmin or not.
         //if user is not super admin then it will show en unauthorized  exception.
 
         // Gate::authorize('super_admin');
@@ -486,8 +486,8 @@ class RecruitController extends Controller {
             Session::flash('error', __('label.INVALID_DATA_ID'));
         }
         //Check Dependency before deletion
-        $dependencyArr = ['RecruitToPlatoon' => 'recruit_id', 'Marking' => 'recruit_id'
-            , 'ObservationMarking' => 'recruit_id', 'RecruitToPlatoon' => 'recruit_id', 'RecruitToTrade' => 'recruit_id'];
+        $dependencyArr = ['RecruitToSquad' => 'recruit_id', 'Marking' => 'recruit_id'
+            , 'ObservationMarking' => 'recruit_id', 'RecruitToSquad' => 'recruit_id', 'RecruitToTrade' => 'recruit_id'];
 
         foreach ($dependencyArr as $model => $key) {
             $namespacedModel = '\\App\\Models\\' . $model;
@@ -534,7 +534,7 @@ class RecruitController extends Controller {
         $recruitNo = Helper::arrayToStringUseComma($request->recruit_no);
         $chestNo = Helper::arrayToStringUseComma($request->chest_no);
 
-        $url = 'fil_search=' . $request->fil_search . '&fil_batch_id=' . $request->fil_batch_id. '&temp_no=' . $recruitNo.'&chest_no='.$chestNo . '&company_id=' .$request->company_id ;
+        $url = 'fil_search=' . $request->fil_search . '&fil_batch_id=' . $request->fil_batch_id. '&temp_no=' . $recruitNo.'&chest_no='.$chestNo . '&battery_id=' .$request->battery_id ;
         return Redirect::to('recruit?' . $url);
     }
 

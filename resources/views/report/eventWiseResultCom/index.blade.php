@@ -89,10 +89,10 @@
                 </div>
                 <div  class="col-md-4">
                     <div class="form-group">
-                      <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY') : </label>
+                      <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY') : </label>
                       <div class="col-md-8">
-                          {!! Form::select('company_id', $companyList,Request::get('company_id'), ['class' => 'form-control js-source-states', 'id' => 'companyId']) !!}
-                          <span class="text-danger">{{ $errors->first('company_id') }}</span>
+                          {!! Form::select('battery_id', $batteryList,Request::get('battery_id'), ['class' => 'form-control js-source-states', 'id' => 'batteryId']) !!}
+                          <span class="text-danger">{{ $errors->first('battery_id') }}</span>
                       </div>
                     </div>
                   </div>
@@ -133,7 +133,7 @@
                 <h5 class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
                     <span>@lang('label.TRAINING_YEAR'): {{$trainingYearList[request()->training_year_id]}}</span> |
                     <span>@lang('label.BATCH'): {{$batchList[request()->batch_id]}}</span> |
-                    <span>@lang('label.COMPANY'): {{ !empty($request->company_id) ?  $companyList[request()->company_id] : __('label.ALL')}}</span>
+                    <span>@lang('label.BATTERY'): {{ !empty($request->battery_id) ?  $batteryList[request()->battery_id] : __('label.ALL')}}</span>
                 </h5>
                 <div class="sample webkit-scrollbar" style="max-height: 550px;">
                     <table class="table table-bordered table-hover table-head-fixer-color" id="fixTable">
@@ -144,7 +144,7 @@
                                 <th class="text-center vcenter" rowspan="2">@lang('label.CHEST_NO')</th>
                                 <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
                                 <th class=" vcenter" rowspan="2">@lang('label.NAME')</th>
-                                <th class="text-center vcenter" rowspan="2">@lang('label.COMPANY')</th>
+                                <th class="text-center vcenter" rowspan="2">@lang('label.BATTERY')</th>
                                 <th class="text-center vcenter" rowspan="2">@lang('label.TRADE')</th>
                                 <!-- show event name-->
                                 @if(!empty($eventMksWtArr))
@@ -201,7 +201,7 @@
                                 <td class="vcenter text-center">{!! $target['chest_no']  !!}</td>
                                 <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                                 <td class="vcenter">{!! $target['name'] !!}</td>
-                                <td class="vcenter text-center">{!! $companyList[$target['company_id']] !!}</td>
+                                <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
                                 <td class="vcenter text-center">{!! !empty($target['trade'] ) ? $target['trade']: __('label.NOT_ASSIGNED_YET') !!}</td>
                                 <!-- show mark and weight -->
                                 @if(is_array($target['mark']))
@@ -340,7 +340,7 @@
                     success: function (res) {
                         if (res.html != '') {
                             $('#eventShow').html(res.html);
-                    
+
                         } else {
                             toastr.error('@lang("label.TERM_TO_EVENT_NOT_ASSIGNED")', 'Error', options);
                         }
@@ -408,21 +408,21 @@
                 onclick: null
             };
             $.ajax({
-                url: "{{ URL::to('eventWiseResultCom/getCompany')}}",
+                url: "{{ URL::to('eventWiseResultCom/getBattery')}}",
                 type: "POST",
                 dataType: "json",
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 },
                 data: {
-                
+
                 },
                 beforeSend: function () {
                     App.blockUI({boxed: true});
                 },
                 success: function (res) {
-                    if (res.company != '') {
-                        $('#companyId').html(res.company);
+                    if (res.battery != '') {
+                        $('#batteryId').html(res.battery);
                         $('.js-source-states').select2();
                     } else {
                         toastr.error('@lang("label.TERM_TO_EVENT_NOT_ASSIGNED")', 'Error', options);
@@ -437,9 +437,9 @@
 
         });
 
-        
-        $(document).on("change", "#companyId", function () {
-            $('#reportBody').html(''); 
+
+        $(document).on("change", "#batteryId", function () {
+            $('#reportBody').html('');
 
         });
     });

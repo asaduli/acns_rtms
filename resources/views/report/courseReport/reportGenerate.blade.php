@@ -49,7 +49,7 @@
                                                     @if (!empty($recruitInfo->army_no))
                                                     <span class="bold">@lang('label.CHEST_NO')</span>:
                                                     {{ $recruitInfo->army_no }}
-                                                  
+
                                                     @else
                                                     <span class="bold">@lang('label.RECRUIT_NO')</span>:
                                                     {{ $recruitInfo->recruit_no }}
@@ -1049,7 +1049,7 @@
                                             <tr>
                                                 <td class="text-center col-md-4">
                                                     <div class="border-top-style col-md-offset-1 col-md-9">
-                                                        <span>@lang('label.COMPANY_COMD')</span>
+                                                        <span>@lang('label.BATTERY_COMD')</span>
                                                     </div>
                                                 </td>
                                                 <td class="text-center col-md-4">

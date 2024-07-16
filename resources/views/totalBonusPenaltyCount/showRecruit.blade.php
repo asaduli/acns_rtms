@@ -33,10 +33,10 @@
                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
-                        <th class=" vcenter text-center" rowspan="3">@lang('label.PLATOON')</th>
+                        <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">
                             @lang('label.EVENT')</th>
-                        <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.PLATOON_INSTR_OBSN')</th>
+                        <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.SQUAD_INSTR_OBSN')</th>
                         <th class=" vcenter text-center" rowspan="2" colspan="1">@lang('label.G_TOTAL')</th>
                         <th class="vcenter text-center" rowspan="3">@lang('label.POSITION')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
@@ -85,9 +85,9 @@
                             <th class="vcenter text-center">@lang('label.WT') <span
                                     id="obsnWt">({!! $observationInfo->oic_weight ?? 0 !!})</span></th> --}}
 
-                            <!-- Company Instructor obsn mark and weight header -->
+                            <!-- Battery Instructor obsn mark and weight header -->
 
-                            <th class="vcenter text-center" rowspan="2">@lang('label.PLATOON_POSITION') </th>
+                            <th class="vcenter text-center" rowspan="2">@lang('label.SQUAD_POSITION') </th>
                             <th class="vcenter text-center">@lang('label.WT') <span id="instrObsnWt">({!! $instructorAssmtInfo->weight ?? 0 !!})</span></th>
 
                             <!-- show grand total mark and weight header-->
@@ -143,7 +143,7 @@
                                         @endif
                                     </td>
                                     <td class="vcenter">{!! $target->full_name . ' (' . $target->nick_name . ')' !!}</td>
-                                    <td class="vcenter text-center" rowspan="">{!! $platoonList[$target->platoon_id] !!}</td>
+                                    <td class="vcenter text-center" rowspan="">{!! $squadList[$target->squad_id] !!}</td>
                                     <!--show recruit wise mark/weight data-->
                                     @if (!empty($eventMksWtArr))
                                         <!-- check eventMksWtArr -->
@@ -214,7 +214,7 @@
                                     </td>
  --}}
 
-                                        {{-- Start:: OIC put Company Instructor Mark and Weight --}}
+                                        {{-- Start:: OIC put Battery Instructor Mark and Weight --}}
 
 
                                         <td class="vcenter text-right">
@@ -237,14 +237,14 @@
 
 
 
-                                        {!! Form::select('company_tier_id', $coyTierList, Request::get('company_tier_id'), [
+                                        {!! Form::select('battery_tier_id', $coyTierList, Request::get('battery_tier_id'), [
                                             'class' => 'form-control
                                                                                                                                                                                                                                                                                                             js-source-states',
                                             'id' => 'oicMark-' . $target->id,,
                                         ]) !!} --}}
 
 
-                                            {{-- {!! Form::text('company_tier_id', null, ['id' => 'lll', 'class' => 'form-control interger-decimal-only text-right mark donation-mark-wt',
+                                            {{-- {!! Form::text('battery_tier_id', null, ['id' => 'lll', 'class' => 'form-control interger-decimal-only text-right mark donation-mark-wt',
                                         'data-rect-id' => $target->id,
                                         'autocomplete' => 'off',
                                         $readonly, ])!!} --}}
@@ -265,7 +265,7 @@
  --}}
 
 
-                                            {{-- {!! Form::select('company_tier_id', $coyTierList, Request::get('company_tier_id'), [
+                                            {{-- {!! Form::select('battery_tier_id', $coyTierList, Request::get('battery_tier_id'), [
                                             'class' => 'form-control interger-decimal-only text-right mark donation-mark-wt',
                                                                                                                                                                                                                                                                                                                                                     js-source-states',
                                             'id' => 'oicMark-' . $target->id,
@@ -273,10 +273,10 @@
                                         ]) !!} --}}
 
                                             {!! Form::select(
-                                                'company_tier_id',
+                                                'battery_tier_id',
                                                 $coyTierList,
-                                                isset($previousDataArr['company_tier_id'][$target->id])
-                                                    ? $previousDataArr['company_tier_id'][$target->id] . $previousDataArr['company_tier_id'][$target->id]
+                                                isset($previousDataArr['battery_tier_id'][$target->id])
+                                                    ? $previousDataArr['battery_tier_id'][$target->id] . $previousDataArr['battery_tier_id'][$target->id]
                                                     : null,
                                                 [
                                                     'id' => 'weight-' . $target->id,
@@ -323,7 +323,7 @@
 
                                         </td>
 
-                                        {{-- End::  OIC put Company Instructor Mark and Weight --}}
+                                        {{-- End::  OIC put Battery Instructor Mark and Weight --}}
 
 
                                         <!-- show grand total mark and weight-->
@@ -433,7 +433,7 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
 
-                        @if (empty($request->platoon_id))
+                        @if (empty($request->squad_id))
                             <button type="button" class="btn green" id="submitBtn" value="2"
                                 data-remote="false">
                                 @lang('label.SUBMIT_TO_CI')</button>
@@ -774,7 +774,7 @@
 
                 @endif
 
-                {{-- Save-Lock and Submit for Platoon PT --}}
+                {{-- Save-Lock and Submit for Squad PT --}}
 
 
                 @if ($request->coy_role_id == 7)
@@ -839,7 +839,7 @@
 
                 @endif
 
-                {{-- Save-Lock and Submit for Platoon Drill --}}
+                {{-- Save-Lock and Submit for Squad Drill --}}
 
                 @if ($request->coy_role_id == 8)
 
@@ -903,7 +903,7 @@
 
                 @endif
 
-                {{-- Save-Lock and Submit for Platoon BMR --}}
+                {{-- Save-Lock and Submit for Squad BMR --}}
 
                 @if ($request->coy_role_id == 9)
 
@@ -967,7 +967,7 @@
 
                 @endif
 
-                {{-- Save-Lock and Submit for Platoon Weapon --}}
+                {{-- Save-Lock and Submit for Squad Weapon --}}
 
                 @if ($request->coy_role_id == 10)
 
@@ -1032,7 +1032,7 @@
                 @endif
 
 
-                {{-- Save-Lock and Submit for Platoon Tac --}}
+                {{-- Save-Lock and Submit for Squad Tac --}}
 
                 @if ($request->coy_role_id == 12)
 

@@ -11,7 +11,7 @@ use App\Models\Imprisonment;
 use App\Models\ParticipationInCompetition;
 use App\Models\Recruit;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
@@ -46,21 +46,21 @@ class TotalBonusPenaltyCountController extends Controller
             ->select('term.name', 'term.id')->first();
 
 
-        $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
-            ->join('platoon', 'platoon.id', 'recruit_to_platoon.platoon_id')
+        $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+            ->join('squad', 'squad.id', 'recruit_to_squad.squad_id')
             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit_to_platoon.batch_id', $batchId->id)
-            ->where('recruit_to_platoon.term_id', $termId->id)
-            ->where('recruit_to_platoon.center_id', Auth::user()->center_id)
+            ->where('recruit_to_squad.batch_id', $batchId->id)
+            ->where('recruit_to_squad.term_id', $termId->id)
+            ->where('recruit_to_squad.center_id', Auth::user()->center_id)
             ->where('recruit.drop_status', '0')
-            // ->where('recruit_to_platoon.term_id', $termId->id)
-            ->distinct('recruit_to_platoon.recruit_id');
+            // ->where('recruit_to_squad.term_id', $termId->id)
+            ->distinct('recruit_to_squad.recruit_id');
 
 
 
 
-        $recruitArr = $recruitArr->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id')
-            ->orderBy('recruit_to_platoon.platoon_id', 'asc')
+        $recruitArr = $recruitArr->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+            ->orderBy('recruit_to_squad.squad_id', 'asc')
             ->orderBy('recruit.recruit_no', 'asc')
             ->get();
 

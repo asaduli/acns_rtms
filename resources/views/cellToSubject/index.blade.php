@@ -74,7 +74,7 @@
                                 <?php
                                 //check and show previous value
                                 $checkDisabled = array_key_exists($cellKey, $disableCell) ? 'disabled' : '';
-                                $title = array_key_exists($cellKey, $disableCell) ? $disableCell[$cellKey] . ' ' . __('label.ASSIGNED_IN_RECRUIT_TO_PLATOON') : '';
+                                $title = array_key_exists($cellKey, $disableCell) ? $disableCell[$cellKey] . ' ' . __('label.ASSIGNED_IN_RECRUIT_TO_SQUAD') : '';
                                 $checked = '';
                                 $disabled = 'disabled';
                                 if (!empty($prevDataList)) {
@@ -247,7 +247,7 @@
                             // var batchId = $("#batchId").val();
                             // var termId = $("#termId").val();
                             // if (termId == '0') {
-                            //     $('#showPlatoon').html('');
+                            //     $('#showSquad').html('');
                             //     return false;
                             // }
                             var options = {

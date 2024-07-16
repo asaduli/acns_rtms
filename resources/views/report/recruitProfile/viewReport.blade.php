@@ -80,7 +80,7 @@
                                                 </tr>
                                                 <tr class="text-center">
                                                     <th class="text-center vcenter">@lang('label.TERM')</th>
-                                                    <th class="text-center vcenter">@lang('label.PLATOON')</th>
+                                                    <th class="text-center vcenter">@lang('label.SQUAD')</th>
                                                     <th class="text-center vcenter">@lang('label.MKS')
                                                         <span>({!! isset($headerMksWtTotalArr['total_mark']) ? Helper::numberFormat($headerMksWtTotalArr['total_mark']) : null !!})</span>
                                                     </th>
@@ -100,7 +100,7 @@
                                                         ?>
                                                         <tr>
                                                             <td class="vcenter text-center">{!! $termList[$termId] ?? null !!}</td>
-                                                            <td class="vcenter text-center">{!! $platoonList[$request->recruit_id] ?? null !!}</td>
+                                                            <td class="vcenter text-center">{!! $squadList[$request->recruit_id] ?? null !!}</td>
                                                             <td class="vcenter text-center">{!! isset($mark['mark']) ? Helper::numberFormat($mark['mark']) : null !!}</td>
                                                             <td class="vcenter text-center">{!! isset($mark['weight']) ? Helper::numberFormat($mark['weight']) : null !!}</td>
                                                             <td class="vcenter text-center">{!! $percentage ?? null !!}</td>

@@ -17,7 +17,7 @@
 								<tr>
 									<th class="vcenter">@lang('label.SL_NO')</th>
 									<th class="vcenter">@lang('label.BATCH')</th>
-									{{-- <th class="vcenter">@lang('label.PLATOON')</th> --}}
+									{{-- <th class="vcenter">@lang('label.SQUAD')</th> --}}
 									<th class="vcenter">@lang('label.MODULE')</th>
 									<th class="vcenter">@lang('label.SUBJECT')</th>
 									<th class="vcenter">@lang('label.EVENT')</th>
@@ -34,7 +34,7 @@
 								<tr>
 									<td class="vcenter">{!! ++$sl !!}</td>
 									<td class="vcenter">{!! $target['batch'] !!}</td>
-									{{-- <td class="vcenter">{!! $target['platoon'] !!}</td> --}}
+									{{-- <td class="vcenter">{!! $target['squad'] !!}</td> --}}
 									<td class="vcenter">{!! $target['module'] !!}</td>
 									<td class="vcenter">{!! $target['subject'] !!}</td>
 									<td class="vcenter">{!! $target['event'] !!}</td>

@@ -17,7 +17,7 @@
                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
-                        <th class=" vcenter text-center" rowspan="3">@lang('label.PLATOON')</th>
+                        <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">
                             @lang('label.EVENT')</th>
                         <th class=" vcenter text-center" colspan="{{ count($instructorArr) + 2 }}">
@@ -101,7 +101,7 @@
                             <!-- show grand total mark and weight header-->
                             {{-- <th class="vcenter text-center">@lang('label.MKS') <span>({!! Helper::numberFormat($gTotalMks)
                                 !!})</span></th> --}}
-              
+
                             @foreach ($instructorArr as $roleId=>$roleName)
                                 <th class="vcenter text-center">@lang('label.WT') <span
                                         id="instructorWt-"{{ $roleId }}>({{ !empty($instructorAssessmentInfo[$roleId]) ? Helper::numberFormat($instructorAssessmentInfo[$roleId]) : 0 }})</span>
@@ -180,7 +180,7 @@
                                 <td class="vcenter">{!! $target->full_name .
                                     (!empty($recruit->nick_name) ? ' (' . $recruit->nick_name . ')' : '') !!}</td>
                                 <td class="vcenter text-center" rowspan="">
-                                    {!! isset($platoonList[$target->platoon_id]) ? $platoonList[$target->platoon_id] : '--' !!}</td>
+                                    {!! isset($squadList[$target->squad_id]) ? $squadList[$target->squad_id] : '--' !!}</td>
                                 <!--show recruit wise mark/weight data-->
                                 @if (!empty($eventMksWtArr))
                                     <!-- check eventMksWtArr -->
@@ -214,7 +214,7 @@
                                         ? Helper::numberFormat($allInstrMksArr[$roleId][$target->id])
                                         : '--' !!}</td>
                                 @endforeach
-                            
+
                                 <td class="vcenter text-right">{!! isset($muaDataArr['term_weight'][$target->id])
                                     ? Helper::numberFormat($muaDataArr['term_weight'][$target->id])
                                     : '--' !!}</td>
@@ -349,8 +349,8 @@
                                         @endphp
                                         {!! isset($totalWt) ? Helper::numberFormat($totalWt) : null !!}
                                     @elseif (!empty($independentBonusPenaltyWtData))
-                                    
-                                    @php 
+
+                                    @php
                                      $totalInpdtWt = 0;
 
                                      if(!empty($comdtDataArr)){
@@ -363,14 +363,14 @@
                                         $totalInpdtWt =   $bnComdDataArr['total_weight'][$target->id] + $independentBonusPenaltyWtData[$target->id]['addlWt'];
 
                                      }else if(!empty($characterAssmtAchievedWtArr)){
-                                        
+
                                         $totalInpdtWt =  ($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id]) + $independentBonusPenaltyWtData[$target->id]['addlWt'];
-            
+
                                     }
 
 
                                     @endphp
-                                     
+
                                         {!! !empty($totalInpdtWt)  ? Helper::numberFormat($totalInpdtWt): null !!}
                                     @elseif (!empty($comdtDataArr))
                                         {!! isset($comdtDataArr['total_weight'][$target->id])
@@ -589,7 +589,7 @@
 
                         {{-- @canany(['superadmin']) --}}
 
-                        @if (empty($request->platoon_id))
+                        @if (empty($request->squad_id))
                             <button type="button" class="btn green" id="submitBtn"
                                 value="2" data-remote="false">
                                 @lang('label.LOCK_AND_FORWARD')</button>

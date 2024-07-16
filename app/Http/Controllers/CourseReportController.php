@@ -26,9 +26,9 @@ use App\Models\Marking;
 use App\Models\EventWtDistr;
 use App\Models\SpecialSkill;
 use App\Models\AcademicLevel;
-use App\Models\CompanyToPlatoon;
+use App\Models\BatteryToSquad;
 use App\Models\InstructorParameterConfiguration;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\RecruitToUnit;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Helper;
@@ -56,12 +56,12 @@ class CourseReportController extends Controller
         //get center List before and after generate report
 
 
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-            ->where('company_to_platoon.batch_id', $request->batch_id)
-            ->where('company_to_platoon.center_id', 1)
-            ->pluck('company.name', 'company.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+            ->where('battery_to_squad.batch_id', $request->batch_id)
+            ->where('battery_to_squad.center_id', 1)
+            ->pluck('battery.name', 'battery.id')->toArray();
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
         //        FILTER END
 
@@ -76,11 +76,11 @@ class CourseReportController extends Controller
             //recruit info without drop recruit
             $batchId = RecruitBatch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
 
-            //company wise recruit
-            $companyWisePlatoon = CompanyToPlatoon::where('company_to_platoon.batch_id', $request->batch_id)
-                ->where('company_to_platoon.company_id', $request->company_id)
-                ->where('company_to_platoon.center_id', 1)
-                ->pluck('company_to_platoon.platoon_id')->toArray();
+            //battery wise recruit
+            $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
+                ->where('battery_to_squad.battery_id', $request->battery_id)
+                ->where('battery_to_squad.center_id', 1)
+                ->pluck('battery_to_squad.squad_id')->toArray();
 
 
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
@@ -88,15 +88,15 @@ class CourseReportController extends Controller
 
 
 
-            $recruitToPlatoonArr = [];
+            $recruitToSquadArr = [];
             if (!empty($activeTerm)) {
-                $recruitToPlatoonArr = RecruitToPlatoon::where('batch_id', $request->batch_id)
+                $recruitToSquadArr = RecruitToSquad::where('batch_id', $request->batch_id)
                     ->where('term_id', $activeTerm->term_id)
-                    ->whereIn('platoon_id', $companyWisePlatoon)->where('center_id', 1)->pluck('recruit_id')->toArray();
+                    ->whereIn('squad_id', $batteryWiseSquad)->where('center_id', 1)->pluck('recruit_id')->toArray();
             }
 
 
-            // endOF Company Wise Recruit Show
+            // endOF Battery Wise Recruit Show
 
             $recruitNo = '';
             if (!empty($request->recruit_no)) {
@@ -116,8 +116,8 @@ class CourseReportController extends Controller
                 ->where('recruit.drop_status', '0')
                 ->where('recruit.center_id', 1);
 
-            if (!empty($request->company_id)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToPlatoonArr);
+            if (!empty($request->battery_id)) {
+                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToSquadArr);
             }
 
             if (!empty($recruitNo)) {
@@ -166,7 +166,7 @@ class CourseReportController extends Controller
             'recruitInfoArr',
             'batchDuration',
             'trainingYearArr',
-            'companyList'
+            'batteryList'
         ));
     }
 
@@ -185,22 +185,22 @@ class CourseReportController extends Controller
     }
 
 
-    public function getCompany(Request $request)
+    public function getBattery(Request $request)
     {
-        $company = '';
+        $battery = '';
         //get center list
 
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-            ->where('company_to_platoon.batch_id', $request->batch_id)
-            ->where('company_to_platoon.center_id', 1)
-            ->pluck('company.name', 'company.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+            ->where('battery_to_squad.batch_id', $request->batch_id)
+            ->where('battery_to_squad.center_id', 1)
+            ->pluck('battery.name', 'battery.id')->toArray();
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
-        if (!empty($companyList)) {
-            $company = view('report.recruitList.showCompany', compact('companyList'))->render();
+        if (!empty($batteryList)) {
+            $battery = view('report.recruitList.showBattery', compact('batteryList'))->render();
         }
-        return response()->json(['company' => $company]);
+        return response()->json(['battery' => $battery]);
     }
 
     public function filter(Request $request)
@@ -211,7 +211,7 @@ class CourseReportController extends Controller
         return redirect('courseReport?generate=true&training_year_id='
             . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id
             . '&recruit_no=' . $recruitNo . '&chest_no=' . $chestNo . '&name_search=' . $request->name_search . '&recruit_id=' . $request->recruit_id
-            . '&company_id=' . $request->company_id);
+            . '&battery_id=' . $request->battery_id);
     }
 
     public function reportGenerate($id)
@@ -909,7 +909,7 @@ class CourseReportController extends Controller
               //get active instr parameter id list
 
 
-             
+
               $activeInstrArr = InstructorParameterConfiguration::where('batch_id',$recruitInfo->batch_id)->pluck('instr_parameter_id');
               $instrWtArr=[];
               foreach($activeInstrArr As $roleId){
@@ -923,7 +923,7 @@ class CourseReportController extends Controller
 
 
 
-        
+
 
 
          // End: get all instr 1st term + Final term wt summary
@@ -1223,7 +1223,7 @@ class CourseReportController extends Controller
 
         if (!empty($recruitInfo->army_no)) {
             $recruitNo = __('label.CHEST_NO') . ': ' . $recruitInfo->army_no;
-           
+
         } else {
             $recruitNo = __('label.RECRUIT_NO') . ': ' . $recruitInfo->recruit_no;
         }
@@ -1733,7 +1733,7 @@ class CourseReportController extends Controller
         \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html5);  //output code
         //signature point.
         $html6 = "<br></br><br></br><p>$space1 _____________ $space1$space1$space1$space1$space1$space1 ____________ $space1$space1$space1$space1$space1 _____________</p>";
-        $html6 .= "<p>" . __('label.COMPANY_COMD') . " $space1$space1$space1$space1$space1$space1$space1 " . __('label.OIC_COY') . " $space1$space1$space1$space1$space1$space1 " . __('label.HEAD_TEACHER') . "</p>";
+        $html6 .= "<p>" . __('label.BATTERY_COMD') . " $space1$space1$space1$space1$space1$space1$space1 " . __('label.OIC_COY') . " $space1$space1$space1$space1$space1$space1 " . __('label.HEAD_TEACHER') . "</p>";
 
 
         $html6 .= "<br></br><p>$space1 " . __('label.DATE') . ": <sub>_______________</sub>$space1$space1$space1$space1$space1 " . __('label.DATE') . ": <sub>_______________</sub> $space1$space1$space1$space1$space1 " . __('label.DATE') . ": <sub>_______________</sub> </p>";

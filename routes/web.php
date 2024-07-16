@@ -26,10 +26,10 @@ use App\Http\Controllers\CharacterWarningController;
 use App\Http\Controllers\CiToBatchController;
 use App\Http\Controllers\CivilCaseCategoryController;
 use App\Http\Controllers\ComdtObservationMksController;
-use App\Http\Controllers\CompanyAnalysisController;
-use App\Http\Controllers\CompanyController;
-use App\Http\Controllers\CompanyInstAssessmentController;
-use App\Http\Controllers\CompanyToPlatoonController;
+use App\Http\Controllers\BatteryAnalysisController;
+use App\Http\Controllers\BatteryController;
+use App\Http\Controllers\BatteryInstAssessmentController;
+use App\Http\Controllers\BatteryToSquadController;
 use App\Http\Controllers\ConfigurationController;
 use App\Http\Controllers\CourseDetailsResultReportController;
 use App\Http\Controllers\CourseReportController;
@@ -91,15 +91,15 @@ use App\Http\Controllers\ParticularToEventController;
 use App\Http\Controllers\ParticularWtDistrController;
 use App\Http\Controllers\PenaltyWtDistrController;
 use App\Http\Controllers\PhotoAlbumController;
-use App\Http\Controllers\PlatoonAnalysisController;
-use App\Http\Controllers\PlatoonController;
-use App\Http\Controllers\PlatoonInstAssessmentController;
-use App\Http\Controllers\PlatoonListReportController;
-use App\Http\Controllers\PlatoonToBatchController;
-use App\Http\Controllers\PlatoonWiseGradingSystemController;
-use App\Http\Controllers\PlatoonWiseResultReportController;
-use App\Http\Controllers\PlatoonWiseTierController;
-use App\Http\Controllers\PlCmdrToPlatoonController;
+use App\Http\Controllers\SquadAnalysisController;
+use App\Http\Controllers\SquadController;
+use App\Http\Controllers\SquadInstAssessmentController;
+use App\Http\Controllers\SquadListReportController;
+use App\Http\Controllers\SquadToBatchController;
+use App\Http\Controllers\SquadWiseGradingSystemController;
+use App\Http\Controllers\SquadWiseResultReportController;
+use App\Http\Controllers\SquadWiseTierController;
+use App\Http\Controllers\PlCmdrToSquadController;
 use App\Http\Controllers\PoliticallyInvolvedListController;
 use App\Http\Controllers\PostCodeController;
 use App\Http\Controllers\ProfessionController;
@@ -114,7 +114,7 @@ use App\Http\Controllers\RecruitHealthProfileReportController;
 use App\Http\Controllers\RecruitListReportController;
 use App\Http\Controllers\RecruitPerformanceController;
 use App\Http\Controllers\RecruitProfileReportController;
-use App\Http\Controllers\RecruitToPlatoonController;
+use App\Http\Controllers\RecruitToSquadController;
 use App\Http\Controllers\RecruitToTradeController;
 use App\Http\Controllers\RecruitToUnitController;
 use App\Http\Controllers\RectSkillSetReportController;
@@ -195,29 +195,29 @@ Route::group(['middleware' => 'auth'], function () {
 
 
     //------------------------- End Unlock Request assessment ------------------------
-    //----------------------------------------- report Platoon Wise Result to Course Details Result and State Wise Details ----------------------------
-    Route::get('platoonWiseResult', [PlatoonWiseResultReportController::class, 'index']);
-    Route::post('platoonWiseResult/filter', [PlatoonWiseResultReportController::class, 'filter']);
-    Route::post('platoonWiseResult/getBatch', [PlatoonWiseResultReportController::class, 'getBatch']);
-    Route::post('platoonWiseResult/getCenterTerm', [PlatoonWiseResultReportController::class, 'getCenterTerm']);
-    Route::post('platoonWiseResult/getEvent', [PlatoonWiseResultReportController::class, 'getEvent']);
-    Route::post('platoonWiseResult/getCompanyParticular', [PlatoonWiseResultReportController::class, 'getCompanyParticular']);
-    Route::post('platoonWiseResult/getPlatoon', [PlatoonWiseResultReportController::class, 'getPlatoon']);
+    //----------------------------------------- report Squad Wise Result to Course Details Result and State Wise Details ----------------------------
+    Route::get('squadWiseResult', [SquadWiseResultReportController::class, 'index']);
+    Route::post('squadWiseResult/filter', [SquadWiseResultReportController::class, 'filter']);
+    Route::post('squadWiseResult/getBatch', [SquadWiseResultReportController::class, 'getBatch']);
+    Route::post('squadWiseResult/getCenterTerm', [SquadWiseResultReportController::class, 'getCenterTerm']);
+    Route::post('squadWiseResult/getEvent', [SquadWiseResultReportController::class, 'getEvent']);
+    Route::post('squadWiseResult/getBatteryParticular', [SquadWiseResultReportController::class, 'getBatteryParticular']);
+    Route::post('squadWiseResult/getSquad', [SquadWiseResultReportController::class, 'getSquad']);
 
     Route::get('eventWiseResult', [EventWiseResultReportController::class, 'index']);
     Route::post('eventWiseResult/filter', [EventWiseResultReportController::class, 'filter']);
     Route::post('eventWiseResult/getBatch', [EventWiseResultReportController::class, 'getBatch']);
     Route::post('eventWiseResult/getCenterSubject', [EventWiseResultReportController::class, 'getCenterSubject']);
     Route::post('eventWiseResult/getEvent', [EventWiseResultReportController::class, 'getEvent']);
-    Route::post('eventWiseResult/getCompany', [EventWiseResultReportController::class, 'getCompany']);
-    
+    Route::post('eventWiseResult/getBattery', [EventWiseResultReportController::class, 'getBattery']);
+
     //term wise result report
     Route::get('termWiseResult', [TermWiseResultReportController::class, 'index']);
     Route::post('termWiseResult/filter', [TermWiseResultReportController::class, 'filter']);
     Route::post('termWiseResult/getBatch', [TermWiseResultReportController::class, 'getBatch']);
     Route::post('termWiseResult/getTerm', [TermWiseResultReportController::class, 'getTerm']);
-    Route::post('termWiseResult/getPlatoon', [TermWiseResultReportController::class, 'getPlatoon']);
-    Route::post('termWiseResult/getCompany', [TermWiseResultReportController::class, 'getCompany']);
+    Route::post('termWiseResult/getSquad', [TermWiseResultReportController::class, 'getSquad']);
+    Route::post('termWiseResult/getBattery', [TermWiseResultReportController::class, 'getBattery']);
     //end: term wise result report
 
     //coy wise result report
@@ -225,27 +225,27 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('coyWiseResult/filter', [CoyWiseResultReportController::class, 'filter']);
     Route::post('coyWiseResult/getBatch', [CoyWiseResultReportController::class, 'getBatch']);
     Route::post('coyWiseResult/getTerm', [CoyWiseResultReportController::class, 'getTerm']);
-    Route::post('coyWiseResult/getCompany', [CoyWiseResultReportController::class, 'getCompany']);
-    Route::post('coyWiseResult/getPlatoon', [CoyWiseResultReportController::class, 'getPlatoon']);
+    Route::post('coyWiseResult/getBattery', [CoyWiseResultReportController::class, 'getBattery']);
+    Route::post('coyWiseResult/getSquad', [CoyWiseResultReportController::class, 'getSquad']);
     //end: coy wise result report
 
     Route::get('courseResult', [CourseResultReportController::class, 'index']);
     Route::post('courseResult/filter', [CourseResultReportController::class, 'filter']);
     Route::post('courseResult/getBatch', [CourseResultReportController::class, 'getBatch']);
-    Route::post('courseResult/getCompany', [CourseResultReportController::class, 'getCompany']);
+    Route::post('courseResult/getBattery', [CourseResultReportController::class, 'getBattery']);
 
 
     Route::get('courseDetailsResult', [CourseDetailsResultReportController::class, 'index']);
     Route::post('courseDetailsResult/filter', [CourseDetailsResultReportController::class, 'filter']);
     Route::post('courseDetailsResult/getBatch', [CourseDetailsResultReportController::class, 'getBatch']);
-    Route::post('courseDetailsResult/getCompany', [CourseDetailsResultReportController::class, 'getCompany']);
+    Route::post('courseDetailsResult/getBattery', [CourseDetailsResultReportController::class, 'getBattery']);
 
 
     Route::get('stateWiseDetails', [StateWiseDetailsReportController::class, 'index']);
     Route::post('stateWiseDetails/filter', [StateWiseDetailsReportController::class, 'filter']);
     Route::post('stateWiseDetails/getBatch', [StateWiseDetailsReportController::class, 'getBatch']);
     Route::post('stateWiseDetails/getCenterTerm', [StateWiseDetailsReportController::class, 'getCenterTerm']);
-    Route::post('stateWiseDetails/getPlatoon', [StateWiseDetailsReportController::class, 'getPlatoon']);
+    Route::post('stateWiseDetails/getSquad', [StateWiseDetailsReportController::class, 'getSquad']);
 
     //--------------------------------------------------------end report routes-----------------------------
     Route::get('userManual', [ManualController::class, 'softwareManual']);
@@ -326,7 +326,7 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
 
 
 
-    //Start: Instructor Management 
+    //Start: Instructor Management
 
     Route::post('instructor/filter/', [InstructorController::class, 'filter']);
     Route::get('instructorProfile/{id}', [InstructorController::class, 'instructorProfile']);
@@ -341,53 +341,53 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('instructorAssmt/saveGradeMks',[InstructorAssessmentController::class,'saveGradeMks']);
     Route::post('instructorAssmt/saveTraitMks',[InstructorAssessmentController::class,'saveTraitMks']);
 
-    
+
     //start Instructor Parameter Management
     Route::post('instructorParameter/filter/', [InstructorParametersController::class, 'filter']);
     Route::resource('instructorParameter', InstructorParametersController::class)->except(['create', 'show']);
 
 
-    //Company Wise Tier System Management
-    Route::post('companyWiseTier/filter/', [GradingSystemController::class, 'filter']);
-    Route::get('companyWiseTier', [GradingSystemController::class, 'index']);
-    Route::get('companyWiseTier/create', [GradingSystemController::class, 'create']);
-    Route::post('companyWiseTier', [GradingSystemController::class, 'store']);
-    Route::get('companyWiseTier/{id}/edit', [GradingSystemController::class, 'edit']);
-    Route::patch('companyWiseTier/{id}', [GradingSystemController::class, 'update'])->name('companyWiseTier.update');
-    Route::delete('companyWiseTier/{id}', [GradingSystemController::class, 'destroy'])->name('companyWiseTier.destroy');
-    Route::post('companyWiseTier/getCheckEntrance', [GradingSystemController::class, 'getCheckEntrance']);
+    //Battery Wise Tier System Management
+    Route::post('batteryWiseTier/filter/', [GradingSystemController::class, 'filter']);
+    Route::get('batteryWiseTier', [GradingSystemController::class, 'index']);
+    Route::get('batteryWiseTier/create', [GradingSystemController::class, 'create']);
+    Route::post('batteryWiseTier', [GradingSystemController::class, 'store']);
+    Route::get('batteryWiseTier/{id}/edit', [GradingSystemController::class, 'edit']);
+    Route::patch('batteryWiseTier/{id}', [GradingSystemController::class, 'update'])->name('batteryWiseTier.update');
+    Route::delete('batteryWiseTier/{id}', [GradingSystemController::class, 'destroy'])->name('batteryWiseTier.destroy');
+    Route::post('batteryWiseTier/getCheckEntrance', [GradingSystemController::class, 'getCheckEntrance']);
 
 
-    //Platoon Wise Tier System Management
-    Route::post('platoonWiseTier/filter/', [PlatoonWiseGradingSystemController::class, 'filter']);
-    Route::get('platoonWiseTier', [PlatoonWiseGradingSystemController::class, 'index']);
-    Route::get('platoonWiseTier/create', [PlatoonWiseGradingSystemController::class, 'create']);
-    Route::post('platoonWiseTier', [PlatoonWiseGradingSystemController::class, 'store']);
-    Route::get('platoonWiseTier/{id}/edit', [PlatoonWiseGradingSystemController::class, 'edit']);
-    Route::patch('platoonWiseTier/{id}', [PlatoonWiseGradingSystemController::class, 'update'])->name('platoonWiseTier.update');
-    Route::delete('platoonWiseTier/{id}', [PlatoonWiseGradingSystemController::class, 'destroy'])->name('PlatoonWiseGradingSystemController.destroy');
-    Route::post('platoonWiseTier/getCheckEntrance', [PlatoonWiseGradingSystemController::class, 'getCheckEntrance']);
+    //Squad Wise Tier System Management
+    Route::post('squadWiseTier/filter/', [SquadWiseGradingSystemController::class, 'filter']);
+    Route::get('squadWiseTier', [SquadWiseGradingSystemController::class, 'index']);
+    Route::get('squadWiseTier/create', [SquadWiseGradingSystemController::class, 'create']);
+    Route::post('squadWiseTier', [SquadWiseGradingSystemController::class, 'store']);
+    Route::get('squadWiseTier/{id}/edit', [SquadWiseGradingSystemController::class, 'edit']);
+    Route::patch('squadWiseTier/{id}', [SquadWiseGradingSystemController::class, 'update'])->name('squadWiseTier.update');
+    Route::delete('squadWiseTier/{id}', [SquadWiseGradingSystemController::class, 'destroy'])->name('SquadWiseGradingSystemController.destroy');
+    Route::post('squadWiseTier/getCheckEntrance', [SquadWiseGradingSystemController::class, 'getCheckEntrance']);
 
 
-    // //Platoon Wise Tier System Management
-    // Route::post('companyWiseTier/filter/', [GradingSystemController::class, 'filter']);
-    // Route::get('companyWiseTier', [GradingSystemController::class, 'index']);
-    // Route::get('companyWiseTier/create', [GradingSystemController::class, 'create']);
-    // Route::post('companyWiseTier', [GradingSystemController::class, 'store']);
-    // Route::get('companyWiseTier/{id}/edit', [GradingSystemController::class, 'edit']);
-    // Route::patch('companyWiseTier/{id}', [GradingSystemController::class, 'update'])->name('companyWiseTier.update');
-    // Route::delete('companyWiseTier/{id}', [GradingSystemController::class, 'destroy'])->name('companyWiseTier.destroy');
-    // Route::post('companyWiseTier/getCheckEntrance', [GradingSystemController::class, 'getCheckEntrance']);
+    // //Squad Wise Tier System Management
+    // Route::post('batteryWiseTier/filter/', [GradingSystemController::class, 'filter']);
+    // Route::get('batteryWiseTier', [GradingSystemController::class, 'index']);
+    // Route::get('batteryWiseTier/create', [GradingSystemController::class, 'create']);
+    // Route::post('batteryWiseTier', [GradingSystemController::class, 'store']);
+    // Route::get('batteryWiseTier/{id}/edit', [GradingSystemController::class, 'edit']);
+    // Route::patch('batteryWiseTier/{id}', [GradingSystemController::class, 'update'])->name('batteryWiseTier.update');
+    // Route::delete('batteryWiseTier/{id}', [GradingSystemController::class, 'destroy'])->name('batteryWiseTier.destroy');
+    // Route::post('batteryWiseTier/getCheckEntrance', [GradingSystemController::class, 'getCheckEntrance']);
 
-    //Company Wise Tier System Management
-    // Route::post('platoonWiseTier/filter/', [PlatoonWiseTierController::class, 'filter']);
-    // Route::get('platoonWiseTier', [PlatoonWiseTierController::class, 'index']);
-    // Route::get('platoonWiseTier/create', [PlatoonWiseTierController::class, 'create']);
-    // Route::post('platoonWiseTier', [PlatoonWiseTierController::class, 'store']);
-    // Route::get('platoonWiseTier/{id}/edit', [PlatoonWiseTierController::class, 'edit']);
-    // Route::patch('platoonWiseTier/{id}', [PlatoonWiseTierController::class, 'update'])->name('platoonWiseTier.update');
-    // Route::delete('platoonWiseTier/{id}', [PlatoonWiseTierController::class, 'destroy'])->name('platoonWiseTier.destroy');
-    // Route::post('platoonWiseTier/getCheckEntrance', [PlatoonWiseTierController::class, 'getCheckEntrance']);
+    //Battery Wise Tier System Management
+    // Route::post('squadWiseTier/filter/', [SquadWiseTierController::class, 'filter']);
+    // Route::get('squadWiseTier', [SquadWiseTierController::class, 'index']);
+    // Route::get('squadWiseTier/create', [SquadWiseTierController::class, 'create']);
+    // Route::post('squadWiseTier', [SquadWiseTierController::class, 'store']);
+    // Route::get('squadWiseTier/{id}/edit', [SquadWiseTierController::class, 'edit']);
+    // Route::patch('squadWiseTier/{id}', [SquadWiseTierController::class, 'update'])->name('squadWiseTier.update');
+    // Route::delete('squadWiseTier/{id}', [SquadWiseTierController::class, 'destroy'])->name('squadWiseTier.destroy');
+    // Route::post('squadWiseTier/getCheckEntrance', [SquadWiseTierController::class, 'getCheckEntrance']);
 
 
 
@@ -407,7 +407,7 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('instructorToBatch/getBatch', [InstructorToBatchController::class, 'getBatch']);
     Route::post('instructorToBatch/getInstructor', [InstructorToBatchController::class, 'getInstructor']);
     Route::post('instructorToBatch/saveInstructor', [InstructorToBatchController::class, 'saveInstructor']);
-  
+
 
     Route::post('subjectToModule/getBatch', [SubjectToModuleController::class, 'getBatch']);
     Route::post('subjectToModule/getModule', [SubjectToModuleController::class, 'getModule']);
@@ -486,7 +486,7 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('bonusWtDistr/save', [BonusWtDistrController::class, 'save']);
     Route::get('bonusWtDistr', [BonusWtDistrController::class, 'index']);
 
-    
+
     Route::post('penaltyWtDistr/remove', [PenaltyWtDistrController ::class, 'remove']);
     Route::post('penaltyWtDistr/save', [penaltyWtDistrController::class, 'save']);
     Route::get('penaltyWtDistr', [penaltyWtDistrController::class, 'index']);
@@ -514,12 +514,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('particular/filter/', [ParticularController::class, 'filter']);
     Route::resource('particular', ParticularController::class);
 
-    Route::post('company/filter/', [CompanyController::class, 'filter']);
-    Route::post('company/getOrder/', [CompanyController::class, 'getOrder']);
-    Route::resource('company', CompanyController::class);
+    Route::post('battery/filter/', [BatteryController::class, 'filter']);
+    Route::post('battery/getOrder/', [BatteryController::class, 'getOrder']);
+    Route::resource('battery', BatteryController::class);
 
-    Route::post('platoon/filter/', [PlatoonController::class, 'filter']);
-    Route::resource('platoon', PlatoonController::class);
+    Route::post('squad/filter/', [SquadController::class, 'filter']);
+    Route::resource('squad', SquadController::class);
 
     Route::post('termToBatch/batchSchedule', [TermToBatchController::class, 'batchSchedule']);
     Route::post('termToBatch/getActiveOrClose', [TermToBatchController::class, 'getActiveOrClose']);
@@ -536,8 +536,8 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('bonusPenaltyConfiguration/radioActive', [BonusPenaltyConfigurationController::class, 'radioActive']);
     //end : Bonus penalty configuration
 
-    
-    //instructor Parameter configuration 
+
+    //instructor Parameter configuration
 
     Route::get('instructor-parameter-configuration', [InstructorParameterConfigurationController::class, 'index']);
     Route::post('instructor-parameter-configuration/getParameterType', [InstructorParameterConfigurationController::class, 'getParameterType']);
@@ -555,13 +555,13 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
 
 
 
-    Route::post('platoonToBatch/getPlatoon', [PlatoonToBatchController::class, 'getPlatoon']);
-    Route::post('platoonToBatch/savePlatoon', [PlatoonToBatchController::class, 'savePlatoon']);
-    Route::get('platoonToBatch', [PlatoonToBatchController::class, 'index']);
+    Route::post('squadToBatch/getSquad', [SquadToBatchController::class, 'getSquad']);
+    Route::post('squadToBatch/saveSquad', [SquadToBatchController::class, 'saveSquad']);
+    Route::get('squadToBatch', [SquadToBatchController::class, 'index']);
 
-    Route::post('companyToPlatoon/getPlatoon', [CompanyToPlatoonController::class, 'getPlatoon']);
-    Route::post('companyToPlatoon/savePlatoon', [CompanyToPlatoonController::class, 'savePlatoon']);
-    Route::get('companyToPlatoon', [CompanyToPlatoonController::class, 'index']);
+    Route::post('batteryToSquad/getSquad', [BatteryToSquadController::class, 'getSquad']);
+    Route::post('batteryToSquad/saveSquad', [BatteryToSquadController::class, 'saveSquad']);
+    Route::get('batteryToSquad', [BatteryToSquadController::class, 'index']);
 
     Route::get('bnComdToBatch', [CiToBatchController::class, 'index']);
     Route::post('bnComdToBatch/saveBnComdToBatch', [CiToBatchController::class, 'saveCiToBatch']);
@@ -569,10 +569,10 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     // Route::get('oicToBatch', [OicToBatchController::class, 'index']);
     // Route::post('oicToBatch/saveOicToBatch', [OicToBatchController::class, 'saveOicToBatch']);
 
-    // Route::get('pLCmdrToPlatoon', [PlCmdrToPlatoonController::class, 'index']);
-    // Route::post('pLCmdrToPlatoon/getTerm', [PlCmdrToPlatoonController::class, 'getTerm']);
-    // Route::post('pLCmdrToPlatoon/getPlatoon', [PlCmdrToPlatoonController::class, 'getPlatoon']);
-    // Route::post('pLCmdrToPlatoon/savePlCmdrToPlatoon', [PlCmdrToPlatoonController::class, 'savePlCmdrToPlatoon']);
+    // Route::get('pLCmdrToSquad', [PlCmdrToSquadController::class, 'index']);
+    // Route::post('pLCmdrToSquad/getTerm', [PlCmdrToSquadController::class, 'getTerm']);
+    // Route::post('pLCmdrToSquad/getSquad', [PlCmdrToSquadController::class, 'getSquad']);
+    // Route::post('pLCmdrToSquad/savePlCmdrToSquad', [PlCmdrToSquadController::class, 'savePlCmdrToSquad']);
 
     Route::get('termToEvent', [TermToEventController::class, 'index']);
     Route::post('termToEvent/getTerm', [TermToEventController::class, 'getTerm']);
@@ -701,12 +701,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::resource('paradeState', ParadeStateController::class);
 
 
-    Route::get('recruitToPlatoon', [RecruitToPlatoonController::class, 'index']);
-    Route::post('recruitToPlatoon/getTerm', [RecruitToPlatoonController::class, 'getTerm']);
-    Route::post('recruitToPlatoon/getPlatoon', [RecruitToPlatoonController::class, 'getPlatoon']);
-    Route::post('recruitToPlatoon/getRecruit', [RecruitToPlatoonController::class, 'getRecruit']);
-    Route::post('recruitToPlatoon/saveRecruitToPlatoon', [RecruitToPlatoonController::class, 'saveRecruitToPlatoon']);
-    Route::post('recruitToPlatoon/assignedRecruit', [RecruitToPlatoonController::class, 'assignedRecruitDetails']);
+    Route::get('recruitToSquad', [RecruitToSquadController::class, 'index']);
+    Route::post('recruitToSquad/getTerm', [RecruitToSquadController::class, 'getTerm']);
+    Route::post('recruitToSquad/getSquad', [RecruitToSquadController::class, 'getSquad']);
+    Route::post('recruitToSquad/getRecruit', [RecruitToSquadController::class, 'getRecruit']);
+    Route::post('recruitToSquad/saveRecruitToSquad', [RecruitToSquadController::class, 'saveRecruitToSquad']);
+    Route::post('recruitToSquad/assignedRecruit', [RecruitToSquadController::class, 'assignedRecruitDetails']);
 
 
 
@@ -718,7 +718,7 @@ Route::group(['middleware'=>['auth','canAny:super_admin,rmo']],function(){
         //---------------Recruit Management Setup ------------------
         Route::post('recruit/filter/', [RecruitController::class, 'filter']);
         Route::resource('recruit', RecruitController::class);
-    
+
 
 });
 //************** End Of Function SupperAdmin **************
@@ -833,12 +833,12 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
     Route::post('unlockCoyInstrRequest/deny', [UnlockInstructorRequestController::class, 'denyCoyInstrReq']);
     //End: Unlock coy Instr Req
 
-    // Unlock Platoon Instr Req
+    // Unlock Squad Instr Req
     Route::get('unlockPlInstrRequest', [UnlockInstructorRequestController::class, 'getPlInstrReq']);
     Route::post('unlockPlInstrRequest/unlock', [UnlockInstructorRequestController::class, 'unlockPlInstrReq']);
     Route::post('unlockPlInstrRequest/deny', [UnlockInstructorRequestController::class, 'denyPlInstrReq']);
 
-    //End: Unlock Platoon Instr Req
+    //End: Unlock Squad Instr Req
 });
 
 
@@ -865,39 +865,39 @@ Route::group(['middleware' => ['auth', 'canAny:cell_oic,trg_cell_oic,trg_nco_cle
     Route::post('assessment/getRectId', [AssessmentController::class, 'getRectId']);
 
 
-    Route::get('coyInstAssessment', [CompanyInstAssessmentController::class, 'index']);
-    Route::post('coyInstAssessment/getEvent', [CompanyInstAssessmentController::class, 'getEvent']);
-    Route::post('coyInstAssessment/getTerm', [CompanyInstAssessmentController::class, 'getTerm']);
-    Route::post('coyInstAssessment/getCoyRole', [CompanyInstAssessmentController::class, 'getCoyRole']);
-    Route::post('coyInstAssessment/getCompany', [CompanyInstAssessmentController::class, 'getCompany']);
-    Route::post('coyInstAssessment/getData', [CompanyInstAssessmentController::class, 'getData']);
-    Route::post('coyInstAssessment/getRecruit', [CompanyInstAssessmentController::class, 'getRecruit']);
-    Route::post('coyInstAssessment/markSave', [CompanyInstAssessmentController::class, 'markSave']);
-    Route::post('coyInstAssessment/removeAllMarks', [CompanyInstAssessmentController::class, 'removeAllMarks']);
-    Route::post('coyInstAssessment/unlockRequest', [CompanyInstAssessmentController::class, 'unlockRequest']);
-    Route::post('coyInstAssessment/calculateWeight', [CompanyInstAssessmentController::class, 'calculateWeight']);
-    Route::post('coyInstAssessment/forwrdedStatus', [CompanyInstAssessmentController::class, 'forwrdedStatus']);
+    Route::get('coyInstAssessment', [BatteryInstAssessmentController::class, 'index']);
+    Route::post('coyInstAssessment/getEvent', [BatteryInstAssessmentController::class, 'getEvent']);
+    Route::post('coyInstAssessment/getTerm', [BatteryInstAssessmentController::class, 'getTerm']);
+    Route::post('coyInstAssessment/getCoyRole', [BatteryInstAssessmentController::class, 'getCoyRole']);
+    Route::post('coyInstAssessment/getBattery', [BatteryInstAssessmentController::class, 'getBattery']);
+    Route::post('coyInstAssessment/getData', [BatteryInstAssessmentController::class, 'getData']);
+    Route::post('coyInstAssessment/getRecruit', [BatteryInstAssessmentController::class, 'getRecruit']);
+    Route::post('coyInstAssessment/markSave', [BatteryInstAssessmentController::class, 'markSave']);
+    Route::post('coyInstAssessment/removeAllMarks', [BatteryInstAssessmentController::class, 'removeAllMarks']);
+    Route::post('coyInstAssessment/unlockRequest', [BatteryInstAssessmentController::class, 'unlockRequest']);
+    Route::post('coyInstAssessment/calculateWeight', [BatteryInstAssessmentController::class, 'calculateWeight']);
+    Route::post('coyInstAssessment/forwrdedStatus', [BatteryInstAssessmentController::class, 'forwrdedStatus']);
 
 
 
 
-    Route::get('platoonInstAssessment', [PlatoonInstAssessmentController::class, 'index']);
-    Route::post('platoonInstAssessment/getEvent', [PlatoonInstAssessmentController::class, 'getEvent']);
-    Route::post('platoonInstAssessment/getTerm', [PlatoonInstAssessmentController::class, 'getTerm']);
-    Route::post('platoonInstAssessment/getCoyRole', [PlatoonInstAssessmentController::class, 'getCoyRole']);
-    Route::post('platoonInstAssessment/getPlatoon', [PlatoonInstAssessmentController::class, 'getPlatoonList']);
-    Route::post('platoonInstAssessment/getData', [PlatoonInstAssessmentController::class, 'getData']);
-    Route::post('platoonInstAssessment/getRecruit', [PlatoonInstAssessmentController::class, 'getRecruit']);
-    Route::post('platoonInstAssessment/markSave', [PlatoonInstAssessmentController::class, 'markSave']);
-    Route::post('platoonInstAssessment/removeAllMarks', [PlatoonInstAssessmentController::class, 'removeAllMarks']);
-    Route::post('platoonInstAssessment/unlockRequest', [PlatoonInstAssessmentController::class, 'unlockRequest']);
-    Route::post('platoonInstAssessment/calculateWeight', [PlatoonInstAssessmentController::class, 'calculateWeight']);
-    Route::post('allInstAssessment/forwrdedStatus', [PlatoonInstAssessmentController::class, 'forwrdedStatus']);
+    Route::get('squadInstAssessment', [SquadInstAssessmentController::class, 'index']);
+    Route::post('squadInstAssessment/getEvent', [SquadInstAssessmentController::class, 'getEvent']);
+    Route::post('squadInstAssessment/getTerm', [SquadInstAssessmentController::class, 'getTerm']);
+    Route::post('squadInstAssessment/getCoyRole', [SquadInstAssessmentController::class, 'getCoyRole']);
+    Route::post('squadInstAssessment/getSquad', [SquadInstAssessmentController::class, 'getSquadList']);
+    Route::post('squadInstAssessment/getData', [SquadInstAssessmentController::class, 'getData']);
+    Route::post('squadInstAssessment/getRecruit', [SquadInstAssessmentController::class, 'getRecruit']);
+    Route::post('squadInstAssessment/markSave', [SquadInstAssessmentController::class, 'markSave']);
+    Route::post('squadInstAssessment/removeAllMarks', [SquadInstAssessmentController::class, 'removeAllMarks']);
+    Route::post('squadInstAssessment/unlockRequest', [SquadInstAssessmentController::class, 'unlockRequest']);
+    Route::post('squadInstAssessment/calculateWeight', [SquadInstAssessmentController::class, 'calculateWeight']);
+    Route::post('allInstAssessment/forwrdedStatus', [SquadInstAssessmentController::class, 'forwrdedStatus']);
 
 
     //bonus Management
 
-    //first in any test 
+    //first in any test
     Route::post('firstInAnyTest/filter/', [FirstInAnyTestController ::class, 'filter']);
     Route::get('firstInAnyTest', [FirstInAnyTestController::class, 'index']);
     Route::get('firstInAnyTest/create', [FirstInAnyTestController::class, 'create']);
@@ -935,7 +935,7 @@ Route::group(['middleware' => ['auth', 'canAny:cell_oic,trg_cell_oic,trg_nco_cle
     Route::get('bestInCulturalOrReligiousCompetition/{id}/edit', [BestInCulturalOrReligiousCompetitionController::class, 'edit']);
     Route::post('bestInCulturalOrReligiousCompetition/update', [BestInCulturalOrReligiousCompetitionController::class, 'update']);
     Route::delete('bestInCulturalOrReligiousCompetition/{id}', [BestInCulturalOrReligiousCompetitionController::class, 'destroy'])->name('bestInCulturalOrReligiousCompetition.destroy');
-    
+
     //Outdoor Exercise ,Drill etc bonus
     Route::post('outdoorExerciseAndOthers/filter/', [OutdoorExerciseAndOthersBonusController::class, 'filter']);
     Route::get('outdoorExerciseAndOthers', [OutdoorExerciseAndOthersBonusController::class, 'index']);
@@ -945,8 +945,8 @@ Route::group(['middleware' => ['auth', 'canAny:cell_oic,trg_cell_oic,trg_nco_cle
     Route::post('outdoorExerciseAndOthers/update', [OutdoorExerciseAndOthersBonusController::class, 'update']);
     Route::delete('outdoorExerciseAndOthers/{id}', [OutdoorExerciseAndOthersBonusController::class, 'destroy'])->name('outdoorExerciseAndOthers.destroy');
 
-    
- 
+
+
 
      //Penalty Management
     //Imprisonment System Management
@@ -1061,7 +1061,7 @@ Route::group(['middleware' => ['auth', 'canAny:trg_cell_oic,trg_nco_clerk']], fu
 Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     // -------------- Report ----------------
 
-    
+
     //--------------- Drop Recruit List ----------------------
     Route::post('dropRecruitList/filter/', [DropRecruitListController::class, 'filter']);
     Route::get('dropRecruitList', [DropRecruitListController::class, 'index']);
@@ -1076,15 +1076,15 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::post('recruitList/getBatch', [RecruitListReportController::class, 'getBatch']);
     Route::post('recruitList/getCenter', [RecruitListReportController::class, 'getCenter']);
     Route::post('recruitList/getTerm', [RecruitListReportController::class, 'getTerm']);
-    Route::post('recruitList/getPlatoon', [RecruitListReportController::class, 'getPlatoon']);
-    Route::post('recruitList/getCompany', [RecruitListReportController::class, 'getCompany']);
+    Route::post('recruitList/getSquad', [RecruitListReportController::class, 'getSquad']);
+    Route::post('recruitList/getBattery', [RecruitListReportController::class, 'getBattery']);
 
-    Route::get('platoonList', [PlatoonListReportController::class, 'index']);
-    Route::post('platoonList/filter', [PlatoonListReportController::class, 'filter']);
-    Route::post('platoonList/getBatch', [PlatoonListReportController::class, 'getBatch']);
-    Route::post('platoonList/getCenter', [PlatoonListReportController::class, 'getCenter']);
-    Route::post('platoonList/getTerm', [PlatoonListReportController::class, 'getTerm']);
-    Route::post('platoonList/getCompany', [PlatoonListReportController::class, 'getCompany']);
+    Route::get('squadList', [SquadListReportController::class, 'index']);
+    Route::post('squadList/filter', [SquadListReportController::class, 'filter']);
+    Route::post('squadList/getBatch', [SquadListReportController::class, 'getBatch']);
+    Route::post('squadList/getCenter', [SquadListReportController::class, 'getCenter']);
+    Route::post('squadList/getTerm', [SquadListReportController::class, 'getTerm']);
+    Route::post('squadList/getBattery', [SquadListReportController::class, 'getBattery']);
 
     Route::post('recruitBioData/loadRecruitName', [RecruitBioDataReportController::class, 'loadRecruitName']);
     Route::get('recruitBioData/viewReport', [RecruitBioDataReportController::class, 'viewReport']);
@@ -1092,7 +1092,7 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::post('recruitBioData/filter', [RecruitBioDataReportController::class, 'filter']);
     Route::post('recruitBioData/getBatch', [RecruitBioDataReportController::class, 'getBatch']);
     Route::post('recruitBioData/getCenter', [RecruitBioDataReportController::class, 'getCenter']);
-    Route::post('recruitBioData/getCompany', [RecruitBioDataReportController::class, 'getCompany']);
+    Route::post('recruitBioData/getBattery', [RecruitBioDataReportController::class, 'getBattery']);
     Route::post('recruitBioData/getRecruit', [RecruitBioDataReportController::class, 'getRecruit']);
     Route::get('recruitBioData/docxDownload', [RecruitBioDataReportController::class, 'docxDownload']);
 
@@ -1104,7 +1104,7 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::post('recruitProfile/getBatch', [RecruitProfileReportController::class, 'getBatch']);
     Route::post('recruitProfile/getCenter', [RecruitProfileReportController::class, 'getCenter']);
     Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
-    Route::post('recruitProfile/getCompany', [RecruitProfileReportController::class, 'getCompany']);
+    Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
 
     Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
     Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
@@ -1123,7 +1123,7 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::post('courseReport/reportEdit/save', [CourseReportController::class, 'reportEditSave']);
     Route::get('courseReport/reportView/{id}', [CourseReportController::class, 'reportView']);
     Route::delete('courseReport/deleteReport/{id}', [CourseReportController::class, 'reportDelete']);
-    Route::post('courseReport/getCompany', [CourseReportController::class, 'getCompany']);
+    Route::post('courseReport/getBattery', [CourseReportController::class, 'getBattery']);
     Route::get('courseReport/docxDownload/{id}', [CourseReportController::class, 'docxDownload']);
 });
 
@@ -1281,7 +1281,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('eventWiseResultCom/getBatch', [EventWiseResultComController::class, 'getBatch']);
     Route::post('eventWiseResultCom/getCenter', [EventWiseResultComController::class, 'getCenter']);
     Route::post('eventWiseResultCom/getEvent', [EventWiseResultComController::class, 'getEvent']);
-    Route::post('eventWiseResultCom/getCompany', [EventWiseResultComController::class, 'getCompany']);
+    Route::post('eventWiseResultCom/getBattery', [EventWiseResultComController::class, 'getBattery']);
 
       /* Detail event result combined */
       Route::prefix('detailEventWiseResultCom')->group(function () {
@@ -1289,7 +1289,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('/filter', [DetailEventWiseResultComController::class, 'filter']);
         Route::post('/getBatch', [DetailEventWiseResultComController::class, 'getBatch']);
         Route::post('/getEvent', [DetailEventWiseResultComController::class, 'getEvent']);
-        Route::post('/getCompanyParticular', [DetailEventWiseResultComController::class, 'getCompanyParticular']);
+        Route::post('/getBatteryParticular', [DetailEventWiseResultComController::class, 'getBatteryParticular']);
     });
 
     Route::get('districtSummary', [DistrictSummaryController::class, 'index']);
@@ -1304,20 +1304,20 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('sscHscCom/getBatch', [SscHscComReportController::class, 'getBatch']);
     Route::post('sscHscCom/getCenter', [SscHscComReportController::class, 'getCenter']);
 
-    Route::get('platoonAnalysis', [PlatoonAnalysisController::class, 'index']);
-    Route::post('platoonAnalysis/filter', [PlatoonAnalysisController::class, 'filter']);
-    Route::post('platoonAnalysis/getBatch', [PlatoonAnalysisController::class, 'getBatch']);
-    Route::post('platoonAnalysis/getCenterTermSubject', [PlatoonAnalysisController::class, 'getCenterTermSubject']);
-    Route::post('platoonAnalysis/getEvent', [PlatoonAnalysisController::class, 'getEvent']);
-    Route::post('platoonAnalysis/getPlatoon', [PlatoonAnalysisController::class, 'getPlatoon']);
+    Route::get('squadAnalysis', [SquadAnalysisController::class, 'index']);
+    Route::post('squadAnalysis/filter', [SquadAnalysisController::class, 'filter']);
+    Route::post('squadAnalysis/getBatch', [SquadAnalysisController::class, 'getBatch']);
+    Route::post('squadAnalysis/getCenterTermSubject', [SquadAnalysisController::class, 'getCenterTermSubject']);
+    Route::post('squadAnalysis/getEvent', [SquadAnalysisController::class, 'getEvent']);
+    Route::post('squadAnalysis/getSquad', [SquadAnalysisController::class, 'getSquad']);
 
 
-    Route::get('companyAnalysis', [CompanyAnalysisController::class, 'index']);
-    Route::post('companyAnalysis/filter', [CompanyAnalysisController::class, 'filter']);
-    Route::post('companyAnalysis/getBatch', [CompanyAnalysisController::class, 'getBatch']);
-    Route::post('companyAnalysis/getTermSubject', [CompanyAnalysisController::class, 'getTermSubject']);
-    Route::post('companyAnalysis/getEvent', [CompanyAnalysisController::class, 'getEvent']);
-    Route::post('companyAnalysis/getCompany', [CompanyAnalysisController::class, 'getCompany']);
+    Route::get('batteryAnalysis', [BatteryAnalysisController::class, 'index']);
+    Route::post('batteryAnalysis/filter', [BatteryAnalysisController::class, 'filter']);
+    Route::post('batteryAnalysis/getBatch', [BatteryAnalysisController::class, 'getBatch']);
+    Route::post('batteryAnalysis/getTermSubject', [BatteryAnalysisController::class, 'getTermSubject']);
+    Route::post('batteryAnalysis/getEvent', [BatteryAnalysisController::class, 'getEvent']);
+    Route::post('batteryAnalysis/getBattery', [BatteryAnalysisController::class, 'getBattery']);
 
 
     Route::get('armsSvcAnalysis', [ArmsSvcAnalysisController::class, 'index']);
@@ -1342,8 +1342,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('resultAnalysis/filter', [ResultAnalysisController::class, 'filter']);
     Route::post('resultAnalysis/getBatch', [ResultAnalysisController::class, 'getBatch']);
     Route::post('resultAnalysis/getCenterSubject', [ResultAnalysisController::class, 'getCenterSubject']);
-    Route::post('resultAnalysis/getTermCompany', [ResultAnalysisController::class, 'getTermCompany']);
-    Route::post('resultAnalysis/getPlatoon', [ResultAnalysisController::class, 'getPlatoon']);
+    Route::post('resultAnalysis/getTermBattery', [ResultAnalysisController::class, 'getTermBattery']);
+    Route::post('resultAnalysis/getSquad', [ResultAnalysisController::class, 'getSquad']);
     Route::post('resultAnalysis/getEvent', [ResultAnalysisController::class, 'getEvent']);
 
     Route::get('queryBuilder', [QueryBuilderReportController::class, 'index']);
@@ -1351,7 +1351,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('queryBuilder/getBatch', [QueryBuilderReportController::class, 'getBatch']);
     Route::post('queryBuilder/getTerm', [QueryBuilderReportController::class, 'getTerm']);
     Route::post('queryBuilder/getEvent', [QueryBuilderReportController::class, 'getEvent']);
-    Route::post('queryBuilder/getPlatoonParticular', [QueryBuilderReportController::class, 'getPlatoonParticular']);
+    Route::post('queryBuilder/getSquadParticular', [QueryBuilderReportController::class, 'getSquadParticular']);
 
     Route::post('configuration/getBatch', [ConfigurationController::class, 'getBatch']);
     Route::post('configuration/getCenterSubject', [ConfigurationController::class, 'getCenterSubject']);
@@ -1371,16 +1371,16 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('nominalRoll/getBatch', [NominalRollReportController::class, 'getBatch']);
     Route::post('nominalRoll/getCenter', [NominalRollReportController::class, 'getCenter']);
     Route::post('nominalRoll/getTerm', [NominalRollReportController::class, 'getTerm']);
-    Route::post('nominalRoll/getPlatoon', [NominalRollReportController::class, 'getPlatoon']);
-    Route::post('nominalRoll/getCompany', [NominalRollReportController::class, 'getCompany']);
+    Route::post('nominalRoll/getSquad', [NominalRollReportController::class, 'getSquad']);
+    Route::post('nominalRoll/getBattery', [NominalRollReportController::class, 'getBattery']);
 
 
-    //instructor Grade 
-    
+    //instructor Grade
+
     Route::get('instructor-grade-report', [instructorGradeAnalysisController::class, 'index']);
     Route::post('instructor-grade-report/filter', [instructorGradeAnalysisController::class, 'filter']);
     Route::post('instructor-grade-report/getBatch', [instructorGradeAnalysisController::class, 'getBatch']);
-   
+
 
     Route::get('instructor-trait-report', [InstructorTraitReportController::class, 'index']);
     Route::post('instructor-trait-report/getBatch', [InstructorTraitReportController ::class, 'getBatch']);
@@ -1390,7 +1390,7 @@ Route::group(['middleware' => ['auth']], function () {
     //dashboard setup
     Route::get('dashboardSetup', [DashboardSetupController::class, 'index']);
     Route::post('dashboardSetup/setDashboardLayout', [DashboardSetupController::class, 'setDashboardLayout']);
-   
+
 
 
     // Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');

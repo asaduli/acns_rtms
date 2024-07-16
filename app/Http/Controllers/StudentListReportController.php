@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CenterToBatch;
-use App\PlCmdrToPlatoon;
+use App\PlCmdrToSquad;
 use App\RecruitBatch;
 use App\TermToBatch;
 use App\TrainingYear;
@@ -43,38 +43,38 @@ class StudentListReportController extends Controller
         $termList = $termList->pluck('term.name', 'term.id')->toArray();
         $termList = ['0' => __('label.SELECT_TERM_OPT')] + $termList;
 
-        $platoonList = PlCmdrToPlatoon::join('platoon', 'platoon.id', '=', 'pl_cmdr_to_platoon.platoon_id')
-            ->where('pl_cmdr_to_platoon.batch_id', $request->batch_id);
+        $squadList = PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
+            ->where('pl_cmdr_to_squad.batch_id', $request->batch_id);
         if (!empty($request->center_id)) {
-            $platoonList = $platoonList->where('pl_cmdr_to_platoon.center_id', $request->center_id);
+            $squadList = $squadList->where('pl_cmdr_to_squad.center_id', $request->center_id);
         } else {
-            $platoonList = $platoonList->where('pl_cmdr_to_platoon.center_id', Auth::user()->center_id);
+            $squadList = $squadList->where('pl_cmdr_to_squad.center_id', Auth::user()->center_id);
         }
 
-        $platoonList = $platoonList->where('pl_cmdr_to_platoon.term_id', $request->term_id)
-            ->pluck('platoon.name', 'platoon.id')->toArray();
+        $squadList = $squadList->where('pl_cmdr_to_squad.term_id', $request->term_id)
+            ->pluck('squad.name', 'squad.id')->toArray();
 
-        $platoonList = ['0' => __('label.SELECT_PLATOON_OPT')] + $platoonList;
+        $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadList;
 
         if ($request->generate == 'true') {
 
-        $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+        $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit_to_platoon.batch_id', $request->batch_id);
-            if (!empty($request->center_id)) {    
-                $recruitArr =$recruitArr->where('recruit_to_platoon.center_id', $request->center_id);
+            ->where('recruit_to_squad.batch_id', $request->batch_id);
+            if (!empty($request->center_id)) {
+                $recruitArr =$recruitArr->where('recruit_to_squad.center_id', $request->center_id);
             }else{
-                $recruitArr =$recruitArr->where('recruit_to_platoon.center_id', Auth::user()->center_id);
+                $recruitArr =$recruitArr->where('recruit_to_squad.center_id', Auth::user()->center_id);
             }
             $recruitArr = $recruitArr->where('recruit.drop_status', '0');
-        if (!empty($request->platoon_id)) {
-            $recruitArr = $recruitArr->where('recruit_to_platoon.platoon_id', $request->platoon_id);
+        if (!empty($request->squad_id)) {
+            $recruitArr = $recruitArr->where('recruit_to_squad.squad_id', $request->squad_id);
         }
-        $recruitArr = $recruitArr->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id')
-            ->orderBy('recruit_to_platoon.platoon_id', 'asc')
+        $recruitArr = $recruitArr->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+            ->orderBy('recruit_to_squad.squad_id', 'asc')
             ->get();
 
-        
+
 
         } //if debug true
 
@@ -91,7 +91,7 @@ class StudentListReportController extends Controller
             return $pdf->download('Event_Wise_Result.pdf');
         } else {
             return view('report.studentList.index')->with(compact('request', 'trainingYearList', 'batchList'
-                , 'centerList', 'termList', 'platoonList'));
+                , 'centerList', 'termList', 'squadList'));
         }
     }
 
@@ -141,20 +141,20 @@ class StudentListReportController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function getPlatoon(Request $request)
+    public function getSquad(Request $request)
     {
-        $platoonList = PlCmdrToPlatoon::join('platoon', 'platoon.id', '=', 'pl_cmdr_to_platoon.platoon_id')
-            ->where('pl_cmdr_to_platoon.batch_id', $request->batch_id);
+        $squadList = PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
+            ->where('pl_cmdr_to_squad.batch_id', $request->batch_id);
         if (!empty($request->center_id)) {
-            $platoonList = $platoonList->where('pl_cmdr_to_platoon.center_id', $request->center_id);
+            $squadList = $squadList->where('pl_cmdr_to_squad.center_id', $request->center_id);
         } else {
-            $platoonList = $platoonList->where('pl_cmdr_to_platoon.center_id', Auth::user()->center_id);
+            $squadList = $squadList->where('pl_cmdr_to_squad.center_id', Auth::user()->center_id);
         }
-        $platoonList = $platoonList->where('pl_cmdr_to_platoon.term_id', $request->term_id)
-            ->pluck('platoon.name', 'platoon.id')->toArray();
+        $squadList = $squadList->where('pl_cmdr_to_squad.term_id', $request->term_id)
+            ->pluck('squad.name', 'squad.id')->toArray();
 
-        $platoonList = ['0' => __('label.SELECT_PLATOON_OPT')] + $platoonList;
-        $html = view('report.studentList.getPlatoon', compact('platoonList'))->render();
+        $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadList;
+        $html = view('report.studentList.getSquad', compact('squadList'))->render();
         return response()->json(['html' => $html]);
     }
     public function filter(Request $request)
@@ -172,12 +172,12 @@ class StudentListReportController extends Controller
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             return redirect('studentList?training_year_id='
-                . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id . '&platoon_id=' . $request->platoon_id)
+                . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id . '&squad_id=' . $request->squad_id)
                 ->withInput()
                 ->withErrors($validator);
         }
 
         return redirect('studentList?generate=true&training_year_id='
-            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id . '&platoon_id=' . $request->platoon_id);
+            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id . '&squad_id=' . $request->squad_id);
     }
 }

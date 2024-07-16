@@ -29,8 +29,8 @@ use App\Models\CivilCaseCategory;
 use App\Models\RelationFamily;
 use App\Models\Trade;
 use App\Models\RecDivision;
-use App\Models\CompanyToPlatoon;
-use App\Models\RecruitToPlatoon;
+use App\Models\BatteryToSquad;
+use App\Models\RecruitToSquad;
 use App\Models\Marking;
 use App\Models\ObservationMarking;
 use App\Models\CourseReport;
@@ -92,20 +92,20 @@ class DynamicSearchController extends Controller
 
         $tradeList = ['0' => __('label.SELECT_OPT_2')] + ['1' => 'Trade 1', '2' => 'Trade 2'];
 
-        //company
+        //battery
 
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
             ->select(
-                DB::raw('CONCAT(company.name," (",company.code,")") as companyName'),
-                'company.id',
+                DB::raw('CONCAT(battery.name," (",battery.code,")") as batteryName'),
+                'battery.id',
             )
             ->get();
 
-        $companyListArr = array();
-        foreach ($companyArr as $company) {
-            $companyListArr[$company->id] = $company->companyName;
+        $batteryListArr = array();
+        foreach ($batteryArr as $battery) {
+            $batteryListArr[$battery->id] = $battery->batteryName;
         }
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyListArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryListArr;
 
         //allocate trade
         $allocteTradeList = ['0' => __('label.SELECT_OPT_2')] + Trade::where('status', '1')->orderBy('order', 'asc')
@@ -159,12 +159,12 @@ class DynamicSearchController extends Controller
             $targetArr = [];
             if (!empty($checkArr)) {
 
-                //company wise recruit
-                $companyWisePlatoon = CompanyToPlatoon::where('company_to_platoon.company_id', $request->company_id);
+                //battery wise recruit
+                $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.battery_id', $request->battery_id);
                 if (!empty($request->batch_id)) {
-                    $companyWisePlatoon = $companyWisePlatoon->where('company_to_platoon.batch_id', $request->batch_id);
+                    $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.batch_id', $request->batch_id);
                 }
-               $companyWisePlatoon = $companyWisePlatoon->where('company_to_platoon.center_id',1)->pluck('company_to_platoon.platoon_id')->toArray();
+               $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.center_id',1)->pluck('battery_to_squad.squad_id')->toArray();
 
 
 
@@ -179,14 +179,14 @@ class DynamicSearchController extends Controller
 
 
 
-                $recruitToPlatoonArr = [];
+                $recruitToSquadArr = [];
                 if (!empty($activeTerm)) {
-                    $recruitToPlatoonArr = RecruitToPlatoon::whereIn('term_id', $activeTerm)
-                        ->whereIn('platoon_id', $companyWisePlatoon);
+                    $recruitToSquadArr = RecruitToSquad::whereIn('term_id', $activeTerm)
+                        ->whereIn('squad_id', $batteryWiseSquad);
                     if (!empty($request->batch_id)) {
-                        $recruitToPlatoonArr = $recruitToPlatoonArr->where('batch_id', $request->batch_id);
+                        $recruitToSquadArr = $recruitToSquadArr->where('batch_id', $request->batch_id);
                     }
-           $recruitToPlatoonArr = $recruitToPlatoonArr->where('center_id', 1)->pluck('recruit_id')->toArray();
+           $recruitToSquadArr = $recruitToSquadArr->where('center_id', 1)->pluck('recruit_id')->toArray();
                 }
 
 
@@ -198,7 +198,7 @@ class DynamicSearchController extends Controller
                 if (!empty($request->chest_no)) {
                     $chestNo = explode(',', $request->chest_no);
                 }
-        
+
                     $centerId = 1;
 
 
@@ -262,8 +262,8 @@ class DynamicSearchController extends Controller
                         $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');
                     });
                 }
-                if (!empty($request->company_id)) {
-                    $targetArr = $targetArr->whereIn('recruit.id', $recruitToPlatoonArr);
+                if (!empty($request->battery_id)) {
+                    $targetArr = $targetArr->whereIn('recruit.id', $recruitToSquadArr);
                 }
 
                 if (!empty($recruitNo)) {
@@ -421,7 +421,7 @@ class DynamicSearchController extends Controller
                                                                 })->pluck('instr_parameter_id');
 
           $instrWtArr=[];
-  
+
           //get Instr Mrk using Dynamic Model Name By Helper
           //this helper take instructor Parameter Id As argument and return Instructor Marking Model name
               foreach($activeInstrArr As $roleId){
@@ -684,7 +684,7 @@ class DynamicSearchController extends Controller
                 'thanaArr',
                 'columnArr',
                 'targetColumn',
-                'companyList',
+                'batteryList',
                 'batchTotalWtList',
                 'achieveWt',
                 'courseReportArr'
@@ -766,7 +766,7 @@ class DynamicSearchController extends Controller
                 . '&chest_no=' . $chestNo . '&ft=' . $request->ft . '&ft_to=' . $request->ft_to
                 . '&trans_unit=' . $request->trans_unit . '&ifc_mark=' . $request->ifc_mark
                 . '&inch=' . $request->inch . '&inch_to=' . $request->inch_to . '&bor_dist_to=' . $request->bor_dist_to
-                . '&grade_id_to=' . $request->grade_id_to . '&company_id=' . $request->company_id
+                . '&grade_id_to=' . $request->grade_id_to . '&battery_id=' . $request->battery_id
                 . '&show_result=' . $request->show_result);
         }
 
@@ -785,7 +785,7 @@ class DynamicSearchController extends Controller
             . '&chest_no=' . $chestNo . '&ft=' . $request->ft . '&ft_to=' . $request->ft_to
             . '&trans_unit=' . $request->trans_unit . '&ifc_mark=' . $request->ifc_mark
             . '&inch=' . $request->inch . '&inch_to=' . $request->inch_to . '&bor_dist_to=' . $request->bor_dist_to
-            . '&grade_id_to=' . $request->grade_id_to . '&column_id=' . $column_id . '&company_id=' . $request->company_id
+            . '&grade_id_to=' . $request->grade_id_to . '&column_id=' . $column_id . '&battery_id=' . $request->battery_id
             . '&show_result=' . $request->show_result);
     }
 
@@ -830,7 +830,7 @@ class DynamicSearchController extends Controller
         $validCheckArr[] = $request->inch_to;
         $validCheckArr[] = $request->bor_dist_to;
         $validCheckArr[] = $request->grade_id_to;
-        $validCheckArr[] = $request->company_id;
+        $validCheckArr[] = $request->battery_id;
 
 
         $checkArr = [];
