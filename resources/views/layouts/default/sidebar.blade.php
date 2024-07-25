@@ -47,7 +47,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             @if (in_array(Auth::user()->group_id, ['3']))
                 <!-- start administrative menu -->
                 <li <?php
-                $current = in_array($controllerName, ['user', 'rank', 'appointment', 'trainingyear', 'armsservice', 'term', 'squadwisegradingsystem', 'center', 'trade', 'unit', 'module', 'subject', 'event', 'recruitbatch', 'configuration', 'majorevent', 'trainingcell', 'paradectate', 'dropcategory', 'noofparticular', 'gradingsystem', 'postcode', 'particular', 'squad', 'termtobatch', 'battery', 'instructorparameters', 'characterassessment', 'bonuspenaltyconfiguration','instructorparameterconfiguration']) ? 'start active open' : '';
+                $current = in_array($controllerName, ['user', 'rank', 'appointment', 'trainingyear', 'armsservice', 'term', 'squadwisegradingsystem', 'center', 'trade', 'unit', 'module', 'subject', 'event', 'recruitbatch', 'configuration', 'majorevent', 'branch', 'paradectate', 'dropcategory', 'noofparticular', 'gradingsystem', 'postcode', 'particular', 'squad', 'termtobatch', 'battery', 'instructorparameters', 'characterassessment', 'bonuspenaltyconfiguration','instructorparameterconfiguration']) ? 'start active open' : '';
                 ?>class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-cogs"></i>
@@ -178,24 +178,19 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </li>
 
 
-
-                        <li <?php $current = in_array($controllerName, ['trainingcell']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/trainingCell') }}" class="nav-link ">
-                                <span class="title">@lang('label.TRAINING_CELL')</span>
+                        <li <?php $current = in_array($controllerName, ['branch']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('/branch') }}" class="nav-link ">
+                                <span class="title">@lang('label.BRANCH')</span>
                             </a>
                         </li>
 
-                        {{-- <li <?php $current = in_array($controllerName, ['paradestate']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/paradeState') }}" class="nav-link ">
-                                <span class="title">@lang('label.PARADE_STATE')</span>
-                            </a>
-                        </li> --}}
 
                         <li <?php $current = in_array($controllerName, ['instructorparameters']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/instructorParameter') }}" class="nav-link ">
                                 <span class="title">@lang('label.INSTRUCTOR_PARAMETER')</span>
                             </a>
                         </li>
+
                         <li <?php $current = in_array($controllerName, ['characterassessment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/characterAssessment') }}" class="nav-link ">
                                 <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
@@ -319,12 +314,12 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </a>
                         </li>
                         <li <?php $current = in_array($controllerName, ['celltosubject']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('cellToSubject') }}" class="nav-link ">
+                            <a href="{{ url('branchToSubject') }}" class="nav-link ">
                                 <span class="title">@lang('label.CELL_TO_SUBJECT')</span>
                             </a>
                         </li>
                         <li <?php $current = in_array($controllerName, ['executortocell']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('executorToCell') }}" class="nav-link ">
+                            <a href="{{ url('executorToBranch') }}" class="nav-link ">
                                 <span class="title">@lang('label.EXECUTOR_TO_CELL')</span>
                             </a>
                         </li>
@@ -713,7 +708,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
                 <!-- For Training Cell OIC -->
 
-                @canany(['trg_cell_oic', 'trg_nco_clerk'])
+                @canany(['branch_oic', 'trg_nco_clerk'])
 
                     <li <?php $current = in_array($controllerName, ['assessment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                         <a href="{{ url('/assessment') }}" class="nav-link ">
@@ -787,7 +782,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
                 {{-- Bonus Penalty Observation Mark Menu --}}
 
-                @canany(['trg_cell_oic', 'trg_nco_clerk'])
+                @canany(['branch_oic', 'trg_nco_clerk'])
                     @if ($bonusPenaltyConfigurationOpt == 2)
                         <li <?php
                         $current = in_array($controllerName, ['firstinanytest', 'bestplayerincompetitionbonus', 'participationincompetition', 'bestinculturalorreligiouscompetition', 'outdoorexerciseandothersbonus']) ? 'start active open' : '';

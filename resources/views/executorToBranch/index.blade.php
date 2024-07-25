@@ -34,7 +34,7 @@
                     <div class="col-md-12">
 
                         <!--get module data-->
-                        <div id="showExecutorToCell">
+                        <div id="showExecutorToBranch">
                             <table class="table table-bordered table-hover table-responsive oic-clk-table">
                                 <thead>
                                     <tr>
@@ -54,21 +54,21 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @if (!empty($cellList))
-                                        @foreach ($cellList as $cellKey => $cell)
+                                    @if (!empty($branchList))
+                                        @foreach ($branchList as $branchKey => $branch)
                                             <?php
                                             //check and show previous value
-                                            $checkDisabled = array_key_exists($cellKey, $disableCell) ? 'disabled' : '';
-                                            $title = array_key_exists($cellKey, $disableCell) ? $disableCell[$cellKey] . ' ' . __('label.ASSIGNED_IN_EXECUTOR_TO_CELL') : '';
+                                            $checkDisabled = array_key_exists($branchKey, $disableCell) ? 'disabled' : '';
+                                            $title = array_key_exists($branchKey, $disableCell) ? $disableCell[$branchKey] . ' ' . __('label.ASSIGNED_IN_EXECUTOR_TO_CELL') : '';
                                             $checked = '';
                                             $oicDisabled = $clkDisabled = 'disabled';
                                             if (!empty($prevDataList)) {
-                                                if (array_key_exists($cellKey, $prevDataList['cell_oic'])) {
+                                                if (array_key_exists($branchKey, $prevDataList['branch_oic'])) {
                                                     $checked = 'checked';
                                                     $oicDisabled = '';
                                                 }
 
-                                                if (array_key_exists($cellKey, $prevDataList['cell_clk'])) {
+                                                if (array_key_exists($branchKey, $prevDataList['branch_clk'])) {
                                                     $checked = 'checked';
                                                     $clkDisabled = '';
                                                 }
@@ -79,37 +79,37 @@
                                                 <td class="vcenter ">
                                                     <div class="md-checkbox has-success tooltips "
                                                         title="{!! $title !!}">
-                                                        {!! Form::checkbox('cell_id[' . $cellKey . ']', $cellKey, $checked, [
-                                                            'id' => $cellKey,
-                                                            'data-id' => $cellKey,
-                                                            'class' => 'md-check cell-check',
+                                                        {!! Form::checkbox('branch_id[' . $branchKey . ']', $branchKey, $checked, [
+                                                            'id' => $branchKey,
+                                                            'data-id' => $branchKey,
+                                                            'class' => 'md-check branch-check',
                                                             $checkDisabled,
                                                         ]) !!}
-                                                        <label for="{!! $cellKey !!}">
+                                                        <label for="{!! $branchKey !!}">
                                                             <span class="inc"></span>
                                                             <span class="check mark-caheck"></span>
                                                             <span class="box mark-caheck"></span>
                                                         </label>
                                                     </div>
                                                 </td>
-                                                <td class="vcenter text-center">{!! $cell !!}</td>
+                                                <td class="vcenter text-center">{!! $branch !!}</td>
                                                 <td class="vcenter text-center">
                                                     <div class="form-group">
                                                         <div class="col-md-9">
                                                             <select
-                                                                class="form-control js-source-states width-100 oic_list oic-clk-{!! $cellKey !!} "
-                                                                name="cell_oic_id[{!! $cellKey !!}]"
-                                                                id="oic-{!! $cellKey !!}" {{ $oicDisabled }}>
+                                                                class="form-control js-source-states width-100 oic_list oic-clk-{!! $branchKey !!} "
+                                                                name="branch_oic_id[{!! $branchKey !!}]"
+                                                                id="oic-{!! $branchKey !!}" {{ $oicDisabled }}>
                                                                 <?php $i = 0; ?>
-                                                                @foreach ($cellOicList as $oicKey => $oicValue)
+                                                                @foreach ($branchOicList as $oicKey => $oicValue)
                                                                     <?php
-                                                                    $selectData = !empty($prevDataList['cell_oic'][$cellKey]) ? $prevDataList['cell_oic'][$cellKey] : '0';
+                                                                    $selectData = !empty($prevDataList['branch_oic'][$branchKey]) ? $prevDataList['branch_oic'][$branchKey] : '0';
                                                                     $optionId = $i == 0 ? '0' : $oicKey;
                                                                     $i++;
                                                                     ?>
                                                                     <option value="{!! $oicKey !!}"
-                                                                        id="{!! $cellKey . '-' . $optionId !!}"
-                                                                        data-cell-id="{!! $cellKey !!}"
+                                                                        id="{!! $branchKey . '-' . $optionId !!}"
+                                                                        data-branch-id="{!! $branchKey !!}"
                                                                         data-option-id="{!! $optionId !!}"
                                                                         <?php
                                                                         if ($selectData == $oicKey) {
@@ -128,19 +128,19 @@
                                                     <div class="form-group">
                                                         <div class="col-md-9 ">
                                                             <select
-                                                                class="form-control js-source-states width-100 clk_list oic-clk-{!! $cellKey !!}"
-                                                                name="cell_clk_id[{!! $cellKey !!}]"
-                                                                id="clk-{!! $cellKey !!}" {{ $clkDisabled }}>
+                                                                class="form-control js-source-states width-100 clk_list oic-clk-{!! $branchKey !!}"
+                                                                name="branch_clk_id[{!! $branchKey !!}]"
+                                                                id="clk-{!! $branchKey !!}" {{ $clkDisabled }}>
                                                                 <?php $j = 0; ?>
-                                                                @foreach ($cellClkList as $clkKey => $clkValue)
+                                                                @foreach ($branchClkList as $clkKey => $clkValue)
                                                                     <?php
-                                                                    $selectData = !empty($prevDataList['cell_clk'][$cellKey]) ? $prevDataList['cell_clk'][$cellKey] : '0';
+                                                                    $selectData = !empty($prevDataList['branch_clk'][$branchKey]) ? $prevDataList['branch_clk'][$branchKey] : '0';
                                                                     $optionId = $j == 0 ? '0' : $clkKey;
                                                                     $j++;
                                                                     ?>
                                                                     <option value="{!! $clkKey !!}"
-                                                                        id="{!! $cellKey . '-' . $optionId !!}"
-                                                                        data-cell-id="{!! $cellKey !!}"
+                                                                        id="{!! $branchKey . '-' . $optionId !!}"
+                                                                        data-branch-id="{!! $branchKey !!}"
                                                                         data-option-id="{!! $optionId !!}"
                                                                         <?php
                                                                         if ($selectData == $clkKey) {
@@ -165,7 +165,7 @@
                                         <button class="btn btn-circle green button-submit" type="button" id="buttonSubmit">
                                             <i class="fa fa-check"></i> @lang('label.SUBMIT')
                                         </button>
-                                        <a href="{{ URL::to('executorToCell') }}"
+                                        <a href="{{ URL::to('executorToBranch') }}"
                                             class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
                                     </div>
                                 </div>
@@ -191,18 +191,18 @@
 
             $('#checkAll').change(function() { //'check all' change
                 if (this.checked) {
-                    $('.cell-check').prop('checked', $(this).prop(
+                    $('.branch-check').prop('checked', $(this).prop(
                     'checked')); //change all 'checkbox' checked status
                     $(".oic_list").prop('disabled', false);
                 } else {
-                    $(".cell-check").each(function() {
+                    $(".branch-check").each(function() {
                         this.checked = false;
                     });
                     $(".oic_list").prop('disabled', true);
                 }
             });
 
-            $('.cell-check').change(function() {
+            $('.branch-check').change(function() {
                 var plId = $(this).data('id');
                 if (this.checked == false) { //if this item is unchecked
                     $('#checkAll')[0].checked = false; //change 'check all' checked status to false
@@ -212,7 +212,7 @@
                 }
 
                 //check 'check all' if all checkbox items are checked
-                if ($('.cell-check:checked').length == $('.cell-check').length) {
+                if ($('.branch-check:checked').length == $('.branch-check').length) {
                     $('#checkAll')[0].checked = true; //change 'check all' checked status to true
                 }
                 $("select.js-source-states").select2({
@@ -319,7 +319,7 @@
                 if (isConfirm) {
 
                     $.ajax({
-                        url: "{{ URL::to('executorToCell/saveExecutor') }}",
+                        url: "{{ URL::to('executorToBranch/saveExecutor') }}",
                         type: "POST",
                         datatype: 'json',
                         cache: false,

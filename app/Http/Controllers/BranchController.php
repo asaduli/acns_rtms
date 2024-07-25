@@ -2,24 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TrainingCell;
+use App\Models\Branch;
 use Helper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 
-class TrainingCellController extends Controller
+class BranchController extends Controller
 {
     //
-     private $model='TrainingCell';
+     private $model='Branch';
     public function index(Request $request){
-        $nameArr = TrainingCell::select('name')->orderBy('order', 'asc')->get();
+        $nameArr = Branch::select('name')->orderBy('order', 'asc')->get();
 
         //passing param for custom function
         $qpArr = $request->all();
 
-        $targetArr = TrainingCell::select('*')->orderBy('order', 'asc');
+        $targetArr = Branch::select('*')->orderBy('order', 'asc');
 
         //begin filtering
         $searchText = $request->fil_search;
@@ -35,16 +35,16 @@ class TrainingCellController extends Controller
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
-            return redirect('/trainingCell?page=' . $page);
+            return redirect('/branch?page=' . $page);
         }
-        return view('cell.index')->with(compact('targetArr','qpArr','nameArr'));
+        return view('branch.index')->with(compact('targetArr','qpArr','nameArr'));
     }
 
     public function create(Request $request) { //passing param for custom function
         $qpArr = $request->all();
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->model, 1);
         $lastOrderNumber = Helper::getLastOrder($this->model, 1);
-        return view('cell.create')->with(compact('qpArr', 'orderList', 'lastOrderNumber'));
+        return view('branch.create')->with(compact('qpArr', 'orderList', 'lastOrderNumber'));
     }
 
     public function store(Request $request) {
@@ -61,13 +61,13 @@ class TrainingCellController extends Controller
 
 
         if ($validator->fails()) {
-            return redirect('trainingCell/create' . $pageNumber)
+            return redirect('branch/create' . $pageNumber)
                             ->withInput()
                             ->withErrors($validator);
         }
 
 
-        $target = new TrainingCell;
+        $target = new Branch;
         $target->name = $request->name;
         $target->code = $request->code;
         $target->order = 0;
@@ -75,29 +75,29 @@ class TrainingCellController extends Controller
 
         if ($target->save()) {
             Helper :: insertOrder($this->model, $request->order, $target->id);
-            Session::flash('success', __('label.CELL_CREATED_SUCCESSFULLY'));
-            return redirect('trainingCell');
+            Session::flash('success', __('label.BRANCH_CREATED_SUCCESSFULLY'));
+            return redirect('branch');
         } else {
-            Session::flash('error', __('label.CELL_COULD_NOT_BE_CREATED'));
-            return redirect('trainingCell/create' . $pageNumber);
+            Session::flash('error', __('label.BRANCH_COULD_NOT_BE_CREATED'));
+            return redirect('branch/create' . $pageNumber);
         }
     }
     public function edit(Request $request, $id) {
-        $target = TrainingCell::find($id);
+        $target = Branch::find($id);
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->model, 2);
 
         if (empty($target)) {
             Session::flash('error', trans('label.INVALID_DATA_ID'));
-            return redirect('trainingCell');
+            return redirect('branch');
         }
 
         //passing param for custom function
         $qpArr = $request->all();
 
-        return view('cell.edit')->with(compact('target', 'qpArr', 'orderList'));
+        return view('branch.edit')->with(compact('target', 'qpArr', 'orderList'));
     }
     public function update(Request $request, $id) {
-        $target = TrainingCell::find($id);
+        $target = Branch::find($id);
         $presentOrder = $target->order;
         //begin back same page after update
         $qpArr = $request->all();
@@ -112,7 +112,7 @@ class TrainingCellController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect('trainingCell/' . $id . '/edit' . $pageNumber)
+            return redirect('branch/' . $id . '/edit' . $pageNumber)
                             ->withInput()
                             ->withErrors($validator);
         }
@@ -126,15 +126,15 @@ class TrainingCellController extends Controller
             if ($request->order != $presentOrder) {
                 Helper :: updateOrder($this->model, $request->order, $target->id, $presentOrder);
             }
-            Session::flash('success', trans('label.CELL_UPDATED_SUCCESSFULLY'));
-            return redirect('/trainingCell' . $pageNumber);
+            Session::flash('success', trans('label.BRANCH_UPDATED_SUCCESSFULLY'));
+            return redirect('/branch' . $pageNumber);
         } else {
-            Session::flash('error', trans('label.CELL_CUOLD_NOT_BE_UPDATED'));
-            return redirect('trainingCell/' . $id . '/edit' . $pageNumber);
+            Session::flash('error', trans('label.BRANCH_CUOLD_NOT_BE_UPDATED'));
+            return redirect('branch/' . $id . '/edit' . $pageNumber);
         }
     }
     public function destroy(Request $request, $id) {
-        $target = TrainingCell::find($id);
+        $target = Branch::find($id);
 
         //begin back same page after update
         $qpArr = $request->all();
@@ -145,29 +145,29 @@ class TrainingCellController extends Controller
             Session::flash('error', __('label.INVALID_DATA_ID'));
         }
         //Check Dependency before deletion
-        // $dependencyArr = ['User' => 'cell_id'];
+        // $dependencyArr = ['User' => 'branch_id'];
 
         // foreach ($dependencyArr as $model => $key) {
         //     $namespacedModel = '\\App\\Models\\' . $model;
         //     $dependentData = $namespacedModel::where($key, $id)->first();
         //     if (!empty($dependentData)) {
         //         Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
-        //         return redirect('trainingCell' . $pageNumber);
+        //         return redirect('branch' . $pageNumber);
         //     }
         // }
 
         if ($target->delete()) {
             Helper :: deleteOrder($this->model, $target->order);
-            Session::flash('error', __('label.CELL_DELETED_SUCCESSFULLY'));
+            Session::flash('error', __('label.BRANCH_DELETED_SUCCESSFULLY'));
         } else {
-            Session::flash('error', __('label.CELL_COULD_NOT_BE_DELETED'));
+            Session::flash('error', __('label.BRANCH_COULD_NOT_BE_DELETED'));
         }
-        return redirect('trainingCell' . $pageNumber);
+        return redirect('branch' . $pageNumber);
     }
 
     public function filter(Request $request) {
         $url = 'fil_search=' . $request->fil_search;
-        return Redirect::to('trainingCell?' . $url);
+        return Redirect::to('branch?' . $url);
     }
 
 

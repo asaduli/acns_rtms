@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Models\BonusPenaltyConfiguration;
-use App\Models\TrainingCell;
+use App\Models\Branch;
 use Illuminate\Support\ServiceProvider;
 use App\Models\TrainingYear;
 use App\Models\Slider;
@@ -33,13 +33,13 @@ class AppServiceProvider extends ServiceProvider {
 
                 // $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-                $query = TrainingCell::join('executor_to_cell', 'executor_to_cell.cell_id', 'training_cell.id');
+                $query = Branch::join('executor_to_branch', 'executor_to_branch.branch_id', 'branch.id');
                 if (Auth::user()->group_id == '8') {
-                    $query =  $query->where('executor_to_cell.cell_oic_id', Auth::user()->id);
+                    $query =  $query->where('executor_to_branch.branch_oic_id', Auth::user()->id);
                 } else if ( Auth::user()->group_id == '11') {
-                    $query =  $query->where('executor_to_cell.cell_clk_id', Auth::user()->id);
+                    $query =  $query->where('executor_to_branch.branch_clk_id', Auth::user()->id);
                 }
-                $assignedCellClkOicInfo = $query->select('training_cell.name', 'training_cell.id')->first();
+                $assignedCellClkOicInfo = $query->select('branch.name', 'branch.id')->first();
 
                 $assignedCmdrInfo = Auth::user()->id;
 

@@ -4,11 +4,11 @@
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-line-chart"></i>@lang('label.CREATE_CELL')
+                <i class="fa fa-line-chart"></i>@lang('label.CREATE_BRANCH')
             </div>
         </div>
         <div class="portlet-body form">
-            {!! Form::open(array('group' => 'form', 'url' => 'trainingCell', 'files'=> true, 'class' => 'form-horizontal')) !!}
+            {!! Form::open(array('group' => 'form', 'url' => 'branch', 'files'=> true, 'class' => 'form-horizontal')) !!}
             {!! Form::hidden('page', Helper::queryPageStr($qpArr)) !!}
             {{csrf_field()}}
             <div class="form-body">
@@ -57,7 +57,7 @@
                         <button class="btn btn-circle green" type="submit">
                             <i class="fa fa-check"></i> @lang('label.SUBMIT')
                         </button>
-                        <a href="{{ URL::to('/trainingCell'.Helper::queryPageStr($qpArr)) }}" class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
+                        <a href="{{ URL::to('/branch'.Helper::queryPageStr($qpArr)) }}" class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
                     </div>
                 </div>
             </div>

@@ -429,7 +429,7 @@ class UserController extends Controller {
             'TermToEvent' => ['1' => 'updated_by'],
             'TermToParticular' => ['1' => 'updated_by'],
             'AbsentRecord' => ['1' => 'updated_by'],
-            'TrainingCell' => ['1' => 'created_by', '2' => 'updated_by'],
+            'Branch' => ['1' => 'created_by', '2' => 'updated_by'],
             'MutualAssessment' => [ '1' => 'updated_by'],
             'MutualAssmtWtDistr' => [ '1' => 'updated_by'],
             'MutualAssessmentMarkingLock' => [ '1' => 'locked_by'],

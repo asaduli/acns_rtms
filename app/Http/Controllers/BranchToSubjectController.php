@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CellToSubject;
+use App\Models\BranchToSubject;
 use App\Models\RecruitBatch;
 use App\Models\Subject;
-use App\Models\TrainingCell;
+use App\Models\Branch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
 
-class CellToSubjectController extends Controller
+class BranchToSubjectController extends Controller
 {
     //
 
@@ -29,10 +29,10 @@ class CellToSubjectController extends Controller
         }
         $activeBatchInfo = RecruitBatch::where('status', '1')
             ->where('training_year_id', $activeTrainingYearInfo->id)->first();
-        $cellListArr = TrainingCell::where('status', '1')->pluck('name', 'id')->toArray();
+        $branchListArr = Branch::where('status', '1')->pluck('name', 'id')->toArray();
         $subjectListArr = ['0' => __('label.SELECT_SUBJECT_OPT')] + Subject::where('status', '1')->pluck('name', 'id')->toArray();
 
-        $prevDataArr = CellToSubject::where('batch_id', $activeBatchInfo->id)
+        $prevDataArr = BranchToSubject::where('batch_id', $activeBatchInfo->id)
             // ->where('center_id', Auth::user()->center_id)
             // ->where('term_id', $request->term_id)
             ->get();
@@ -40,21 +40,21 @@ class CellToSubjectController extends Controller
         $prevDataList = [];
         if (!empty($prevDataArr)) {
             foreach ($prevDataArr as $item) {
-                $prevDataList[$item->cell_id] = $item->subject_id;
+                $prevDataList[$item->branch_id] = $item->subject_id;
             }
         }
            //Disable Cell if assigned recruit
 
-           $disableCell = CellToSubject::join('training_cell', 'training_cell.id', '=', 'cell_to_subject.cell_id')
-           ->where('cell_to_subject.batch_id', $activeBatchInfo->id)
+           $disableCell = BranchToSubject::join('branch', 'branch.id', '=', 'branch_to_subject.branch_id')
+           ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
            // ->where('recruit_to_squad.center_id', Auth::user()->center_id)
-           ->pluck('training_cell.name', 'training_cell.id')->toArray();
+           ->pluck('branch.name', 'branch.id')->toArray();
 
      //endof disable
 
 
 
-        return view('cellToSubject.index', compact('activeTrainingYearInfo', 'activeBatchInfo', 'cellListArr', 'subjectListArr','prevDataList', 'disableCell'));
+        return view('branchToSubject.index', compact('activeTrainingYearInfo', 'activeBatchInfo', 'branchListArr', 'subjectListArr','prevDataList', 'disableCell'));
     }
     public function getCell()
     {
@@ -65,14 +65,14 @@ class CellToSubjectController extends Controller
     public function saveSubject(Request $request)
     {
 
-        $cellSubjectArr = $request->cell_subject_id;
-        $cellList = TrainingCell::where('status', '1')->pluck('name', 'id')->toArray();
+        $branchSubjectArr = $request->branch_subject_id;
+        $branchList = Branch::where('status', '1')->pluck('name', 'id')->toArray();
         $errorArr = [];
-        if (!empty($cellSubjectArr)) {
-            foreach ($cellSubjectArr as $cellId => $subjectId) {
-                if (!empty($cellId)) {
+        if (!empty($branchSubjectArr)) {
+            foreach ($branchSubjectArr as $branchId => $subjectId) {
+                if (!empty($branchId)) {
                     if (empty($subjectId)) {
-                        $errorArr[] = $cellList[$cellId] . ' ' . __('label.OF_MUST_BE_ASSIGNED_SUBJECT');
+                        $errorArr[] = $branchList[$branchId] . ' ' . __('label.OF_MUST_BE_ASSIGNED_SUBJECT');
 
                     }
                 }
@@ -85,12 +85,12 @@ class CellToSubjectController extends Controller
 
         $data = [];
         $i = 0;
-        if (!empty($cellSubjectArr)) {
-            foreach ($cellSubjectArr as $cellId => $subjectId) {
+        if (!empty($branchSubjectArr)) {
+            foreach ($branchSubjectArr as $branchId => $subjectId) {
                 if (!empty($subjectId)) {
                     $data[$i]['batch_id'] = $request->batch_id;
                     // $data[$i]['center_id'] = !empty(Auth::user()->center_id) ? Auth::user()->center_id : '';
-                    $data[$i]['cell_id'] = $cellId;
+                    $data[$i]['branch_id'] = $branchId;
                     $data[$i]['subject_id'] = $subjectId;
                     $data[$i]['updated_at'] = date('Y-m-d H:i:s');
                     $data[$i]['updated_by'] = Auth::user()->id;
@@ -101,17 +101,17 @@ class CellToSubjectController extends Controller
 
         }
 
-        CellToSubject::where('batch_id', $request->batch_id)
+        BranchToSubject::where('batch_id', $request->batch_id)
             // ->where('center_id', Auth::user()->center_id)
             ->delete();
 
-        if (CellToSubject::insert($data)) {
+        if (BranchToSubject::insert($data)) {
             return Response::json(['success' => true], 200);
         } else {
             return Response::json(array('success' => false, 'message' => __('label.SUBJECT_COULD_NOT_BE_ASSIGNED')), 401);
         }
 
 
-        // return redirect()->route('cellToBatch');
+        // return redirect()->route('branchToBatch');
     }
 }

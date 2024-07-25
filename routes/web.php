@@ -17,7 +17,7 @@ use App\Http\Controllers\BonusPenaltyMksController;
 use App\Http\Controllers\BonusPenaltyWtDistrController;
 use App\Http\Controllers\BonusWtDistrController;
 use App\Http\Controllers\BorderDistanceReportController;
-use App\Http\Controllers\CellToSubjectController;
+use App\Http\Controllers\BranchToSubjectController;
 use App\Http\Controllers\CenterController;
 use App\Http\Controllers\CenterToBatchController;
 use App\Http\Controllers\CharacterAssessmentController;
@@ -49,7 +49,7 @@ use App\Http\Controllers\EventToSubjectController;
 use App\Http\Controllers\EventWiseResultComController;
 use App\Http\Controllers\EventWiseResultReportController;
 use App\Http\Controllers\EventWtDistrController;
-use App\Http\Controllers\ExecutorToCellController;
+use App\Http\Controllers\ExecutorToBranchController;
 use App\Http\Controllers\ExtraDrillController;
 use App\Http\Controllers\FamilyStatusReportController;
 use App\Http\Controllers\FirstInAnyTestController;
@@ -141,7 +141,7 @@ use App\Http\Controllers\TermWiseResultReportController;
 use App\Http\Controllers\TotalBonusPenaltyCountController;
 use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeEventMksDistrController;
-use App\Http\Controllers\TrainingCellController;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\TrainingYearController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UnlockDonationMarkController;
@@ -587,18 +587,18 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     // --------------- End Relationship ---------------
 
     // Cell To Subject
-    Route::post('cellToSubject/getBatch', [CellToSubjectController::class, 'getBatch']);
-    Route::post('cellToSubject/getCenter', [CellToSubjectController::class, 'getCenter']);
+    Route::post('branchToSubject/getBatch', [BranchToSubjectController::class, 'getBatch']);
+    Route::post('branchToSubject/getCenter', [BranchToSubjectController::class, 'getCenter']);
 
     //for superAdmin Relationship Setup
-    Route::post('cellToSubject/saveSubject', [CellToSubjectController::class, 'saveSubject']);
-    Route::get('cellToSubject', [CellToSubjectController::class, 'index']);
+    Route::post('branchToSubject/saveSubject', [BranchToSubjectController::class, 'saveSubject']);
+    Route::get('branchToSubject', [BranchToSubjectController::class, 'index']);
 
     // Executor To Cell
-    Route::post('executorToCell/getCellOic', [ExecutorToCellController::class, 'getCellOic']);
-    Route::post('executorToCell/getCellClk', [ExecutorToCellController::class, 'getCellClk']);
-    Route::post('executorToCell/saveExecutor', [ExecutorToCellController::class, 'saveExecutor']);
-    Route::get('executorToCell', [ExecutorToCellController::class, 'index']);
+    Route::post('executorToBranch/getCellOic', [ExecutorToBranchController::class, 'getCellOic']);
+    Route::post('executorToBranch/getCellClk', [ExecutorToBranchController::class, 'getCellClk']);
+    Route::post('executorToBranch/saveExecutor', [ExecutorToBranchController::class, 'saveExecutor']);
+    Route::get('executorToBranch', [ExecutorToBranchController::class, 'index']);
 
 
 
@@ -694,8 +694,8 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::get('dropRecruitList', [DropRecruitListController::class, 'index']);
 
 
-    Route::post('trainingCell/filter/', [TrainingCellController::class, 'filter']);
-    Route::resource('trainingCell', TrainingCellController::class);
+    Route::post('branch/filter/', [BranchController::class, 'filter']);
+    Route::resource('branch', BranchController::class);
 
     Route::post('paradeState/filter/', [ParadeStateController::class, 'filter']);
     Route::resource('paradeState', ParadeStateController::class);
@@ -843,7 +843,7 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
 
 
 // ***************** Center PL CMDR ***************
-Route::group(['middleware' => ['auth', 'canAny:cell_oic,trg_cell_oic,trg_nco_clerk,cell_smi_clerk']], function () {
+Route::group(['middleware' => ['auth', 'canAny:cell_oic,branch_oic,trg_nco_clerk,cell_smi_clerk']], function () {
 
     // ----------------- State  Management ----------------
     Route::get('rctState', [RctStateController::class, 'index']);
@@ -1014,7 +1014,7 @@ Route::group(['middleware' => ['auth', 'canAny:cell_oic,trg_cell_oic,trg_nco_cle
 });
 
 
-Route::group(['middleware' => ['auth', 'canAny:bn_comd,trg_cell_oic,trg_nco_clerk']], function () {
+Route::group(['middleware' => ['auth', 'canAny:bn_comd,branch_oic,trg_nco_clerk']], function () {
     //Bn Comd Observation
 
     Route::get('bnComdObservationMks', [BnComdObservationMksController::class, 'index']);
@@ -1026,7 +1026,7 @@ Route::group(['middleware' => ['auth', 'canAny:bn_comd,trg_cell_oic,trg_nco_cler
 
 
 
-Route::group(['middleware' => ['auth', 'canAny:dy_comdt,trg_cell_oic,trg_nco_clerk']], function () {
+Route::group(['middleware' => ['auth', 'canAny:dy_comdt,branch_oic,trg_nco_clerk']], function () {
 
     //Dy Comdt Observation
 
@@ -1037,7 +1037,7 @@ Route::group(['middleware' => ['auth', 'canAny:dy_comdt,trg_cell_oic,trg_nco_cle
     Route::post('dyComdtObservationMks/forwrdedStatus', [DyComdtObservationMksController::class, 'forwrdedStatus']);
 });
 
-Route::group(['middleware' => ['auth', 'canAny:comdt,trg_cell_oic,trg_nco_clerk']], function () {
+Route::group(['middleware' => ['auth', 'canAny:comdt,branch_oic,trg_nco_clerk']], function () {
 
     Route::get('comdtObservationMks', [ComdtObservationMksController::class, 'index']);
     Route::post('comdtObservationMks/getRecruit', [ComdtObservationMksController::class, 'getRecruit']);
@@ -1047,7 +1047,7 @@ Route::group(['middleware' => ['auth', 'canAny:comdt,trg_cell_oic,trg_nco_clerk'
 });
 
 //add this routes after assessment routes .....
-Route::group(['middleware' => ['auth', 'canAny:trg_cell_oic,trg_nco_clerk']], function () {
+Route::group(['middleware' => ['auth', 'canAny:branch_oic,trg_nco_clerk']], function () {
     Route::get('mutualAssessment', [MutualAssessmentController::class, 'index']);
     Route::post('mutualAssessment/getRecruit', [MutualAssessmentController::class, 'getRecruit']);
     Route::post('mutualAssessment/save', [MutualAssessmentController::class, 'save']);
@@ -1128,7 +1128,7 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
 });
 
 
-Route::group(['middleware'=>['auth','canAny:rmo,super_admin,trg_cell_oic,trg_nco_clerk,comdt,dy_comdt,bn_comd']],function(){
+Route::group(['middleware'=>['auth','canAny:rmo,super_admin,branch_oic,trg_nco_clerk,comdt,dy_comdt,bn_comd']],function(){
     Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
     Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
     Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
@@ -1404,7 +1404,7 @@ Route::group(['middleware' => ['auth']], function () {
 
 
 
-Route::group(['middleware' => ['auth', 'trgcelloic']], function () {
+Route::group(['middleware' => ['auth', 'branchoic']], function () {
 
     // Route::post('rank/filter/', [RankController::class, 'filter']);
     // Route::post('rank/getOrder/', [RankController::class, 'getOrder']);

@@ -517,7 +517,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -588,7 +588,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -654,7 +654,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -719,7 +719,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -784,7 +784,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -848,7 +848,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -912,7 +912,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -976,7 +976,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>
@@ -1041,7 +1041,7 @@
                         <div class="col-md-offset-5 col-md-5">
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
-                            @canany(['trg_cell_oic', 'cell_oic'])
+                            @canany(['trg_branch_oic', 'branch_oic'])
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
                                     @lang('label.SUBMIT_TO_BN_COMDR')</button>

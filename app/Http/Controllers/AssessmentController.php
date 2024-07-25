@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CellToSubject;
+use App\Models\BranchToSubject;
 use App\Models\Battery;
 use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\BatteryToSquad;
@@ -28,7 +28,7 @@ use App\Models\TermToBatch;
 use App\Models\TermToEvent;
 use App\Models\TermToParticular;
 use App\Models\Trade;
-use App\Models\TrainingCell;
+use App\Models\Branch;
 use App\Models\TrainingYear;
 use Helper;
 use Illuminate\Http\Request;
@@ -75,23 +75,23 @@ class AssessmentController extends Controller
 
         // get subject list for Trg Cell Oic/ Trg Cell Clerk
         if ($userGroupId == '4' || $userGroupId == '10') {
-            $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')] + Subject::join('cell_to_subject', 'cell_to_subject.subject_id', 'subject.id')
-                ->where('cell_to_subject.batch_id', $activeBatchInfo->id)
+            $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')] + Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
+                ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
                 ->orderBy('subject.order', 'ASC')
                 ->pluck('subject.name', 'subject.id')->toArray();
         } else if ($userGroupId == '8' || $userGroupId == '11') {
 
-            $query = TrainingCell::join('executor_to_cell', 'executor_to_cell.cell_id', 'training_cell.id');
+            $query = Branch::join('executor_to_branch', 'executor_to_branch.branch_id', 'branch.id');
             if ($userGroupId == '8') {
-                $query =  $query->where('executor_to_cell.cell_oic_id', Auth::user()->id);
+                $query =  $query->where('executor_to_branch.branch_oic_id', Auth::user()->id);
             } else if ($userGroupId == '11') {
-                $query =  $query->where('executor_to_cell.cell_clk_id', Auth::user()->id);
+                $query =  $query->where('executor_to_branch.branch_clk_id', Auth::user()->id);
             }
-            $cellInfo = $query->select('training_cell.name', 'training_cell.id')->first();
+            $branchInfo = $query->select('branch.name', 'branch.id')->first();
 
-            $subjectInfo = Subject::join('cell_to_subject', 'cell_to_subject.subject_id', 'subject.id')
-                ->where('cell_to_subject.batch_id', $activeBatchInfo->id)
-                ->where('cell_to_subject.cell_id', $cellInfo->id)
+            $subjectInfo = Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
+                ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
+                ->where('branch_to_subject.branch_id', $branchInfo->id)
                 ->select('subject.name', 'subject.id')->first();
 
             $moduleInfo = SubjectWtDistr::join('module', 'module.id', 'subject_wt_distr.module_id')
@@ -488,7 +488,7 @@ class AssessmentController extends Controller
     public function markSave(Request $request)
     {
 
-        $cellInfo = CellToSubject::where('subject_id', $request->subject_id)->first();
+        $branchInfo = BranchToSubject::where('subject_id', $request->subject_id)->first();
         $recruitArr = $request->recruit_id;
         $ChestNoArr = $request->chest_number;
         $markArr = $request->mark;
@@ -565,11 +565,11 @@ class AssessmentController extends Controller
 
              //for enum type data
 
-              $cellMark ='0';
+              $branchMark ='0';
               $trgCellMark ='0';
 
             if (Auth::user()->group_id == 8 || Auth::user()->group_id == 11) {
-              $cellMark = '1';
+              $branchMark = '1';
             } else if (Auth::user()->group_id == 4 || Auth::user()->group_id == 10) {
              $trgCellMark = '1';
             }
@@ -583,7 +583,7 @@ class AssessmentController extends Controller
                //if data exit then second argument update the data
                //if data not exit then new record insert with marge two argument
               $updateOrInsert=  Marking::updateOrInsert(['batch_id'=>$request->batch_id,'center_id'=>1,'term_id'=>$request->term_id,'module_id'=>$module,'subject_id'=>$subject,'event_id'=> $request->event_id,'particular_id'=>$request->particular_id,'recruit_id'=>$recruitId],
-                  ['cell_id'=>$cellInfo->cell_id ?? null,'mark'=>$markArr[$recruitId] ?? null,'weight'=>$weightArr[$recruitId] ?? null,'remarks_id'=>$remarksArr[$recruitId] ?? null,'cell_mark'=>$cellMark,'trg_cell_mark'=>$trgCellMark,'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id]);
+                  ['branch_id'=>$branchInfo->branch_id ?? null,'mark'=>$markArr[$recruitId] ?? null,'weight'=>$weightArr[$recruitId] ?? null,'remarks_id'=>$remarksArr[$recruitId] ?? null,'branch_mark'=>$branchMark,'trg_branch_mark'=>$trgCellMark,'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id]);
 
                 }
             }
@@ -600,7 +600,7 @@ class AssessmentController extends Controller
                         $particularData->subject_id = $subject;
                         $particularData->event_id = $request->event_id;
                         $particularData->particular_id = $request->particular_id;
-                        $particularData->cell_id = $cellInfo->cell_id ?? null;
+                        $particularData->branch_id = $branchInfo->branch_id ?? null;
                         $particularData->status = '1';
                         $particularData->locked_at = date('Y-m-d H:i:s');
                         $particularData->locked_by = Auth::user()->id;
@@ -613,7 +613,7 @@ class AssessmentController extends Controller
                         $eventData->module_id = $module;
                         $eventData->subject_id = $subject;
                         $eventData->event_id = $request->event_id;
-                        $eventData->cell_id = $cellInfo->cell_id ?? null;
+                        $eventData->branch_id = $branchInfo->branch_id ?? null;
                         $eventData->status = '1';
                         $eventData->locked_at = date('Y-m-d H:i:s');
                         $eventData->locked_by = Auth::user()->id;

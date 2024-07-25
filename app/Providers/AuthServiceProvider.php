@@ -41,7 +41,7 @@ class AuthServiceProvider extends ServiceProvider
             return $user->group_id == 12;
         });
 
-        Gate::define('trg_cell_oic', function (User $user) {
+        Gate::define('trg_branch_oic', function (User $user) {
             return $user->group_id == 4;
         });
         Gate::define('bn_comd', function (User $user) {
@@ -50,13 +50,13 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('coy_comd', function (User $user) {
             return $user->group_id == 7;
         });
-        Gate::define('cell_oic', function (User $user) {
+        Gate::define('branch_oic', function (User $user) {
             return $user->group_id == 8;
         });
         Gate::define('trg_nco_clerk', function (User $user) {
             return $user->group_id == 10;
         });
-        Gate::define('cell_smi_clerk', function (User $user) {
+        Gate::define('branch_smi_clerk', function (User $user) {
             return $user->group_id == 11;
         });
         Gate::define('record_observer', function (User $user) {

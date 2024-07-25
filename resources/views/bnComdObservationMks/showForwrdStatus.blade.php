@@ -39,7 +39,7 @@
                             @foreach($finalArr['targetArr'] as $target)
                             <tr>
                                 <td class="vcenter">{!! ++$sl !!}</td>
-                                <td class="vcenter text-center">{!! $target['cell'] !!}</td>
+                                <td class="vcenter text-center">{!! $target['branch'] !!}</td>
                                 <td class="vcenter text-center">{!! $target['total_event'] !!}</td>
                                 <td class="vcenter text-center">{!! $target['forwarded_event'] !!}</td>
                                 <td class="vcenter text-center">{!! $target['pending_event'] !!}</td>

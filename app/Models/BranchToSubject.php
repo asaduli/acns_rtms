@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
-class ExecutorToCell extends Model
+class BranchToSubject extends Model
 {
     use HasFactory;
     protected $primaryKey = 'id';
-    protected $table = 'executor_to_cell';
+    protected $table = 'branch_to_subject';
     public $timestamps = false;
 
     public static function boot()

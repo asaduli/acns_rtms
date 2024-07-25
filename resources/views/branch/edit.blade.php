@@ -4,11 +4,11 @@
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-line-chart"></i>@lang('label.EDIT_CELL')
+                <i class="fa fa-line-chart"></i>@lang('label.EDIT_BRANCH')
             </div>
         </div>
         <div class="portlet-body form">
-            {!! Form::model($target, ['route' => array('trainingCell.update', $target->id), 'method' => 'PATCH', 'files'=> true, 'class' => 'form-horizontal'] ) !!}
+            {!! Form::model($target, ['route' => array('branch.update', $target->id), 'method' => 'PATCH', 'files'=> true, 'class' => 'form-horizontal'] ) !!}
             {!! Form::hidden('filter', Helper::queryPageStr($qpArr)) !!}
             {{csrf_field()}}
             <div class="form-body">
@@ -58,7 +58,7 @@
                         <button class="btn btn-circle green" type="submit">
                             <i class="fa fa-check"></i> @lang('label.SUBMIT')
                         </button>
-                        <a href="{{ URL::to('/trainingCell'.Helper::queryPageStr($qpArr)) }}" class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
+                        <a href="{{ URL::to('/branch'.Helper::queryPageStr($qpArr)) }}" class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
                     </div>
                 </div>
             </div>

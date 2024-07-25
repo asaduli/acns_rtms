@@ -111,3 +111,38 @@ RENAME TABLE `platoon` TO `squad`;
 RENAME TABLE `company_to_platoon` TO `battery_to_squad`;
 RENAME TABLE `company_inst_obsn_marking_lock` TO `battery_inst_obsn_marking_lock`;
 RENAME TABLE `company` TO `battery`;
+
+ALTER TABLE `cell_to_subject`
+	CHANGE COLUMN `cell_id` `branch_id` INT(11) NOT NULL AFTER `batch_id`,
+	DROP INDEX `cell_id`,
+	ADD INDEX `cell_id` (`branch_id`) USING BTREE;
+
+ALTER TABLE `event_marking_lock`
+	CHANGE COLUMN `cell_id` `branch_id` INT(11) NOT NULL AFTER `event_id`,
+	DROP INDEX `platoon_id`,
+	ADD INDEX `platoon_id` (`branch_id`) USING BTREE;
+
+ALTER TABLE `executor_to_cell`
+	CHANGE COLUMN `cell_id` `branch_id` INT(11) NOT NULL AFTER `batch_id`,
+	CHANGE COLUMN `cell_oic_id` `branch_oic_id` INT(11) NOT NULL AFTER `branch_id`,
+	CHANGE COLUMN `cell_clk_id` `branch_clk_id` INT(11) NOT NULL AFTER `branch_oic_id`,
+	DROP INDEX `cell_id`,
+	ADD INDEX `cell_id` (`branch_id`) USING BTREE,
+	DROP INDEX `cell_oic_id`,
+	ADD INDEX `cell_oic_id` (`branch_oic_id`) USING BTREE,
+	DROP INDEX `cell_clk_id`,
+	ADD INDEX `cell_clk_id` (`branch_clk_id`) USING BTREE;
+
+ALTER TABLE `marking`
+	CHANGE COLUMN `cell_id` `branch_id` INT(11) NOT NULL AFTER `particular_id`,
+	DROP INDEX `platoon_id`,
+	ADD INDEX `platoon_id` (`branch_id`) USING BTREE;
+
+ALTER TABLE `particular_marking_lock`
+	CHANGE COLUMN `cell_id` `branch_id` INT(11) NOT NULL AFTER `particular_id`,
+	DROP INDEX `platoon_id`,
+	ADD INDEX `platoon_id` (`branch_id`) USING BTREE;
+
+RENAME TABLE `cell_to_subject` TO `branch_to_subject`;
+RENAME TABLE `executor_to_cell` TO `executor_to_branch`;
+RENAME TABLE `training_cell` TO `branch`;

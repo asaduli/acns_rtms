@@ -6,20 +6,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
-class TrainingCell extends Model
+class ExecutorToBranch extends Model
 {
     use HasFactory;
     protected $primaryKey = 'id';
-    protected $table = 'training_cell';
-    public $timestamps = true;
+    protected $table = 'executor_to_branch';
+    public $timestamps = false;
 
     public static function boot()
     {
         parent::boot();
-        static::creating(function ($post) {
-            $post->created_by = Auth::user()->id;
-            $post->updated_by = Auth::user()->id;
-        });
+
 
         static::updating(function ($post) {
             $post->updated_by = Auth::user()->id;

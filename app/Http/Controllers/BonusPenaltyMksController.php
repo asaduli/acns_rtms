@@ -8,7 +8,7 @@ use App\Models\BestPlayerInCompetitionBonus;
 use App\Models\BonusPenaltyConfiguration;
 use App\Models\BonusPenaltyMks;
 use App\Models\BonusPenaltyMksLock;
-use App\Models\CellToSubject;
+use App\Models\BranchToSubject;
 use App\Models\CharacterWarning;
 use App\Models\ComdtObservationMarkingLock;
 use App\Models\BatteryToSquad;
@@ -708,33 +708,33 @@ class BonusPenaltyMksController extends Controller
 
 
 
-        // start get all assigned cell
+        // start get all assigned branch
 
-        $cellArr = CellToSubject::join('training_cell', 'training_cell.id', 'cell_to_subject.cell_id')
-            ->where('cell_to_subject.batch_id', $batchId)
-            ->select('training_cell.name', 'training_cell.id')
-            ->orderBy('training_cell.id')->get();
+        $branchArr = BranchToSubject::join('branch', 'branch.id', 'branch_to_subject.branch_id')
+            ->where('branch_to_subject.batch_id', $batchId)
+            ->select('branch.name', 'branch.id')
+            ->orderBy('branch.id')->get();
 
-        //start get total cell wise event (term_to_event table,cell_to_subject table)
+        //start get total branch wise event (term_to_event table,branch_to_subject table)
         $totalEvent = TermToEvent::join('event', 'event.id', 'term_to_event.event_id')
             ->join('event_wt_distr', 'event_wt_distr.event_id', 'event.id')
-            ->join('cell_to_subject', 'cell_to_subject.subject_id', 'event_wt_distr.subject_id')
+            ->join('branch_to_subject', 'branch_to_subject.subject_id', 'event_wt_distr.subject_id')
             ->where('term_to_event.batch_id', $batchId);
 
         if (!empty($termId)) {
             $totalEvent = $totalEvent->where('term_to_event.term_id', $termId);
         }
 
-        //Grouping by cell id and count event id
+        //Grouping by branch id and count event id
         $totalEvent = $totalEvent->where('term_to_event.center_id', 1)
-            ->select('cell_to_subject.cell_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
-            ->groupBy('cell_to_subject.cell_id')->get();
+            ->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
+            ->groupBy('branch_to_subject.branch_id')->get();
 
         $totalCellWiseEventArr = [];
 
-        //making cell wise total event array
+        //making branch wise total event array
         foreach ($totalEvent as $value) {
-            $totalCellWiseEventArr[$value->cell_id] = $value->total_event;
+            $totalCellWiseEventArr[$value->branch_id] = $value->total_event;
         }
 
         //get locked event data (event_marking_lock table)
@@ -747,14 +747,14 @@ class BonusPenaltyMksController extends Controller
         $totalLockedEventArr = $totalLockedEventArr->where('event_marking_lock.status', '1')
             ->select(
                 DB::raw('count(event_marking_lock.id) as total_locked_event'),
-                'event_marking_lock.cell_id'
+                'event_marking_lock.branch_id'
             )
-            ->groupBy('event_marking_lock.cell_id')
+            ->groupBy('event_marking_lock.branch_id')
             ->get();
         $lockedEventArr = [];
         if (!empty($totalLockedEventArr)) {
             foreach ($totalLockedEventArr as $item) {
-                $lockedEventArr[$item->cell_id] = $item->total_locked_event;
+                $lockedEventArr[$item->branch_id] = $item->total_locked_event;
             }
         }
 
@@ -826,24 +826,24 @@ class BonusPenaltyMksController extends Controller
         $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.status', '1')
             ->select(
                 DB::raw('count(particular_marking_lock.id) as total_locked_particular'),
-                'particular_marking_lock.cell_id',
+                'particular_marking_lock.branch_id',
                 'particular_marking_lock.event_id'
             )
-            ->groupBy('particular_marking_lock.cell_id')
+            ->groupBy('particular_marking_lock.branch_id')
             ->groupBy('particular_marking_lock.event_id')
             ->get();
 
-        $lockedPartList = $cellWiseArr = $lockPartEventArr = [];
+        $lockedPartList = $branchWiseArr = $lockPartEventArr = [];
         foreach ($totalLockedParticular as $item) {
-            $cellWiseArr[$item->cell_id][$item->event_id] = $item->total_locked_particular;
+            $branchWiseArr[$item->branch_id][$item->event_id] = $item->total_locked_particular;
         }
 
-        foreach ($cellWiseArr as $cellId => $data) {
+        foreach ($branchWiseArr as $branchId => $data) {
             $i = 1;
             foreach ($data as $eventId => $item) {
                 if (!empty($totalEventPartArr[$eventId])) {
                     if ($totalEventPartArr[$eventId] == $item) {
-                        $lockPartEventArr[$cellId] = $i++;
+                        $lockPartEventArr[$branchId] = $i++;
                     }
                 }
             }
@@ -864,16 +864,16 @@ class BonusPenaltyMksController extends Controller
         //make final array
         $targetArr = [];
         $pending = '';
-        if (!empty($cellArr)) {
-            foreach ($cellArr as $cell) {
-                $targetArr[$cell->id]['cell'] = $cell->name;
-                $targetArr[$cell->id]['total_event'] = !empty($totalCellWiseEventArr[$cell->id]) ? $totalCellWiseEventArr[$cell->id] : 0;
-                $targetArr[$cell->id]['forwarded_event'] = isset($totalLockedEventList[$cell->id]) ? $totalLockedEventList[$cell->id] : 0;
-                $targetArr[$cell->id]['pending_event'] = $targetArr[$cell->id]['total_event'] - $targetArr[$cell->id]['forwarded_event'];
+        if (!empty($branchArr)) {
+            foreach ($branchArr as $branch) {
+                $targetArr[$branch->id]['branch'] = $branch->name;
+                $targetArr[$branch->id]['total_event'] = !empty($totalCellWiseEventArr[$branch->id]) ? $totalCellWiseEventArr[$branch->id] : 0;
+                $targetArr[$branch->id]['forwarded_event'] = isset($totalLockedEventList[$branch->id]) ? $totalLockedEventList[$branch->id] : 0;
+                $targetArr[$branch->id]['pending_event'] = $targetArr[$branch->id]['total_event'] - $targetArr[$branch->id]['forwarded_event'];
 
                 //get total squad pending status
                 $pending = !empty($pending) ? $pending : 0;
-                $pending += $targetArr[$cell->id]['pending_event'];
+                $pending += $targetArr[$branch->id]['pending_event'];
             }
         }
 

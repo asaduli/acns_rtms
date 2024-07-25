@@ -156,7 +156,7 @@ if(!empty($dashboardLayout[1]) && in_array(1, $dashboardLayout[1])){
 <!--REPORT SHORT ICON-->
 <div class="row margin-top-10">
     @if(!empty($assignedCmdrInfo))
-    @canany(['trg_cell_oic', 'trg_nco_clerk'])
+    @canany(['trg_branch_oic', 'trg_nco_clerk'])
     <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
         <a class="dashboard-stat dashboard-stat-v2 blue-hoki tooltips" href="{{URL::to('rctState')}}" title="@lang('label.RCT_STATE')">
             <div class="visual">

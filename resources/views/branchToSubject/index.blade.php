@@ -5,7 +5,7 @@
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-line-chart"></i>@lang('label.CELL_TO_SUBJECT')
+                <i class="fa fa-line-chart"></i>@lang('label.BRANCH_TO_SUBJECT')
             </div>
         </div>
 
@@ -50,7 +50,7 @@
                     </div> --}}
 
                     <!--get module data-->
-                    <div id="showCellToSubject">
+                    <div id="showBranchToSubject">
                         <table class="table table-bordered table-hover table-responsive" >
                             <thead>
                                 <tr>
@@ -64,21 +64,21 @@
                                             </label>
                                         </div>
                                     </th>
-                                    <th class="center text-center ">@lang('label.CELL')</th>
+                                    <th class="center text-center ">@lang('label.BRANCH')</th>
                                     <th class="center text-center ">@lang('label.SUBJECT')</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @if (!empty($cellListArr))
-                                @foreach($cellListArr as $cellKey => $cell)
+                                @if (!empty($branchListArr))
+                                @foreach($branchListArr as $branchKey => $branch)
                                 <?php
                                 //check and show previous value
-                                $checkDisabled = array_key_exists($cellKey, $disableCell) ? 'disabled' : '';
-                                $title = array_key_exists($cellKey, $disableCell) ? $disableCell[$cellKey] . ' ' . __('label.ASSIGNED_IN_RECRUIT_TO_SQUAD') : '';
+                                $checkDisabled = array_key_exists($branchKey, $disableCell) ? 'disabled' : '';
+                                $title = array_key_exists($branchKey, $disableCell) ? $disableCell[$branchKey] . ' ' . __('label.ASSIGNED_IN_RECRUIT_TO_SQUAD') : '';
                                 $checked = '';
                                 $disabled = 'disabled';
                                 if (!empty($prevDataList)) {
-                                    if (array_key_exists($cellKey, $prevDataList)) {
+                                    if (array_key_exists($branchKey, $prevDataList)) {
                                         $checked = 'checked';
                                         $disabled = '';
                                     }
@@ -88,28 +88,28 @@
 
                                     <td class="vcenter">
                                         <div class="md-checkbox has-success tooltips " title="{!!$title!!}">
-                                            {!! Form::checkbox('cell_id['.$cellKey.']', $cellKey, $checked, ['id' => $cellKey, 'data-id'=>$cellKey,'class'=> 'md-check cell-check',$checkDisabled]) !!}
-                                            <label for="{!! $cellKey !!}">
+                                            {!! Form::checkbox('branch_id['.$branchKey.']', $branchKey, $checked, ['id' => $branchKey, 'data-id'=>$branchKey,'class'=> 'md-check branch-check',$checkDisabled]) !!}
+                                            <label for="{!! $branchKey !!}">
                                                 <span class="inc"></span>
                                                 <span class="check mark-caheck" ></span>
                                                 <span class="box mark-caheck"></span>
                                             </label>
                                         </div>
                                     </td>
-                                    <td class="vcenter text-center">{!! $cell!!}</td>
+                                    <td class="vcenter text-center">{!! $branch!!}</td>
                                     <td class="vcenter text-center">
                                         <div class="form-group">
                                             <div class="col-md-9">
-                                                <select class="form-control js-source-states sub-list" name="cell_subject_id[{!! $cellKey!!}]" id="cell-{!! $cellKey !!}" {{$disabled  }}>
+                                                <select class="form-control js-source-states sub-list" name="branch_subject_id[{!! $branchKey!!}]" id="branch-{!! $branchKey !!}" {{$disabled  }}>
                                                     <?php $i = 0; ?>
                                                     @foreach($subjectListArr as $subKey => $subValue)
                                                     <?php
-                                                   $selectData = !empty($prevDataList[$cellKey ]) ? $prevDataList[$cellKey] : '0';
+                                                   $selectData = !empty($prevDataList[$branchKey ]) ? $prevDataList[$branchKey] : '0';
                                                     $optionId = ($i == 0) ? '0' : $subKey;
                                                     $i++;
                                                     ?>
-                                                    <option value="{!! $subKey !!}" id="{!! $cellKey.'-'.$optionId !!}"
-                                                            data-cell-id="{!! $cellKey !!}" data-option-id="{!! $optionId !!}"
+                                                    <option value="{!! $subKey !!}" id="{!! $branchKey.'-'.$optionId !!}"
+                                                            data-branch-id="{!! $branchKey !!}" data-option-id="{!! $optionId !!}"
                                                             <?php
                                                             if ($selectData == $subKey) {
                                                                 echo 'selected="selected"';
@@ -133,7 +133,7 @@
                                     <button class="btn btn-circle green button-submit" type="button" id="buttonSubmit" >
                                         <i class="fa fa-check"></i> @lang('label.SUBMIT')
                                     </button>
-                                    <a href="{{ URL::to('cellToSubject') }}" class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
+                                    <a href="{{ URL::to('branchToSubject') }}" class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
                                 </div>
                             </div>
                         </div>
@@ -157,10 +157,10 @@
     $(function () {
         $('#checkAll').change(function () {  //'check all' change
             if (this.checked) {
-                $('.cell-check').prop('checked', $(this).prop('checked')); //change all 'checkbox' checked status
+                $('.branch-check').prop('checked', $(this).prop('checked')); //change all 'checkbox' checked status
                 $(".sub-list").prop('disabled', false);
             } else {
-                $(".cell-check").each(function () {
+                $(".branch-check").each(function () {
                     this.checked = false;
                 });
                 $(".sub-list").prop('disabled', true);
@@ -168,18 +168,18 @@
 
         });
 
-        $('.cell-check').change(function () {
+        $('.branch-check').change(function () {
             if (this.checked == false) { //if this item is unchecked
                 $('#checkAll')[0].checked = false; //change 'check all' checked status to false
-                var cellId = $(this).data('id');
-                $("#cell-" + cellId).prop('disabled', true);
+                var branchId = $(this).data('id');
+                $("#branch-" + branchId).prop('disabled', true);
             } else {
-                var cellId = $(this).data('id');
-                $("#cell-" + cellId).prop('disabled', false);
+                var branchId = $(this).data('id');
+                $("#branch-" + branchId).prop('disabled', false);
             }
 
             //check 'check all' if all checkbox items are checked
-            if ($('.cell-check:checked').length == $('.cell-check').length) {
+            if ($('.branch-check:checked').length == $('.branch-check').length) {
                 $('#checkAll')[0].checked = true; //change 'check all' checked status to true
             }
 
@@ -234,7 +234,7 @@
                 if (isConfirm) {
 
                     $.ajax({
-                        url: "{{URL::to('cellToSubject/saveSubject')}}",
+                        url: "{{URL::to('branchToSubject/saveSubject')}}",
                         type: "POST",
                         datatype: 'json',
                         cache: false,

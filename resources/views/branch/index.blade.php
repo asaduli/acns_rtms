@@ -5,10 +5,10 @@
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-cubes"></i>@lang('label.CELL_LIST')
+                <i class="fa fa-cubes"></i>@lang('label.BRANCH_LIST')
             </div>
             <div class="actions">
-                <a class="btn btn-default btn-sm create-new" href="{{ URL::to('trainingCell/create'.Helper::queryPageStr($qpArr)) }}"> @lang('label.CREATE_NEW_CELL')
+                <a class="btn btn-default btn-sm create-new" href="{{ URL::to('branch/create'.Helper::queryPageStr($qpArr)) }}"> @lang('label.CREATE_NEW_BRANCH')
                     <i class="fa fa-plus create-new"></i>
                 </a>
             </div>
@@ -16,14 +16,14 @@
         <div class="portlet-body">
             <div class="row">
                 <!-- Begin Filter-->
-                {!! Form::open(array('group' => 'form', 'url' => 'trainingCell/filter','class' => 'form-horizontal')) !!}
+                {!! Form::open(array('group' => 'form', 'url' => 'branch/filter','class' => 'form-horizontal')) !!}
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="filSearch">@lang('label.SEARCH')</label>
                             <div class="col-md-8">
-                                {!! Form::text('fil_search',  Request::get('fil_search'), ['class' => 'form-control tooltips', 'id' => 'filSearch', 'title' => 'Name', 'placeholder' => 'Name', 'list' => 'cell', 'autocomplete' => 'off']) !!}
-                                <datalist id="cell">
+                                {!! Form::text('fil_search',  Request::get('fil_search'), ['class' => 'form-control tooltips', 'id' => 'filSearch', 'title' => 'Name', 'placeholder' => 'Name', 'list' => 'branch', 'autocomplete' => 'off']) !!}
+                                <datalist id="branch">
                                     @if (!$nameArr->isEmpty())
                                     @foreach($nameArr as $item)
                                     <option value="{{$item->name}}" />
@@ -50,8 +50,8 @@
                     <thead>
                         <tr>
                             <th class="vcenter">@lang('label.SL_NO')</th>
-                            <th class=" text-center vcenter vcenter">@lang('label.CELL_NAME')</th>
-                            <th class=" text-center vcenter vcenter">@lang('label.CELL_CODE')</th>
+                            <th class=" text-center vcenter vcenter">@lang('label.BRANCH_NAME')</th>
+                            <th class=" text-center vcenter vcenter">@lang('label.BRANCH_CODE')</th>
                             <th class="text-center vcenter">@lang('label.ORDER')</th>
                             <th class="text-center vcenter">@lang('label.STATUS')</th>
                             <th class="td-actions text-center vcenter">@lang('label.ACTION')</th>
@@ -79,9 +79,9 @@
                             </td>
                             <td  class="text-center vcenter">
                                 <div>
-                                    {{ Form::open(array('url' => 'trainingCell/' . $target->id.'/'.Helper::queryPageStr($qpArr))) }}
+                                    {{ Form::open(array('url' => 'branch/' . $target->id.'/'.Helper::queryPageStr($qpArr))) }}
                                     {{ Form::hidden('_method', 'DELETE') }}
-                                    <a class="btn btn-xs btn-primary tooltips" title="Edit" href="{{ URL::to('trainingCell/' . $target->id . '/edit'.Helper::queryPageStr($qpArr)) }}">
+                                    <a class="btn btn-xs btn-primary tooltips" title="Edit" href="{{ URL::to('branch/' . $target->id . '/edit'.Helper::queryPageStr($qpArr)) }}">
                                         <i class="fa fa-edit"></i>
                                     </a>
                                     <button class="btn btn-xs btn-danger delete tooltips" title="Delete" type="submit" data-placement="top" data-rel="tooltip" data-original-title="Delete">

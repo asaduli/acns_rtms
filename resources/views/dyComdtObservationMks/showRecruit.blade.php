@@ -376,7 +376,7 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
 
-                        @canany(['trg_cell_oic','dy_comdt'])
+                        @canany(['trg_branch_oic','dy_comdt'])
                          @if(empty($request->squad_id))
                             <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
                              @lang('label.LOCK_AND_FORWARD')</button>
@@ -387,7 +387,7 @@
             </div>
         @elseif(!empty($lockInfo) && $lockInfo->status == '1')
             <div class="col-md-offset-5 col-md-5">
-                @canany(['trg_cell_oic','dy_comdt'])
+                @canany(['trg_branch_oic','dy_comdt'])
                     @if (is_null($lockStatus))
                         <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
                             href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top" data-rel="tooltip"
