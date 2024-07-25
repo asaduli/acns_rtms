@@ -29,41 +29,32 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         /* Start User Roles */
-        Gate::define('super_admin', function (User $user) {
-            return $user->group_id == 3;
-        });
-
-        Gate::define('comdt', function (User $user) {
+        Gate::define('observer', function (User $user) {
             return $user->group_id == 1;
         });
 
-        Gate::define('dy_comdt', function (User $user) {
-            return $user->group_id == 12;
+        Gate::define('super_admin', function (User $user) {
+            return $user->group_id == 2;
         });
 
-        Gate::define('trg_branch_oic', function (User $user) {
+        Gate::define('ci', function (User $user) {
+            return $user->group_id ==3 ;
+        });
+
+        Gate::define('si', function (User $user) {
             return $user->group_id == 4;
         });
-        Gate::define('bn_comd', function (User $user) {
+        Gate::define('bty_comd', function (User $user) {
+            return $user->group_id == 5;
+        });
+        Gate::define('rect_oic', function (User $user) {
             return $user->group_id == 6;
         });
-        Gate::define('coy_comd', function (User $user) {
+        Gate::define('br_oic', function (User $user) {
             return $user->group_id == 7;
         });
-        Gate::define('branch_oic', function (User $user) {
+        Gate::define('batch_nco', function (User $user) {
             return $user->group_id == 8;
-        });
-        Gate::define('trg_nco_clerk', function (User $user) {
-            return $user->group_id == 10;
-        });
-        Gate::define('branch_smi_clerk', function (User $user) {
-            return $user->group_id == 11;
-        });
-        Gate::define('record_observer', function (User $user) {
-            return $user->group_id == 13;
-        });
-        Gate::define('rmo',function(User $user){
-           return $user->group_id == 14;
         });
     }
 }

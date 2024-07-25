@@ -147,7 +147,7 @@ class AppServiceProvider extends ServiceProvider {
 
                 // for side bar menu
 
-                $bonusPenaltyConfigurationOpt = BonusPenaltyConfiguration::where('status',1)->pluck('id')->first();
+                // $bonusPenaltyConfigurationOpt = BonusPenaltyConfiguration::where('status',1)->pluck('id')->first();
 
                 //end of side bar menu data
 
@@ -155,7 +155,7 @@ class AppServiceProvider extends ServiceProvider {
                     , 'controllerName' => $controllerName, 'recruitPlanned' => $recruitPlanned
                     , 'recruitJoint' => $recruitJoint,'recruitCurrent'=>$recruitCurrent,
                      'onParadeCount' => $onParadeCount,'ppgfCount'=>$ppgfCount, 'absentcount' => $absentcount,
-                     'bonusPenaltyConfigurationOpt'=>$bonusPenaltyConfigurationOpt, 'assignedCellClkOicInfo'=> $assignedCellClkOicInfo]);
+                      'assignedCellClkOicInfo'=> $assignedCellClkOicInfo]);
             }
         });
     }
