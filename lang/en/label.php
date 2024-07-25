@@ -1923,7 +1923,7 @@ return [
     'ADDITIONAL_WT_DETAILS'=>'Additional Weight Details',
     'THERE_IS_NO_ACTIVE_TERM'=>'There is no active term',
     'BLANK' => ' ',
-    'EAST_BENGAL_REGIMENTAL_CENTER' => 'East Bengal Regimental Center (EBRC)',
+    'ARTILLERY_CENTER_AND_SCHOOL' => 'Artillery Center and School (AC&S)',
     'BLANK' => ' ',
     'EVENT_ASSESSMENT' => 'Event Assessment',
     'BONUS_PENALTY_HAS_BEEN_LOCKED' => 'Bonus Penalty mark has been locked',

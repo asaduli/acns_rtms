@@ -3,9 +3,9 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use Auth;
+use Illuminate\Support\Facades\Auth;
 
-class superAdmin {
+class SuperAdmin {
 
     /**
      * Handle an incoming request.
@@ -18,7 +18,7 @@ class superAdmin {
 
         //START:: Access for SuperAdmin
         if (Auth::check()) {
-            if (!in_array(Auth::user()->group_id, [3])) {
+            if (Auth::user()->group_id != 2) {
                 return redirect('dashboard');
             }
         } else {
