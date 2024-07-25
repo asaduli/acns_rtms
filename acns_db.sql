@@ -27,7 +27,7 @@ CREATE TABLE `absent_record` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
   `term_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
   `center_id` int(11) NOT NULL DEFAULT 1,
   `rect_id` int(11) NOT NULL,
   `total_absent_days` int(10) unsigned DEFAULT NULL,
@@ -41,8 +41,8 @@ CREATE TABLE `absent_record` (
   KEY `term_id` (`term_id`) USING BTREE,
   KEY `center_id` (`center_id`),
   KEY `batch_id` (`batch_id`),
-  KEY `platoon_id` (`platoon_id`),
-  KEY `rect_id` (`rect_id`)
+  KEY `rect_id` (`rect_id`),
+  KEY `platoon_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=61251 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -147,6 +147,103 @@ LOCK TABLES `battalion_appointment` WRITE;
 /*!40000 ALTER TABLE `battalion_appointment` DISABLE KEYS */;
 INSERT INTO `battalion_appointment` VALUES (1,'BSR',1,'1','2024-03-12 15:29:24',11,'2024-03-12 15:29:25',11),(2,'BASR',2,'1','2024-03-12 15:30:27',11,'2024-03-12 15:30:28',11),(3,'BQMRR',3,'1','2024-03-12 15:31:02',11,'2024-03-12 15:31:02',11),(4,'BCR',4,'1','2024-03-12 15:33:00',11,'2024-03-12 15:33:01',11),(5,'BGR',5,'1','2024-03-12 15:33:17',11,'2024-03-12 15:33:17',11),(6,'BAQMR',6,'1','2024-03-12 15:33:44',11,'2024-03-12 15:33:45',11),(7,'BACR',7,'1','2024-03-12 15:35:24',11,'2024-03-12 15:35:25',11),(8,'BAGR',8,'1','2024-03-12 15:43:29',11,'2024-03-12 15:43:30',11),(9,'CSR',9,'1','2024-03-12 15:44:49',11,'2024-03-12 15:44:55',11),(10,'CASR',10,'1','2024-03-12 15:44:49',11,'2024-03-12 15:44:55',11),(11,'CQMR',11,'1','2024-03-12 15:46:54',11,'2024-03-12 15:46:55',11),(12,'CAQMR',12,'1','2024-03-12 15:47:20',11,'2024-03-12 15:47:21',11),(13,'CCR',13,'1','2024-03-12 15:49:24',11,'2024-03-12 15:49:25',11),(14,'CACR',14,'1','2024-03-12 15:50:20',11,'2024-03-12 15:50:21',11),(15,'CGR',15,'1','2024-03-12 15:50:41',11,'2024-03-12 15:50:42',11),(16,'CAGR',16,'1','2024-03-12 15:51:02',11,'2024-03-12 15:51:03',11),(17,'CDR',17,'1','2024-03-12 15:56:33',11,'2024-03-12 15:56:35',11),(18,'CADR',18,'1','2024-03-12 15:56:55',11,'2024-03-12 15:56:35',11),(19,'PSR',19,'1','2024-03-12 15:57:36',11,'2024-03-12 15:57:36',11),(20,'RECT',20,'1','2024-03-12 15:58:06',11,'2024-03-12 15:58:07',11);
 /*!40000 ALTER TABLE `battalion_appointment` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `battery`
+--
+
+DROP TABLE IF EXISTS `battery`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `battery` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `center_id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `code` varchar(255) NOT NULL,
+  `order` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `battery`
+--
+
+LOCK TABLES `battery` WRITE;
+/*!40000 ALTER TABLE `battery` DISABLE KEYS */;
+INSERT INTO `battery` VALUES (1,1,'বেলায়েত','বেলায়েত',1,'1','2023-12-23 14:40:54',1,'2023-12-23 14:40:54',1),(2,1,'হামিদ','হামিদ',2,'1','2023-12-23 14:41:09',1,'2023-12-23 14:41:09',1),(3,1,'গনি','গনি',3,'1','2023-12-23 14:41:32',1,'2023-12-23 14:41:32',1),(4,1,'মনির','মনির',4,'1','2023-12-23 14:41:42',1,'2023-12-23 14:41:42',1),(5,1,'মোস্তফা','মোস্তফা',5,'1','2023-12-23 14:46:00',1,'2023-12-23 14:46:00',1),(6,1,'ওসমানী','ওসমানী',6,'1','2023-12-23 14:46:12',1,'2023-12-23 14:46:12',1);
+/*!40000 ALTER TABLE `battery` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `battery_inst_obsn_marking_lock`
+--
+
+DROP TABLE IF EXISTS `battery_inst_obsn_marking_lock`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `battery_inst_obsn_marking_lock` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `center_id` int(11) NOT NULL,
+  `term_id` int(11) NOT NULL,
+  `battery_id` int(11) NOT NULL,
+  `coy_role_id` int(11) NOT NULL,
+  `status` enum('1','2') DEFAULT '1' COMMENT '''1''=>Lock, ''2''=>''Unlock Request''',
+  `unlock_message` text DEFAULT NULL,
+  `locked_at` datetime DEFAULT current_timestamp(),
+  `locked_by` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `batch_id` (`batch_id`) USING BTREE,
+  KEY `center_id` (`center_id`) USING BTREE,
+  KEY `term_id` (`term_id`),
+  KEY `coy_role_id` (`coy_role_id`),
+  KEY `company_id` (`battery_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `battery_inst_obsn_marking_lock`
+--
+
+LOCK TABLES `battery_inst_obsn_marking_lock` WRITE;
+/*!40000 ALTER TABLE `battery_inst_obsn_marking_lock` DISABLE KEYS */;
+/*!40000 ALTER TABLE `battery_inst_obsn_marking_lock` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `battery_to_squad`
+--
+
+DROP TABLE IF EXISTS `battery_to_squad`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `battery_to_squad` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `center_id` int(11) NOT NULL,
+  `battery_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `battery_to_squad`
+--
+
+LOCK TABLES `battery_to_squad` WRITE;
+/*!40000 ALTER TABLE `battery_to_squad` DISABLE KEYS */;
+INSERT INTO `battery_to_squad` VALUES (1,1,1,1,1,'2024-03-07 05:28:21',1),(2,1,1,1,2,'2024-03-07 05:28:21',1),(3,1,1,1,3,'2024-03-07 05:28:21',1),(4,1,1,1,4,'2024-03-07 05:28:21',1),(5,1,1,1,5,'2024-03-07 05:28:21',1),(6,1,1,1,6,'2024-03-07 05:28:21',1),(7,1,1,2,13,'2024-03-07 05:47:21',1),(8,1,1,2,14,'2024-03-07 05:47:21',1),(9,1,1,2,15,'2024-03-07 05:47:21',1),(10,1,1,2,16,'2024-03-07 05:47:21',1),(11,1,1,2,17,'2024-03-07 05:47:21',1),(12,1,1,2,18,'2024-03-07 05:47:21',1),(13,1,1,3,25,'2024-03-07 05:03:22',1),(14,1,1,3,26,'2024-03-07 05:03:22',1),(15,1,1,3,27,'2024-03-07 05:03:22',1),(16,1,1,3,28,'2024-03-07 05:03:22',1),(17,1,1,3,29,'2024-03-07 05:03:22',1),(18,1,1,3,30,'2024-03-07 05:03:22',1),(19,1,1,4,7,'2024-03-07 05:20:22',1),(20,1,1,4,8,'2024-03-07 05:20:22',1),(21,1,1,4,9,'2024-03-07 05:20:22',1),(22,1,1,4,10,'2024-03-07 05:20:22',1),(23,1,1,4,11,'2024-03-07 05:20:22',1),(24,1,1,4,12,'2024-03-07 05:20:22',1),(25,1,1,5,19,'2024-03-07 05:35:22',1),(26,1,1,5,20,'2024-03-07 05:35:22',1),(27,1,1,5,21,'2024-03-07 05:35:22',1),(28,1,1,5,22,'2024-03-07 05:35:22',1),(29,1,1,5,23,'2024-03-07 05:35:22',1),(30,1,1,5,24,'2024-03-07 05:35:22',1),(31,1,1,6,31,'2024-03-07 05:48:22',1),(32,1,1,6,32,'2024-03-07 05:48:22',1),(33,1,1,6,33,'2024-03-07 05:48:22',1),(34,1,1,6,34,'2024-03-07 05:48:22',1),(35,1,1,6,35,'2024-03-07 05:48:22',1),(36,1,1,6,36,'2024-03-07 05:48:22',1);
+/*!40000 ALTER TABLE `battery_to_squad` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -473,6 +570,68 @@ INSERT INTO `bonus_wt_distr` VALUES (1,1,1,0.250000,0.250000,'2024-04-03 10:42:5
 UNLOCK TABLES;
 
 --
+-- Table structure for table `branch`
+--
+
+DROP TABLE IF EXISTS `branch`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `branch` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `code` varchar(100) NOT NULL,
+  `order` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '"1"=>"Active", "2"=>"Inactive"',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `branch`
+--
+
+LOCK TABLES `branch` WRITE;
+/*!40000 ALTER TABLE `branch` DISABLE KEYS */;
+INSERT INTO `branch` VALUES (1,'PT Cell','PT Cell',1,'1','2023-10-30 06:09:42',1,'2023-12-23 12:44:38',1),(2,'BMR Cell','BMR Cell',6,'1','2023-10-30 06:10:01',1,'2023-12-23 12:47:16',1),(3,'Firing Cell','FC',3,'1','2023-10-30 06:10:29',1,'2024-03-06 17:38:21',1),(4,'Drill Cell','Drill Cell',2,'1','2023-10-30 06:10:49',1,'2023-12-23 12:46:29',1),(5,'Wpn Trg Cell','Wpn Trg Cell',4,'1','2023-12-23 12:45:34',1,'2023-12-23 12:47:16',1),(6,'Tac Cell','T5',5,'1','2023-12-23 12:45:48',1,'2024-03-06 15:41:44',1),(7,'Comm Skill Cell','Comm Skill Cell',8,'1','2023-12-23 12:46:19',1,'2024-03-06 17:40:28',1),(8,'Boxing Cell','BC',9,'1','2024-03-06 17:35:03',1,'2024-03-06 17:40:28',1),(9,'Gmt Cell','GC',7,'1','2024-03-06 17:36:17',1,'2024-03-06 17:40:28',1);
+/*!40000 ALTER TABLE `branch` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `branch_to_subject`
+--
+
+DROP TABLE IF EXISTS `branch_to_subject`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `branch_to_subject` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `branch_id` int(11) NOT NULL,
+  `subject_id` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `subject_id` (`subject_id`),
+  KEY `cell_id` (`branch_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `branch_to_subject`
+--
+
+LOCK TABLES `branch_to_subject` WRITE;
+/*!40000 ALTER TABLE `branch_to_subject` DISABLE KEYS */;
+INSERT INTO `branch_to_subject` VALUES (2,1,1,1,'2024-03-07 18:41:21',1),(3,1,2,6,'2024-03-07 18:41:21',1),(4,1,3,3,'2024-03-07 18:41:21',1),(5,1,4,2,'2024-03-07 18:41:21',1),(6,1,5,4,'2024-03-07 18:41:21',1),(7,1,6,5,'2024-03-07 18:41:21',1),(8,1,7,7,'2024-03-07 18:41:21',1),(9,1,8,9,'2024-03-07 18:41:21',1),(10,1,9,8,'2024-03-07 18:41:21',1);
+/*!40000 ALTER TABLE `branch_to_subject` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `bru`
 --
 
@@ -500,37 +659,6 @@ LOCK TABLES `bru` WRITE;
 /*!40000 ALTER TABLE `bru` DISABLE KEYS */;
 INSERT INTO `bru` VALUES (1,'Rangpur',1,'1','2024-03-12 15:10:38',11,'2024-03-12 15:10:39',11),(2,'Bogura',2,'1','2024-03-12 15:10:58',11,'2024-03-12 15:10:59',11),(3,'Rajshahi',3,'1','2024-03-12 15:12:46',11,'2024-03-12 15:12:47',11),(4,'Ghatail',4,'1','2024-03-12 15:13:18',11,'2024-03-12 15:13:18',11),(5,'Jashore',5,'1','2024-03-12 15:13:36',11,'2024-03-12 15:13:36',11),(6,'Khulna',6,'1','2024-03-12 15:14:03',11,'2024-03-12 15:14:04',11),(7,'Cumilla',7,'1','2024-03-12 15:14:36',11,'2024-03-12 15:14:37',11),(8,'Chattogram',8,'1','2024-03-12 15:15:02',11,'2024-03-12 15:15:03',11),(9,'Dhaka',9,'1','2024-03-12 15:15:19',11,'2024-03-12 15:15:19',11);
 /*!40000 ALTER TABLE `bru` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `cell_to_subject`
---
-
-DROP TABLE IF EXISTS `cell_to_subject`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `cell_to_subject` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `cell_id` int(11) NOT NULL,
-  `subject_id` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `cell_id` (`cell_id`),
-  KEY `subject_id` (`subject_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `cell_to_subject`
---
-
-LOCK TABLES `cell_to_subject` WRITE;
-/*!40000 ALTER TABLE `cell_to_subject` DISABLE KEYS */;
-INSERT INTO `cell_to_subject` VALUES (2,1,1,1,'2024-03-07 18:41:21',1),(3,1,2,6,'2024-03-07 18:41:21',1),(4,1,3,3,'2024-03-07 18:41:21',1),(5,1,4,2,'2024-03-07 18:41:21',1),(6,1,5,4,'2024-03-07 18:41:21',1),(7,1,6,5,'2024-03-07 18:41:21',1),(8,1,7,7,'2024-03-07 18:41:21',1),(9,1,8,9,'2024-03-07 18:41:21',1),(10,1,9,8,'2024-03-07 18:41:21',1);
-/*!40000 ALTER TABLE `cell_to_subject` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -791,103 +919,6 @@ LOCK TABLES `comdt_observation_marking_lock` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `company`
---
-
-DROP TABLE IF EXISTS `company`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `company` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `center_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `order` int(11) NOT NULL,
-  `status` enum('1','2') NOT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
-  `created_at` datetime NOT NULL,
-  `created_by` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `company`
---
-
-LOCK TABLES `company` WRITE;
-/*!40000 ALTER TABLE `company` DISABLE KEYS */;
-INSERT INTO `company` VALUES (1,1,'বেলায়েত','বেলায়েত',1,'1','2023-12-23 14:40:54',1,'2023-12-23 14:40:54',1),(2,1,'হামিদ','হামিদ',2,'1','2023-12-23 14:41:09',1,'2023-12-23 14:41:09',1),(3,1,'গনি','গনি',3,'1','2023-12-23 14:41:32',1,'2023-12-23 14:41:32',1),(4,1,'মনির','মনির',4,'1','2023-12-23 14:41:42',1,'2023-12-23 14:41:42',1),(5,1,'মোস্তফা','মোস্তফা',5,'1','2023-12-23 14:46:00',1,'2023-12-23 14:46:00',1),(6,1,'ওসমানী','ওসমানী',6,'1','2023-12-23 14:46:12',1,'2023-12-23 14:46:12',1);
-/*!40000 ALTER TABLE `company` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `company_inst_obsn_marking_lock`
---
-
-DROP TABLE IF EXISTS `company_inst_obsn_marking_lock`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `company_inst_obsn_marking_lock` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
-  `company_id` int(11) NOT NULL,
-  `coy_role_id` int(11) NOT NULL,
-  `status` enum('1','2') DEFAULT '1' COMMENT '''1''=>Lock, ''2''=>''Unlock Request''',
-  `unlock_message` text DEFAULT NULL,
-  `locked_at` datetime DEFAULT current_timestamp(),
-  `locked_by` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `batch_id` (`batch_id`) USING BTREE,
-  KEY `center_id` (`center_id`) USING BTREE,
-  KEY `term_id` (`term_id`),
-  KEY `company_id` (`company_id`),
-  KEY `coy_role_id` (`coy_role_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `company_inst_obsn_marking_lock`
---
-
-LOCK TABLES `company_inst_obsn_marking_lock` WRITE;
-/*!40000 ALTER TABLE `company_inst_obsn_marking_lock` DISABLE KEYS */;
-/*!40000 ALTER TABLE `company_inst_obsn_marking_lock` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `company_to_platoon`
---
-
-DROP TABLE IF EXISTS `company_to_platoon`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `company_to_platoon` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `company_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `company_to_platoon`
---
-
-LOCK TABLES `company_to_platoon` WRITE;
-/*!40000 ALTER TABLE `company_to_platoon` DISABLE KEYS */;
-INSERT INTO `company_to_platoon` VALUES (1,1,1,1,1,'2024-03-07 05:28:21',1),(2,1,1,1,2,'2024-03-07 05:28:21',1),(3,1,1,1,3,'2024-03-07 05:28:21',1),(4,1,1,1,4,'2024-03-07 05:28:21',1),(5,1,1,1,5,'2024-03-07 05:28:21',1),(6,1,1,1,6,'2024-03-07 05:28:21',1),(7,1,1,2,13,'2024-03-07 05:47:21',1),(8,1,1,2,14,'2024-03-07 05:47:21',1),(9,1,1,2,15,'2024-03-07 05:47:21',1),(10,1,1,2,16,'2024-03-07 05:47:21',1),(11,1,1,2,17,'2024-03-07 05:47:21',1),(12,1,1,2,18,'2024-03-07 05:47:21',1),(13,1,1,3,25,'2024-03-07 05:03:22',1),(14,1,1,3,26,'2024-03-07 05:03:22',1),(15,1,1,3,27,'2024-03-07 05:03:22',1),(16,1,1,3,28,'2024-03-07 05:03:22',1),(17,1,1,3,29,'2024-03-07 05:03:22',1),(18,1,1,3,30,'2024-03-07 05:03:22',1),(19,1,1,4,7,'2024-03-07 05:20:22',1),(20,1,1,4,8,'2024-03-07 05:20:22',1),(21,1,1,4,9,'2024-03-07 05:20:22',1),(22,1,1,4,10,'2024-03-07 05:20:22',1),(23,1,1,4,11,'2024-03-07 05:20:22',1),(24,1,1,4,12,'2024-03-07 05:20:22',1),(25,1,1,5,19,'2024-03-07 05:35:22',1),(26,1,1,5,20,'2024-03-07 05:35:22',1),(27,1,1,5,21,'2024-03-07 05:35:22',1),(28,1,1,5,22,'2024-03-07 05:35:22',1),(29,1,1,5,23,'2024-03-07 05:35:22',1),(30,1,1,5,24,'2024-03-07 05:35:22',1),(31,1,1,6,31,'2024-03-07 05:48:22',1),(32,1,1,6,32,'2024-03-07 05:48:22',1),(33,1,1,6,33,'2024-03-07 05:48:22',1),(34,1,1,6,34,'2024-03-07 05:48:22',1),(35,1,1,6,35,'2024-03-07 05:48:22',1),(36,1,1,6,36,'2024-03-07 05:48:22',1);
-/*!40000 ALTER TABLE `company_to_platoon` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `configuration`
 --
 
@@ -958,7 +989,7 @@ CREATE TABLE `course_report` (
   `created_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -967,6 +998,7 @@ CREATE TABLE `course_report` (
 
 LOCK TABLES `course_report` WRITE;
 /*!40000 ALTER TABLE `course_report` DISABLE KEYS */;
+INSERT INTO `course_report` VALUES (2,1,1,1,'{\"pt\":{\"remark\":\"Weak in.... Needs Improvement in...\"},\"drill\":{\"text\":null},\"firing\":{\"small_remarks\":\"Best firer in firing competition\",\"grenade_remarks\":\"Best firer in firing competition\"},\"assault\":{\"remarks\":\"Best performer in inter platoon assault course competition\"},\"gmt\":{\"remarks\":\"Best Performer in GMT\"},\"bmr\":{\"remarks\":\"Best performer in BMR\"},\"final_result\":null,\"character\":{\"val_1\":\"1\",\"val_2\":\"1\",\"val_3\":\"1\",\"val_4\":\"1\",\"val_5\":\"1\",\"val_6\":\"1\"},\"specialist\":{\"val_1\":\"The individual is skilled in conversation, good speaker, possess good handwriting, can drive, skilled in computer handling\"},\"other_Info\":null}','3','2024-07-14 11:56:09',1);
 /*!40000 ALTER TABLE `course_report` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1014,7 +1046,7 @@ CREATE TABLE `coy_admin_jco_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `company_id` int(11) DEFAULT NULL,
+  `battery_id` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `rct_position` int(11) DEFAULT NULL,
@@ -1029,9 +1061,9 @@ CREATE TABLE `coy_admin_jco_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `coy_role_id` (`company_id`),
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `coy_role_id` (`battery_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1057,7 +1089,7 @@ CREATE TABLE `coy_comd_marking` (
   `term_id` int(11) NOT NULL,
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
-  `company_id` int(11) DEFAULT NULL,
+  `battery_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
@@ -1073,9 +1105,9 @@ CREATE TABLE `coy_comd_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `coy_role_id` (`company_id`),
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `coy_role_id` (`battery_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1102,7 +1134,7 @@ CREATE TABLE `coy_trg_coord_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `company_id` int(11) DEFAULT NULL,
+  `battery_id` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
@@ -1117,9 +1149,9 @@ CREATE TABLE `coy_trg_coord_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `coy_role_id` (`company_id`),
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `coy_role_id` (`battery_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1146,7 +1178,7 @@ CREATE TABLE `coy_trg_incrg_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `company_id` int(11) DEFAULT NULL,
+  `battery_id` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
@@ -1161,9 +1193,9 @@ CREATE TABLE `coy_trg_incrg_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `coy_role_id` (`company_id`),
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `coy_role_id` (`battery_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1459,7 +1491,7 @@ CREATE TABLE `event_marking_lock` (
   `module_id` int(11) NOT NULL,
   `subject_id` int(11) NOT NULL,
   `event_id` int(11) NOT NULL,
-  `cell_id` int(11) NOT NULL,
+  `branch_id` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
   `unlock_message` text DEFAULT NULL,
   `locked_at` datetime NOT NULL,
@@ -1469,9 +1501,9 @@ CREATE TABLE `event_marking_lock` (
   KEY `center_id` (`center_id`),
   KEY `event_id` (`event_id`),
   KEY `term_id` (`term_id`),
-  KEY `platoon_id` (`cell_id`),
   KEY `module_id` (`module_id`),
-  KEY `subject_id` (`subject_id`)
+  KEY `subject_id` (`subject_id`),
+  KEY `platoon_id` (`branch_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1522,36 +1554,36 @@ INSERT INTO `event_wt_distr` VALUES (9,1,10,8,8,15.00,0.500000,'0','2024-03-12 0
 UNLOCK TABLES;
 
 --
--- Table structure for table `executor_to_cell`
+-- Table structure for table `executor_to_branch`
 --
 
-DROP TABLE IF EXISTS `executor_to_cell`;
+DROP TABLE IF EXISTS `executor_to_branch`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `executor_to_cell` (
+CREATE TABLE `executor_to_branch` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
-  `cell_id` int(11) NOT NULL,
-  `cell_oic_id` int(11) NOT NULL,
-  `cell_clk_id` int(11) NOT NULL,
+  `branch_id` int(11) NOT NULL,
+  `branch_oic_id` int(11) NOT NULL,
+  `branch_clk_id` int(11) NOT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
-  KEY `cell_id` (`cell_id`),
-  KEY `cell_oic_id` (`cell_oic_id`),
-  KEY `cell_clk_id` (`cell_clk_id`)
+  KEY `cell_id` (`branch_id`) USING BTREE,
+  KEY `cell_oic_id` (`branch_oic_id`) USING BTREE,
+  KEY `cell_clk_id` (`branch_clk_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `executor_to_cell`
+-- Dumping data for table `executor_to_branch`
 --
 
-LOCK TABLES `executor_to_cell` WRITE;
-/*!40000 ALTER TABLE `executor_to_cell` DISABLE KEYS */;
-INSERT INTO `executor_to_cell` VALUES (1,1,6,58,52,'2024-03-06 16:03:00',1),(2,1,1,22,73,'2024-03-07 18:44:03',1),(3,1,2,62,77,'2024-03-07 18:44:03',1),(4,1,3,59,75,'2024-03-07 18:44:03',1),(5,1,4,42,74,'2024-03-07 18:44:03',1),(6,1,5,60,76,'2024-03-07 18:44:03',1),(7,1,6,18,72,'2024-03-07 18:44:03',1),(8,1,7,64,79,'2024-03-07 18:44:03',1),(9,1,8,65,80,'2024-03-07 18:44:03',1),(10,1,9,63,78,'2024-03-07 18:44:03',1),(11,1,1,22,73,'2024-03-10 16:01:50',1),(12,1,2,62,77,'2024-03-10 16:01:50',1),(13,1,3,59,75,'2024-03-10 16:01:50',1),(14,1,4,42,74,'2024-03-10 16:01:50',1),(15,1,5,60,76,'2024-03-10 16:01:50',1),(16,1,6,18,72,'2024-03-10 16:01:50',1),(17,1,7,64,79,'2024-03-10 16:01:50',1),(18,1,8,65,80,'2024-03-10 16:01:50',1),(19,1,9,63,78,'2024-03-10 16:01:50',1);
-/*!40000 ALTER TABLE `executor_to_cell` ENABLE KEYS */;
+LOCK TABLES `executor_to_branch` WRITE;
+/*!40000 ALTER TABLE `executor_to_branch` DISABLE KEYS */;
+INSERT INTO `executor_to_branch` VALUES (1,1,6,58,52,'2024-03-06 16:03:00',1),(2,1,1,22,73,'2024-03-07 18:44:03',1),(3,1,2,62,77,'2024-03-07 18:44:03',1),(4,1,3,59,75,'2024-03-07 18:44:03',1),(5,1,4,42,74,'2024-03-07 18:44:03',1),(6,1,5,60,76,'2024-03-07 18:44:03',1),(7,1,6,18,72,'2024-03-07 18:44:03',1),(8,1,7,64,79,'2024-03-07 18:44:03',1),(9,1,8,65,80,'2024-03-07 18:44:03',1),(10,1,9,63,78,'2024-03-07 18:44:03',1),(11,1,1,22,73,'2024-03-10 16:01:50',1),(12,1,2,62,77,'2024-03-10 16:01:50',1),(13,1,3,59,75,'2024-03-10 16:01:50',1),(14,1,4,42,74,'2024-03-10 16:01:50',1),(15,1,5,60,76,'2024-03-10 16:01:50',1),(16,1,6,18,72,'2024-03-10 16:01:50',1),(17,1,7,64,79,'2024-03-10 16:01:50',1),(18,1,8,65,80,'2024-03-10 16:01:50',1),(19,1,9,63,78,'2024-03-10 16:01:50',1);
+/*!40000 ALTER TABLE `executor_to_branch` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1751,12 +1783,12 @@ CREATE TABLE `inst_obsn_marking` (
   `term_id` int(11) NOT NULL,
   `center_id` int(11) NOT NULL,
   `recruit_id` int(11) NOT NULL,
-  `company_id` int(11) DEFAULT NULL,
-  `platoon_id` int(11) DEFAULT NULL,
+  `battery_id` int(11) DEFAULT NULL,
+  `squad_id` int(11) DEFAULT NULL,
   `coy_role_id` int(11) DEFAULT NULL,
   `inst_id` int(11) NOT NULL,
-  `company_tier_id` int(11) DEFAULT NULL,
-  `platoon_tier_id` int(11) DEFAULT NULL,
+  `battery_tier_id` int(11) DEFAULT NULL,
+  `squad_tier_id` int(11) DEFAULT NULL,
   `achieved_mark` decimal(10,6) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `coy_comd_weight` decimal(10,6) DEFAULT NULL,
@@ -1788,8 +1820,8 @@ CREATE TABLE `inst_obsn_marking` (
   KEY `term_id` (`term_id`),
   KEY `coy_role_id` (`coy_role_id`),
   KEY `inst_type_id` (`inst_id`) USING BTREE,
-  KEY `company_tier_id` (`company_tier_id`),
-  KEY `platoon_tier_id` (`platoon_tier_id`)
+  KEY `company_tier_id` (`battery_tier_id`) USING BTREE,
+  KEY `platoon_tier_id` (`squad_tier_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -2234,7 +2266,7 @@ CREATE TABLE `marking` (
   `subject_id` int(11) NOT NULL,
   `event_id` int(11) NOT NULL,
   `particular_id` int(11) DEFAULT NULL,
-  `cell_id` int(11) NOT NULL,
+  `branch_id` int(11) NOT NULL,
   `recruit_id` int(11) NOT NULL,
   `mark` decimal(10,6) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
@@ -2256,8 +2288,8 @@ CREATE TABLE `marking` (
   KEY `event_id` (`event_id`),
   KEY `particular_id` (`particular_id`),
   KEY `term_id` (`term_id`),
-  KEY `platoon_id` (`cell_id`),
-  KEY `recruit_id` (`recruit_id`)
+  KEY `recruit_id` (`recruit_id`),
+  KEY `platoon_id` (`branch_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=653132 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -2628,7 +2660,7 @@ CREATE TABLE `oic_marking` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
   `center_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
   `recruit_id` int(11) NOT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `danation_mark` decimal(10,6) DEFAULT NULL,
@@ -2642,8 +2674,8 @@ CREATE TABLE `oic_marking` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `center_id` (`center_id`),
-  KEY `platoon_id` (`platoon_id`),
-  KEY `recruit_id` (`recruit_id`)
+  KEY `recruit_id` (`recruit_id`),
+  KEY `platoon_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -2667,7 +2699,7 @@ CREATE TABLE `oic_marking_lock` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
   `center_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
   `unlock_message` text DEFAULT NULL,
   `locked_at` datetime NOT NULL,
@@ -2675,7 +2707,7 @@ CREATE TABLE `oic_marking_lock` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `center_id` (`center_id`),
-  KEY `platoon_id` (`platoon_id`)
+  KEY `platoon_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -2873,7 +2905,7 @@ CREATE TABLE `particular_marking_lock` (
   `subject_id` int(11) NOT NULL,
   `event_id` int(11) NOT NULL,
   `particular_id` int(11) DEFAULT NULL,
-  `cell_id` int(11) NOT NULL,
+  `branch_id` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock Request ',
   `unlock_message` text DEFAULT NULL,
   `locked_at` datetime NOT NULL,
@@ -2886,7 +2918,7 @@ CREATE TABLE `particular_marking_lock` (
   KEY `event_id` (`event_id`),
   KEY `particular_id` (`particular_id`),
   KEY `term_id` (`term_id`),
-  KEY `platoon_id` (`cell_id`)
+  KEY `platoon_id` (`branch_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -3047,7 +3079,7 @@ CREATE TABLE `pl_bmr_instr_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `platoon_id` int(11) DEFAULT NULL,
+  `squad_id` int(11) DEFAULT NULL,
   `rct_position` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
@@ -3062,9 +3094,9 @@ CREATE TABLE `pl_bmr_instr_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `inst_type_id` (`platoon_id`) USING BTREE,
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `inst_type_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -3090,7 +3122,7 @@ CREATE TABLE `pl_cmdr_to_platoon` (
   `center_id` int(11) NOT NULL,
   `term_id` int(11) NOT NULL,
   `pl_cmdr_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
@@ -3098,7 +3130,7 @@ CREATE TABLE `pl_cmdr_to_platoon` (
   KEY `center_id` (`center_id`),
   KEY `ci_id` (`pl_cmdr_id`),
   KEY `term_id` (`term_id`),
-  KEY `platoon_id` (`platoon_id`)
+  KEY `platoon_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -3125,7 +3157,7 @@ CREATE TABLE `pl_drill_instr_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `platoon_id` int(11) DEFAULT NULL,
+  `squad_id` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
@@ -3140,9 +3172,9 @@ CREATE TABLE `pl_drill_instr_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `inst_type_id` (`platoon_id`) USING BTREE,
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `inst_type_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -3169,7 +3201,7 @@ CREATE TABLE `pl_pt_instr_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `platoon_id` int(11) DEFAULT NULL,
+  `squad_id` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
@@ -3184,9 +3216,9 @@ CREATE TABLE `pl_pt_instr_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `inst_type_id` (`platoon_id`) USING BTREE,
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `inst_type_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -3213,7 +3245,7 @@ CREATE TABLE `pl_tac_instr_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `platoon_id` int(11) DEFAULT NULL,
+  `squad_id` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
@@ -3228,9 +3260,9 @@ CREATE TABLE `pl_tac_instr_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `inst_type_id` (`platoon_id`) USING BTREE,
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `inst_type_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -3257,7 +3289,7 @@ CREATE TABLE `pl_wpn_instr_marking` (
   `center_id` int(11) NOT NULL,
   `instr_role_id` int(11) DEFAULT NULL,
   `recruit_id` int(11) NOT NULL,
-  `platoon_id` int(11) DEFAULT NULL,
+  `squad_id` int(11) DEFAULT NULL,
   `tier_id` int(11) DEFAULT NULL,
   `achieved_wt` decimal(10,6) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
@@ -3272,9 +3304,9 @@ CREATE TABLE `pl_wpn_instr_marking` (
   KEY `center_id` (`center_id`) USING BTREE,
   KEY `recruit_id` (`recruit_id`) USING BTREE,
   KEY `term_id` (`term_id`),
-  KEY `inst_type_id` (`platoon_id`) USING BTREE,
   KEY `company_tier_id` (`tier_id`),
-  KEY `instr_role_id` (`instr_role_id`)
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `inst_type_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -3285,137 +3317,6 @@ CREATE TABLE `pl_wpn_instr_marking` (
 LOCK TABLES `pl_wpn_instr_marking` WRITE;
 /*!40000 ALTER TABLE `pl_wpn_instr_marking` DISABLE KEYS */;
 /*!40000 ALTER TABLE `pl_wpn_instr_marking` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `platoon`
---
-
-DROP TABLE IF EXISTS `platoon`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `platoon` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `center_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `order` int(11) NOT NULL,
-  `status` enum('1','2') NOT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
-  `created_at` datetime NOT NULL,
-  `created_by` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `center_id` (`center_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `platoon`
---
-
-LOCK TABLES `platoon` WRITE;
-/*!40000 ALTER TABLE `platoon` DISABLE KEYS */;
-INSERT INTO `platoon` VALUES (1,1,'1 No Pl','01',1,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(2,1,'2 No Pl','02',2,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(3,1,'3 No Pl','03',3,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(4,1,'4 No Pl','04',4,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(5,1,'5 No Pl','05',5,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(6,1,'6 No Pl','06',6,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(7,1,'7 No Pl','07',7,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(8,1,'8 No Pl','08',8,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(9,1,'9 No Pl','09',9,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(10,1,'10 No Pl','10',10,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(11,1,'11 No Pl','11',11,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(12,1,'12 No Pl','12',12,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(13,1,'13 No Pl','13',13,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(14,1,'14 No Pl','14',14,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(15,1,'15 No Pl','15',15,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(16,1,'16 No Pl','16',16,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(17,1,'17 No Pl','17',17,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(18,1,'18 No Pl','18',18,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(19,1,'19 No Pl','19',19,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(20,1,'20 No Pl','20',20,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(21,1,'21 No Pl','21',21,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(22,1,'22 No Pl','22',22,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(23,1,'23 No Pl','23',23,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(24,1,'24 No Pl','24',24,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(25,1,'25 No Pl','25',25,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(26,1,'26 No Pl','26',26,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(27,1,'27 No Pl','27',27,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(28,1,'28 No Pl','28',28,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(29,1,'29 No Pl','29',29,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(30,1,'30 No Pl','30',30,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(31,1,'31 No Pl','31',31,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(32,1,'32 No Pl','32',32,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(33,1,'33 No Pl','33',33,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(34,1,'34 No Pl','34',34,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(35,1,'35 No Pl','35',35,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(36,1,'36 No Pl','36',36,'1','2024-03-07 15:27:02',1,'2024-03-07 15:27:02',1),(37,1,'37 NO PL','RELIGATE',37,'1','2024-04-17 13:29:39',1,'2024-04-17 13:29:39',1);
-/*!40000 ALTER TABLE `platoon` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `platoon_inst_obsn_marking_lock`
---
-
-DROP TABLE IF EXISTS `platoon_inst_obsn_marking_lock`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `platoon_inst_obsn_marking_lock` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
-  `pl_role_id` int(11) NOT NULL,
-  `status` enum('1','2') DEFAULT '1' COMMENT '''1''=> "Lock", ''2''=>"Unlock Request"',
-  `unlock_message` text DEFAULT NULL,
-  `locked_at` datetime DEFAULT current_timestamp(),
-  `locked_by` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `batch_id` (`batch_id`) USING BTREE,
-  KEY `center_id` (`center_id`) USING BTREE,
-  KEY `term_id` (`term_id`) USING BTREE,
-  KEY `platoon_id` (`platoon_id`),
-  KEY `pl_role_id` (`pl_role_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `platoon_inst_obsn_marking_lock`
---
-
-LOCK TABLES `platoon_inst_obsn_marking_lock` WRITE;
-/*!40000 ALTER TABLE `platoon_inst_obsn_marking_lock` DISABLE KEYS */;
-/*!40000 ALTER TABLE `platoon_inst_obsn_marking_lock` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `platoon_to_batch`
---
-
-DROP TABLE IF EXISTS `platoon_to_batch`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `platoon_to_batch` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`),
-  KEY `platoon_id` (`platoon_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=74 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `platoon_to_batch`
---
-
-LOCK TABLES `platoon_to_batch` WRITE;
-/*!40000 ALTER TABLE `platoon_to_batch` DISABLE KEYS */;
-INSERT INTO `platoon_to_batch` VALUES (37,1,1,1,'2024-04-17 13:30:18',1),(38,1,1,2,'2024-04-17 13:30:18',1),(39,1,1,3,'2024-04-17 13:30:18',1),(40,1,1,4,'2024-04-17 13:30:18',1),(41,1,1,5,'2024-04-17 13:30:18',1),(42,1,1,6,'2024-04-17 13:30:18',1),(43,1,1,7,'2024-04-17 13:30:18',1),(44,1,1,8,'2024-04-17 13:30:18',1),(45,1,1,9,'2024-04-17 13:30:18',1),(46,1,1,10,'2024-04-17 13:30:18',1),(47,1,1,11,'2024-04-17 13:30:18',1),(48,1,1,12,'2024-04-17 13:30:18',1),(49,1,1,13,'2024-04-17 13:30:18',1),(50,1,1,14,'2024-04-17 13:30:18',1),(51,1,1,15,'2024-04-17 13:30:18',1),(52,1,1,16,'2024-04-17 13:30:18',1),(53,1,1,17,'2024-04-17 13:30:18',1),(54,1,1,18,'2024-04-17 13:30:18',1),(55,1,1,19,'2024-04-17 13:30:18',1),(56,1,1,20,'2024-04-17 13:30:18',1),(57,1,1,21,'2024-04-17 13:30:18',1),(58,1,1,22,'2024-04-17 13:30:18',1),(59,1,1,23,'2024-04-17 13:30:18',1),(60,1,1,24,'2024-04-17 13:30:18',1),(61,1,1,25,'2024-04-17 13:30:18',1),(62,1,1,26,'2024-04-17 13:30:18',1),(63,1,1,27,'2024-04-17 13:30:18',1),(64,1,1,28,'2024-04-17 13:30:18',1),(65,1,1,29,'2024-04-17 13:30:18',1),(66,1,1,30,'2024-04-17 13:30:18',1),(67,1,1,31,'2024-04-17 13:30:18',1),(68,1,1,32,'2024-04-17 13:30:18',1),(69,1,1,33,'2024-04-17 13:30:18',1),(70,1,1,34,'2024-04-17 13:30:18',1),(71,1,1,35,'2024-04-17 13:30:18',1),(72,1,1,36,'2024-04-17 13:30:18',1),(73,1,1,37,'2024-04-17 13:30:18',1);
-/*!40000 ALTER TABLE `platoon_to_batch` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `platoon_wise_grading_system`
---
-
-DROP TABLE IF EXISTS `platoon_wise_grading_system`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `platoon_wise_grading_system` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `grade_name` varchar(30) NOT NULL,
-  `marks_percentage` varchar(30) NOT NULL,
-  `order` int(11) NOT NULL,
-  `status` enum('1','2') DEFAULT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
-  `created_at` datetime NOT NULL,
-  `created_by` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `platoon_wise_grading_system`
---
-
-LOCK TABLES `platoon_wise_grading_system` WRITE;
-/*!40000 ALTER TABLE `platoon_wise_grading_system` DISABLE KEYS */;
-INSERT INTO `platoon_wise_grading_system` VALUES (1,'1-5 (100%)','100',1,'1','2020-10-12 04:08:57',1,'2023-12-14 03:55:04',1),(2,'6-10 (90%)','90',2,'1','2020-10-12 04:09:10',1,'2023-12-14 03:55:20',1),(3,'11-15 (80%)','80',3,'1','2020-10-12 07:18:00',1,'2023-12-14 03:55:36',1),(4,'16-20 (70%)','70',4,'1','2020-10-12 07:18:18',1,'2023-12-14 03:55:49',1),(5,'21-25 (60%)','60',5,'1','2020-12-23 06:36:12',1,'2023-12-14 03:56:01',1),(6,'26-40 (50%)','50',6,'1','2020-12-23 06:36:28',1,'2023-12-14 03:56:18',1);
-/*!40000 ALTER TABLE `platoon_wise_grading_system` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -3552,7 +3453,7 @@ CREATE TABLE `rct_state` (
   `batch_id` int(11) NOT NULL,
   `term_id` int(11) DEFAULT NULL,
   `center_id` int(11) NOT NULL,
-  `platoon_id` int(11) DEFAULT NULL,
+  `squad_id` int(11) DEFAULT NULL,
   `state_date` date NOT NULL,
   `status` enum('0','1','2') NOT NULL DEFAULT '0' COMMENT '0 = save as draft, 1 = lock, 2 = sent unlock request',
   `unlock_message` text DEFAULT NULL,
@@ -3564,8 +3465,8 @@ CREATE TABLE `rct_state` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `center_id` (`center_id`),
-  KEY `platoon_id` (`platoon_id`),
-  KEY `term_id` (`term_id`)
+  KEY `term_id` (`term_id`),
+  KEY `platoon_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=1532 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -4428,18 +4329,18 @@ INSERT INTO `recruit_batch` VALUES (1,1,'2024',100.00,'2024-03-01','2024-12-31',
 UNLOCK TABLES;
 
 --
--- Table structure for table `recruit_to_platoon`
+-- Table structure for table `recruit_to_squad`
 --
 
-DROP TABLE IF EXISTS `recruit_to_platoon`;
+DROP TABLE IF EXISTS `recruit_to_squad`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `recruit_to_platoon` (
+CREATE TABLE `recruit_to_squad` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
   `center_id` int(11) NOT NULL,
   `term_id` int(11) NOT NULL,
-  `platoon_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
   `recruit_id` int(11) NOT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
@@ -4447,19 +4348,19 @@ CREATE TABLE `recruit_to_platoon` (
   KEY `batch_id` (`batch_id`),
   KEY `center_id` (`center_id`),
   KEY `term_id` (`term_id`),
-  KEY `platoon_id` (`platoon_id`),
-  KEY `recruit_id` (`recruit_id`)
+  KEY `recruit_id` (`recruit_id`),
+  KEY `platoon_id` (`squad_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=1827 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `recruit_to_platoon`
+-- Dumping data for table `recruit_to_squad`
 --
 
-LOCK TABLES `recruit_to_platoon` WRITE;
-/*!40000 ALTER TABLE `recruit_to_platoon` DISABLE KEYS */;
-INSERT INTO `recruit_to_platoon` VALUES (77,1,1,1,14,6,'2024-04-15 11:58:46',1),(78,1,1,1,14,226,'2024-04-15 11:58:46',1),(79,1,1,1,14,231,'2024-04-15 11:58:46',1),(80,1,1,1,14,236,'2024-04-15 11:58:46',1),(81,1,1,1,14,241,'2024-04-15 11:58:46',1),(82,1,1,1,14,243,'2024-04-15 11:58:46',1),(83,1,1,1,14,247,'2024-04-15 11:58:46',1),(84,1,1,1,14,250,'2024-04-15 11:58:46',1),(85,1,1,1,14,254,'2024-04-15 11:58:46',1),(86,1,1,1,14,258,'2024-04-15 11:58:46',1),(87,1,1,1,14,263,'2024-04-15 11:58:46',1),(88,1,1,1,14,276,'2024-04-15 11:58:46',1),(89,1,1,1,14,282,'2024-04-15 11:58:46',1),(90,1,1,1,14,288,'2024-04-15 11:58:46',1),(91,1,1,1,14,294,'2024-04-15 11:58:46',1),(92,1,1,1,14,300,'2024-04-15 11:58:46',1),(93,1,1,1,14,305,'2024-04-15 11:58:46',1),(94,1,1,1,14,329,'2024-04-15 11:58:46',1),(95,1,1,1,14,333,'2024-04-15 11:58:46',1),(96,1,1,1,14,336,'2024-04-15 11:58:46',1),(97,1,1,1,14,341,'2024-04-15 11:58:46',1),(98,1,1,1,14,346,'2024-04-15 11:58:46',1),(99,1,1,1,14,351,'2024-04-15 11:58:46',1),(100,1,1,1,14,357,'2024-04-15 11:58:46',1),(101,1,1,1,14,361,'2024-04-15 11:58:46',1),(102,1,1,1,14,372,'2024-04-15 11:58:46',1),(103,1,1,1,14,427,'2024-04-15 11:58:46',1),(104,1,1,1,14,430,'2024-04-15 11:58:46',1),(105,1,1,1,14,434,'2024-04-15 11:58:46',1),(106,1,1,1,14,439,'2024-04-15 11:58:46',1),(107,1,1,1,14,444,'2024-04-15 11:58:46',1),(108,1,1,1,14,451,'2024-04-15 11:58:46',1),(109,1,1,1,14,456,'2024-04-15 11:58:46',1),(110,1,1,1,14,458,'2024-04-15 11:58:46',1),(111,1,1,1,14,462,'2024-04-15 11:58:46',1),(112,1,1,1,14,465,'2024-04-15 11:58:46',1),(113,1,1,1,14,471,'2024-04-15 11:58:46',1),(114,1,1,1,14,475,'2024-04-15 11:58:46',1),(115,1,1,1,14,478,'2024-04-15 11:58:46',1),(116,1,1,1,14,483,'2024-04-15 11:58:46',1),(117,1,1,1,14,487,'2024-04-15 11:58:46',1),(118,1,1,1,15,546,'2024-04-15 12:00:33',1),(119,1,1,1,15,550,'2024-04-15 12:00:33',1),(120,1,1,1,15,552,'2024-04-15 12:00:33',1),(121,1,1,1,15,560,'2024-04-15 12:00:33',1),(122,1,1,1,15,565,'2024-04-15 12:00:33',1),(123,1,1,1,15,567,'2024-04-15 12:00:33',1),(124,1,1,1,15,571,'2024-04-15 12:00:33',1),(125,1,1,1,15,574,'2024-04-15 12:00:33',1),(126,1,1,1,15,619,'2024-04-15 12:00:33',1),(127,1,1,1,15,620,'2024-04-15 12:00:33',1),(128,1,1,1,15,624,'2024-04-15 12:00:33',1),(129,1,1,1,15,625,'2024-04-15 12:00:33',1),(130,1,1,1,15,631,'2024-04-15 12:00:33',1),(131,1,1,1,15,636,'2024-04-15 12:00:33',1),(132,1,1,1,15,639,'2024-04-15 12:00:33',1),(133,1,1,1,15,644,'2024-04-15 12:00:33',1),(134,1,1,1,15,647,'2024-04-15 12:00:33',1),(135,1,1,1,15,650,'2024-04-15 12:00:33',1),(136,1,1,1,15,655,'2024-04-15 12:00:33',1),(137,1,1,1,15,667,'2024-04-15 12:00:33',1),(138,1,1,1,15,672,'2024-04-15 12:00:33',1),(139,1,1,1,15,677,'2024-04-15 12:00:33',1),(140,1,1,1,15,683,'2024-04-15 12:00:33',1),(141,1,1,1,15,687,'2024-04-15 12:00:33',1),(142,1,1,1,15,698,'2024-04-15 12:00:33',1),(143,1,1,1,15,704,'2024-04-15 12:00:33',1),(144,1,1,1,15,711,'2024-04-15 12:00:33',1),(145,1,1,1,15,714,'2024-04-15 12:00:33',1),(146,1,1,1,15,11,'2024-04-15 12:00:33',1),(147,1,1,1,15,497,'2024-04-15 12:00:33',1),(148,1,1,1,15,502,'2024-04-15 12:00:33',1),(149,1,1,1,15,505,'2024-04-15 12:00:33',1),(150,1,1,1,15,510,'2024-04-15 12:00:33',1),(151,1,1,1,15,515,'2024-04-15 12:00:33',1),(152,1,1,1,15,520,'2024-04-15 12:00:33',1),(153,1,1,1,15,525,'2024-04-15 12:00:33',1),(154,1,1,1,15,529,'2024-04-15 12:00:33',1),(155,1,1,1,15,533,'2024-04-15 12:00:33',1),(156,1,1,1,15,538,'2024-04-15 12:00:33',1),(157,1,1,1,15,542,'2024-04-15 12:00:33',1),(158,1,1,1,16,16,'2024-04-15 12:01:50',1),(159,1,1,1,16,726,'2024-04-15 12:01:50',1),(160,1,1,1,16,730,'2024-04-15 12:01:50',1),(161,1,1,1,16,735,'2024-04-15 12:01:50',1),(162,1,1,1,16,738,'2024-04-15 12:01:50',1),(163,1,1,1,16,742,'2024-04-15 12:01:50',1),(164,1,1,1,16,749,'2024-04-15 12:01:50',1),(165,1,1,1,16,756,'2024-04-15 12:01:50',1),(166,1,1,1,16,782,'2024-04-15 12:01:50',1),(167,1,1,1,16,784,'2024-04-15 12:01:50',1),(168,1,1,1,16,787,'2024-04-15 12:01:50',1),(169,1,1,1,16,794,'2024-04-15 12:01:50',1),(170,1,1,1,16,801,'2024-04-15 12:01:50',1),(171,1,1,1,16,807,'2024-04-15 12:01:50',1),(172,1,1,1,16,810,'2024-04-15 12:01:50',1),(173,1,1,1,16,815,'2024-04-15 12:01:50',1),(174,1,1,1,16,821,'2024-04-15 12:01:50',1),(175,1,1,1,16,826,'2024-04-15 12:01:50',1),(176,1,1,1,16,829,'2024-04-15 12:01:50',1),(177,1,1,1,16,838,'2024-04-15 12:01:50',1),(178,1,1,1,16,842,'2024-04-15 12:01:50',1),(179,1,1,1,16,849,'2024-04-15 12:01:50',1),(180,1,1,1,16,852,'2024-04-15 12:01:50',1),(181,1,1,1,16,860,'2024-04-15 12:01:50',1),(182,1,1,1,16,864,'2024-04-15 12:01:50',1),(183,1,1,1,16,871,'2024-04-15 12:01:50',1),(184,1,1,1,16,875,'2024-04-15 12:01:50',1),(185,1,1,1,16,881,'2024-04-15 12:01:50',1),(186,1,1,1,16,892,'2024-04-15 12:01:50',1),(187,1,1,1,16,898,'2024-04-15 12:01:50',1),(188,1,1,1,16,905,'2024-04-15 12:01:50',1),(189,1,1,1,16,913,'2024-04-15 12:01:50',1),(190,1,1,1,16,917,'2024-04-15 12:01:50',1),(191,1,1,1,16,922,'2024-04-15 12:01:50',1),(192,1,1,1,16,940,'2024-04-15 12:01:50',1),(193,1,1,1,16,946,'2024-04-15 12:01:50',1),(194,1,1,1,16,951,'2024-04-15 12:01:50',1),(195,1,1,1,16,958,'2024-04-15 12:01:50',1),(196,1,1,1,16,963,'2024-04-15 12:01:50',1),(197,1,1,1,16,971,'2024-04-15 12:01:50',1),(198,1,1,1,16,980,'2024-04-15 12:01:50',1),(230,1,1,1,31,232,'2024-04-15 12:10:57',1),(231,1,1,1,31,240,'2024-04-15 12:10:57',1),(232,1,1,1,31,248,'2024-04-15 12:10:57',1),(233,1,1,1,31,251,'2024-04-15 12:10:57',1),(234,1,1,1,31,261,'2024-04-15 12:10:57',1),(235,1,1,1,31,274,'2024-04-15 12:10:57',1),(236,1,1,1,31,279,'2024-04-15 12:10:57',1),(237,1,1,1,31,284,'2024-04-15 12:10:57',1),(238,1,1,1,31,291,'2024-04-15 12:10:57',1),(239,1,1,1,31,4,'2024-04-15 12:10:57',1),(240,1,1,1,31,45,'2024-04-15 12:10:57',1),(241,1,1,1,31,50,'2024-04-15 12:10:57',1),(242,1,1,1,31,54,'2024-04-15 12:10:57',1),(243,1,1,1,31,61,'2024-04-15 12:10:57',1),(244,1,1,1,31,68,'2024-04-15 12:10:57',1),(245,1,1,1,31,76,'2024-04-15 12:10:57',1),(246,1,1,1,31,80,'2024-04-15 12:10:57',1),(247,1,1,1,31,297,'2024-04-15 12:10:57',1),(248,1,1,1,31,85,'2024-04-15 12:10:57',1),(249,1,1,1,31,93,'2024-04-15 12:10:57',1),(250,1,1,1,31,102,'2024-04-15 12:10:57',1),(251,1,1,1,31,121,'2024-04-15 12:10:57',1),(252,1,1,1,31,124,'2024-04-15 12:10:57',1),(253,1,1,1,31,127,'2024-04-15 12:10:57',1),(254,1,1,1,31,131,'2024-04-15 12:10:57',1),(255,1,1,1,31,136,'2024-04-15 12:10:57',1),(256,1,1,1,31,140,'2024-04-15 12:10:57',1),(257,1,1,1,31,146,'2024-04-15 12:10:57',1),(258,1,1,1,31,151,'2024-04-15 12:10:57',1),(259,1,1,1,31,161,'2024-04-15 12:10:57',1),(260,1,1,1,31,169,'2024-04-15 12:10:57',1),(261,1,1,1,31,173,'2024-04-15 12:10:57',1),(262,1,1,1,31,181,'2024-04-15 12:10:57',1),(263,1,1,1,31,186,'2024-04-15 12:10:57',1),(264,1,1,1,31,193,'2024-04-15 12:10:57',1),(265,1,1,1,31,200,'2024-04-15 12:10:57',1),(266,1,1,1,31,207,'2024-04-15 12:10:57',1),(267,1,1,1,31,211,'2024-04-15 12:10:57',1),(268,1,1,1,31,219,'2024-04-15 12:10:57',1),(269,1,1,1,31,228,'2024-04-15 12:10:57',1),(270,1,1,1,32,7,'2024-04-15 12:13:09',1),(271,1,1,1,32,310,'2024-04-15 12:13:09',1),(272,1,1,1,32,313,'2024-04-15 12:13:09',1),(273,1,1,1,32,328,'2024-04-15 12:13:09',1),(274,1,1,1,32,332,'2024-04-15 12:13:09',1),(275,1,1,1,32,337,'2024-04-15 12:13:09',1),(276,1,1,1,32,342,'2024-04-15 12:13:09',1),(277,1,1,1,32,348,'2024-04-15 12:13:09',1),(278,1,1,1,32,356,'2024-04-15 12:13:09',1),(279,1,1,1,32,360,'2024-04-15 12:13:09',1),(280,1,1,1,32,366,'2024-04-15 12:13:09',1),(281,1,1,1,32,370,'2024-04-15 12:13:09',1),(282,1,1,1,32,376,'2024-04-15 12:13:09',1),(283,1,1,1,32,379,'2024-04-15 12:13:09',1),(284,1,1,1,32,414,'2024-04-15 12:13:09',1),(285,1,1,1,32,415,'2024-04-15 12:13:09',1),(286,1,1,1,32,417,'2024-04-15 12:13:09',1),(287,1,1,1,32,424,'2024-04-15 12:13:09',1),(288,1,1,1,32,429,'2024-04-15 12:13:09',1),(289,1,1,1,32,463,'2024-04-15 12:13:09',1),(290,1,1,1,32,466,'2024-04-15 12:13:09',1),(291,1,1,1,32,472,'2024-04-15 12:13:09',1),(292,1,1,1,32,476,'2024-04-15 12:13:09',1),(293,1,1,1,32,479,'2024-04-15 12:13:09',1),(294,1,1,1,32,488,'2024-04-15 12:13:09',1),(295,1,1,1,32,492,'2024-04-15 12:13:09',1),(296,1,1,1,32,496,'2024-04-15 12:13:09',1),(297,1,1,1,32,500,'2024-04-15 12:13:09',1),(298,1,1,1,32,506,'2024-04-15 12:13:09',1),(299,1,1,1,32,511,'2024-04-15 12:13:09',1),(300,1,1,1,32,516,'2024-04-15 12:13:09',1),(301,1,1,1,32,521,'2024-04-15 12:13:09',1),(302,1,1,1,32,527,'2024-04-15 12:13:09',1),(303,1,1,1,32,531,'2024-04-15 12:13:09',1),(304,1,1,1,32,536,'2024-04-15 12:13:09',1),(305,1,1,1,32,541,'2024-04-15 12:13:09',1),(306,1,1,1,32,425,'2024-04-15 12:13:09',1),(307,1,1,1,32,435,'2024-04-15 12:13:09',1),(308,1,1,1,32,440,'2024-04-15 12:13:09',1),(309,1,1,1,32,446,'2024-04-15 12:13:09',1),(310,1,1,1,32,453,'2024-04-15 12:13:09',1),(311,1,1,1,33,10,'2024-04-15 12:14:24',1),(312,1,1,1,33,556,'2024-04-15 12:14:24',1),(313,1,1,1,33,561,'2024-04-15 12:14:24',1),(314,1,1,1,33,566,'2024-04-15 12:14:24',1),(315,1,1,1,33,572,'2024-04-15 12:14:24',1),(316,1,1,1,33,617,'2024-04-15 12:14:24',1),(317,1,1,1,33,618,'2024-04-15 12:14:24',1),(318,1,1,1,33,621,'2024-04-15 12:14:24',1),(319,1,1,1,33,623,'2024-04-15 12:14:24',1),(320,1,1,1,33,627,'2024-04-15 12:14:24',1),(321,1,1,1,33,629,'2024-04-15 12:14:24',1),(322,1,1,1,33,633,'2024-04-15 12:14:24',1),(323,1,1,1,33,637,'2024-04-15 12:14:24',1),(324,1,1,1,33,641,'2024-04-15 12:14:24',1),(325,1,1,1,33,645,'2024-04-15 12:14:24',1),(326,1,1,1,33,649,'2024-04-15 12:14:24',1),(327,1,1,1,33,653,'2024-04-15 12:14:24',1),(328,1,1,1,33,658,'2024-04-15 12:14:24',1),(329,1,1,1,33,661,'2024-04-15 12:14:24',1),(330,1,1,1,33,665,'2024-04-15 12:14:24',1),(331,1,1,1,33,670,'2024-04-15 12:14:24',1),(332,1,1,1,33,676,'2024-04-15 12:14:24',1),(333,1,1,1,33,682,'2024-04-15 12:14:24',1),(334,1,1,1,33,697,'2024-04-15 12:14:24',1),(335,1,1,1,33,690,'2024-04-15 12:14:24',1),(336,1,1,1,33,701,'2024-04-15 12:14:24',1),(337,1,1,1,33,708,'2024-04-15 12:14:24',1),(338,1,1,1,33,720,'2024-04-15 12:14:24',1),(339,1,1,1,33,724,'2024-04-15 12:14:24',1),(340,1,1,1,33,731,'2024-04-15 12:14:24',1),(341,1,1,1,33,736,'2024-04-15 12:14:24',1),(342,1,1,1,33,741,'2024-04-15 12:14:24',1),(343,1,1,1,33,745,'2024-04-15 12:14:24',1),(344,1,1,1,33,750,'2024-04-15 12:14:24',1),(345,1,1,1,33,753,'2024-04-15 12:14:24',1),(346,1,1,1,33,760,'2024-04-15 12:14:24',1),(347,1,1,1,33,780,'2024-04-15 12:14:24',1),(348,1,1,1,33,785,'2024-04-15 12:14:24',1),(349,1,1,1,33,793,'2024-04-15 12:14:24',1),(350,1,1,1,33,798,'2024-04-15 12:14:24',1),(351,1,1,1,33,806,'2024-04-15 12:14:24',1),(352,1,1,1,34,844,'2024-04-15 12:16:04',1),(353,1,1,1,34,851,'2024-04-15 12:16:04',1),(354,1,1,1,34,861,'2024-04-15 12:16:04',1),(355,1,1,1,34,872,'2024-04-15 12:16:04',1),(356,1,1,1,34,879,'2024-04-15 12:16:04',1),(357,1,1,1,34,888,'2024-04-15 12:16:04',1),(358,1,1,1,34,903,'2024-04-15 12:16:04',1),(359,1,1,1,34,909,'2024-04-15 12:16:04',1),(360,1,1,1,34,843,'2024-04-15 12:16:04',1),(361,1,1,1,34,858,'2024-04-15 12:16:04',1),(362,1,1,1,34,863,'2024-04-15 12:16:04',1),(363,1,1,1,34,869,'2024-04-15 12:16:04',1),(364,1,1,1,34,873,'2024-04-15 12:16:04',1),(365,1,1,1,34,884,'2024-04-15 12:16:04',1),(366,1,1,1,34,890,'2024-04-15 12:16:04',1),(367,1,1,1,34,897,'2024-04-15 12:16:04',1),(368,1,1,1,34,904,'2024-04-15 12:16:04',1),(369,1,1,1,34,911,'2024-04-15 12:16:04',1),(370,1,1,1,34,813,'2024-04-15 12:16:04',1),(371,1,1,1,34,823,'2024-04-15 12:16:04',1),(372,1,1,1,34,835,'2024-04-15 12:16:04',1),(373,1,1,1,34,854,'2024-04-15 12:16:04',1),(374,1,1,1,34,867,'2024-04-15 12:16:04',1),(375,1,1,1,34,883,'2024-04-15 12:16:04',1),(376,1,1,1,34,895,'2024-04-15 12:16:04',1),(377,1,1,1,34,907,'2024-04-15 12:16:04',1),(378,1,1,1,34,920,'2024-04-15 12:16:04',1),(379,1,1,1,34,929,'2024-04-15 12:16:04',1),(380,1,1,1,34,939,'2024-04-15 12:16:04',1),(381,1,1,1,34,919,'2024-04-15 12:16:04',1),(382,1,1,1,34,926,'2024-04-15 12:16:04',1),(383,1,1,1,34,932,'2024-04-15 12:16:04',1),(384,1,1,1,34,14,'2024-04-15 12:16:04',1),(385,1,1,1,34,790,'2024-04-15 12:16:04',1),(386,1,1,1,34,799,'2024-04-15 12:16:04',1),(387,1,1,1,34,805,'2024-04-15 12:16:04',1),(388,1,1,1,34,811,'2024-04-15 12:16:04',1),(389,1,1,1,34,817,'2024-04-15 12:16:04',1),(390,1,1,1,34,824,'2024-04-15 12:16:04',1),(391,1,1,1,34,831,'2024-04-15 12:16:04',1),(392,1,1,1,34,837,'2024-04-15 12:16:04',1),(393,1,1,1,35,17,'2024-04-15 12:17:47',1),(394,1,1,1,35,954,'2024-04-15 12:17:47',1),(395,1,1,1,35,960,'2024-04-15 12:17:47',1),(396,1,1,1,35,974,'2024-04-15 12:17:47',1),(397,1,1,1,35,985,'2024-04-15 12:17:47',1),(398,1,1,1,35,993,'2024-04-15 12:17:47',1),(399,1,1,1,35,1005,'2024-04-15 12:17:47',1),(400,1,1,1,35,1025,'2024-04-15 12:17:47',1),(401,1,1,1,35,1033,'2024-04-15 12:17:47',1),(402,1,1,1,35,1039,'2024-04-15 12:17:47',1),(403,1,1,1,35,1045,'2024-04-15 12:17:47',1),(404,1,1,1,35,1049,'2024-04-15 12:17:47',1),(405,1,1,1,35,1054,'2024-04-15 12:17:47',1),(406,1,1,1,35,1061,'2024-04-15 12:17:47',1),(407,1,1,1,35,1067,'2024-04-15 12:17:47',1),(408,1,1,1,35,1071,'2024-04-15 12:17:47',1),(409,1,1,1,35,1084,'2024-04-15 12:17:47',1),(410,1,1,1,35,1091,'2024-04-15 12:17:47',1),(411,1,1,1,35,1097,'2024-04-15 12:17:47',1),(412,1,1,1,35,1104,'2024-04-15 12:17:47',1),(413,1,1,1,35,1115,'2024-04-15 12:17:47',1),(414,1,1,1,35,1121,'2024-04-15 12:17:47',1),(415,1,1,1,35,1130,'2024-04-15 12:17:47',1),(416,1,1,1,35,1134,'2024-04-15 12:17:47',1),(417,1,1,1,35,1141,'2024-04-15 12:17:47',1),(418,1,1,1,35,1147,'2024-04-15 12:17:47',1),(419,1,1,1,35,1150,'2024-04-15 12:17:47',1),(420,1,1,1,35,1155,'2024-04-15 12:17:47',1),(421,1,1,1,35,1165,'2024-04-15 12:17:47',1),(422,1,1,1,35,1168,'2024-04-15 12:17:47',1),(423,1,1,1,35,965,'2024-04-15 12:17:47',1),(424,1,1,1,35,973,'2024-04-15 12:17:47',1),(425,1,1,1,35,982,'2024-04-15 12:17:47',1),(426,1,1,1,35,990,'2024-04-15 12:17:47',1),(427,1,1,1,35,997,'2024-04-15 12:17:47',1),(428,1,1,1,35,1006,'2024-04-15 12:17:47',1),(429,1,1,1,35,1014,'2024-04-15 12:17:47',1),(430,1,1,1,35,1017,'2024-04-15 12:17:47',1),(431,1,1,1,35,1020,'2024-04-15 12:17:47',1),(432,1,1,1,35,1022,'2024-04-15 12:17:47',1),(433,1,1,1,35,988,'2024-04-15 12:17:47',1),(455,1,1,1,13,94,'2024-04-17 09:07:12',1),(456,1,1,1,13,98,'2024-04-17 09:07:12',1),(457,1,1,1,13,100,'2024-04-17 09:07:12',1),(458,1,1,1,13,106,'2024-04-17 09:07:12',1),(459,1,1,1,13,130,'2024-04-17 09:07:12',1),(460,1,1,1,13,133,'2024-04-17 09:07:12',1),(461,1,1,1,13,138,'2024-04-17 09:07:12',1),(462,1,1,1,13,141,'2024-04-17 09:07:12',1),(463,1,1,1,13,145,'2024-04-17 09:07:12',1),(464,1,1,1,13,149,'2024-04-17 09:07:12',1),(465,1,1,1,13,154,'2024-04-17 09:07:12',1),(466,1,1,1,13,157,'2024-04-17 09:07:12',1),(467,1,1,1,13,162,'2024-04-17 09:07:12',1),(468,1,1,1,13,166,'2024-04-17 09:07:12',1),(469,1,1,1,13,168,'2024-04-17 09:07:12',1),(470,1,1,1,13,1453,'2024-04-17 09:07:12',1),(471,1,1,1,13,175,'2024-04-17 09:07:12',1),(472,1,1,1,13,179,'2024-04-17 09:07:12',1),(473,1,1,1,13,182,'2024-04-17 09:07:12',1),(474,1,1,1,13,187,'2024-04-17 09:07:12',1),(475,1,1,1,13,195,'2024-04-17 09:07:12',1),(476,1,1,1,13,198,'2024-04-17 09:07:12',1),(477,1,1,1,13,201,'2024-04-17 09:07:12',1),(478,1,1,1,13,203,'2024-04-17 09:07:12',1),(479,1,1,1,13,205,'2024-04-17 09:07:12',1),(480,1,1,1,13,208,'2024-04-17 09:07:12',1),(481,1,1,1,13,213,'2024-04-17 09:07:12',1),(482,1,1,1,13,218,'2024-04-17 09:07:12',1),(483,1,1,1,13,3,'2024-04-17 09:07:12',1),(484,1,1,1,13,38,'2024-04-17 09:07:12',1),(485,1,1,1,13,43,'2024-04-17 09:07:12',1),(486,1,1,1,13,52,'2024-04-17 09:07:12',1),(487,1,1,1,13,53,'2024-04-17 09:07:12',1),(488,1,1,1,13,60,'2024-04-17 09:07:12',1),(489,1,1,1,13,62,'2024-04-17 09:07:12',1),(490,1,1,1,13,67,'2024-04-17 09:07:12',1),(491,1,1,1,13,69,'2024-04-17 09:07:12',1),(492,1,1,1,13,72,'2024-04-17 09:07:12',1),(493,1,1,1,13,77,'2024-04-17 09:07:12',1),(494,1,1,1,13,84,'2024-04-17 09:07:12',1),(495,1,1,1,13,88,'2024-04-17 09:07:12',1),(496,1,1,1,17,19,'2024-04-17 09:12:24',1),(497,1,1,1,17,1027,'2024-04-17 09:12:24',1),(498,1,1,1,17,1031,'2024-04-17 09:12:24',1),(499,1,1,1,17,1036,'2024-04-17 09:12:24',1),(500,1,1,1,17,1040,'2024-04-17 09:12:24',1),(501,1,1,1,17,1046,'2024-04-17 09:12:24',1),(502,1,1,1,17,1051,'2024-04-17 09:12:24',1),(503,1,1,1,17,1056,'2024-04-17 09:12:24',1),(504,1,1,1,17,1066,'2024-04-17 09:12:24',1),(505,1,1,1,17,1072,'2024-04-17 09:12:24',1),(506,1,1,1,17,1077,'2024-04-17 09:12:24',1),(507,1,1,1,17,1083,'2024-04-17 09:12:24',1),(508,1,1,1,17,1087,'2024-04-17 09:12:24',1),(509,1,1,1,17,1093,'2024-04-17 09:12:24',1),(510,1,1,1,17,1100,'2024-04-17 09:12:24',1),(511,1,1,1,17,1107,'2024-04-17 09:12:24',1),(512,1,1,1,17,1110,'2024-04-17 09:12:24',1),(513,1,1,1,17,1116,'2024-04-17 09:12:24',1),(514,1,1,1,17,1122,'2024-04-17 09:12:24',1),(515,1,1,1,17,1129,'2024-04-17 09:12:24',1),(516,1,1,1,17,1135,'2024-04-17 09:12:24',1),(517,1,1,1,17,1139,'2024-04-17 09:12:24',1),(518,1,1,1,17,1142,'2024-04-17 09:12:24',1),(519,1,1,1,17,1148,'2024-04-17 09:12:24',1),(520,1,1,1,17,1151,'2024-04-17 09:12:24',1),(521,1,1,1,17,1156,'2024-04-17 09:12:24',1),(522,1,1,1,17,1159,'2024-04-17 09:12:24',1),(523,1,1,1,17,1161,'2024-04-17 09:12:24',1),(524,1,1,1,17,1163,'2024-04-17 09:12:24',1),(525,1,1,1,17,1238,'2024-04-17 09:12:24',1),(526,1,1,1,17,1461,'2024-04-17 09:12:24',1),(527,1,1,1,17,1240,'2024-04-17 09:12:24',1),(528,1,1,1,17,1243,'2024-04-17 09:12:24',1),(529,1,1,1,17,1245,'2024-04-17 09:12:24',1),(530,1,1,1,17,1248,'2024-04-17 09:12:24',1),(531,1,1,1,17,1250,'2024-04-17 09:12:24',1),(532,1,1,1,17,1252,'2024-04-17 09:12:24',1),(533,1,1,1,17,1254,'2024-04-17 09:12:24',1),(534,1,1,1,17,1256,'2024-04-17 09:12:24',1),(535,1,1,1,17,1258,'2024-04-17 09:12:24',1),(536,1,1,1,18,1277,'2024-04-17 09:14:01',1),(537,1,1,1,18,1281,'2024-04-17 09:14:01',1),(538,1,1,1,18,1284,'2024-04-17 09:14:01',1),(539,1,1,1,18,1287,'2024-04-17 09:14:01',1),(540,1,1,1,18,1290,'2024-04-17 09:14:01',1),(541,1,1,1,18,1293,'2024-04-17 09:14:01',1),(542,1,1,1,18,1295,'2024-04-17 09:14:01',1),(543,1,1,1,18,1297,'2024-04-17 09:14:01',1),(544,1,1,1,18,1301,'2024-04-17 09:14:01',1),(545,1,1,1,18,1306,'2024-04-17 09:14:01',1),(546,1,1,1,18,1310,'2024-04-17 09:14:01',1),(547,1,1,1,18,1314,'2024-04-17 09:14:01',1),(548,1,1,1,18,1317,'2024-04-17 09:14:01',1),(549,1,1,1,18,1321,'2024-04-17 09:14:01',1),(550,1,1,1,18,1324,'2024-04-17 09:14:01',1),(551,1,1,1,18,1327,'2024-04-17 09:14:01',1),(552,1,1,1,18,1331,'2024-04-17 09:14:01',1),(553,1,1,1,18,1335,'2024-04-17 09:14:01',1),(554,1,1,1,18,1340,'2024-04-17 09:14:01',1),(555,1,1,1,18,1342,'2024-04-17 09:14:01',1),(556,1,1,1,18,1346,'2024-04-17 09:14:01',1),(557,1,1,1,18,1349,'2024-04-17 09:14:01',1),(558,1,1,1,18,1351,'2024-04-17 09:14:01',1),(559,1,1,1,18,1353,'2024-04-17 09:14:01',1),(560,1,1,1,18,1356,'2024-04-17 09:14:01',1),(561,1,1,1,18,1359,'2024-04-17 09:14:01',1),(562,1,1,1,18,1361,'2024-04-17 09:14:01',1),(563,1,1,1,18,1363,'2024-04-17 09:14:01',1),(564,1,1,1,18,1365,'2024-04-17 09:14:01',1),(565,1,1,1,18,1370,'2024-04-17 09:14:01',1),(566,1,1,1,18,24,'2024-04-17 09:14:01',1),(567,1,1,1,18,999,'2024-04-17 09:14:01',1),(568,1,1,1,18,1428,'2024-04-17 09:14:01',1),(569,1,1,1,18,1246,'2024-04-17 09:14:01',1),(570,1,1,1,18,1264,'2024-04-17 09:14:01',1),(571,1,1,1,18,1266,'2024-04-17 09:14:01',1),(572,1,1,1,18,1268,'2024-04-17 09:14:01',1),(573,1,1,1,18,1269,'2024-04-17 09:14:01',1),(574,1,1,1,18,1272,'2024-04-17 09:14:01',1),(575,1,1,1,18,1275,'2024-04-17 09:14:01',1),(576,1,1,1,36,22,'2024-04-17 09:19:20',1),(577,1,1,1,36,1024,'2024-04-17 09:19:20',1),(578,1,1,1,36,1028,'2024-04-17 09:19:20',1),(579,1,1,1,36,1030,'2024-04-17 09:19:20',1),(580,1,1,1,36,1037,'2024-04-17 09:19:20',1),(581,1,1,1,36,1043,'2024-04-17 09:19:20',1),(582,1,1,1,36,1075,'2024-04-17 09:19:20',1),(583,1,1,1,36,1080,'2024-04-17 09:19:20',1),(584,1,1,1,36,1086,'2024-04-17 09:19:20',1),(585,1,1,1,36,1098,'2024-04-17 09:19:20',1),(586,1,1,1,36,1108,'2024-04-17 09:19:20',1),(587,1,1,1,36,1113,'2024-04-17 09:19:20',1),(588,1,1,1,36,1120,'2024-04-17 09:19:20',1),(589,1,1,1,36,1127,'2024-04-17 09:19:20',1),(590,1,1,1,36,1132,'2024-04-17 09:19:20',1),(591,1,1,1,36,1138,'2024-04-17 09:19:20',1),(592,1,1,1,36,1145,'2024-04-17 09:19:20',1),(593,1,1,1,36,1172,'2024-04-17 09:19:20',1),(594,1,1,1,36,1175,'2024-04-17 09:19:20',1),(595,1,1,1,36,1178,'2024-04-17 09:19:20',1),(596,1,1,1,36,1181,'2024-04-17 09:19:20',1),(597,1,1,1,36,1305,'2024-04-17 09:19:20',1),(598,1,1,1,36,1325,'2024-04-17 09:19:20',1),(599,1,1,1,36,1337,'2024-04-17 09:19:20',1),(600,1,1,1,36,1345,'2024-04-17 09:19:20',1),(601,1,1,1,36,1355,'2024-04-17 09:19:20',1),(602,1,1,1,36,1362,'2024-04-17 09:19:20',1),(603,1,1,1,36,1367,'2024-04-17 09:19:20',1),(604,1,1,1,36,1372,'2024-04-17 09:19:20',1),(605,1,1,1,36,1376,'2024-04-17 09:19:20',1),(606,1,1,1,36,1380,'2024-04-17 09:19:20',1),(607,1,1,1,36,1384,'2024-04-17 09:19:20',1),(608,1,1,1,36,1387,'2024-04-17 09:19:20',1),(609,1,1,1,36,1388,'2024-04-17 09:19:20',1),(610,1,1,1,36,1401,'2024-04-17 09:19:20',1),(611,1,1,1,36,1402,'2024-04-17 09:19:20',1),(612,1,1,1,36,1405,'2024-04-17 09:19:20',1),(613,1,1,1,36,1394,'2024-04-17 09:19:20',1),(614,1,1,1,36,1407,'2024-04-17 09:19:20',1),(615,1,1,1,36,1397,'2024-04-17 09:19:20',1),(616,1,1,1,25,281,'2024-04-17 09:26:41',1),(617,1,1,1,25,287,'2024-04-17 09:26:41',1),(618,1,1,1,25,295,'2024-04-17 09:26:41',1),(619,1,1,1,25,304,'2024-04-17 09:26:41',1),(620,1,1,1,25,309,'2024-04-17 09:26:41',1),(621,1,1,1,25,314,'2024-04-17 09:26:41',1),(622,1,1,1,25,319,'2024-04-17 09:26:41',1),(623,1,1,1,25,321,'2024-04-17 09:26:41',1),(624,1,1,1,25,323,'2024-04-17 09:26:41',1),(625,1,1,1,25,325,'2024-04-17 09:26:41',1),(626,1,1,1,25,326,'2024-04-17 09:26:41',1),(627,1,1,1,25,331,'2024-04-17 09:26:41',1),(628,1,1,1,25,18,'2024-04-17 09:26:41',1),(629,1,1,1,25,40,'2024-04-17 09:26:41',1),(630,1,1,1,25,42,'2024-04-17 09:26:41',1),(631,1,1,1,25,48,'2024-04-17 09:26:41',1),(632,1,1,1,25,57,'2024-04-17 09:26:41',1),(633,1,1,1,25,66,'2024-04-17 09:26:41',1),(634,1,1,1,25,74,'2024-04-17 09:26:41',1),(635,1,1,1,25,90,'2024-04-17 09:26:41',1),(636,1,1,1,25,99,'2024-04-17 09:26:41',1),(637,1,1,1,25,105,'2024-04-17 09:26:41',1),(638,1,1,1,25,135,'2024-04-17 09:26:41',1),(639,1,1,1,25,143,'2024-04-17 09:26:41',1),(640,1,1,1,25,150,'2024-04-17 09:26:41',1),(641,1,1,1,25,156,'2024-04-17 09:26:41',1),(642,1,1,1,25,163,'2024-04-17 09:26:41',1),(643,1,1,1,25,170,'2024-04-17 09:26:41',1),(644,1,1,1,25,178,'2024-04-17 09:26:41',1),(645,1,1,1,25,188,'2024-04-17 09:26:41',1),(646,1,1,1,25,191,'2024-04-17 09:26:41',1),(647,1,1,1,25,197,'2024-04-17 09:26:41',1),(648,1,1,1,25,209,'2024-04-17 09:26:41',1),(649,1,1,1,25,216,'2024-04-17 09:26:41',1),(650,1,1,1,25,222,'2024-04-17 09:26:41',1),(651,1,1,1,25,230,'2024-04-17 09:26:41',1),(652,1,1,1,25,237,'2024-04-17 09:26:41',1),(653,1,1,1,25,242,'2024-04-17 09:26:41',1),(654,1,1,1,25,257,'2024-04-17 09:26:41',1),(655,1,1,1,25,265,'2024-04-17 09:26:41',1),(656,1,1,1,25,270,'2024-04-17 09:26:41',1),(657,1,1,1,26,23,'2024-04-17 09:27:59',1),(658,1,1,1,26,253,'2024-04-17 09:27:59',1),(659,1,1,1,26,267,'2024-04-17 09:27:59',1),(660,1,1,1,26,272,'2024-04-17 09:27:59',1),(661,1,1,1,26,277,'2024-04-17 09:27:59',1),(662,1,1,1,26,289,'2024-04-17 09:27:59',1),(663,1,1,1,26,301,'2024-04-17 09:27:59',1),(664,1,1,1,26,308,'2024-04-17 09:27:59',1),(665,1,1,1,26,315,'2024-04-17 09:27:59',1),(666,1,1,1,26,320,'2024-04-17 09:27:59',1),(667,1,1,1,26,339,'2024-04-17 09:27:59',1),(668,1,1,1,26,344,'2024-04-17 09:27:59',1),(669,1,1,1,26,1276,'2024-04-17 09:27:59',1),(670,1,1,1,26,352,'2024-04-17 09:27:59',1),(671,1,1,1,26,364,'2024-04-17 09:27:59',1),(672,1,1,1,26,369,'2024-04-17 09:27:59',1),(673,1,1,1,26,378,'2024-04-17 09:27:59',1),(674,1,1,1,26,384,'2024-04-17 09:27:59',1),(675,1,1,1,26,423,'2024-04-17 09:27:59',1),(676,1,1,1,26,1280,'2024-04-17 09:27:59',1),(677,1,1,1,26,433,'2024-04-17 09:27:59',1),(678,1,1,1,26,438,'2024-04-17 09:27:59',1),(679,1,1,1,26,442,'2024-04-17 09:27:59',1),(680,1,1,1,26,447,'2024-04-17 09:27:59',1),(681,1,1,1,26,452,'2024-04-17 09:27:59',1),(682,1,1,1,26,457,'2024-04-17 09:27:59',1),(683,1,1,1,26,461,'2024-04-17 09:27:59',1),(684,1,1,1,26,469,'2024-04-17 09:27:59',1),(685,1,1,1,26,474,'2024-04-17 09:27:59',1),(686,1,1,1,26,480,'2024-04-17 09:27:59',1),(687,1,1,1,26,484,'2024-04-17 09:27:59',1),(688,1,1,1,26,491,'2024-04-17 09:27:59',1),(689,1,1,1,26,494,'2024-04-17 09:27:59',1),(690,1,1,1,26,501,'2024-04-17 09:27:59',1),(691,1,1,1,26,508,'2024-04-17 09:27:59',1),(692,1,1,1,26,518,'2024-04-17 09:27:59',1),(693,1,1,1,26,523,'2024-04-17 09:27:59',1),(694,1,1,1,26,530,'2024-04-17 09:27:59',1),(695,1,1,1,26,534,'2024-04-17 09:27:59',1),(696,1,1,1,26,540,'2024-04-17 09:27:59',1),(697,1,1,1,26,547,'2024-04-17 09:27:59',1),(698,1,1,1,27,25,'2024-04-17 09:29:19',1),(699,1,1,1,27,373,'2024-04-17 09:29:19',1),(700,1,1,1,27,381,'2024-04-17 09:29:19',1),(701,1,1,1,27,555,'2024-04-17 09:29:19',1),(702,1,1,1,27,559,'2024-04-17 09:29:19',1),(703,1,1,1,27,563,'2024-04-17 09:29:19',1),(704,1,1,1,27,570,'2024-04-17 09:29:19',1),(705,1,1,1,27,573,'2024-04-17 09:29:19',1),(706,1,1,1,27,576,'2024-04-17 09:29:19',1),(707,1,1,1,27,589,'2024-04-17 09:29:19',1),(708,1,1,1,27,593,'2024-04-17 09:29:19',1),(709,1,1,1,27,599,'2024-04-17 09:29:19',1),(710,1,1,1,27,601,'2024-04-17 09:29:19',1),(711,1,1,1,27,689,'2024-04-17 09:29:19',1),(712,1,1,1,27,694,'2024-04-17 09:29:19',1),(713,1,1,1,27,699,'2024-04-17 09:29:19',1),(714,1,1,1,27,706,'2024-04-17 09:29:19',1),(715,1,1,1,27,713,'2024-04-17 09:29:19',1),(716,1,1,1,27,719,'2024-04-17 09:29:19',1),(717,1,1,1,27,723,'2024-04-17 09:29:19',1),(718,1,1,1,27,728,'2024-04-17 09:29:19',1),(719,1,1,1,27,733,'2024-04-17 09:29:19',1),(720,1,1,1,27,739,'2024-04-17 09:29:19',1),(721,1,1,1,27,748,'2024-04-17 09:29:19',1),(722,1,1,1,27,755,'2024-04-17 09:29:19',1),(723,1,1,1,27,758,'2024-04-17 09:29:19',1),(724,1,1,1,27,761,'2024-04-17 09:29:19',1),(725,1,1,1,27,763,'2024-04-17 09:29:19',1),(726,1,1,1,27,764,'2024-04-17 09:29:19',1),(727,1,1,1,27,792,'2024-04-17 09:29:19',1),(728,1,1,1,27,797,'2024-04-17 09:29:19',1),(729,1,1,1,27,803,'2024-04-17 09:29:19',1),(730,1,1,1,27,808,'2024-04-17 09:29:19',1),(731,1,1,1,27,812,'2024-04-17 09:29:19',1),(732,1,1,1,27,816,'2024-04-17 09:29:19',1),(733,1,1,1,27,822,'2024-04-17 09:29:19',1),(734,1,1,1,27,828,'2024-04-17 09:29:19',1),(735,1,1,1,27,834,'2024-04-17 09:29:19',1),(736,1,1,1,27,841,'2024-04-17 09:29:19',1),(737,1,1,1,27,848,'2024-04-17 09:29:19',1),(738,1,1,1,27,855,'2024-04-17 09:29:19',1),(778,1,1,1,29,30,'2024-04-17 09:34:21',1),(779,1,1,1,29,710,'2024-04-17 09:34:21',1),(780,1,1,1,29,762,'2024-04-17 09:34:21',1),(781,1,1,1,29,765,'2024-04-17 09:34:21',1),(782,1,1,1,29,767,'2024-04-17 09:34:21',1),(783,1,1,1,29,819,'2024-04-17 09:34:21',1),(784,1,1,1,29,825,'2024-04-17 09:34:21',1),(785,1,1,1,29,832,'2024-04-17 09:34:21',1),(786,1,1,1,29,845,'2024-04-17 09:34:21',1),(787,1,1,1,29,853,'2024-04-17 09:34:21',1),(788,1,1,1,29,870,'2024-04-17 09:34:21',1),(789,1,1,1,29,876,'2024-04-17 09:34:21',1),(790,1,1,1,29,886,'2024-04-17 09:34:21',1),(791,1,1,1,29,902,'2024-04-17 09:34:21',1),(792,1,1,1,29,910,'2024-04-17 09:34:21',1),(793,1,1,1,29,918,'2024-04-17 09:34:21',1),(794,1,1,1,29,923,'2024-04-17 09:34:21',1),(795,1,1,1,29,931,'2024-04-17 09:34:21',1),(796,1,1,1,29,938,'2024-04-17 09:34:21',1),(797,1,1,1,29,944,'2024-04-17 09:34:21',1),(798,1,1,1,29,952,'2024-04-17 09:34:21',1),(799,1,1,1,29,964,'2024-04-17 09:34:21',1),(800,1,1,1,29,972,'2024-04-17 09:34:21',1),(801,1,1,1,29,983,'2024-04-17 09:34:21',1),(802,1,1,1,29,994,'2024-04-17 09:34:21',1),(803,1,1,1,29,1003,'2024-04-17 09:34:21',1),(804,1,1,1,29,1013,'2024-04-17 09:34:21',1),(805,1,1,1,29,1199,'2024-04-17 09:34:21',1),(806,1,1,1,29,1434,'2024-04-17 09:34:21',1),(807,1,1,1,29,1200,'2024-04-17 09:34:21',1),(808,1,1,1,29,1202,'2024-04-17 09:34:21',1),(809,1,1,1,29,1201,'2024-04-17 09:34:21',1),(810,1,1,1,29,1203,'2024-04-17 09:34:21',1),(811,1,1,1,29,1210,'2024-04-17 09:34:21',1),(812,1,1,1,29,1204,'2024-04-17 09:34:21',1),(813,1,1,1,29,1206,'2024-04-17 09:34:21',1),(814,1,1,1,29,1440,'2024-04-17 09:34:21',1),(815,1,1,1,29,1205,'2024-04-17 09:34:21',1),(816,1,1,1,29,1208,'2024-04-17 09:34:21',1),(817,1,1,1,29,1207,'2024-04-17 09:34:21',1),(818,1,1,1,30,1442,'2024-04-17 09:35:40',1),(819,1,1,1,30,1444,'2024-04-17 09:35:40',1),(820,1,1,1,30,1447,'2024-04-17 09:35:40',1),(821,1,1,1,30,1450,'2024-04-17 09:35:40',1),(822,1,1,1,30,1451,'2024-04-17 09:35:40',1),(823,1,1,1,30,1452,'2024-04-17 09:35:40',1),(824,1,1,1,30,1455,'2024-04-17 09:35:40',1),(825,1,1,1,30,1456,'2024-04-17 09:35:40',1),(826,1,1,1,30,1454,'2024-04-17 09:35:40',1),(827,1,1,1,30,1457,'2024-04-17 09:35:40',1),(828,1,1,1,30,1458,'2024-04-17 09:35:40',1),(829,1,1,1,30,1459,'2024-04-17 09:35:40',1),(830,1,1,1,30,1460,'2024-04-17 09:35:40',1),(831,1,1,1,30,32,'2024-04-17 09:35:40',1),(832,1,1,1,30,887,'2024-04-17 09:35:40',1),(833,1,1,1,30,894,'2024-04-17 09:35:40',1),(834,1,1,1,30,899,'2024-04-17 09:35:40',1),(835,1,1,1,30,908,'2024-04-17 09:35:40',1),(836,1,1,1,30,915,'2024-04-17 09:35:40',1),(837,1,1,1,30,924,'2024-04-17 09:35:40',1),(838,1,1,1,30,948,'2024-04-17 09:35:40',1),(839,1,1,1,30,966,'2024-04-17 09:35:40',1),(840,1,1,1,30,975,'2024-04-17 09:35:40',1),(841,1,1,1,30,984,'2024-04-17 09:35:40',1),(842,1,1,1,30,995,'2024-04-17 09:35:40',1),(843,1,1,1,30,1004,'2024-04-17 09:35:40',1),(844,1,1,1,30,1012,'2024-04-17 09:35:40',1),(845,1,1,1,30,1015,'2024-04-17 09:35:40',1),(846,1,1,1,30,1102,'2024-04-17 09:35:40',1),(847,1,1,1,30,1109,'2024-04-17 09:35:40',1),(848,1,1,1,30,1117,'2024-04-17 09:35:40',1),(849,1,1,1,30,1123,'2024-04-17 09:35:40',1),(850,1,1,1,30,1131,'2024-04-17 09:35:40',1),(851,1,1,1,30,1137,'2024-04-17 09:35:40',1),(852,1,1,1,30,1143,'2024-04-17 09:35:40',1),(853,1,1,1,30,1441,'2024-04-17 09:35:40',1),(854,1,1,1,30,1443,'2024-04-17 09:35:40',1),(855,1,1,1,30,1445,'2024-04-17 09:35:40',1),(856,1,1,1,30,1448,'2024-04-17 09:35:40',1),(857,1,1,1,30,1449,'2024-04-17 09:35:40',1),(858,1,1,1,7,63,'2024-04-17 09:37:24',1),(859,1,1,1,7,70,'2024-04-17 09:37:24',1),(860,1,1,1,7,75,'2024-04-17 09:37:24',1),(861,1,1,1,7,79,'2024-04-17 09:37:24',1),(862,1,1,1,7,81,'2024-04-17 09:37:24',1),(863,1,1,1,7,82,'2024-04-17 09:37:24',1),(864,1,1,1,7,87,'2024-04-17 09:37:24',1),(865,1,1,1,7,92,'2024-04-17 09:37:24',1),(866,1,1,1,7,97,'2024-04-17 09:37:24',1),(867,1,1,1,7,101,'2024-04-17 09:37:24',1),(868,1,1,1,7,111,'2024-04-17 09:37:24',1),(869,1,1,1,7,112,'2024-04-17 09:37:24',1),(870,1,1,1,7,113,'2024-04-17 09:37:24',1),(871,1,1,1,7,114,'2024-04-17 09:37:24',1),(872,1,1,1,7,115,'2024-04-17 09:37:24',1),(873,1,1,1,7,116,'2024-04-17 09:37:24',1),(874,1,1,1,7,117,'2024-04-17 09:37:24',1),(875,1,1,1,7,119,'2024-04-17 09:37:24',1),(876,1,1,1,7,120,'2024-04-17 09:37:24',1),(877,1,1,1,7,123,'2024-04-17 09:37:24',1),(878,1,1,1,7,126,'2024-04-17 09:37:24',1),(879,1,1,1,7,129,'2024-04-17 09:37:24',1),(880,1,1,1,7,134,'2024-04-17 09:37:24',1),(881,1,1,1,7,139,'2024-04-17 09:37:24',1),(882,1,1,1,7,144,'2024-04-17 09:37:24',1),(883,1,1,1,7,148,'2024-04-17 09:37:24',1),(884,1,1,1,7,155,'2024-04-17 09:37:24',1),(885,1,1,1,7,160,'2024-04-17 09:37:24',1),(886,1,1,1,7,171,'2024-04-17 09:37:24',1),(887,1,1,1,7,177,'2024-04-17 09:37:24',1),(888,1,1,1,7,184,'2024-04-17 09:37:24',1),(889,1,1,1,7,190,'2024-04-17 09:37:24',1),(890,1,1,1,7,192,'2024-04-17 09:37:24',1),(891,1,1,1,7,194,'2024-04-17 09:37:24',1),(892,1,1,1,7,1,'2024-04-17 09:37:24',1),(893,1,1,1,7,39,'2024-04-17 09:37:24',1),(894,1,1,1,7,44,'2024-04-17 09:37:24',1),(895,1,1,1,7,46,'2024-04-17 09:37:24',1),(896,1,1,1,7,51,'2024-04-17 09:37:24',1),(897,1,1,1,7,55,'2024-04-17 09:37:24',1),(898,1,1,1,7,59,'2024-04-17 09:37:24',1),(899,1,1,1,8,273,'2024-04-17 09:38:45',1),(900,1,1,1,8,278,'2024-04-17 09:38:45',1),(901,1,1,1,8,285,'2024-04-17 09:38:45',1),(902,1,1,1,8,293,'2024-04-17 09:38:45',1),(903,1,1,1,8,298,'2024-04-17 09:38:45',1),(904,1,1,1,8,303,'2024-04-17 09:38:45',1),(905,1,1,1,8,306,'2024-04-17 09:38:45',1),(906,1,1,1,8,322,'2024-04-17 09:38:45',1),(907,1,1,1,8,324,'2024-04-17 09:38:45',1),(908,1,1,1,8,327,'2024-04-17 09:38:45',1),(909,1,1,1,8,330,'2024-04-17 09:38:45',1),(910,1,1,1,8,334,'2024-04-17 09:38:45',1),(911,1,1,1,8,338,'2024-04-17 09:38:45',1),(912,1,1,1,8,343,'2024-04-17 09:38:45',1),(913,1,1,1,8,349,'2024-04-17 09:38:45',1),(914,1,1,1,8,353,'2024-04-17 09:38:45',1),(915,1,1,1,8,359,'2024-04-17 09:38:45',1),(916,1,1,1,8,365,'2024-04-17 09:38:45',1),(917,1,1,1,8,371,'2024-04-17 09:38:45',1),(918,1,1,1,8,377,'2024-04-17 09:38:45',1),(919,1,1,1,8,382,'2024-04-17 09:38:45',1),(920,1,1,1,8,385,'2024-04-17 09:38:45',1),(921,1,1,1,8,388,'2024-04-17 09:38:45',1),(922,1,1,1,8,391,'2024-04-17 09:38:45',1),(923,1,1,1,8,5,'2024-04-17 09:38:45',1),(924,1,1,1,8,202,'2024-04-17 09:38:45',1),(925,1,1,1,8,206,'2024-04-17 09:38:45',1),(926,1,1,1,8,212,'2024-04-17 09:38:45',1),(927,1,1,1,8,217,'2024-04-17 09:38:45',1),(928,1,1,1,8,221,'2024-04-17 09:38:45',1),(929,1,1,1,8,227,'2024-04-17 09:38:45',1),(930,1,1,1,8,234,'2024-04-17 09:38:45',1),(931,1,1,1,8,238,'2024-04-17 09:38:45',1),(932,1,1,1,8,245,'2024-04-17 09:38:45',1),(933,1,1,1,8,249,'2024-04-17 09:38:45',1),(934,1,1,1,8,256,'2024-04-17 09:38:45',1),(935,1,1,1,8,260,'2024-04-17 09:38:45',1),(936,1,1,1,8,264,'2024-04-17 09:38:45',1),(937,1,1,1,8,268,'2024-04-17 09:38:45',1),(938,1,1,1,8,271,'2024-04-17 09:38:45',1),(939,1,1,1,9,554,'2024-04-17 09:40:07',1),(940,1,1,1,9,558,'2024-04-17 09:40:07',1),(941,1,1,1,9,564,'2024-04-17 09:40:07',1),(942,1,1,1,9,569,'2024-04-17 09:40:07',1),(943,1,1,1,9,603,'2024-04-17 09:40:07',1),(944,1,1,1,9,771,'2024-04-17 09:40:07',1),(945,1,1,1,9,604,'2024-04-17 09:40:07',1),(946,1,1,1,9,605,'2024-04-17 09:40:07',1),(947,1,1,1,9,606,'2024-04-17 09:40:07',1),(948,1,1,1,9,607,'2024-04-17 09:40:07',1),(949,1,1,1,9,608,'2024-04-17 09:40:07',1),(950,1,1,1,9,609,'2024-04-17 09:40:07',1),(951,1,1,1,9,610,'2024-04-17 09:40:07',1),(952,1,1,1,9,611,'2024-04-17 09:40:07',1),(953,1,1,1,9,612,'2024-04-17 09:40:07',1),(954,1,1,1,9,9,'2024-04-17 09:40:07',1),(955,1,1,1,9,416,'2024-04-17 09:40:07',1),(956,1,1,1,9,419,'2024-04-17 09:40:07',1),(957,1,1,1,9,421,'2024-04-17 09:40:07',1),(958,1,1,1,9,426,'2024-04-17 09:40:07',1),(959,1,1,1,9,432,'2024-04-17 09:40:07',1),(960,1,1,1,9,437,'2024-04-17 09:40:07',1),(961,1,1,1,9,441,'2024-04-17 09:40:07',1),(962,1,1,1,9,445,'2024-04-17 09:40:07',1),(963,1,1,1,9,450,'2024-04-17 09:40:07',1),(964,1,1,1,9,455,'2024-04-17 09:40:07',1),(965,1,1,1,9,460,'2024-04-17 09:40:07',1),(966,1,1,1,9,467,'2024-04-17 09:40:07',1),(967,1,1,1,9,473,'2024-04-17 09:40:07',1),(968,1,1,1,9,481,'2024-04-17 09:40:07',1),(969,1,1,1,9,486,'2024-04-17 09:40:07',1),(970,1,1,1,9,489,'2024-04-17 09:40:07',1),(971,1,1,1,9,493,'2024-04-17 09:40:07',1),(972,1,1,1,9,503,'2024-04-17 09:40:07',1),(973,1,1,1,9,509,'2024-04-17 09:40:07',1),(974,1,1,1,9,514,'2024-04-17 09:40:07',1),(975,1,1,1,9,526,'2024-04-17 09:40:07',1),(976,1,1,1,9,532,'2024-04-17 09:40:07',1),(977,1,1,1,9,539,'2024-04-17 09:40:07',1),(978,1,1,1,9,543,'2024-04-17 09:40:07',1),(979,1,1,1,9,549,'2024-04-17 09:40:07',1),(980,1,1,1,10,778,'2024-04-17 09:41:39',1),(981,1,1,1,10,779,'2024-04-17 09:41:39',1),(982,1,1,1,10,786,'2024-04-17 09:41:39',1),(983,1,1,1,10,791,'2024-04-17 09:41:39',1),(984,1,1,1,10,796,'2024-04-17 09:41:39',1),(985,1,1,1,10,804,'2024-04-17 09:41:39',1),(986,1,1,1,10,12,'2024-04-17 09:41:39',1),(987,1,1,1,10,613,'2024-04-17 09:41:39',1),(988,1,1,1,10,614,'2024-04-17 09:41:39',1),(989,1,1,1,10,615,'2024-04-17 09:41:39',1),(990,1,1,1,10,616,'2024-04-17 09:41:39',1),(991,1,1,1,10,657,'2024-04-17 09:41:39',1),(992,1,1,1,10,662,'2024-04-17 09:41:39',1),(993,1,1,1,10,666,'2024-04-17 09:41:39',1),(994,1,1,1,10,669,'2024-04-17 09:41:39',1),(995,1,1,1,10,674,'2024-04-17 09:41:39',1),(996,1,1,1,10,679,'2024-04-17 09:41:39',1),(997,1,1,1,10,684,'2024-04-17 09:41:39',1),(998,1,1,1,10,688,'2024-04-17 09:41:39',1),(999,1,1,1,10,693,'2024-04-17 09:41:39',1),(1000,1,1,1,10,700,'2024-04-17 09:41:39',1),(1001,1,1,1,10,705,'2024-04-17 09:41:39',1),(1002,1,1,1,10,712,'2024-04-17 09:41:39',1),(1003,1,1,1,10,715,'2024-04-17 09:41:39',1),(1004,1,1,1,10,716,'2024-04-17 09:41:39',1),(1005,1,1,1,10,718,'2024-04-17 09:41:39',1),(1006,1,1,1,10,721,'2024-04-17 09:41:39',1),(1007,1,1,1,10,725,'2024-04-17 09:41:39',1),(1008,1,1,1,10,729,'2024-04-17 09:41:39',1),(1009,1,1,1,10,734,'2024-04-17 09:41:39',1),(1010,1,1,1,10,737,'2024-04-17 09:41:39',1),(1011,1,1,1,10,743,'2024-04-17 09:41:39',1),(1012,1,1,1,10,746,'2024-04-17 09:41:39',1),(1013,1,1,1,10,751,'2024-04-17 09:41:39',1),(1014,1,1,1,10,754,'2024-04-17 09:41:39',1),(1015,1,1,1,10,772,'2024-04-17 09:41:39',1),(1016,1,1,1,10,773,'2024-04-17 09:41:39',1),(1017,1,1,1,10,774,'2024-04-17 09:41:39',1),(1018,1,1,1,10,775,'2024-04-17 09:41:39',1),(1019,1,1,1,10,776,'2024-04-17 09:41:39',1),(1020,1,1,1,10,777,'2024-04-17 09:41:39',1),(1021,1,1,1,11,13,'2024-04-17 09:42:48',1),(1022,1,1,1,11,820,'2024-04-17 09:42:48',1),(1023,1,1,1,11,833,'2024-04-17 09:42:48',1),(1024,1,1,1,11,839,'2024-04-17 09:42:48',1),(1025,1,1,1,11,847,'2024-04-17 09:42:48',1),(1026,1,1,1,11,856,'2024-04-17 09:42:48',1),(1027,1,1,1,11,862,'2024-04-17 09:42:48',1),(1028,1,1,1,11,868,'2024-04-17 09:42:48',1),(1029,1,1,1,11,874,'2024-04-17 09:42:48',1),(1030,1,1,1,11,885,'2024-04-17 09:42:48',1),(1031,1,1,1,11,893,'2024-04-17 09:42:48',1),(1032,1,1,1,11,900,'2024-04-17 09:42:48',1),(1033,1,1,1,11,906,'2024-04-17 09:42:48',1),(1034,1,1,1,11,914,'2024-04-17 09:42:48',1),(1035,1,1,1,11,921,'2024-04-17 09:42:48',1),(1036,1,1,1,11,927,'2024-04-17 09:42:48',1),(1037,1,1,1,11,934,'2024-04-17 09:42:48',1),(1038,1,1,1,11,937,'2024-04-17 09:42:48',1),(1039,1,1,1,11,942,'2024-04-17 09:42:48',1),(1040,1,1,1,11,950,'2024-04-17 09:42:48',1),(1041,1,1,1,11,956,'2024-04-17 09:42:48',1),(1042,1,1,1,11,962,'2024-04-17 09:42:48',1),(1043,1,1,1,11,978,'2024-04-17 09:42:48',1),(1044,1,1,1,11,989,'2024-04-17 09:42:48',1),(1045,1,1,1,11,1002,'2024-04-17 09:42:48',1),(1046,1,1,1,11,1011,'2024-04-17 09:42:48',1),(1047,1,1,1,11,1034,'2024-04-17 09:42:48',1),(1048,1,1,1,11,1044,'2024-04-17 09:42:48',1),(1049,1,1,1,11,1048,'2024-04-17 09:42:48',1),(1050,1,1,1,11,1055,'2024-04-17 09:42:48',1),(1051,1,1,1,11,1060,'2024-04-17 09:42:48',1),(1052,1,1,1,11,1063,'2024-04-17 09:42:48',1),(1053,1,1,1,11,1069,'2024-04-17 09:42:48',1),(1054,1,1,1,11,1078,'2024-04-17 09:42:48',1),(1055,1,1,1,11,1089,'2024-04-17 09:42:48',1),(1056,1,1,1,11,1096,'2024-04-17 09:42:48',1),(1057,1,1,1,11,1105,'2024-04-17 09:42:48',1),(1058,1,1,1,11,1112,'2024-04-17 09:42:48',1),(1059,1,1,1,11,1118,'2024-04-17 09:42:48',1),(1060,1,1,1,11,1128,'2024-04-17 09:42:48',1),(1061,1,1,1,12,20,'2024-04-17 09:43:49',1),(1062,1,1,1,12,1153,'2024-04-17 09:43:49',1),(1063,1,1,1,12,1157,'2024-04-17 09:43:49',1),(1064,1,1,1,12,1160,'2024-04-17 09:43:49',1),(1065,1,1,1,12,1162,'2024-04-17 09:43:49',1),(1066,1,1,1,12,1164,'2024-04-17 09:43:49',1),(1067,1,1,1,12,1167,'2024-04-17 09:43:49',1),(1068,1,1,1,12,1170,'2024-04-17 09:43:49',1),(1069,1,1,1,12,1173,'2024-04-17 09:43:49',1),(1070,1,1,1,12,1176,'2024-04-17 09:43:49',1),(1071,1,1,1,12,1182,'2024-04-17 09:43:49',1),(1072,1,1,1,12,1184,'2024-04-17 09:43:49',1),(1073,1,1,1,12,1186,'2024-04-17 09:43:49',1),(1074,1,1,1,12,1270,'2024-04-17 09:43:49',1),(1075,1,1,1,12,1274,'2024-04-17 09:43:49',1),(1076,1,1,1,12,1279,'2024-04-17 09:43:49',1),(1077,1,1,1,12,1283,'2024-04-17 09:43:49',1),(1078,1,1,1,12,1286,'2024-04-17 09:43:49',1),(1079,1,1,1,12,1288,'2024-04-17 09:43:49',1),(1080,1,1,1,12,1292,'2024-04-17 09:43:49',1),(1081,1,1,1,12,1298,'2024-04-17 09:43:49',1),(1082,1,1,1,12,1304,'2024-04-17 09:43:49',1),(1083,1,1,1,12,1309,'2024-04-17 09:43:49',1),(1084,1,1,1,12,1313,'2024-04-17 09:43:49',1),(1085,1,1,1,12,1318,'2024-04-17 09:43:49',1),(1086,1,1,1,12,1323,'2024-04-17 09:43:49',1),(1087,1,1,1,12,1330,'2024-04-17 09:43:49',1),(1088,1,1,1,12,1336,'2024-04-17 09:43:49',1),(1089,1,1,1,12,1344,'2024-04-17 09:43:49',1),(1090,1,1,1,12,1214,'2024-04-17 09:43:49',1),(1091,1,1,1,12,1215,'2024-04-17 09:43:49',1),(1092,1,1,1,12,1218,'2024-04-17 09:43:49',1),(1093,1,1,1,12,1221,'2024-04-17 09:43:49',1),(1094,1,1,1,12,1222,'2024-04-17 09:43:49',1),(1095,1,1,1,12,1223,'2024-04-17 09:43:49',1),(1096,1,1,1,12,1224,'2024-04-17 09:43:49',1),(1097,1,1,1,12,1225,'2024-04-17 09:43:49',1),(1098,1,1,1,12,1227,'2024-04-17 09:43:49',1),(1099,1,1,1,12,1229,'2024-04-17 09:43:49',1),(1100,1,1,1,12,1231,'2024-04-17 09:43:49',1),(1101,1,1,1,12,1233,'2024-04-17 09:43:49',1),(1102,1,1,1,1,26,'2024-04-17 09:46:02',1),(1103,1,1,1,1,41,'2024-04-17 09:46:02',1),(1104,1,1,1,1,47,'2024-04-17 09:46:02',1),(1105,1,1,1,1,56,'2024-04-17 09:46:02',1),(1106,1,1,1,1,64,'2024-04-17 09:46:02',1),(1107,1,1,1,1,73,'2024-04-17 09:46:02',1),(1108,1,1,1,1,83,'2024-04-17 09:46:02',1),(1109,1,1,1,1,89,'2024-04-17 09:46:02',1),(1110,1,1,1,1,96,'2024-04-17 09:46:02',1),(1111,1,1,1,1,103,'2024-04-17 09:46:02',1),(1112,1,1,1,1,108,'2024-04-17 09:46:02',1),(1113,1,1,1,1,109,'2024-04-17 09:46:02',1),(1114,1,1,1,1,118,'2024-04-17 09:46:02',1),(1115,1,1,1,1,122,'2024-04-17 09:46:02',1),(1116,1,1,1,1,125,'2024-04-17 09:46:02',1),(1117,1,1,1,1,128,'2024-04-17 09:46:02',1),(1118,1,1,1,1,132,'2024-04-17 09:46:02',1),(1119,1,1,1,1,137,'2024-04-17 09:46:02',1),(1120,1,1,1,1,142,'2024-04-17 09:46:02',1),(1121,1,1,1,1,147,'2024-04-17 09:46:02',1),(1122,1,1,1,1,152,'2024-04-17 09:46:02',1),(1123,1,1,1,1,159,'2024-04-17 09:46:02',1),(1124,1,1,1,1,165,'2024-04-17 09:46:02',1),(1125,1,1,1,1,176,'2024-04-17 09:46:02',1),(1126,1,1,1,1,183,'2024-04-17 09:46:02',1),(1127,1,1,1,1,189,'2024-04-17 09:46:02',1),(1128,1,1,1,1,196,'2024-04-17 09:46:02',1),(1129,1,1,1,1,199,'2024-04-17 09:46:02',1),(1130,1,1,1,1,204,'2024-04-17 09:46:02',1),(1131,1,1,1,1,210,'2024-04-17 09:46:02',1),(1132,1,1,1,1,215,'2024-04-17 09:46:02',1),(1133,1,1,1,1,220,'2024-04-17 09:46:02',1),(1134,1,1,1,1,225,'2024-04-17 09:46:02',1),(1135,1,1,1,1,233,'2024-04-17 09:46:02',1),(1136,1,1,1,1,239,'2024-04-17 09:46:02',1),(1137,1,1,1,1,246,'2024-04-17 09:46:02',1),(1138,1,1,1,1,252,'2024-04-17 09:46:02',1),(1139,1,1,1,1,262,'2024-04-17 09:46:02',1),(1140,1,1,1,1,283,'2024-04-17 09:46:02',1),(1141,1,1,1,1,290,'2024-04-17 09:46:02',1),(1142,1,1,1,1,299,'2024-04-17 09:46:02',1),(1143,1,1,1,2,29,'2024-04-17 09:47:36',1),(1144,1,1,1,2,317,'2024-04-17 09:47:36',1),(1145,1,1,1,2,347,'2024-04-17 09:47:36',1),(1146,1,1,1,2,355,'2024-04-17 09:47:36',1),(1147,1,1,1,2,363,'2024-04-17 09:47:36',1),(1148,1,1,1,2,367,'2024-04-17 09:47:36',1),(1149,1,1,1,2,374,'2024-04-17 09:47:36',1),(1150,1,1,1,2,380,'2024-04-17 09:47:36',1),(1151,1,1,1,2,386,'2024-04-17 09:47:36',1),(1152,1,1,1,2,389,'2024-04-17 09:47:36',1),(1153,1,1,1,2,392,'2024-04-17 09:47:36',1),(1154,1,1,1,2,400,'2024-04-17 09:47:36',1),(1155,1,1,1,2,402,'2024-04-17 09:47:36',1),(1156,1,1,1,2,404,'2024-04-17 09:47:36',1),(1157,1,1,1,2,406,'2024-04-17 09:47:36',1),(1158,1,1,1,2,408,'2024-04-17 09:47:36',1),(1159,1,1,1,2,411,'2024-04-17 09:47:36',1),(1160,1,1,1,2,412,'2024-04-17 09:47:36',1),(1161,1,1,1,2,413,'2024-04-17 09:47:36',1),(1162,1,1,1,2,418,'2024-04-17 09:47:36',1),(1163,1,1,1,2,420,'2024-04-17 09:47:36',1),(1164,1,1,1,2,428,'2024-04-17 09:47:36',1),(1165,1,1,1,2,436,'2024-04-17 09:47:36',1),(1166,1,1,1,2,443,'2024-04-17 09:47:36',1),(1167,1,1,1,2,448,'2024-04-17 09:47:36',1),(1168,1,1,1,2,454,'2024-04-17 09:47:36',1),(1169,1,1,1,2,459,'2024-04-17 09:47:36',1),(1170,1,1,1,2,464,'2024-04-17 09:47:36',1),(1171,1,1,1,2,470,'2024-04-17 09:47:36',1),(1172,1,1,1,2,477,'2024-04-17 09:47:36',1),(1173,1,1,1,2,482,'2024-04-17 09:47:36',1),(1174,1,1,1,2,490,'2024-04-17 09:47:36',1),(1175,1,1,1,2,495,'2024-04-17 09:47:36',1),(1176,1,1,1,2,499,'2024-04-17 09:47:36',1),(1177,1,1,1,2,507,'2024-04-17 09:47:36',1),(1178,1,1,1,2,513,'2024-04-17 09:47:36',1),(1179,1,1,1,2,519,'2024-04-17 09:47:36',1),(1180,1,1,1,2,524,'2024-04-17 09:47:36',1),(1181,1,1,1,2,544,'2024-04-17 09:47:36',1),(1182,1,1,1,2,548,'2024-04-17 09:47:36',1),(1183,1,1,1,2,551,'2024-04-17 09:47:36',1),(1184,1,1,1,3,646,'2024-04-17 09:48:37',1),(1185,1,1,1,3,651,'2024-04-17 09:48:37',1),(1186,1,1,1,3,654,'2024-04-17 09:48:37',1),(1187,1,1,1,3,659,'2024-04-17 09:48:37',1),(1188,1,1,1,3,663,'2024-04-17 09:48:37',1),(1189,1,1,1,3,668,'2024-04-17 09:48:37',1),(1190,1,1,1,3,675,'2024-04-17 09:48:37',1),(1191,1,1,1,3,680,'2024-04-17 09:48:37',1),(1192,1,1,1,3,685,'2024-04-17 09:48:37',1),(1193,1,1,1,3,692,'2024-04-17 09:48:37',1),(1194,1,1,1,3,696,'2024-04-17 09:48:37',1),(1195,1,1,1,3,703,'2024-04-17 09:48:37',1),(1196,1,1,1,3,709,'2024-04-17 09:48:37',1),(1197,1,1,1,3,717,'2024-04-17 09:48:37',1),(1198,1,1,1,3,722,'2024-04-17 09:48:37',1),(1199,1,1,1,3,727,'2024-04-17 09:48:37',1),(1200,1,1,1,3,732,'2024-04-17 09:48:37',1),(1201,1,1,1,3,740,'2024-04-17 09:48:37',1),(1202,1,1,1,3,744,'2024-04-17 09:48:37',1),(1203,1,1,1,3,747,'2024-04-17 09:48:37',1),(1204,1,1,1,3,752,'2024-04-17 09:48:37',1),(1205,1,1,1,3,757,'2024-04-17 09:48:37',1),(1206,1,1,1,3,759,'2024-04-17 09:48:37',1),(1207,1,1,1,3,2,'2024-04-17 09:48:37',1),(1208,1,1,1,3,557,'2024-04-17 09:48:37',1),(1209,1,1,1,3,562,'2024-04-17 09:48:37',1),(1210,1,1,1,3,568,'2024-04-17 09:48:37',1),(1211,1,1,1,3,575,'2024-04-17 09:48:37',1),(1212,1,1,1,3,578,'2024-04-17 09:48:37',1),(1213,1,1,1,3,580,'2024-04-17 09:48:37',1),(1214,1,1,1,3,582,'2024-04-17 09:48:37',1),(1215,1,1,1,3,585,'2024-04-17 09:48:37',1),(1216,1,1,1,3,587,'2024-04-17 09:48:37',1),(1217,1,1,1,3,588,'2024-04-17 09:48:37',1),(1218,1,1,1,3,592,'2024-04-17 09:48:37',1),(1219,1,1,1,3,595,'2024-04-17 09:48:37',1),(1220,1,1,1,3,626,'2024-04-17 09:48:37',1),(1221,1,1,1,3,630,'2024-04-17 09:48:37',1),(1222,1,1,1,3,634,'2024-04-17 09:48:37',1),(1223,1,1,1,3,638,'2024-04-17 09:48:37',1),(1224,1,1,1,3,643,'2024-04-17 09:48:37',1),(1225,1,1,1,4,31,'2024-04-17 09:49:32',1),(1226,1,1,1,4,766,'2024-04-17 09:49:32',1),(1227,1,1,1,4,768,'2024-04-17 09:49:32',1),(1228,1,1,1,4,769,'2024-04-17 09:49:32',1),(1229,1,1,1,4,770,'2024-04-17 09:49:32',1),(1230,1,1,1,4,788,'2024-04-17 09:49:32',1),(1231,1,1,1,4,802,'2024-04-17 09:49:32',1),(1232,1,1,1,4,814,'2024-04-17 09:49:32',1),(1233,1,1,1,4,830,'2024-04-17 09:49:32',1),(1234,1,1,1,4,840,'2024-04-17 09:49:32',1),(1235,1,1,1,4,850,'2024-04-17 09:49:32',1),(1236,1,1,1,4,859,'2024-04-17 09:49:32',1),(1237,1,1,1,4,866,'2024-04-17 09:49:32',1),(1238,1,1,1,4,877,'2024-04-17 09:49:32',1),(1239,1,1,1,4,882,'2024-04-17 09:49:32',1),(1240,1,1,1,4,891,'2024-04-17 09:49:32',1),(1241,1,1,1,4,896,'2024-04-17 09:49:32',1),(1242,1,1,1,4,928,'2024-04-17 09:49:32',1),(1243,1,1,1,4,936,'2024-04-17 09:49:32',1),(1244,1,1,1,4,943,'2024-04-17 09:49:32',1),(1245,1,1,1,4,949,'2024-04-17 09:49:32',1),(1246,1,1,1,4,955,'2024-04-17 09:49:32',1),(1247,1,1,1,4,961,'2024-04-17 09:49:32',1),(1248,1,1,1,4,969,'2024-04-17 09:49:32',1),(1249,1,1,1,4,981,'2024-04-17 09:49:32',1),(1250,1,1,1,4,992,'2024-04-17 09:49:32',1),(1251,1,1,1,4,1001,'2024-04-17 09:49:32',1),(1252,1,1,1,4,1010,'2024-04-17 09:49:32',1),(1253,1,1,1,4,1016,'2024-04-17 09:49:32',1),(1254,1,1,1,4,1019,'2024-04-17 09:49:32',1),(1255,1,1,1,4,1038,'2024-04-17 09:49:32',1),(1256,1,1,1,4,1041,'2024-04-17 09:49:32',1),(1257,1,1,1,4,1050,'2024-04-17 09:49:32',1),(1258,1,1,1,4,1057,'2024-04-17 09:49:32',1),(1259,1,1,1,4,1062,'2024-04-17 09:49:32',1),(1260,1,1,1,4,1064,'2024-04-17 09:49:32',1),(1261,1,1,1,4,1073,'2024-04-17 09:49:32',1),(1262,1,1,1,4,1079,'2024-04-17 09:49:32',1),(1263,1,1,1,4,1088,'2024-04-17 09:49:32',1),(1264,1,1,1,4,1095,'2024-04-17 09:49:32',1),(1265,1,1,1,4,1101,'2024-04-17 09:49:32',1),(1384,1,1,1,5,1311,'2024-04-17 09:52:40',1),(1385,1,1,1,5,1308,'2024-04-17 09:52:40',1),(1386,1,1,1,5,1303,'2024-04-17 09:52:40',1),(1387,1,1,1,5,1299,'2024-04-17 09:52:40',1),(1388,1,1,1,5,33,'2024-04-17 09:52:40',1),(1389,1,1,1,5,1125,'2024-04-17 09:52:40',1),(1390,1,1,1,5,1133,'2024-04-17 09:52:40',1),(1391,1,1,1,5,1140,'2024-04-17 09:52:40',1),(1392,1,1,1,5,1146,'2024-04-17 09:52:40',1),(1393,1,1,1,5,1152,'2024-04-17 09:52:40',1),(1394,1,1,1,5,1166,'2024-04-17 09:52:40',1),(1395,1,1,1,5,1169,'2024-04-17 09:52:40',1),(1396,1,1,1,5,1171,'2024-04-17 09:52:40',1),(1397,1,1,1,5,1174,'2024-04-17 09:52:40',1),(1398,1,1,1,5,1177,'2024-04-17 09:52:40',1),(1399,1,1,1,5,1179,'2024-04-17 09:52:40',1),(1400,1,1,1,5,1180,'2024-04-17 09:52:40',1),(1401,1,1,1,5,1183,'2024-04-17 09:52:40',1),(1402,1,1,1,5,1185,'2024-04-17 09:52:40',1),(1403,1,1,1,5,1187,'2024-04-17 09:52:40',1),(1404,1,1,1,5,1188,'2024-04-17 09:52:40',1),(1405,1,1,1,5,1189,'2024-04-17 09:52:40',1),(1406,1,1,1,5,1190,'2024-04-17 09:52:40',1),(1407,1,1,1,5,1191,'2024-04-17 09:52:40',1),(1408,1,1,1,5,1192,'2024-04-17 09:52:40',1),(1409,1,1,1,5,1193,'2024-04-17 09:52:40',1),(1410,1,1,1,5,1194,'2024-04-17 09:52:40',1),(1411,1,1,1,5,1195,'2024-04-17 09:52:40',1),(1412,1,1,1,5,1196,'2024-04-17 09:52:40',1),(1413,1,1,1,5,1197,'2024-04-17 09:52:40',1),(1414,1,1,1,5,1358,'2024-04-17 09:52:40',1),(1415,1,1,1,5,1352,'2024-04-17 09:52:40',1),(1416,1,1,1,5,1348,'2024-04-17 09:52:40',1),(1417,1,1,1,5,1343,'2024-04-17 09:52:40',1),(1418,1,1,1,5,1338,'2024-04-17 09:52:40',1),(1419,1,1,1,5,1333,'2024-04-17 09:52:40',1),(1420,1,1,1,5,1329,'2024-04-17 09:52:40',1),(1421,1,1,1,5,1326,'2024-04-17 09:52:40',1),(1422,1,1,1,5,1320,'2024-04-17 09:52:40',1),(1423,1,1,1,5,1316,'2024-04-17 09:52:40',1),(1424,1,1,1,6,34,'2024-04-17 09:54:13',1),(1425,1,1,1,6,1198,'2024-04-17 09:54:13',1),(1426,1,1,1,6,1209,'2024-04-17 09:54:13',1),(1427,1,1,1,6,1211,'2024-04-17 09:54:13',1),(1428,1,1,1,6,1212,'2024-04-17 09:54:13',1),(1429,1,1,1,6,1213,'2024-04-17 09:54:13',1),(1430,1,1,1,6,1216,'2024-04-17 09:54:13',1),(1431,1,1,1,6,1217,'2024-04-17 09:54:13',1),(1432,1,1,1,6,1219,'2024-04-17 09:54:13',1),(1433,1,1,1,6,1220,'2024-04-17 09:54:13',1),(1434,1,1,1,6,1226,'2024-04-17 09:54:13',1),(1435,1,1,1,6,1228,'2024-04-17 09:54:13',1),(1436,1,1,1,6,1230,'2024-04-17 09:54:13',1),(1437,1,1,1,6,1232,'2024-04-17 09:54:13',1),(1438,1,1,1,6,1234,'2024-04-17 09:54:13',1),(1439,1,1,1,6,1235,'2024-04-17 09:54:13',1),(1440,1,1,1,6,1236,'2024-04-17 09:54:13',1),(1441,1,1,1,6,1237,'2024-04-17 09:54:13',1),(1442,1,1,1,6,1239,'2024-04-17 09:54:13',1),(1443,1,1,1,6,1241,'2024-04-17 09:54:13',1),(1444,1,1,1,6,1242,'2024-04-17 09:54:13',1),(1445,1,1,1,6,1244,'2024-04-17 09:54:13',1),(1446,1,1,1,6,1247,'2024-04-17 09:54:13',1),(1447,1,1,1,6,1249,'2024-04-17 09:54:13',1),(1448,1,1,1,6,1251,'2024-04-17 09:54:13',1),(1449,1,1,1,6,1253,'2024-04-17 09:54:13',1),(1450,1,1,1,6,1255,'2024-04-17 09:54:13',1),(1451,1,1,1,6,1257,'2024-04-17 09:54:13',1),(1452,1,1,1,6,1259,'2024-04-17 09:54:13',1),(1453,1,1,1,6,1260,'2024-04-17 09:54:13',1),(1454,1,1,1,6,1261,'2024-04-17 09:54:13',1),(1455,1,1,1,6,1262,'2024-04-17 09:54:13',1),(1456,1,1,1,6,1263,'2024-04-17 09:54:13',1),(1457,1,1,1,6,1265,'2024-04-17 09:54:13',1),(1458,1,1,1,6,1267,'2024-04-17 09:54:13',1),(1459,1,1,1,6,1271,'2024-04-17 09:54:13',1),(1460,1,1,1,6,1273,'2024-04-17 09:54:13',1),(1461,1,1,1,6,1278,'2024-04-17 09:54:13',1),(1462,1,1,1,6,1282,'2024-04-17 09:54:13',1),(1463,1,1,1,28,1296,'2024-04-17 09:55:19',1),(1464,1,1,1,28,1300,'2024-04-17 09:55:19',1),(1465,1,1,1,28,1302,'2024-04-17 09:55:19',1),(1466,1,1,1,28,1307,'2024-04-17 09:55:19',1),(1467,1,1,1,28,1312,'2024-04-17 09:55:19',1),(1468,1,1,1,28,1315,'2024-04-17 09:55:19',1),(1469,1,1,1,28,1319,'2024-04-17 09:55:19',1),(1470,1,1,1,28,1322,'2024-04-17 09:55:19',1),(1471,1,1,1,28,1328,'2024-04-17 09:55:19',1),(1472,1,1,1,28,1332,'2024-04-17 09:55:19',1),(1473,1,1,1,28,1334,'2024-04-17 09:55:19',1),(1474,1,1,1,28,1339,'2024-04-17 09:55:19',1),(1475,1,1,1,28,1341,'2024-04-17 09:55:19',1),(1476,1,1,1,28,1347,'2024-04-17 09:55:19',1),(1477,1,1,1,28,1350,'2024-04-17 09:55:19',1),(1478,1,1,1,28,1354,'2024-04-17 09:55:19',1),(1479,1,1,1,28,1357,'2024-04-17 09:55:19',1),(1480,1,1,1,28,1360,'2024-04-17 09:55:19',1),(1481,1,1,1,28,1364,'2024-04-17 09:55:19',1),(1482,1,1,1,28,1366,'2024-04-17 09:55:19',1),(1483,1,1,1,28,1371,'2024-04-17 09:55:19',1),(1484,1,1,1,28,1375,'2024-04-17 09:55:19',1),(1485,1,1,1,28,1377,'2024-04-17 09:55:19',1),(1486,1,1,1,28,1378,'2024-04-17 09:55:19',1),(1487,1,1,1,28,1381,'2024-04-17 09:55:19',1),(1488,1,1,1,28,1412,'2024-04-17 09:55:19',1),(1489,1,1,1,28,1416,'2024-04-17 09:55:19',1),(1490,1,1,1,28,1420,'2024-04-17 09:55:19',1),(1491,1,1,1,28,1424,'2024-04-17 09:55:19',1),(1492,1,1,1,28,1430,'2024-04-17 09:55:19',1),(1493,1,1,1,28,1417,'2024-04-17 09:55:19',1),(1494,1,1,1,28,1421,'2024-04-17 09:55:19',1),(1495,1,1,1,28,1426,'2024-04-17 09:55:19',1),(1496,1,1,1,28,1462,'2024-04-17 09:55:19',1),(1497,1,1,1,28,1427,'2024-04-17 09:55:19',1),(1498,1,1,1,28,28,'2024-04-17 09:55:19',1),(1499,1,1,1,28,1463,'2024-04-17 09:55:19',1),(1500,1,1,1,28,1285,'2024-04-17 09:55:19',1),(1501,1,1,1,28,1289,'2024-04-17 09:55:19',1),(1502,1,1,1,28,1291,'2024-04-17 09:55:19',1),(1503,1,1,1,28,1294,'2024-04-17 09:55:19',1),(1544,1,1,1,20,485,'2024-04-17 10:43:26',1),(1545,1,1,1,20,498,'2024-04-17 10:43:26',1),(1546,1,1,1,20,504,'2024-04-17 10:43:26',1),(1547,1,1,1,20,512,'2024-04-17 10:43:26',1),(1548,1,1,1,20,517,'2024-04-17 10:43:26',1),(1549,1,1,1,20,522,'2024-04-17 10:43:26',1),(1550,1,1,1,20,528,'2024-04-17 10:43:26',1),(1551,1,1,1,20,535,'2024-04-17 10:43:26',1),(1552,1,1,1,20,537,'2024-04-17 10:43:26',1),(1553,1,1,1,20,545,'2024-04-17 10:43:26',1),(1554,1,1,1,20,553,'2024-04-17 10:43:26',1),(1555,1,1,1,20,8,'2024-04-17 10:43:26',1),(1556,1,1,1,20,335,'2024-04-17 10:43:26',1),(1557,1,1,1,20,340,'2024-04-17 10:43:26',1),(1558,1,1,1,20,345,'2024-04-17 10:43:26',1),(1559,1,1,1,20,350,'2024-04-17 10:43:26',1),(1560,1,1,1,20,354,'2024-04-17 10:43:26',1),(1561,1,1,1,20,358,'2024-04-17 10:43:26',1),(1562,1,1,1,20,362,'2024-04-17 10:43:26',1),(1563,1,1,1,20,368,'2024-04-17 10:43:26',1),(1564,1,1,1,20,375,'2024-04-17 10:43:26',1),(1565,1,1,1,20,383,'2024-04-17 10:43:26',1),(1566,1,1,1,20,387,'2024-04-17 10:43:26',1),(1567,1,1,1,20,390,'2024-04-17 10:43:26',1),(1568,1,1,1,20,393,'2024-04-17 10:43:26',1),(1569,1,1,1,20,394,'2024-04-17 10:43:26',1),(1570,1,1,1,20,395,'2024-04-17 10:43:26',1),(1571,1,1,1,20,396,'2024-04-17 10:43:26',1),(1572,1,1,1,20,397,'2024-04-17 10:43:26',1),(1573,1,1,1,20,398,'2024-04-17 10:43:26',1),(1574,1,1,1,20,399,'2024-04-17 10:43:26',1),(1575,1,1,1,20,401,'2024-04-17 10:43:26',1),(1576,1,1,1,20,403,'2024-04-17 10:43:26',1),(1577,1,1,1,20,405,'2024-04-17 10:43:26',1),(1578,1,1,1,20,407,'2024-04-17 10:43:26',1),(1579,1,1,1,20,409,'2024-04-17 10:43:26',1),(1580,1,1,1,20,410,'2024-04-17 10:43:26',1),(1581,1,1,1,20,422,'2024-04-17 10:43:26',1),(1582,1,1,1,20,431,'2024-04-17 10:43:26',1),(1583,1,1,1,20,449,'2024-04-17 10:43:26',1),(1584,1,1,1,20,468,'2024-04-17 10:43:26',1),(1625,1,1,1,22,15,'2024-04-17 10:45:29',1),(1626,1,1,1,22,818,'2024-04-17 10:45:29',1),(1627,1,1,1,22,827,'2024-04-17 10:45:29',1),(1628,1,1,1,22,836,'2024-04-17 10:45:29',1),(1629,1,1,1,22,846,'2024-04-17 10:45:29',1),(1630,1,1,1,22,857,'2024-04-17 10:45:29',1),(1631,1,1,1,22,865,'2024-04-17 10:45:29',1),(1632,1,1,1,22,878,'2024-04-17 10:45:29',1),(1633,1,1,1,22,889,'2024-04-17 10:45:29',1),(1634,1,1,1,22,901,'2024-04-17 10:45:29',1),(1635,1,1,1,22,912,'2024-04-17 10:45:29',1),(1636,1,1,1,22,916,'2024-04-17 10:45:29',1),(1637,1,1,1,22,925,'2024-04-17 10:45:29',1),(1638,1,1,1,22,930,'2024-04-17 10:45:29',1),(1639,1,1,1,22,935,'2024-04-17 10:45:29',1),(1640,1,1,1,22,880,'2024-04-17 10:45:29',1),(1641,1,1,1,22,933,'2024-04-17 10:45:29',1),(1642,1,1,1,22,941,'2024-04-17 10:45:29',1),(1643,1,1,1,22,945,'2024-04-17 10:45:29',1),(1644,1,1,1,22,947,'2024-04-17 10:45:29',1),(1645,1,1,1,22,953,'2024-04-17 10:45:29',1),(1646,1,1,1,22,957,'2024-04-17 10:45:29',1),(1647,1,1,1,22,959,'2024-04-17 10:45:29',1),(1648,1,1,1,22,967,'2024-04-17 10:45:29',1),(1649,1,1,1,22,976,'2024-04-17 10:45:29',1),(1650,1,1,1,22,986,'2024-04-17 10:45:29',1),(1651,1,1,1,22,998,'2024-04-17 10:45:29',1),(1652,1,1,1,22,1008,'2024-04-17 10:45:29',1),(1653,1,1,1,22,968,'2024-04-17 10:45:29',1),(1654,1,1,1,22,979,'2024-04-17 10:45:29',1),(1655,1,1,1,22,991,'2024-04-17 10:45:29',1),(1656,1,1,1,22,1000,'2024-04-17 10:45:29',1),(1657,1,1,1,22,1009,'2024-04-17 10:45:29',1),(1658,1,1,1,22,1018,'2024-04-17 10:45:29',1),(1659,1,1,1,22,1021,'2024-04-17 10:45:29',1),(1660,1,1,1,22,970,'2024-04-17 10:45:29',1),(1661,1,1,1,22,977,'2024-04-17 10:45:29',1),(1662,1,1,1,22,987,'2024-04-17 10:45:29',1),(1663,1,1,1,22,996,'2024-04-17 10:45:29',1),(1664,1,1,1,22,1007,'2024-04-17 10:45:29',1),(1665,1,1,1,23,1154,'2024-04-17 10:47:12',1),(1666,1,1,1,23,1158,'2024-04-17 10:47:12',1),(1667,1,1,1,23,1074,'2024-04-17 10:47:12',1),(1668,1,1,1,23,1082,'2024-04-17 10:47:12',1),(1669,1,1,1,23,1094,'2024-04-17 10:47:12',1),(1670,1,1,1,23,1103,'2024-04-17 10:47:12',1),(1671,1,1,1,23,1111,'2024-04-17 10:47:12',1),(1672,1,1,1,23,1119,'2024-04-17 10:47:12',1),(1673,1,1,1,23,1126,'2024-04-17 10:47:12',1),(1674,1,1,1,23,1136,'2024-04-17 10:47:12',1),(1675,1,1,1,23,1023,'2024-04-17 10:47:12',1),(1676,1,1,1,23,1026,'2024-04-17 10:47:12',1),(1677,1,1,1,23,1029,'2024-04-17 10:47:12',1),(1678,1,1,1,23,1032,'2024-04-17 10:47:12',1),(1679,1,1,1,23,1035,'2024-04-17 10:47:12',1),(1680,1,1,1,23,1042,'2024-04-17 10:47:12',1),(1681,1,1,1,23,1047,'2024-04-17 10:47:12',1),(1682,1,1,1,23,1053,'2024-04-17 10:47:12',1),(1683,1,1,1,23,1058,'2024-04-17 10:47:12',1),(1684,1,1,1,23,1065,'2024-04-17 10:47:12',1),(1685,1,1,1,23,1070,'2024-04-17 10:47:12',1),(1686,1,1,1,23,1081,'2024-04-17 10:47:12',1),(1687,1,1,1,23,1090,'2024-04-17 10:47:12',1),(1688,1,1,1,23,1099,'2024-04-17 10:47:12',1),(1689,1,1,1,23,1106,'2024-04-17 10:47:12',1),(1690,1,1,1,23,1114,'2024-04-17 10:47:12',1),(1691,1,1,1,23,1124,'2024-04-17 10:47:12',1),(1692,1,1,1,23,1369,'2024-04-17 10:47:12',1),(1693,1,1,1,23,1368,'2024-04-17 10:47:12',1),(1694,1,1,1,23,1373,'2024-04-17 10:47:12',1),(1695,1,1,1,23,1374,'2024-04-17 10:47:12',1),(1696,1,1,1,23,21,'2024-04-17 10:47:12',1),(1697,1,1,1,23,1052,'2024-04-17 10:47:12',1),(1698,1,1,1,23,1059,'2024-04-17 10:47:12',1),(1699,1,1,1,23,1068,'2024-04-17 10:47:12',1),(1700,1,1,1,23,1076,'2024-04-17 10:47:12',1),(1701,1,1,1,23,1085,'2024-04-17 10:47:12',1),(1702,1,1,1,23,1092,'2024-04-17 10:47:12',1),(1703,1,1,1,23,1144,'2024-04-17 10:47:12',1),(1704,1,1,1,23,1149,'2024-04-17 10:47:12',1),(1705,1,1,1,24,27,'2024-04-17 10:48:25',1),(1706,1,1,1,24,1379,'2024-04-17 10:48:25',1),(1707,1,1,1,24,1382,'2024-04-17 10:48:25',1),(1708,1,1,1,24,1429,'2024-04-17 10:48:25',1),(1709,1,1,1,24,1383,'2024-04-17 10:48:25',1),(1710,1,1,1,24,1433,'2024-04-17 10:48:25',1),(1711,1,1,1,24,1385,'2024-04-17 10:48:25',1),(1712,1,1,1,24,1386,'2024-04-17 10:48:25',1),(1713,1,1,1,24,1389,'2024-04-17 10:48:25',1),(1714,1,1,1,24,1390,'2024-04-17 10:48:25',1),(1715,1,1,1,24,1391,'2024-04-17 10:48:25',1),(1716,1,1,1,24,1395,'2024-04-17 10:48:25',1),(1717,1,1,1,24,1436,'2024-04-17 10:48:25',1),(1718,1,1,1,24,1396,'2024-04-17 10:48:25',1),(1719,1,1,1,24,1398,'2024-04-17 10:48:25',1),(1720,1,1,1,24,1399,'2024-04-17 10:48:25',1),(1721,1,1,1,24,1400,'2024-04-17 10:48:25',1),(1722,1,1,1,24,1408,'2024-04-17 10:48:25',1),(1723,1,1,1,24,1404,'2024-04-17 10:48:25',1),(1724,1,1,1,24,1403,'2024-04-17 10:48:25',1),(1725,1,1,1,24,1406,'2024-04-17 10:48:25',1),(1726,1,1,1,24,1409,'2024-04-17 10:48:25',1),(1727,1,1,1,24,1438,'2024-04-17 10:48:25',1),(1728,1,1,1,24,1411,'2024-04-17 10:48:25',1),(1729,1,1,1,24,1431,'2024-04-17 10:48:25',1),(1730,1,1,1,24,1415,'2024-04-17 10:48:25',1),(1731,1,1,1,24,1413,'2024-04-17 10:48:25',1),(1732,1,1,1,24,1410,'2024-04-17 10:48:25',1),(1733,1,1,1,24,1432,'2024-04-17 10:48:25',1),(1734,1,1,1,24,1435,'2024-04-17 10:48:25',1),(1735,1,1,1,24,1414,'2024-04-17 10:48:25',1),(1736,1,1,1,24,1437,'2024-04-17 10:48:25',1),(1737,1,1,1,24,1393,'2024-04-17 10:48:25',1),(1738,1,1,1,24,1439,'2024-04-17 10:48:25',1),(1739,1,1,1,24,1419,'2024-04-17 10:48:25',1),(1740,1,1,1,24,1423,'2024-04-17 10:48:25',1),(1741,1,1,1,24,1392,'2024-04-17 10:48:25',1),(1742,1,1,1,24,1418,'2024-04-17 10:48:25',1),(1743,1,1,1,24,1422,'2024-04-17 10:48:25',1),(1744,1,1,1,24,1425,'2024-04-17 10:48:25',1),(1745,1,1,1,19,35,'2024-04-17 12:28:45',1),(1746,1,1,1,19,49,'2024-04-17 12:28:45',1),(1747,1,1,1,19,58,'2024-04-17 12:28:45',1),(1748,1,1,1,19,65,'2024-04-17 12:28:45',1),(1749,1,1,1,19,71,'2024-04-17 12:28:45',1),(1750,1,1,1,19,78,'2024-04-17 12:28:45',1),(1751,1,1,1,19,86,'2024-04-17 12:28:45',1),(1752,1,1,1,19,91,'2024-04-17 12:28:45',1),(1753,1,1,1,19,95,'2024-04-17 12:28:45',1),(1754,1,1,1,19,104,'2024-04-17 12:28:45',1),(1755,1,1,1,19,107,'2024-04-17 12:28:45',1),(1756,1,1,1,19,110,'2024-04-17 12:28:45',1),(1757,1,1,1,19,153,'2024-04-17 12:28:45',1),(1758,1,1,1,19,158,'2024-04-17 12:28:45',1),(1759,1,1,1,19,164,'2024-04-17 12:28:45',1),(1760,1,1,1,19,167,'2024-04-17 12:28:45',1),(1761,1,1,1,19,174,'2024-04-17 12:28:45',1),(1762,1,1,1,19,180,'2024-04-17 12:28:45',1),(1763,1,1,1,19,185,'2024-04-17 12:28:45',1),(1764,1,1,1,19,1446,'2024-04-17 12:28:45',1),(1765,1,1,1,19,214,'2024-04-17 12:28:45',1),(1766,1,1,1,19,223,'2024-04-17 12:28:45',1),(1767,1,1,1,19,224,'2024-04-17 12:28:45',1),(1768,1,1,1,19,229,'2024-04-17 12:28:45',1),(1769,1,1,1,19,235,'2024-04-17 12:28:45',1),(1770,1,1,1,19,244,'2024-04-17 12:28:45',1),(1771,1,1,1,19,255,'2024-04-17 12:28:45',1),(1772,1,1,1,19,259,'2024-04-17 12:28:45',1),(1773,1,1,1,19,266,'2024-04-17 12:28:45',1),(1774,1,1,1,19,269,'2024-04-17 12:28:45',1),(1775,1,1,1,19,275,'2024-04-17 12:28:45',1),(1776,1,1,1,19,280,'2024-04-17 12:28:45',1),(1777,1,1,1,19,286,'2024-04-17 12:28:45',1),(1778,1,1,1,19,292,'2024-04-17 12:28:45',1),(1779,1,1,1,19,296,'2024-04-17 12:28:45',1),(1780,1,1,1,19,302,'2024-04-17 12:28:45',1),(1781,1,1,1,19,307,'2024-04-17 12:28:45',1),(1782,1,1,1,19,311,'2024-04-17 12:28:45',1),(1783,1,1,1,19,1465,'2024-04-17 12:28:45',1),(1784,1,1,1,19,316,'2024-04-17 12:28:45',1),(1785,1,1,1,19,318,'2024-04-17 12:28:45',1),(1786,1,1,1,21,36,'2024-04-17 12:29:24',1),(1787,1,1,1,21,577,'2024-04-17 12:29:24',1),(1788,1,1,1,21,579,'2024-04-17 12:29:24',1),(1789,1,1,1,21,581,'2024-04-17 12:29:24',1),(1790,1,1,1,21,583,'2024-04-17 12:29:24',1),(1791,1,1,1,21,584,'2024-04-17 12:29:24',1),(1792,1,1,1,21,586,'2024-04-17 12:29:24',1),(1793,1,1,1,21,590,'2024-04-17 12:29:24',1),(1794,1,1,1,21,591,'2024-04-17 12:29:24',1),(1795,1,1,1,21,594,'2024-04-17 12:29:24',1),(1796,1,1,1,21,596,'2024-04-17 12:29:24',1),(1797,1,1,1,21,597,'2024-04-17 12:29:24',1),(1798,1,1,1,21,598,'2024-04-17 12:29:24',1),(1799,1,1,1,21,600,'2024-04-17 12:29:24',1),(1800,1,1,1,21,602,'2024-04-17 12:29:24',1),(1801,1,1,1,21,622,'2024-04-17 12:29:24',1),(1802,1,1,1,21,628,'2024-04-17 12:29:24',1),(1803,1,1,1,21,632,'2024-04-17 12:29:24',1),(1804,1,1,1,21,635,'2024-04-17 12:29:24',1),(1805,1,1,1,21,640,'2024-04-17 12:29:24',1),(1806,1,1,1,21,642,'2024-04-17 12:29:24',1),(1807,1,1,1,21,648,'2024-04-17 12:29:24',1),(1808,1,1,1,21,652,'2024-04-17 12:29:24',1),(1809,1,1,1,21,656,'2024-04-17 12:29:24',1),(1810,1,1,1,21,660,'2024-04-17 12:29:24',1),(1811,1,1,1,21,664,'2024-04-17 12:29:24',1),(1812,1,1,1,21,671,'2024-04-17 12:29:24',1),(1813,1,1,1,21,673,'2024-04-17 12:29:24',1),(1814,1,1,1,21,678,'2024-04-17 12:29:24',1),(1815,1,1,1,21,681,'2024-04-17 12:29:24',1),(1816,1,1,1,21,686,'2024-04-17 12:29:24',1),(1817,1,1,1,21,691,'2024-04-17 12:29:24',1),(1818,1,1,1,21,695,'2024-04-17 12:29:24',1),(1819,1,1,1,21,1468,'2024-04-17 12:29:24',1),(1820,1,1,1,21,707,'2024-04-17 12:29:24',1),(1821,1,1,1,21,781,'2024-04-17 12:29:24',1),(1822,1,1,1,21,783,'2024-04-17 12:29:24',1),(1823,1,1,1,21,789,'2024-04-17 12:29:24',1),(1824,1,1,1,21,795,'2024-04-17 12:29:24',1),(1825,1,1,1,21,800,'2024-04-17 12:29:24',1),(1826,1,1,1,21,809,'2024-04-17 12:29:24',1);
-/*!40000 ALTER TABLE `recruit_to_platoon` ENABLE KEYS */;
+LOCK TABLES `recruit_to_squad` WRITE;
+/*!40000 ALTER TABLE `recruit_to_squad` DISABLE KEYS */;
+INSERT INTO `recruit_to_squad` VALUES (77,1,1,1,14,6,'2024-04-15 11:58:46',1),(78,1,1,1,14,226,'2024-04-15 11:58:46',1),(79,1,1,1,14,231,'2024-04-15 11:58:46',1),(80,1,1,1,14,236,'2024-04-15 11:58:46',1),(81,1,1,1,14,241,'2024-04-15 11:58:46',1),(82,1,1,1,14,243,'2024-04-15 11:58:46',1),(83,1,1,1,14,247,'2024-04-15 11:58:46',1),(84,1,1,1,14,250,'2024-04-15 11:58:46',1),(85,1,1,1,14,254,'2024-04-15 11:58:46',1),(86,1,1,1,14,258,'2024-04-15 11:58:46',1),(87,1,1,1,14,263,'2024-04-15 11:58:46',1),(88,1,1,1,14,276,'2024-04-15 11:58:46',1),(89,1,1,1,14,282,'2024-04-15 11:58:46',1),(90,1,1,1,14,288,'2024-04-15 11:58:46',1),(91,1,1,1,14,294,'2024-04-15 11:58:46',1),(92,1,1,1,14,300,'2024-04-15 11:58:46',1),(93,1,1,1,14,305,'2024-04-15 11:58:46',1),(94,1,1,1,14,329,'2024-04-15 11:58:46',1),(95,1,1,1,14,333,'2024-04-15 11:58:46',1),(96,1,1,1,14,336,'2024-04-15 11:58:46',1),(97,1,1,1,14,341,'2024-04-15 11:58:46',1),(98,1,1,1,14,346,'2024-04-15 11:58:46',1),(99,1,1,1,14,351,'2024-04-15 11:58:46',1),(100,1,1,1,14,357,'2024-04-15 11:58:46',1),(101,1,1,1,14,361,'2024-04-15 11:58:46',1),(102,1,1,1,14,372,'2024-04-15 11:58:46',1),(103,1,1,1,14,427,'2024-04-15 11:58:46',1),(104,1,1,1,14,430,'2024-04-15 11:58:46',1),(105,1,1,1,14,434,'2024-04-15 11:58:46',1),(106,1,1,1,14,439,'2024-04-15 11:58:46',1),(107,1,1,1,14,444,'2024-04-15 11:58:46',1),(108,1,1,1,14,451,'2024-04-15 11:58:46',1),(109,1,1,1,14,456,'2024-04-15 11:58:46',1),(110,1,1,1,14,458,'2024-04-15 11:58:46',1),(111,1,1,1,14,462,'2024-04-15 11:58:46',1),(112,1,1,1,14,465,'2024-04-15 11:58:46',1),(113,1,1,1,14,471,'2024-04-15 11:58:46',1),(114,1,1,1,14,475,'2024-04-15 11:58:46',1),(115,1,1,1,14,478,'2024-04-15 11:58:46',1),(116,1,1,1,14,483,'2024-04-15 11:58:46',1),(117,1,1,1,14,487,'2024-04-15 11:58:46',1),(118,1,1,1,15,546,'2024-04-15 12:00:33',1),(119,1,1,1,15,550,'2024-04-15 12:00:33',1),(120,1,1,1,15,552,'2024-04-15 12:00:33',1),(121,1,1,1,15,560,'2024-04-15 12:00:33',1),(122,1,1,1,15,565,'2024-04-15 12:00:33',1),(123,1,1,1,15,567,'2024-04-15 12:00:33',1),(124,1,1,1,15,571,'2024-04-15 12:00:33',1),(125,1,1,1,15,574,'2024-04-15 12:00:33',1),(126,1,1,1,15,619,'2024-04-15 12:00:33',1),(127,1,1,1,15,620,'2024-04-15 12:00:33',1),(128,1,1,1,15,624,'2024-04-15 12:00:33',1),(129,1,1,1,15,625,'2024-04-15 12:00:33',1),(130,1,1,1,15,631,'2024-04-15 12:00:33',1),(131,1,1,1,15,636,'2024-04-15 12:00:33',1),(132,1,1,1,15,639,'2024-04-15 12:00:33',1),(133,1,1,1,15,644,'2024-04-15 12:00:33',1),(134,1,1,1,15,647,'2024-04-15 12:00:33',1),(135,1,1,1,15,650,'2024-04-15 12:00:33',1),(136,1,1,1,15,655,'2024-04-15 12:00:33',1),(137,1,1,1,15,667,'2024-04-15 12:00:33',1),(138,1,1,1,15,672,'2024-04-15 12:00:33',1),(139,1,1,1,15,677,'2024-04-15 12:00:33',1),(140,1,1,1,15,683,'2024-04-15 12:00:33',1),(141,1,1,1,15,687,'2024-04-15 12:00:33',1),(142,1,1,1,15,698,'2024-04-15 12:00:33',1),(143,1,1,1,15,704,'2024-04-15 12:00:33',1),(144,1,1,1,15,711,'2024-04-15 12:00:33',1),(145,1,1,1,15,714,'2024-04-15 12:00:33',1),(146,1,1,1,15,11,'2024-04-15 12:00:33',1),(147,1,1,1,15,497,'2024-04-15 12:00:33',1),(148,1,1,1,15,502,'2024-04-15 12:00:33',1),(149,1,1,1,15,505,'2024-04-15 12:00:33',1),(150,1,1,1,15,510,'2024-04-15 12:00:33',1),(151,1,1,1,15,515,'2024-04-15 12:00:33',1),(152,1,1,1,15,520,'2024-04-15 12:00:33',1),(153,1,1,1,15,525,'2024-04-15 12:00:33',1),(154,1,1,1,15,529,'2024-04-15 12:00:33',1),(155,1,1,1,15,533,'2024-04-15 12:00:33',1),(156,1,1,1,15,538,'2024-04-15 12:00:33',1),(157,1,1,1,15,542,'2024-04-15 12:00:33',1),(158,1,1,1,16,16,'2024-04-15 12:01:50',1),(159,1,1,1,16,726,'2024-04-15 12:01:50',1),(160,1,1,1,16,730,'2024-04-15 12:01:50',1),(161,1,1,1,16,735,'2024-04-15 12:01:50',1),(162,1,1,1,16,738,'2024-04-15 12:01:50',1),(163,1,1,1,16,742,'2024-04-15 12:01:50',1),(164,1,1,1,16,749,'2024-04-15 12:01:50',1),(165,1,1,1,16,756,'2024-04-15 12:01:50',1),(166,1,1,1,16,782,'2024-04-15 12:01:50',1),(167,1,1,1,16,784,'2024-04-15 12:01:50',1),(168,1,1,1,16,787,'2024-04-15 12:01:50',1),(169,1,1,1,16,794,'2024-04-15 12:01:50',1),(170,1,1,1,16,801,'2024-04-15 12:01:50',1),(171,1,1,1,16,807,'2024-04-15 12:01:50',1),(172,1,1,1,16,810,'2024-04-15 12:01:50',1),(173,1,1,1,16,815,'2024-04-15 12:01:50',1),(174,1,1,1,16,821,'2024-04-15 12:01:50',1),(175,1,1,1,16,826,'2024-04-15 12:01:50',1),(176,1,1,1,16,829,'2024-04-15 12:01:50',1),(177,1,1,1,16,838,'2024-04-15 12:01:50',1),(178,1,1,1,16,842,'2024-04-15 12:01:50',1),(179,1,1,1,16,849,'2024-04-15 12:01:50',1),(180,1,1,1,16,852,'2024-04-15 12:01:50',1),(181,1,1,1,16,860,'2024-04-15 12:01:50',1),(182,1,1,1,16,864,'2024-04-15 12:01:50',1),(183,1,1,1,16,871,'2024-04-15 12:01:50',1),(184,1,1,1,16,875,'2024-04-15 12:01:50',1),(185,1,1,1,16,881,'2024-04-15 12:01:50',1),(186,1,1,1,16,892,'2024-04-15 12:01:50',1),(187,1,1,1,16,898,'2024-04-15 12:01:50',1),(188,1,1,1,16,905,'2024-04-15 12:01:50',1),(189,1,1,1,16,913,'2024-04-15 12:01:50',1),(190,1,1,1,16,917,'2024-04-15 12:01:50',1),(191,1,1,1,16,922,'2024-04-15 12:01:50',1),(192,1,1,1,16,940,'2024-04-15 12:01:50',1),(193,1,1,1,16,946,'2024-04-15 12:01:50',1),(194,1,1,1,16,951,'2024-04-15 12:01:50',1),(195,1,1,1,16,958,'2024-04-15 12:01:50',1),(196,1,1,1,16,963,'2024-04-15 12:01:50',1),(197,1,1,1,16,971,'2024-04-15 12:01:50',1),(198,1,1,1,16,980,'2024-04-15 12:01:50',1),(230,1,1,1,31,232,'2024-04-15 12:10:57',1),(231,1,1,1,31,240,'2024-04-15 12:10:57',1),(232,1,1,1,31,248,'2024-04-15 12:10:57',1),(233,1,1,1,31,251,'2024-04-15 12:10:57',1),(234,1,1,1,31,261,'2024-04-15 12:10:57',1),(235,1,1,1,31,274,'2024-04-15 12:10:57',1),(236,1,1,1,31,279,'2024-04-15 12:10:57',1),(237,1,1,1,31,284,'2024-04-15 12:10:57',1),(238,1,1,1,31,291,'2024-04-15 12:10:57',1),(239,1,1,1,31,4,'2024-04-15 12:10:57',1),(240,1,1,1,31,45,'2024-04-15 12:10:57',1),(241,1,1,1,31,50,'2024-04-15 12:10:57',1),(242,1,1,1,31,54,'2024-04-15 12:10:57',1),(243,1,1,1,31,61,'2024-04-15 12:10:57',1),(244,1,1,1,31,68,'2024-04-15 12:10:57',1),(245,1,1,1,31,76,'2024-04-15 12:10:57',1),(246,1,1,1,31,80,'2024-04-15 12:10:57',1),(247,1,1,1,31,297,'2024-04-15 12:10:57',1),(248,1,1,1,31,85,'2024-04-15 12:10:57',1),(249,1,1,1,31,93,'2024-04-15 12:10:57',1),(250,1,1,1,31,102,'2024-04-15 12:10:57',1),(251,1,1,1,31,121,'2024-04-15 12:10:57',1),(252,1,1,1,31,124,'2024-04-15 12:10:57',1),(253,1,1,1,31,127,'2024-04-15 12:10:57',1),(254,1,1,1,31,131,'2024-04-15 12:10:57',1),(255,1,1,1,31,136,'2024-04-15 12:10:57',1),(256,1,1,1,31,140,'2024-04-15 12:10:57',1),(257,1,1,1,31,146,'2024-04-15 12:10:57',1),(258,1,1,1,31,151,'2024-04-15 12:10:57',1),(259,1,1,1,31,161,'2024-04-15 12:10:57',1),(260,1,1,1,31,169,'2024-04-15 12:10:57',1),(261,1,1,1,31,173,'2024-04-15 12:10:57',1),(262,1,1,1,31,181,'2024-04-15 12:10:57',1),(263,1,1,1,31,186,'2024-04-15 12:10:57',1),(264,1,1,1,31,193,'2024-04-15 12:10:57',1),(265,1,1,1,31,200,'2024-04-15 12:10:57',1),(266,1,1,1,31,207,'2024-04-15 12:10:57',1),(267,1,1,1,31,211,'2024-04-15 12:10:57',1),(268,1,1,1,31,219,'2024-04-15 12:10:57',1),(269,1,1,1,31,228,'2024-04-15 12:10:57',1),(270,1,1,1,32,7,'2024-04-15 12:13:09',1),(271,1,1,1,32,310,'2024-04-15 12:13:09',1),(272,1,1,1,32,313,'2024-04-15 12:13:09',1),(273,1,1,1,32,328,'2024-04-15 12:13:09',1),(274,1,1,1,32,332,'2024-04-15 12:13:09',1),(275,1,1,1,32,337,'2024-04-15 12:13:09',1),(276,1,1,1,32,342,'2024-04-15 12:13:09',1),(277,1,1,1,32,348,'2024-04-15 12:13:09',1),(278,1,1,1,32,356,'2024-04-15 12:13:09',1),(279,1,1,1,32,360,'2024-04-15 12:13:09',1),(280,1,1,1,32,366,'2024-04-15 12:13:09',1),(281,1,1,1,32,370,'2024-04-15 12:13:09',1),(282,1,1,1,32,376,'2024-04-15 12:13:09',1),(283,1,1,1,32,379,'2024-04-15 12:13:09',1),(284,1,1,1,32,414,'2024-04-15 12:13:09',1),(285,1,1,1,32,415,'2024-04-15 12:13:09',1),(286,1,1,1,32,417,'2024-04-15 12:13:09',1),(287,1,1,1,32,424,'2024-04-15 12:13:09',1),(288,1,1,1,32,429,'2024-04-15 12:13:09',1),(289,1,1,1,32,463,'2024-04-15 12:13:09',1),(290,1,1,1,32,466,'2024-04-15 12:13:09',1),(291,1,1,1,32,472,'2024-04-15 12:13:09',1),(292,1,1,1,32,476,'2024-04-15 12:13:09',1),(293,1,1,1,32,479,'2024-04-15 12:13:09',1),(294,1,1,1,32,488,'2024-04-15 12:13:09',1),(295,1,1,1,32,492,'2024-04-15 12:13:09',1),(296,1,1,1,32,496,'2024-04-15 12:13:09',1),(297,1,1,1,32,500,'2024-04-15 12:13:09',1),(298,1,1,1,32,506,'2024-04-15 12:13:09',1),(299,1,1,1,32,511,'2024-04-15 12:13:09',1),(300,1,1,1,32,516,'2024-04-15 12:13:09',1),(301,1,1,1,32,521,'2024-04-15 12:13:09',1),(302,1,1,1,32,527,'2024-04-15 12:13:09',1),(303,1,1,1,32,531,'2024-04-15 12:13:09',1),(304,1,1,1,32,536,'2024-04-15 12:13:09',1),(305,1,1,1,32,541,'2024-04-15 12:13:09',1),(306,1,1,1,32,425,'2024-04-15 12:13:09',1),(307,1,1,1,32,435,'2024-04-15 12:13:09',1),(308,1,1,1,32,440,'2024-04-15 12:13:09',1),(309,1,1,1,32,446,'2024-04-15 12:13:09',1),(310,1,1,1,32,453,'2024-04-15 12:13:09',1),(311,1,1,1,33,10,'2024-04-15 12:14:24',1),(312,1,1,1,33,556,'2024-04-15 12:14:24',1),(313,1,1,1,33,561,'2024-04-15 12:14:24',1),(314,1,1,1,33,566,'2024-04-15 12:14:24',1),(315,1,1,1,33,572,'2024-04-15 12:14:24',1),(316,1,1,1,33,617,'2024-04-15 12:14:24',1),(317,1,1,1,33,618,'2024-04-15 12:14:24',1),(318,1,1,1,33,621,'2024-04-15 12:14:24',1),(319,1,1,1,33,623,'2024-04-15 12:14:24',1),(320,1,1,1,33,627,'2024-04-15 12:14:24',1),(321,1,1,1,33,629,'2024-04-15 12:14:24',1),(322,1,1,1,33,633,'2024-04-15 12:14:24',1),(323,1,1,1,33,637,'2024-04-15 12:14:24',1),(324,1,1,1,33,641,'2024-04-15 12:14:24',1),(325,1,1,1,33,645,'2024-04-15 12:14:24',1),(326,1,1,1,33,649,'2024-04-15 12:14:24',1),(327,1,1,1,33,653,'2024-04-15 12:14:24',1),(328,1,1,1,33,658,'2024-04-15 12:14:24',1),(329,1,1,1,33,661,'2024-04-15 12:14:24',1),(330,1,1,1,33,665,'2024-04-15 12:14:24',1),(331,1,1,1,33,670,'2024-04-15 12:14:24',1),(332,1,1,1,33,676,'2024-04-15 12:14:24',1),(333,1,1,1,33,682,'2024-04-15 12:14:24',1),(334,1,1,1,33,697,'2024-04-15 12:14:24',1),(335,1,1,1,33,690,'2024-04-15 12:14:24',1),(336,1,1,1,33,701,'2024-04-15 12:14:24',1),(337,1,1,1,33,708,'2024-04-15 12:14:24',1),(338,1,1,1,33,720,'2024-04-15 12:14:24',1),(339,1,1,1,33,724,'2024-04-15 12:14:24',1),(340,1,1,1,33,731,'2024-04-15 12:14:24',1),(341,1,1,1,33,736,'2024-04-15 12:14:24',1),(342,1,1,1,33,741,'2024-04-15 12:14:24',1),(343,1,1,1,33,745,'2024-04-15 12:14:24',1),(344,1,1,1,33,750,'2024-04-15 12:14:24',1),(345,1,1,1,33,753,'2024-04-15 12:14:24',1),(346,1,1,1,33,760,'2024-04-15 12:14:24',1),(347,1,1,1,33,780,'2024-04-15 12:14:24',1),(348,1,1,1,33,785,'2024-04-15 12:14:24',1),(349,1,1,1,33,793,'2024-04-15 12:14:24',1),(350,1,1,1,33,798,'2024-04-15 12:14:24',1),(351,1,1,1,33,806,'2024-04-15 12:14:24',1),(352,1,1,1,34,844,'2024-04-15 12:16:04',1),(353,1,1,1,34,851,'2024-04-15 12:16:04',1),(354,1,1,1,34,861,'2024-04-15 12:16:04',1),(355,1,1,1,34,872,'2024-04-15 12:16:04',1),(356,1,1,1,34,879,'2024-04-15 12:16:04',1),(357,1,1,1,34,888,'2024-04-15 12:16:04',1),(358,1,1,1,34,903,'2024-04-15 12:16:04',1),(359,1,1,1,34,909,'2024-04-15 12:16:04',1),(360,1,1,1,34,843,'2024-04-15 12:16:04',1),(361,1,1,1,34,858,'2024-04-15 12:16:04',1),(362,1,1,1,34,863,'2024-04-15 12:16:04',1),(363,1,1,1,34,869,'2024-04-15 12:16:04',1),(364,1,1,1,34,873,'2024-04-15 12:16:04',1),(365,1,1,1,34,884,'2024-04-15 12:16:04',1),(366,1,1,1,34,890,'2024-04-15 12:16:04',1),(367,1,1,1,34,897,'2024-04-15 12:16:04',1),(368,1,1,1,34,904,'2024-04-15 12:16:04',1),(369,1,1,1,34,911,'2024-04-15 12:16:04',1),(370,1,1,1,34,813,'2024-04-15 12:16:04',1),(371,1,1,1,34,823,'2024-04-15 12:16:04',1),(372,1,1,1,34,835,'2024-04-15 12:16:04',1),(373,1,1,1,34,854,'2024-04-15 12:16:04',1),(374,1,1,1,34,867,'2024-04-15 12:16:04',1),(375,1,1,1,34,883,'2024-04-15 12:16:04',1),(376,1,1,1,34,895,'2024-04-15 12:16:04',1),(377,1,1,1,34,907,'2024-04-15 12:16:04',1),(378,1,1,1,34,920,'2024-04-15 12:16:04',1),(379,1,1,1,34,929,'2024-04-15 12:16:04',1),(380,1,1,1,34,939,'2024-04-15 12:16:04',1),(381,1,1,1,34,919,'2024-04-15 12:16:04',1),(382,1,1,1,34,926,'2024-04-15 12:16:04',1),(383,1,1,1,34,932,'2024-04-15 12:16:04',1),(384,1,1,1,34,14,'2024-04-15 12:16:04',1),(385,1,1,1,34,790,'2024-04-15 12:16:04',1),(386,1,1,1,34,799,'2024-04-15 12:16:04',1),(387,1,1,1,34,805,'2024-04-15 12:16:04',1),(388,1,1,1,34,811,'2024-04-15 12:16:04',1),(389,1,1,1,34,817,'2024-04-15 12:16:04',1),(390,1,1,1,34,824,'2024-04-15 12:16:04',1),(391,1,1,1,34,831,'2024-04-15 12:16:04',1),(392,1,1,1,34,837,'2024-04-15 12:16:04',1),(393,1,1,1,35,17,'2024-04-15 12:17:47',1),(394,1,1,1,35,954,'2024-04-15 12:17:47',1),(395,1,1,1,35,960,'2024-04-15 12:17:47',1),(396,1,1,1,35,974,'2024-04-15 12:17:47',1),(397,1,1,1,35,985,'2024-04-15 12:17:47',1),(398,1,1,1,35,993,'2024-04-15 12:17:47',1),(399,1,1,1,35,1005,'2024-04-15 12:17:47',1),(400,1,1,1,35,1025,'2024-04-15 12:17:47',1),(401,1,1,1,35,1033,'2024-04-15 12:17:47',1),(402,1,1,1,35,1039,'2024-04-15 12:17:47',1),(403,1,1,1,35,1045,'2024-04-15 12:17:47',1),(404,1,1,1,35,1049,'2024-04-15 12:17:47',1),(405,1,1,1,35,1054,'2024-04-15 12:17:47',1),(406,1,1,1,35,1061,'2024-04-15 12:17:47',1),(407,1,1,1,35,1067,'2024-04-15 12:17:47',1),(408,1,1,1,35,1071,'2024-04-15 12:17:47',1),(409,1,1,1,35,1084,'2024-04-15 12:17:47',1),(410,1,1,1,35,1091,'2024-04-15 12:17:47',1),(411,1,1,1,35,1097,'2024-04-15 12:17:47',1),(412,1,1,1,35,1104,'2024-04-15 12:17:47',1),(413,1,1,1,35,1115,'2024-04-15 12:17:47',1),(414,1,1,1,35,1121,'2024-04-15 12:17:47',1),(415,1,1,1,35,1130,'2024-04-15 12:17:47',1),(416,1,1,1,35,1134,'2024-04-15 12:17:47',1),(417,1,1,1,35,1141,'2024-04-15 12:17:47',1),(418,1,1,1,35,1147,'2024-04-15 12:17:47',1),(419,1,1,1,35,1150,'2024-04-15 12:17:47',1),(420,1,1,1,35,1155,'2024-04-15 12:17:47',1),(421,1,1,1,35,1165,'2024-04-15 12:17:47',1),(422,1,1,1,35,1168,'2024-04-15 12:17:47',1),(423,1,1,1,35,965,'2024-04-15 12:17:47',1),(424,1,1,1,35,973,'2024-04-15 12:17:47',1),(425,1,1,1,35,982,'2024-04-15 12:17:47',1),(426,1,1,1,35,990,'2024-04-15 12:17:47',1),(427,1,1,1,35,997,'2024-04-15 12:17:47',1),(428,1,1,1,35,1006,'2024-04-15 12:17:47',1),(429,1,1,1,35,1014,'2024-04-15 12:17:47',1),(430,1,1,1,35,1017,'2024-04-15 12:17:47',1),(431,1,1,1,35,1020,'2024-04-15 12:17:47',1),(432,1,1,1,35,1022,'2024-04-15 12:17:47',1),(433,1,1,1,35,988,'2024-04-15 12:17:47',1),(455,1,1,1,13,94,'2024-04-17 09:07:12',1),(456,1,1,1,13,98,'2024-04-17 09:07:12',1),(457,1,1,1,13,100,'2024-04-17 09:07:12',1),(458,1,1,1,13,106,'2024-04-17 09:07:12',1),(459,1,1,1,13,130,'2024-04-17 09:07:12',1),(460,1,1,1,13,133,'2024-04-17 09:07:12',1),(461,1,1,1,13,138,'2024-04-17 09:07:12',1),(462,1,1,1,13,141,'2024-04-17 09:07:12',1),(463,1,1,1,13,145,'2024-04-17 09:07:12',1),(464,1,1,1,13,149,'2024-04-17 09:07:12',1),(465,1,1,1,13,154,'2024-04-17 09:07:12',1),(466,1,1,1,13,157,'2024-04-17 09:07:12',1),(467,1,1,1,13,162,'2024-04-17 09:07:12',1),(468,1,1,1,13,166,'2024-04-17 09:07:12',1),(469,1,1,1,13,168,'2024-04-17 09:07:12',1),(470,1,1,1,13,1453,'2024-04-17 09:07:12',1),(471,1,1,1,13,175,'2024-04-17 09:07:12',1),(472,1,1,1,13,179,'2024-04-17 09:07:12',1),(473,1,1,1,13,182,'2024-04-17 09:07:12',1),(474,1,1,1,13,187,'2024-04-17 09:07:12',1),(475,1,1,1,13,195,'2024-04-17 09:07:12',1),(476,1,1,1,13,198,'2024-04-17 09:07:12',1),(477,1,1,1,13,201,'2024-04-17 09:07:12',1),(478,1,1,1,13,203,'2024-04-17 09:07:12',1),(479,1,1,1,13,205,'2024-04-17 09:07:12',1),(480,1,1,1,13,208,'2024-04-17 09:07:12',1),(481,1,1,1,13,213,'2024-04-17 09:07:12',1),(482,1,1,1,13,218,'2024-04-17 09:07:12',1),(483,1,1,1,13,3,'2024-04-17 09:07:12',1),(484,1,1,1,13,38,'2024-04-17 09:07:12',1),(485,1,1,1,13,43,'2024-04-17 09:07:12',1),(486,1,1,1,13,52,'2024-04-17 09:07:12',1),(487,1,1,1,13,53,'2024-04-17 09:07:12',1),(488,1,1,1,13,60,'2024-04-17 09:07:12',1),(489,1,1,1,13,62,'2024-04-17 09:07:12',1),(490,1,1,1,13,67,'2024-04-17 09:07:12',1),(491,1,1,1,13,69,'2024-04-17 09:07:12',1),(492,1,1,1,13,72,'2024-04-17 09:07:12',1),(493,1,1,1,13,77,'2024-04-17 09:07:12',1),(494,1,1,1,13,84,'2024-04-17 09:07:12',1),(495,1,1,1,13,88,'2024-04-17 09:07:12',1),(496,1,1,1,17,19,'2024-04-17 09:12:24',1),(497,1,1,1,17,1027,'2024-04-17 09:12:24',1),(498,1,1,1,17,1031,'2024-04-17 09:12:24',1),(499,1,1,1,17,1036,'2024-04-17 09:12:24',1),(500,1,1,1,17,1040,'2024-04-17 09:12:24',1),(501,1,1,1,17,1046,'2024-04-17 09:12:24',1),(502,1,1,1,17,1051,'2024-04-17 09:12:24',1),(503,1,1,1,17,1056,'2024-04-17 09:12:24',1),(504,1,1,1,17,1066,'2024-04-17 09:12:24',1),(505,1,1,1,17,1072,'2024-04-17 09:12:24',1),(506,1,1,1,17,1077,'2024-04-17 09:12:24',1),(507,1,1,1,17,1083,'2024-04-17 09:12:24',1),(508,1,1,1,17,1087,'2024-04-17 09:12:24',1),(509,1,1,1,17,1093,'2024-04-17 09:12:24',1),(510,1,1,1,17,1100,'2024-04-17 09:12:24',1),(511,1,1,1,17,1107,'2024-04-17 09:12:24',1),(512,1,1,1,17,1110,'2024-04-17 09:12:24',1),(513,1,1,1,17,1116,'2024-04-17 09:12:24',1),(514,1,1,1,17,1122,'2024-04-17 09:12:24',1),(515,1,1,1,17,1129,'2024-04-17 09:12:24',1),(516,1,1,1,17,1135,'2024-04-17 09:12:24',1),(517,1,1,1,17,1139,'2024-04-17 09:12:24',1),(518,1,1,1,17,1142,'2024-04-17 09:12:24',1),(519,1,1,1,17,1148,'2024-04-17 09:12:24',1),(520,1,1,1,17,1151,'2024-04-17 09:12:24',1),(521,1,1,1,17,1156,'2024-04-17 09:12:24',1),(522,1,1,1,17,1159,'2024-04-17 09:12:24',1),(523,1,1,1,17,1161,'2024-04-17 09:12:24',1),(524,1,1,1,17,1163,'2024-04-17 09:12:24',1),(525,1,1,1,17,1238,'2024-04-17 09:12:24',1),(526,1,1,1,17,1461,'2024-04-17 09:12:24',1),(527,1,1,1,17,1240,'2024-04-17 09:12:24',1),(528,1,1,1,17,1243,'2024-04-17 09:12:24',1),(529,1,1,1,17,1245,'2024-04-17 09:12:24',1),(530,1,1,1,17,1248,'2024-04-17 09:12:24',1),(531,1,1,1,17,1250,'2024-04-17 09:12:24',1),(532,1,1,1,17,1252,'2024-04-17 09:12:24',1),(533,1,1,1,17,1254,'2024-04-17 09:12:24',1),(534,1,1,1,17,1256,'2024-04-17 09:12:24',1),(535,1,1,1,17,1258,'2024-04-17 09:12:24',1),(536,1,1,1,18,1277,'2024-04-17 09:14:01',1),(537,1,1,1,18,1281,'2024-04-17 09:14:01',1),(538,1,1,1,18,1284,'2024-04-17 09:14:01',1),(539,1,1,1,18,1287,'2024-04-17 09:14:01',1),(540,1,1,1,18,1290,'2024-04-17 09:14:01',1),(541,1,1,1,18,1293,'2024-04-17 09:14:01',1),(542,1,1,1,18,1295,'2024-04-17 09:14:01',1),(543,1,1,1,18,1297,'2024-04-17 09:14:01',1),(544,1,1,1,18,1301,'2024-04-17 09:14:01',1),(545,1,1,1,18,1306,'2024-04-17 09:14:01',1),(546,1,1,1,18,1310,'2024-04-17 09:14:01',1),(547,1,1,1,18,1314,'2024-04-17 09:14:01',1),(548,1,1,1,18,1317,'2024-04-17 09:14:01',1),(549,1,1,1,18,1321,'2024-04-17 09:14:01',1),(550,1,1,1,18,1324,'2024-04-17 09:14:01',1),(551,1,1,1,18,1327,'2024-04-17 09:14:01',1),(552,1,1,1,18,1331,'2024-04-17 09:14:01',1),(553,1,1,1,18,1335,'2024-04-17 09:14:01',1),(554,1,1,1,18,1340,'2024-04-17 09:14:01',1),(555,1,1,1,18,1342,'2024-04-17 09:14:01',1),(556,1,1,1,18,1346,'2024-04-17 09:14:01',1),(557,1,1,1,18,1349,'2024-04-17 09:14:01',1),(558,1,1,1,18,1351,'2024-04-17 09:14:01',1),(559,1,1,1,18,1353,'2024-04-17 09:14:01',1),(560,1,1,1,18,1356,'2024-04-17 09:14:01',1),(561,1,1,1,18,1359,'2024-04-17 09:14:01',1),(562,1,1,1,18,1361,'2024-04-17 09:14:01',1),(563,1,1,1,18,1363,'2024-04-17 09:14:01',1),(564,1,1,1,18,1365,'2024-04-17 09:14:01',1),(565,1,1,1,18,1370,'2024-04-17 09:14:01',1),(566,1,1,1,18,24,'2024-04-17 09:14:01',1),(567,1,1,1,18,999,'2024-04-17 09:14:01',1),(568,1,1,1,18,1428,'2024-04-17 09:14:01',1),(569,1,1,1,18,1246,'2024-04-17 09:14:01',1),(570,1,1,1,18,1264,'2024-04-17 09:14:01',1),(571,1,1,1,18,1266,'2024-04-17 09:14:01',1),(572,1,1,1,18,1268,'2024-04-17 09:14:01',1),(573,1,1,1,18,1269,'2024-04-17 09:14:01',1),(574,1,1,1,18,1272,'2024-04-17 09:14:01',1),(575,1,1,1,18,1275,'2024-04-17 09:14:01',1),(576,1,1,1,36,22,'2024-04-17 09:19:20',1),(577,1,1,1,36,1024,'2024-04-17 09:19:20',1),(578,1,1,1,36,1028,'2024-04-17 09:19:20',1),(579,1,1,1,36,1030,'2024-04-17 09:19:20',1),(580,1,1,1,36,1037,'2024-04-17 09:19:20',1),(581,1,1,1,36,1043,'2024-04-17 09:19:20',1),(582,1,1,1,36,1075,'2024-04-17 09:19:20',1),(583,1,1,1,36,1080,'2024-04-17 09:19:20',1),(584,1,1,1,36,1086,'2024-04-17 09:19:20',1),(585,1,1,1,36,1098,'2024-04-17 09:19:20',1),(586,1,1,1,36,1108,'2024-04-17 09:19:20',1),(587,1,1,1,36,1113,'2024-04-17 09:19:20',1),(588,1,1,1,36,1120,'2024-04-17 09:19:20',1),(589,1,1,1,36,1127,'2024-04-17 09:19:20',1),(590,1,1,1,36,1132,'2024-04-17 09:19:20',1),(591,1,1,1,36,1138,'2024-04-17 09:19:20',1),(592,1,1,1,36,1145,'2024-04-17 09:19:20',1),(593,1,1,1,36,1172,'2024-04-17 09:19:20',1),(594,1,1,1,36,1175,'2024-04-17 09:19:20',1),(595,1,1,1,36,1178,'2024-04-17 09:19:20',1),(596,1,1,1,36,1181,'2024-04-17 09:19:20',1),(597,1,1,1,36,1305,'2024-04-17 09:19:20',1),(598,1,1,1,36,1325,'2024-04-17 09:19:20',1),(599,1,1,1,36,1337,'2024-04-17 09:19:20',1),(600,1,1,1,36,1345,'2024-04-17 09:19:20',1),(601,1,1,1,36,1355,'2024-04-17 09:19:20',1),(602,1,1,1,36,1362,'2024-04-17 09:19:20',1),(603,1,1,1,36,1367,'2024-04-17 09:19:20',1),(604,1,1,1,36,1372,'2024-04-17 09:19:20',1),(605,1,1,1,36,1376,'2024-04-17 09:19:20',1),(606,1,1,1,36,1380,'2024-04-17 09:19:20',1),(607,1,1,1,36,1384,'2024-04-17 09:19:20',1),(608,1,1,1,36,1387,'2024-04-17 09:19:20',1),(609,1,1,1,36,1388,'2024-04-17 09:19:20',1),(610,1,1,1,36,1401,'2024-04-17 09:19:20',1),(611,1,1,1,36,1402,'2024-04-17 09:19:20',1),(612,1,1,1,36,1405,'2024-04-17 09:19:20',1),(613,1,1,1,36,1394,'2024-04-17 09:19:20',1),(614,1,1,1,36,1407,'2024-04-17 09:19:20',1),(615,1,1,1,36,1397,'2024-04-17 09:19:20',1),(616,1,1,1,25,281,'2024-04-17 09:26:41',1),(617,1,1,1,25,287,'2024-04-17 09:26:41',1),(618,1,1,1,25,295,'2024-04-17 09:26:41',1),(619,1,1,1,25,304,'2024-04-17 09:26:41',1),(620,1,1,1,25,309,'2024-04-17 09:26:41',1),(621,1,1,1,25,314,'2024-04-17 09:26:41',1),(622,1,1,1,25,319,'2024-04-17 09:26:41',1),(623,1,1,1,25,321,'2024-04-17 09:26:41',1),(624,1,1,1,25,323,'2024-04-17 09:26:41',1),(625,1,1,1,25,325,'2024-04-17 09:26:41',1),(626,1,1,1,25,326,'2024-04-17 09:26:41',1),(627,1,1,1,25,331,'2024-04-17 09:26:41',1),(628,1,1,1,25,18,'2024-04-17 09:26:41',1),(629,1,1,1,25,40,'2024-04-17 09:26:41',1),(630,1,1,1,25,42,'2024-04-17 09:26:41',1),(631,1,1,1,25,48,'2024-04-17 09:26:41',1),(632,1,1,1,25,57,'2024-04-17 09:26:41',1),(633,1,1,1,25,66,'2024-04-17 09:26:41',1),(634,1,1,1,25,74,'2024-04-17 09:26:41',1),(635,1,1,1,25,90,'2024-04-17 09:26:41',1),(636,1,1,1,25,99,'2024-04-17 09:26:41',1),(637,1,1,1,25,105,'2024-04-17 09:26:41',1),(638,1,1,1,25,135,'2024-04-17 09:26:41',1),(639,1,1,1,25,143,'2024-04-17 09:26:41',1),(640,1,1,1,25,150,'2024-04-17 09:26:41',1),(641,1,1,1,25,156,'2024-04-17 09:26:41',1),(642,1,1,1,25,163,'2024-04-17 09:26:41',1),(643,1,1,1,25,170,'2024-04-17 09:26:41',1),(644,1,1,1,25,178,'2024-04-17 09:26:41',1),(645,1,1,1,25,188,'2024-04-17 09:26:41',1),(646,1,1,1,25,191,'2024-04-17 09:26:41',1),(647,1,1,1,25,197,'2024-04-17 09:26:41',1),(648,1,1,1,25,209,'2024-04-17 09:26:41',1),(649,1,1,1,25,216,'2024-04-17 09:26:41',1),(650,1,1,1,25,222,'2024-04-17 09:26:41',1),(651,1,1,1,25,230,'2024-04-17 09:26:41',1),(652,1,1,1,25,237,'2024-04-17 09:26:41',1),(653,1,1,1,25,242,'2024-04-17 09:26:41',1),(654,1,1,1,25,257,'2024-04-17 09:26:41',1),(655,1,1,1,25,265,'2024-04-17 09:26:41',1),(656,1,1,1,25,270,'2024-04-17 09:26:41',1),(657,1,1,1,26,23,'2024-04-17 09:27:59',1),(658,1,1,1,26,253,'2024-04-17 09:27:59',1),(659,1,1,1,26,267,'2024-04-17 09:27:59',1),(660,1,1,1,26,272,'2024-04-17 09:27:59',1),(661,1,1,1,26,277,'2024-04-17 09:27:59',1),(662,1,1,1,26,289,'2024-04-17 09:27:59',1),(663,1,1,1,26,301,'2024-04-17 09:27:59',1),(664,1,1,1,26,308,'2024-04-17 09:27:59',1),(665,1,1,1,26,315,'2024-04-17 09:27:59',1),(666,1,1,1,26,320,'2024-04-17 09:27:59',1),(667,1,1,1,26,339,'2024-04-17 09:27:59',1),(668,1,1,1,26,344,'2024-04-17 09:27:59',1),(669,1,1,1,26,1276,'2024-04-17 09:27:59',1),(670,1,1,1,26,352,'2024-04-17 09:27:59',1),(671,1,1,1,26,364,'2024-04-17 09:27:59',1),(672,1,1,1,26,369,'2024-04-17 09:27:59',1),(673,1,1,1,26,378,'2024-04-17 09:27:59',1),(674,1,1,1,26,384,'2024-04-17 09:27:59',1),(675,1,1,1,26,423,'2024-04-17 09:27:59',1),(676,1,1,1,26,1280,'2024-04-17 09:27:59',1),(677,1,1,1,26,433,'2024-04-17 09:27:59',1),(678,1,1,1,26,438,'2024-04-17 09:27:59',1),(679,1,1,1,26,442,'2024-04-17 09:27:59',1),(680,1,1,1,26,447,'2024-04-17 09:27:59',1),(681,1,1,1,26,452,'2024-04-17 09:27:59',1),(682,1,1,1,26,457,'2024-04-17 09:27:59',1),(683,1,1,1,26,461,'2024-04-17 09:27:59',1),(684,1,1,1,26,469,'2024-04-17 09:27:59',1),(685,1,1,1,26,474,'2024-04-17 09:27:59',1),(686,1,1,1,26,480,'2024-04-17 09:27:59',1),(687,1,1,1,26,484,'2024-04-17 09:27:59',1),(688,1,1,1,26,491,'2024-04-17 09:27:59',1),(689,1,1,1,26,494,'2024-04-17 09:27:59',1),(690,1,1,1,26,501,'2024-04-17 09:27:59',1),(691,1,1,1,26,508,'2024-04-17 09:27:59',1),(692,1,1,1,26,518,'2024-04-17 09:27:59',1),(693,1,1,1,26,523,'2024-04-17 09:27:59',1),(694,1,1,1,26,530,'2024-04-17 09:27:59',1),(695,1,1,1,26,534,'2024-04-17 09:27:59',1),(696,1,1,1,26,540,'2024-04-17 09:27:59',1),(697,1,1,1,26,547,'2024-04-17 09:27:59',1),(698,1,1,1,27,25,'2024-04-17 09:29:19',1),(699,1,1,1,27,373,'2024-04-17 09:29:19',1),(700,1,1,1,27,381,'2024-04-17 09:29:19',1),(701,1,1,1,27,555,'2024-04-17 09:29:19',1),(702,1,1,1,27,559,'2024-04-17 09:29:19',1),(703,1,1,1,27,563,'2024-04-17 09:29:19',1),(704,1,1,1,27,570,'2024-04-17 09:29:19',1),(705,1,1,1,27,573,'2024-04-17 09:29:19',1),(706,1,1,1,27,576,'2024-04-17 09:29:19',1),(707,1,1,1,27,589,'2024-04-17 09:29:19',1),(708,1,1,1,27,593,'2024-04-17 09:29:19',1),(709,1,1,1,27,599,'2024-04-17 09:29:19',1),(710,1,1,1,27,601,'2024-04-17 09:29:19',1),(711,1,1,1,27,689,'2024-04-17 09:29:19',1),(712,1,1,1,27,694,'2024-04-17 09:29:19',1),(713,1,1,1,27,699,'2024-04-17 09:29:19',1),(714,1,1,1,27,706,'2024-04-17 09:29:19',1),(715,1,1,1,27,713,'2024-04-17 09:29:19',1),(716,1,1,1,27,719,'2024-04-17 09:29:19',1),(717,1,1,1,27,723,'2024-04-17 09:29:19',1),(718,1,1,1,27,728,'2024-04-17 09:29:19',1),(719,1,1,1,27,733,'2024-04-17 09:29:19',1),(720,1,1,1,27,739,'2024-04-17 09:29:19',1),(721,1,1,1,27,748,'2024-04-17 09:29:19',1),(722,1,1,1,27,755,'2024-04-17 09:29:19',1),(723,1,1,1,27,758,'2024-04-17 09:29:19',1),(724,1,1,1,27,761,'2024-04-17 09:29:19',1),(725,1,1,1,27,763,'2024-04-17 09:29:19',1),(726,1,1,1,27,764,'2024-04-17 09:29:19',1),(727,1,1,1,27,792,'2024-04-17 09:29:19',1),(728,1,1,1,27,797,'2024-04-17 09:29:19',1),(729,1,1,1,27,803,'2024-04-17 09:29:19',1),(730,1,1,1,27,808,'2024-04-17 09:29:19',1),(731,1,1,1,27,812,'2024-04-17 09:29:19',1),(732,1,1,1,27,816,'2024-04-17 09:29:19',1),(733,1,1,1,27,822,'2024-04-17 09:29:19',1),(734,1,1,1,27,828,'2024-04-17 09:29:19',1),(735,1,1,1,27,834,'2024-04-17 09:29:19',1),(736,1,1,1,27,841,'2024-04-17 09:29:19',1),(737,1,1,1,27,848,'2024-04-17 09:29:19',1),(738,1,1,1,27,855,'2024-04-17 09:29:19',1),(778,1,1,1,29,30,'2024-04-17 09:34:21',1),(779,1,1,1,29,710,'2024-04-17 09:34:21',1),(780,1,1,1,29,762,'2024-04-17 09:34:21',1),(781,1,1,1,29,765,'2024-04-17 09:34:21',1),(782,1,1,1,29,767,'2024-04-17 09:34:21',1),(783,1,1,1,29,819,'2024-04-17 09:34:21',1),(784,1,1,1,29,825,'2024-04-17 09:34:21',1),(785,1,1,1,29,832,'2024-04-17 09:34:21',1),(786,1,1,1,29,845,'2024-04-17 09:34:21',1),(787,1,1,1,29,853,'2024-04-17 09:34:21',1),(788,1,1,1,29,870,'2024-04-17 09:34:21',1),(789,1,1,1,29,876,'2024-04-17 09:34:21',1),(790,1,1,1,29,886,'2024-04-17 09:34:21',1),(791,1,1,1,29,902,'2024-04-17 09:34:21',1),(792,1,1,1,29,910,'2024-04-17 09:34:21',1),(793,1,1,1,29,918,'2024-04-17 09:34:21',1),(794,1,1,1,29,923,'2024-04-17 09:34:21',1),(795,1,1,1,29,931,'2024-04-17 09:34:21',1),(796,1,1,1,29,938,'2024-04-17 09:34:21',1),(797,1,1,1,29,944,'2024-04-17 09:34:21',1),(798,1,1,1,29,952,'2024-04-17 09:34:21',1),(799,1,1,1,29,964,'2024-04-17 09:34:21',1),(800,1,1,1,29,972,'2024-04-17 09:34:21',1),(801,1,1,1,29,983,'2024-04-17 09:34:21',1),(802,1,1,1,29,994,'2024-04-17 09:34:21',1),(803,1,1,1,29,1003,'2024-04-17 09:34:21',1),(804,1,1,1,29,1013,'2024-04-17 09:34:21',1),(805,1,1,1,29,1199,'2024-04-17 09:34:21',1),(806,1,1,1,29,1434,'2024-04-17 09:34:21',1),(807,1,1,1,29,1200,'2024-04-17 09:34:21',1),(808,1,1,1,29,1202,'2024-04-17 09:34:21',1),(809,1,1,1,29,1201,'2024-04-17 09:34:21',1),(810,1,1,1,29,1203,'2024-04-17 09:34:21',1),(811,1,1,1,29,1210,'2024-04-17 09:34:21',1),(812,1,1,1,29,1204,'2024-04-17 09:34:21',1),(813,1,1,1,29,1206,'2024-04-17 09:34:21',1),(814,1,1,1,29,1440,'2024-04-17 09:34:21',1),(815,1,1,1,29,1205,'2024-04-17 09:34:21',1),(816,1,1,1,29,1208,'2024-04-17 09:34:21',1),(817,1,1,1,29,1207,'2024-04-17 09:34:21',1),(818,1,1,1,30,1442,'2024-04-17 09:35:40',1),(819,1,1,1,30,1444,'2024-04-17 09:35:40',1),(820,1,1,1,30,1447,'2024-04-17 09:35:40',1),(821,1,1,1,30,1450,'2024-04-17 09:35:40',1),(822,1,1,1,30,1451,'2024-04-17 09:35:40',1),(823,1,1,1,30,1452,'2024-04-17 09:35:40',1),(824,1,1,1,30,1455,'2024-04-17 09:35:40',1),(825,1,1,1,30,1456,'2024-04-17 09:35:40',1),(826,1,1,1,30,1454,'2024-04-17 09:35:40',1),(827,1,1,1,30,1457,'2024-04-17 09:35:40',1),(828,1,1,1,30,1458,'2024-04-17 09:35:40',1),(829,1,1,1,30,1459,'2024-04-17 09:35:40',1),(830,1,1,1,30,1460,'2024-04-17 09:35:40',1),(831,1,1,1,30,32,'2024-04-17 09:35:40',1),(832,1,1,1,30,887,'2024-04-17 09:35:40',1),(833,1,1,1,30,894,'2024-04-17 09:35:40',1),(834,1,1,1,30,899,'2024-04-17 09:35:40',1),(835,1,1,1,30,908,'2024-04-17 09:35:40',1),(836,1,1,1,30,915,'2024-04-17 09:35:40',1),(837,1,1,1,30,924,'2024-04-17 09:35:40',1),(838,1,1,1,30,948,'2024-04-17 09:35:40',1),(839,1,1,1,30,966,'2024-04-17 09:35:40',1),(840,1,1,1,30,975,'2024-04-17 09:35:40',1),(841,1,1,1,30,984,'2024-04-17 09:35:40',1),(842,1,1,1,30,995,'2024-04-17 09:35:40',1),(843,1,1,1,30,1004,'2024-04-17 09:35:40',1),(844,1,1,1,30,1012,'2024-04-17 09:35:40',1),(845,1,1,1,30,1015,'2024-04-17 09:35:40',1),(846,1,1,1,30,1102,'2024-04-17 09:35:40',1),(847,1,1,1,30,1109,'2024-04-17 09:35:40',1),(848,1,1,1,30,1117,'2024-04-17 09:35:40',1),(849,1,1,1,30,1123,'2024-04-17 09:35:40',1),(850,1,1,1,30,1131,'2024-04-17 09:35:40',1),(851,1,1,1,30,1137,'2024-04-17 09:35:40',1),(852,1,1,1,30,1143,'2024-04-17 09:35:40',1),(853,1,1,1,30,1441,'2024-04-17 09:35:40',1),(854,1,1,1,30,1443,'2024-04-17 09:35:40',1),(855,1,1,1,30,1445,'2024-04-17 09:35:40',1),(856,1,1,1,30,1448,'2024-04-17 09:35:40',1),(857,1,1,1,30,1449,'2024-04-17 09:35:40',1),(858,1,1,1,7,63,'2024-04-17 09:37:24',1),(859,1,1,1,7,70,'2024-04-17 09:37:24',1),(860,1,1,1,7,75,'2024-04-17 09:37:24',1),(861,1,1,1,7,79,'2024-04-17 09:37:24',1),(862,1,1,1,7,81,'2024-04-17 09:37:24',1),(863,1,1,1,7,82,'2024-04-17 09:37:24',1),(864,1,1,1,7,87,'2024-04-17 09:37:24',1),(865,1,1,1,7,92,'2024-04-17 09:37:24',1),(866,1,1,1,7,97,'2024-04-17 09:37:24',1),(867,1,1,1,7,101,'2024-04-17 09:37:24',1),(868,1,1,1,7,111,'2024-04-17 09:37:24',1),(869,1,1,1,7,112,'2024-04-17 09:37:24',1),(870,1,1,1,7,113,'2024-04-17 09:37:24',1),(871,1,1,1,7,114,'2024-04-17 09:37:24',1),(872,1,1,1,7,115,'2024-04-17 09:37:24',1),(873,1,1,1,7,116,'2024-04-17 09:37:24',1),(874,1,1,1,7,117,'2024-04-17 09:37:24',1),(875,1,1,1,7,119,'2024-04-17 09:37:24',1),(876,1,1,1,7,120,'2024-04-17 09:37:24',1),(877,1,1,1,7,123,'2024-04-17 09:37:24',1),(878,1,1,1,7,126,'2024-04-17 09:37:24',1),(879,1,1,1,7,129,'2024-04-17 09:37:24',1),(880,1,1,1,7,134,'2024-04-17 09:37:24',1),(881,1,1,1,7,139,'2024-04-17 09:37:24',1),(882,1,1,1,7,144,'2024-04-17 09:37:24',1),(883,1,1,1,7,148,'2024-04-17 09:37:24',1),(884,1,1,1,7,155,'2024-04-17 09:37:24',1),(885,1,1,1,7,160,'2024-04-17 09:37:24',1),(886,1,1,1,7,171,'2024-04-17 09:37:24',1),(887,1,1,1,7,177,'2024-04-17 09:37:24',1),(888,1,1,1,7,184,'2024-04-17 09:37:24',1),(889,1,1,1,7,190,'2024-04-17 09:37:24',1),(890,1,1,1,7,192,'2024-04-17 09:37:24',1),(891,1,1,1,7,194,'2024-04-17 09:37:24',1),(892,1,1,1,7,1,'2024-04-17 09:37:24',1),(893,1,1,1,7,39,'2024-04-17 09:37:24',1),(894,1,1,1,7,44,'2024-04-17 09:37:24',1),(895,1,1,1,7,46,'2024-04-17 09:37:24',1),(896,1,1,1,7,51,'2024-04-17 09:37:24',1),(897,1,1,1,7,55,'2024-04-17 09:37:24',1),(898,1,1,1,7,59,'2024-04-17 09:37:24',1),(899,1,1,1,8,273,'2024-04-17 09:38:45',1),(900,1,1,1,8,278,'2024-04-17 09:38:45',1),(901,1,1,1,8,285,'2024-04-17 09:38:45',1),(902,1,1,1,8,293,'2024-04-17 09:38:45',1),(903,1,1,1,8,298,'2024-04-17 09:38:45',1),(904,1,1,1,8,303,'2024-04-17 09:38:45',1),(905,1,1,1,8,306,'2024-04-17 09:38:45',1),(906,1,1,1,8,322,'2024-04-17 09:38:45',1),(907,1,1,1,8,324,'2024-04-17 09:38:45',1),(908,1,1,1,8,327,'2024-04-17 09:38:45',1),(909,1,1,1,8,330,'2024-04-17 09:38:45',1),(910,1,1,1,8,334,'2024-04-17 09:38:45',1),(911,1,1,1,8,338,'2024-04-17 09:38:45',1),(912,1,1,1,8,343,'2024-04-17 09:38:45',1),(913,1,1,1,8,349,'2024-04-17 09:38:45',1),(914,1,1,1,8,353,'2024-04-17 09:38:45',1),(915,1,1,1,8,359,'2024-04-17 09:38:45',1),(916,1,1,1,8,365,'2024-04-17 09:38:45',1),(917,1,1,1,8,371,'2024-04-17 09:38:45',1),(918,1,1,1,8,377,'2024-04-17 09:38:45',1),(919,1,1,1,8,382,'2024-04-17 09:38:45',1),(920,1,1,1,8,385,'2024-04-17 09:38:45',1),(921,1,1,1,8,388,'2024-04-17 09:38:45',1),(922,1,1,1,8,391,'2024-04-17 09:38:45',1),(923,1,1,1,8,5,'2024-04-17 09:38:45',1),(924,1,1,1,8,202,'2024-04-17 09:38:45',1),(925,1,1,1,8,206,'2024-04-17 09:38:45',1),(926,1,1,1,8,212,'2024-04-17 09:38:45',1),(927,1,1,1,8,217,'2024-04-17 09:38:45',1),(928,1,1,1,8,221,'2024-04-17 09:38:45',1),(929,1,1,1,8,227,'2024-04-17 09:38:45',1),(930,1,1,1,8,234,'2024-04-17 09:38:45',1),(931,1,1,1,8,238,'2024-04-17 09:38:45',1),(932,1,1,1,8,245,'2024-04-17 09:38:45',1),(933,1,1,1,8,249,'2024-04-17 09:38:45',1),(934,1,1,1,8,256,'2024-04-17 09:38:45',1),(935,1,1,1,8,260,'2024-04-17 09:38:45',1),(936,1,1,1,8,264,'2024-04-17 09:38:45',1),(937,1,1,1,8,268,'2024-04-17 09:38:45',1),(938,1,1,1,8,271,'2024-04-17 09:38:45',1),(939,1,1,1,9,554,'2024-04-17 09:40:07',1),(940,1,1,1,9,558,'2024-04-17 09:40:07',1),(941,1,1,1,9,564,'2024-04-17 09:40:07',1),(942,1,1,1,9,569,'2024-04-17 09:40:07',1),(943,1,1,1,9,603,'2024-04-17 09:40:07',1),(944,1,1,1,9,771,'2024-04-17 09:40:07',1),(945,1,1,1,9,604,'2024-04-17 09:40:07',1),(946,1,1,1,9,605,'2024-04-17 09:40:07',1),(947,1,1,1,9,606,'2024-04-17 09:40:07',1),(948,1,1,1,9,607,'2024-04-17 09:40:07',1),(949,1,1,1,9,608,'2024-04-17 09:40:07',1),(950,1,1,1,9,609,'2024-04-17 09:40:07',1),(951,1,1,1,9,610,'2024-04-17 09:40:07',1),(952,1,1,1,9,611,'2024-04-17 09:40:07',1),(953,1,1,1,9,612,'2024-04-17 09:40:07',1),(954,1,1,1,9,9,'2024-04-17 09:40:07',1),(955,1,1,1,9,416,'2024-04-17 09:40:07',1),(956,1,1,1,9,419,'2024-04-17 09:40:07',1),(957,1,1,1,9,421,'2024-04-17 09:40:07',1),(958,1,1,1,9,426,'2024-04-17 09:40:07',1),(959,1,1,1,9,432,'2024-04-17 09:40:07',1),(960,1,1,1,9,437,'2024-04-17 09:40:07',1),(961,1,1,1,9,441,'2024-04-17 09:40:07',1),(962,1,1,1,9,445,'2024-04-17 09:40:07',1),(963,1,1,1,9,450,'2024-04-17 09:40:07',1),(964,1,1,1,9,455,'2024-04-17 09:40:07',1),(965,1,1,1,9,460,'2024-04-17 09:40:07',1),(966,1,1,1,9,467,'2024-04-17 09:40:07',1),(967,1,1,1,9,473,'2024-04-17 09:40:07',1),(968,1,1,1,9,481,'2024-04-17 09:40:07',1),(969,1,1,1,9,486,'2024-04-17 09:40:07',1),(970,1,1,1,9,489,'2024-04-17 09:40:07',1),(971,1,1,1,9,493,'2024-04-17 09:40:07',1),(972,1,1,1,9,503,'2024-04-17 09:40:07',1),(973,1,1,1,9,509,'2024-04-17 09:40:07',1),(974,1,1,1,9,514,'2024-04-17 09:40:07',1),(975,1,1,1,9,526,'2024-04-17 09:40:07',1),(976,1,1,1,9,532,'2024-04-17 09:40:07',1),(977,1,1,1,9,539,'2024-04-17 09:40:07',1),(978,1,1,1,9,543,'2024-04-17 09:40:07',1),(979,1,1,1,9,549,'2024-04-17 09:40:07',1),(980,1,1,1,10,778,'2024-04-17 09:41:39',1),(981,1,1,1,10,779,'2024-04-17 09:41:39',1),(982,1,1,1,10,786,'2024-04-17 09:41:39',1),(983,1,1,1,10,791,'2024-04-17 09:41:39',1),(984,1,1,1,10,796,'2024-04-17 09:41:39',1),(985,1,1,1,10,804,'2024-04-17 09:41:39',1),(986,1,1,1,10,12,'2024-04-17 09:41:39',1),(987,1,1,1,10,613,'2024-04-17 09:41:39',1),(988,1,1,1,10,614,'2024-04-17 09:41:39',1),(989,1,1,1,10,615,'2024-04-17 09:41:39',1),(990,1,1,1,10,616,'2024-04-17 09:41:39',1),(991,1,1,1,10,657,'2024-04-17 09:41:39',1),(992,1,1,1,10,662,'2024-04-17 09:41:39',1),(993,1,1,1,10,666,'2024-04-17 09:41:39',1),(994,1,1,1,10,669,'2024-04-17 09:41:39',1),(995,1,1,1,10,674,'2024-04-17 09:41:39',1),(996,1,1,1,10,679,'2024-04-17 09:41:39',1),(997,1,1,1,10,684,'2024-04-17 09:41:39',1),(998,1,1,1,10,688,'2024-04-17 09:41:39',1),(999,1,1,1,10,693,'2024-04-17 09:41:39',1),(1000,1,1,1,10,700,'2024-04-17 09:41:39',1),(1001,1,1,1,10,705,'2024-04-17 09:41:39',1),(1002,1,1,1,10,712,'2024-04-17 09:41:39',1),(1003,1,1,1,10,715,'2024-04-17 09:41:39',1),(1004,1,1,1,10,716,'2024-04-17 09:41:39',1),(1005,1,1,1,10,718,'2024-04-17 09:41:39',1),(1006,1,1,1,10,721,'2024-04-17 09:41:39',1),(1007,1,1,1,10,725,'2024-04-17 09:41:39',1),(1008,1,1,1,10,729,'2024-04-17 09:41:39',1),(1009,1,1,1,10,734,'2024-04-17 09:41:39',1),(1010,1,1,1,10,737,'2024-04-17 09:41:39',1),(1011,1,1,1,10,743,'2024-04-17 09:41:39',1),(1012,1,1,1,10,746,'2024-04-17 09:41:39',1),(1013,1,1,1,10,751,'2024-04-17 09:41:39',1),(1014,1,1,1,10,754,'2024-04-17 09:41:39',1),(1015,1,1,1,10,772,'2024-04-17 09:41:39',1),(1016,1,1,1,10,773,'2024-04-17 09:41:39',1),(1017,1,1,1,10,774,'2024-04-17 09:41:39',1),(1018,1,1,1,10,775,'2024-04-17 09:41:39',1),(1019,1,1,1,10,776,'2024-04-17 09:41:39',1),(1020,1,1,1,10,777,'2024-04-17 09:41:39',1),(1021,1,1,1,11,13,'2024-04-17 09:42:48',1),(1022,1,1,1,11,820,'2024-04-17 09:42:48',1),(1023,1,1,1,11,833,'2024-04-17 09:42:48',1),(1024,1,1,1,11,839,'2024-04-17 09:42:48',1),(1025,1,1,1,11,847,'2024-04-17 09:42:48',1),(1026,1,1,1,11,856,'2024-04-17 09:42:48',1),(1027,1,1,1,11,862,'2024-04-17 09:42:48',1),(1028,1,1,1,11,868,'2024-04-17 09:42:48',1),(1029,1,1,1,11,874,'2024-04-17 09:42:48',1),(1030,1,1,1,11,885,'2024-04-17 09:42:48',1),(1031,1,1,1,11,893,'2024-04-17 09:42:48',1),(1032,1,1,1,11,900,'2024-04-17 09:42:48',1),(1033,1,1,1,11,906,'2024-04-17 09:42:48',1),(1034,1,1,1,11,914,'2024-04-17 09:42:48',1),(1035,1,1,1,11,921,'2024-04-17 09:42:48',1),(1036,1,1,1,11,927,'2024-04-17 09:42:48',1),(1037,1,1,1,11,934,'2024-04-17 09:42:48',1),(1038,1,1,1,11,937,'2024-04-17 09:42:48',1),(1039,1,1,1,11,942,'2024-04-17 09:42:48',1),(1040,1,1,1,11,950,'2024-04-17 09:42:48',1),(1041,1,1,1,11,956,'2024-04-17 09:42:48',1),(1042,1,1,1,11,962,'2024-04-17 09:42:48',1),(1043,1,1,1,11,978,'2024-04-17 09:42:48',1),(1044,1,1,1,11,989,'2024-04-17 09:42:48',1),(1045,1,1,1,11,1002,'2024-04-17 09:42:48',1),(1046,1,1,1,11,1011,'2024-04-17 09:42:48',1),(1047,1,1,1,11,1034,'2024-04-17 09:42:48',1),(1048,1,1,1,11,1044,'2024-04-17 09:42:48',1),(1049,1,1,1,11,1048,'2024-04-17 09:42:48',1),(1050,1,1,1,11,1055,'2024-04-17 09:42:48',1),(1051,1,1,1,11,1060,'2024-04-17 09:42:48',1),(1052,1,1,1,11,1063,'2024-04-17 09:42:48',1),(1053,1,1,1,11,1069,'2024-04-17 09:42:48',1),(1054,1,1,1,11,1078,'2024-04-17 09:42:48',1),(1055,1,1,1,11,1089,'2024-04-17 09:42:48',1),(1056,1,1,1,11,1096,'2024-04-17 09:42:48',1),(1057,1,1,1,11,1105,'2024-04-17 09:42:48',1),(1058,1,1,1,11,1112,'2024-04-17 09:42:48',1),(1059,1,1,1,11,1118,'2024-04-17 09:42:48',1),(1060,1,1,1,11,1128,'2024-04-17 09:42:48',1),(1061,1,1,1,12,20,'2024-04-17 09:43:49',1),(1062,1,1,1,12,1153,'2024-04-17 09:43:49',1),(1063,1,1,1,12,1157,'2024-04-17 09:43:49',1),(1064,1,1,1,12,1160,'2024-04-17 09:43:49',1),(1065,1,1,1,12,1162,'2024-04-17 09:43:49',1),(1066,1,1,1,12,1164,'2024-04-17 09:43:49',1),(1067,1,1,1,12,1167,'2024-04-17 09:43:49',1),(1068,1,1,1,12,1170,'2024-04-17 09:43:49',1),(1069,1,1,1,12,1173,'2024-04-17 09:43:49',1),(1070,1,1,1,12,1176,'2024-04-17 09:43:49',1),(1071,1,1,1,12,1182,'2024-04-17 09:43:49',1),(1072,1,1,1,12,1184,'2024-04-17 09:43:49',1),(1073,1,1,1,12,1186,'2024-04-17 09:43:49',1),(1074,1,1,1,12,1270,'2024-04-17 09:43:49',1),(1075,1,1,1,12,1274,'2024-04-17 09:43:49',1),(1076,1,1,1,12,1279,'2024-04-17 09:43:49',1),(1077,1,1,1,12,1283,'2024-04-17 09:43:49',1),(1078,1,1,1,12,1286,'2024-04-17 09:43:49',1),(1079,1,1,1,12,1288,'2024-04-17 09:43:49',1),(1080,1,1,1,12,1292,'2024-04-17 09:43:49',1),(1081,1,1,1,12,1298,'2024-04-17 09:43:49',1),(1082,1,1,1,12,1304,'2024-04-17 09:43:49',1),(1083,1,1,1,12,1309,'2024-04-17 09:43:49',1),(1084,1,1,1,12,1313,'2024-04-17 09:43:49',1),(1085,1,1,1,12,1318,'2024-04-17 09:43:49',1),(1086,1,1,1,12,1323,'2024-04-17 09:43:49',1),(1087,1,1,1,12,1330,'2024-04-17 09:43:49',1),(1088,1,1,1,12,1336,'2024-04-17 09:43:49',1),(1089,1,1,1,12,1344,'2024-04-17 09:43:49',1),(1090,1,1,1,12,1214,'2024-04-17 09:43:49',1),(1091,1,1,1,12,1215,'2024-04-17 09:43:49',1),(1092,1,1,1,12,1218,'2024-04-17 09:43:49',1),(1093,1,1,1,12,1221,'2024-04-17 09:43:49',1),(1094,1,1,1,12,1222,'2024-04-17 09:43:49',1),(1095,1,1,1,12,1223,'2024-04-17 09:43:49',1),(1096,1,1,1,12,1224,'2024-04-17 09:43:49',1),(1097,1,1,1,12,1225,'2024-04-17 09:43:49',1),(1098,1,1,1,12,1227,'2024-04-17 09:43:49',1),(1099,1,1,1,12,1229,'2024-04-17 09:43:49',1),(1100,1,1,1,12,1231,'2024-04-17 09:43:49',1),(1101,1,1,1,12,1233,'2024-04-17 09:43:49',1),(1102,1,1,1,1,26,'2024-04-17 09:46:02',1),(1103,1,1,1,1,41,'2024-04-17 09:46:02',1),(1104,1,1,1,1,47,'2024-04-17 09:46:02',1),(1105,1,1,1,1,56,'2024-04-17 09:46:02',1),(1106,1,1,1,1,64,'2024-04-17 09:46:02',1),(1107,1,1,1,1,73,'2024-04-17 09:46:02',1),(1108,1,1,1,1,83,'2024-04-17 09:46:02',1),(1109,1,1,1,1,89,'2024-04-17 09:46:02',1),(1110,1,1,1,1,96,'2024-04-17 09:46:02',1),(1111,1,1,1,1,103,'2024-04-17 09:46:02',1),(1112,1,1,1,1,108,'2024-04-17 09:46:02',1),(1113,1,1,1,1,109,'2024-04-17 09:46:02',1),(1114,1,1,1,1,118,'2024-04-17 09:46:02',1),(1115,1,1,1,1,122,'2024-04-17 09:46:02',1),(1116,1,1,1,1,125,'2024-04-17 09:46:02',1),(1117,1,1,1,1,128,'2024-04-17 09:46:02',1),(1118,1,1,1,1,132,'2024-04-17 09:46:02',1),(1119,1,1,1,1,137,'2024-04-17 09:46:02',1),(1120,1,1,1,1,142,'2024-04-17 09:46:02',1),(1121,1,1,1,1,147,'2024-04-17 09:46:02',1),(1122,1,1,1,1,152,'2024-04-17 09:46:02',1),(1123,1,1,1,1,159,'2024-04-17 09:46:02',1),(1124,1,1,1,1,165,'2024-04-17 09:46:02',1),(1125,1,1,1,1,176,'2024-04-17 09:46:02',1),(1126,1,1,1,1,183,'2024-04-17 09:46:02',1),(1127,1,1,1,1,189,'2024-04-17 09:46:02',1),(1128,1,1,1,1,196,'2024-04-17 09:46:02',1),(1129,1,1,1,1,199,'2024-04-17 09:46:02',1),(1130,1,1,1,1,204,'2024-04-17 09:46:02',1),(1131,1,1,1,1,210,'2024-04-17 09:46:02',1),(1132,1,1,1,1,215,'2024-04-17 09:46:02',1),(1133,1,1,1,1,220,'2024-04-17 09:46:02',1),(1134,1,1,1,1,225,'2024-04-17 09:46:02',1),(1135,1,1,1,1,233,'2024-04-17 09:46:02',1),(1136,1,1,1,1,239,'2024-04-17 09:46:02',1),(1137,1,1,1,1,246,'2024-04-17 09:46:02',1),(1138,1,1,1,1,252,'2024-04-17 09:46:02',1),(1139,1,1,1,1,262,'2024-04-17 09:46:02',1),(1140,1,1,1,1,283,'2024-04-17 09:46:02',1),(1141,1,1,1,1,290,'2024-04-17 09:46:02',1),(1142,1,1,1,1,299,'2024-04-17 09:46:02',1),(1143,1,1,1,2,29,'2024-04-17 09:47:36',1),(1144,1,1,1,2,317,'2024-04-17 09:47:36',1),(1145,1,1,1,2,347,'2024-04-17 09:47:36',1),(1146,1,1,1,2,355,'2024-04-17 09:47:36',1),(1147,1,1,1,2,363,'2024-04-17 09:47:36',1),(1148,1,1,1,2,367,'2024-04-17 09:47:36',1),(1149,1,1,1,2,374,'2024-04-17 09:47:36',1),(1150,1,1,1,2,380,'2024-04-17 09:47:36',1),(1151,1,1,1,2,386,'2024-04-17 09:47:36',1),(1152,1,1,1,2,389,'2024-04-17 09:47:36',1),(1153,1,1,1,2,392,'2024-04-17 09:47:36',1),(1154,1,1,1,2,400,'2024-04-17 09:47:36',1),(1155,1,1,1,2,402,'2024-04-17 09:47:36',1),(1156,1,1,1,2,404,'2024-04-17 09:47:36',1),(1157,1,1,1,2,406,'2024-04-17 09:47:36',1),(1158,1,1,1,2,408,'2024-04-17 09:47:36',1),(1159,1,1,1,2,411,'2024-04-17 09:47:36',1),(1160,1,1,1,2,412,'2024-04-17 09:47:36',1),(1161,1,1,1,2,413,'2024-04-17 09:47:36',1),(1162,1,1,1,2,418,'2024-04-17 09:47:36',1),(1163,1,1,1,2,420,'2024-04-17 09:47:36',1),(1164,1,1,1,2,428,'2024-04-17 09:47:36',1),(1165,1,1,1,2,436,'2024-04-17 09:47:36',1),(1166,1,1,1,2,443,'2024-04-17 09:47:36',1),(1167,1,1,1,2,448,'2024-04-17 09:47:36',1),(1168,1,1,1,2,454,'2024-04-17 09:47:36',1),(1169,1,1,1,2,459,'2024-04-17 09:47:36',1),(1170,1,1,1,2,464,'2024-04-17 09:47:36',1),(1171,1,1,1,2,470,'2024-04-17 09:47:36',1),(1172,1,1,1,2,477,'2024-04-17 09:47:36',1),(1173,1,1,1,2,482,'2024-04-17 09:47:36',1),(1174,1,1,1,2,490,'2024-04-17 09:47:36',1),(1175,1,1,1,2,495,'2024-04-17 09:47:36',1),(1176,1,1,1,2,499,'2024-04-17 09:47:36',1),(1177,1,1,1,2,507,'2024-04-17 09:47:36',1),(1178,1,1,1,2,513,'2024-04-17 09:47:36',1),(1179,1,1,1,2,519,'2024-04-17 09:47:36',1),(1180,1,1,1,2,524,'2024-04-17 09:47:36',1),(1181,1,1,1,2,544,'2024-04-17 09:47:36',1),(1182,1,1,1,2,548,'2024-04-17 09:47:36',1),(1183,1,1,1,2,551,'2024-04-17 09:47:36',1),(1184,1,1,1,3,646,'2024-04-17 09:48:37',1),(1185,1,1,1,3,651,'2024-04-17 09:48:37',1),(1186,1,1,1,3,654,'2024-04-17 09:48:37',1),(1187,1,1,1,3,659,'2024-04-17 09:48:37',1),(1188,1,1,1,3,663,'2024-04-17 09:48:37',1),(1189,1,1,1,3,668,'2024-04-17 09:48:37',1),(1190,1,1,1,3,675,'2024-04-17 09:48:37',1),(1191,1,1,1,3,680,'2024-04-17 09:48:37',1),(1192,1,1,1,3,685,'2024-04-17 09:48:37',1),(1193,1,1,1,3,692,'2024-04-17 09:48:37',1),(1194,1,1,1,3,696,'2024-04-17 09:48:37',1),(1195,1,1,1,3,703,'2024-04-17 09:48:37',1),(1196,1,1,1,3,709,'2024-04-17 09:48:37',1),(1197,1,1,1,3,717,'2024-04-17 09:48:37',1),(1198,1,1,1,3,722,'2024-04-17 09:48:37',1),(1199,1,1,1,3,727,'2024-04-17 09:48:37',1),(1200,1,1,1,3,732,'2024-04-17 09:48:37',1),(1201,1,1,1,3,740,'2024-04-17 09:48:37',1),(1202,1,1,1,3,744,'2024-04-17 09:48:37',1),(1203,1,1,1,3,747,'2024-04-17 09:48:37',1),(1204,1,1,1,3,752,'2024-04-17 09:48:37',1),(1205,1,1,1,3,757,'2024-04-17 09:48:37',1),(1206,1,1,1,3,759,'2024-04-17 09:48:37',1),(1207,1,1,1,3,2,'2024-04-17 09:48:37',1),(1208,1,1,1,3,557,'2024-04-17 09:48:37',1),(1209,1,1,1,3,562,'2024-04-17 09:48:37',1),(1210,1,1,1,3,568,'2024-04-17 09:48:37',1),(1211,1,1,1,3,575,'2024-04-17 09:48:37',1),(1212,1,1,1,3,578,'2024-04-17 09:48:37',1),(1213,1,1,1,3,580,'2024-04-17 09:48:37',1),(1214,1,1,1,3,582,'2024-04-17 09:48:37',1),(1215,1,1,1,3,585,'2024-04-17 09:48:37',1),(1216,1,1,1,3,587,'2024-04-17 09:48:37',1),(1217,1,1,1,3,588,'2024-04-17 09:48:37',1),(1218,1,1,1,3,592,'2024-04-17 09:48:37',1),(1219,1,1,1,3,595,'2024-04-17 09:48:37',1),(1220,1,1,1,3,626,'2024-04-17 09:48:37',1),(1221,1,1,1,3,630,'2024-04-17 09:48:37',1),(1222,1,1,1,3,634,'2024-04-17 09:48:37',1),(1223,1,1,1,3,638,'2024-04-17 09:48:37',1),(1224,1,1,1,3,643,'2024-04-17 09:48:37',1),(1225,1,1,1,4,31,'2024-04-17 09:49:32',1),(1226,1,1,1,4,766,'2024-04-17 09:49:32',1),(1227,1,1,1,4,768,'2024-04-17 09:49:32',1),(1228,1,1,1,4,769,'2024-04-17 09:49:32',1),(1229,1,1,1,4,770,'2024-04-17 09:49:32',1),(1230,1,1,1,4,788,'2024-04-17 09:49:32',1),(1231,1,1,1,4,802,'2024-04-17 09:49:32',1),(1232,1,1,1,4,814,'2024-04-17 09:49:32',1),(1233,1,1,1,4,830,'2024-04-17 09:49:32',1),(1234,1,1,1,4,840,'2024-04-17 09:49:32',1),(1235,1,1,1,4,850,'2024-04-17 09:49:32',1),(1236,1,1,1,4,859,'2024-04-17 09:49:32',1),(1237,1,1,1,4,866,'2024-04-17 09:49:32',1),(1238,1,1,1,4,877,'2024-04-17 09:49:32',1),(1239,1,1,1,4,882,'2024-04-17 09:49:32',1),(1240,1,1,1,4,891,'2024-04-17 09:49:32',1),(1241,1,1,1,4,896,'2024-04-17 09:49:32',1),(1242,1,1,1,4,928,'2024-04-17 09:49:32',1),(1243,1,1,1,4,936,'2024-04-17 09:49:32',1),(1244,1,1,1,4,943,'2024-04-17 09:49:32',1),(1245,1,1,1,4,949,'2024-04-17 09:49:32',1),(1246,1,1,1,4,955,'2024-04-17 09:49:32',1),(1247,1,1,1,4,961,'2024-04-17 09:49:32',1),(1248,1,1,1,4,969,'2024-04-17 09:49:32',1),(1249,1,1,1,4,981,'2024-04-17 09:49:32',1),(1250,1,1,1,4,992,'2024-04-17 09:49:32',1),(1251,1,1,1,4,1001,'2024-04-17 09:49:32',1),(1252,1,1,1,4,1010,'2024-04-17 09:49:32',1),(1253,1,1,1,4,1016,'2024-04-17 09:49:32',1),(1254,1,1,1,4,1019,'2024-04-17 09:49:32',1),(1255,1,1,1,4,1038,'2024-04-17 09:49:32',1),(1256,1,1,1,4,1041,'2024-04-17 09:49:32',1),(1257,1,1,1,4,1050,'2024-04-17 09:49:32',1),(1258,1,1,1,4,1057,'2024-04-17 09:49:32',1),(1259,1,1,1,4,1062,'2024-04-17 09:49:32',1),(1260,1,1,1,4,1064,'2024-04-17 09:49:32',1),(1261,1,1,1,4,1073,'2024-04-17 09:49:32',1),(1262,1,1,1,4,1079,'2024-04-17 09:49:32',1),(1263,1,1,1,4,1088,'2024-04-17 09:49:32',1),(1264,1,1,1,4,1095,'2024-04-17 09:49:32',1),(1265,1,1,1,4,1101,'2024-04-17 09:49:32',1),(1384,1,1,1,5,1311,'2024-04-17 09:52:40',1),(1385,1,1,1,5,1308,'2024-04-17 09:52:40',1),(1386,1,1,1,5,1303,'2024-04-17 09:52:40',1),(1387,1,1,1,5,1299,'2024-04-17 09:52:40',1),(1388,1,1,1,5,33,'2024-04-17 09:52:40',1),(1389,1,1,1,5,1125,'2024-04-17 09:52:40',1),(1390,1,1,1,5,1133,'2024-04-17 09:52:40',1),(1391,1,1,1,5,1140,'2024-04-17 09:52:40',1),(1392,1,1,1,5,1146,'2024-04-17 09:52:40',1),(1393,1,1,1,5,1152,'2024-04-17 09:52:40',1),(1394,1,1,1,5,1166,'2024-04-17 09:52:40',1),(1395,1,1,1,5,1169,'2024-04-17 09:52:40',1),(1396,1,1,1,5,1171,'2024-04-17 09:52:40',1),(1397,1,1,1,5,1174,'2024-04-17 09:52:40',1),(1398,1,1,1,5,1177,'2024-04-17 09:52:40',1),(1399,1,1,1,5,1179,'2024-04-17 09:52:40',1),(1400,1,1,1,5,1180,'2024-04-17 09:52:40',1),(1401,1,1,1,5,1183,'2024-04-17 09:52:40',1),(1402,1,1,1,5,1185,'2024-04-17 09:52:40',1),(1403,1,1,1,5,1187,'2024-04-17 09:52:40',1),(1404,1,1,1,5,1188,'2024-04-17 09:52:40',1),(1405,1,1,1,5,1189,'2024-04-17 09:52:40',1),(1406,1,1,1,5,1190,'2024-04-17 09:52:40',1),(1407,1,1,1,5,1191,'2024-04-17 09:52:40',1),(1408,1,1,1,5,1192,'2024-04-17 09:52:40',1),(1409,1,1,1,5,1193,'2024-04-17 09:52:40',1),(1410,1,1,1,5,1194,'2024-04-17 09:52:40',1),(1411,1,1,1,5,1195,'2024-04-17 09:52:40',1),(1412,1,1,1,5,1196,'2024-04-17 09:52:40',1),(1413,1,1,1,5,1197,'2024-04-17 09:52:40',1),(1414,1,1,1,5,1358,'2024-04-17 09:52:40',1),(1415,1,1,1,5,1352,'2024-04-17 09:52:40',1),(1416,1,1,1,5,1348,'2024-04-17 09:52:40',1),(1417,1,1,1,5,1343,'2024-04-17 09:52:40',1),(1418,1,1,1,5,1338,'2024-04-17 09:52:40',1),(1419,1,1,1,5,1333,'2024-04-17 09:52:40',1),(1420,1,1,1,5,1329,'2024-04-17 09:52:40',1),(1421,1,1,1,5,1326,'2024-04-17 09:52:40',1),(1422,1,1,1,5,1320,'2024-04-17 09:52:40',1),(1423,1,1,1,5,1316,'2024-04-17 09:52:40',1),(1424,1,1,1,6,34,'2024-04-17 09:54:13',1),(1425,1,1,1,6,1198,'2024-04-17 09:54:13',1),(1426,1,1,1,6,1209,'2024-04-17 09:54:13',1),(1427,1,1,1,6,1211,'2024-04-17 09:54:13',1),(1428,1,1,1,6,1212,'2024-04-17 09:54:13',1),(1429,1,1,1,6,1213,'2024-04-17 09:54:13',1),(1430,1,1,1,6,1216,'2024-04-17 09:54:13',1),(1431,1,1,1,6,1217,'2024-04-17 09:54:13',1),(1432,1,1,1,6,1219,'2024-04-17 09:54:13',1),(1433,1,1,1,6,1220,'2024-04-17 09:54:13',1),(1434,1,1,1,6,1226,'2024-04-17 09:54:13',1),(1435,1,1,1,6,1228,'2024-04-17 09:54:13',1),(1436,1,1,1,6,1230,'2024-04-17 09:54:13',1),(1437,1,1,1,6,1232,'2024-04-17 09:54:13',1),(1438,1,1,1,6,1234,'2024-04-17 09:54:13',1),(1439,1,1,1,6,1235,'2024-04-17 09:54:13',1),(1440,1,1,1,6,1236,'2024-04-17 09:54:13',1),(1441,1,1,1,6,1237,'2024-04-17 09:54:13',1),(1442,1,1,1,6,1239,'2024-04-17 09:54:13',1),(1443,1,1,1,6,1241,'2024-04-17 09:54:13',1),(1444,1,1,1,6,1242,'2024-04-17 09:54:13',1),(1445,1,1,1,6,1244,'2024-04-17 09:54:13',1),(1446,1,1,1,6,1247,'2024-04-17 09:54:13',1),(1447,1,1,1,6,1249,'2024-04-17 09:54:13',1),(1448,1,1,1,6,1251,'2024-04-17 09:54:13',1),(1449,1,1,1,6,1253,'2024-04-17 09:54:13',1),(1450,1,1,1,6,1255,'2024-04-17 09:54:13',1),(1451,1,1,1,6,1257,'2024-04-17 09:54:13',1),(1452,1,1,1,6,1259,'2024-04-17 09:54:13',1),(1453,1,1,1,6,1260,'2024-04-17 09:54:13',1),(1454,1,1,1,6,1261,'2024-04-17 09:54:13',1),(1455,1,1,1,6,1262,'2024-04-17 09:54:13',1),(1456,1,1,1,6,1263,'2024-04-17 09:54:13',1),(1457,1,1,1,6,1265,'2024-04-17 09:54:13',1),(1458,1,1,1,6,1267,'2024-04-17 09:54:13',1),(1459,1,1,1,6,1271,'2024-04-17 09:54:13',1),(1460,1,1,1,6,1273,'2024-04-17 09:54:13',1),(1461,1,1,1,6,1278,'2024-04-17 09:54:13',1),(1462,1,1,1,6,1282,'2024-04-17 09:54:13',1),(1463,1,1,1,28,1296,'2024-04-17 09:55:19',1),(1464,1,1,1,28,1300,'2024-04-17 09:55:19',1),(1465,1,1,1,28,1302,'2024-04-17 09:55:19',1),(1466,1,1,1,28,1307,'2024-04-17 09:55:19',1),(1467,1,1,1,28,1312,'2024-04-17 09:55:19',1),(1468,1,1,1,28,1315,'2024-04-17 09:55:19',1),(1469,1,1,1,28,1319,'2024-04-17 09:55:19',1),(1470,1,1,1,28,1322,'2024-04-17 09:55:19',1),(1471,1,1,1,28,1328,'2024-04-17 09:55:19',1),(1472,1,1,1,28,1332,'2024-04-17 09:55:19',1),(1473,1,1,1,28,1334,'2024-04-17 09:55:19',1),(1474,1,1,1,28,1339,'2024-04-17 09:55:19',1),(1475,1,1,1,28,1341,'2024-04-17 09:55:19',1),(1476,1,1,1,28,1347,'2024-04-17 09:55:19',1),(1477,1,1,1,28,1350,'2024-04-17 09:55:19',1),(1478,1,1,1,28,1354,'2024-04-17 09:55:19',1),(1479,1,1,1,28,1357,'2024-04-17 09:55:19',1),(1480,1,1,1,28,1360,'2024-04-17 09:55:19',1),(1481,1,1,1,28,1364,'2024-04-17 09:55:19',1),(1482,1,1,1,28,1366,'2024-04-17 09:55:19',1),(1483,1,1,1,28,1371,'2024-04-17 09:55:19',1),(1484,1,1,1,28,1375,'2024-04-17 09:55:19',1),(1485,1,1,1,28,1377,'2024-04-17 09:55:19',1),(1486,1,1,1,28,1378,'2024-04-17 09:55:19',1),(1487,1,1,1,28,1381,'2024-04-17 09:55:19',1),(1488,1,1,1,28,1412,'2024-04-17 09:55:19',1),(1489,1,1,1,28,1416,'2024-04-17 09:55:19',1),(1490,1,1,1,28,1420,'2024-04-17 09:55:19',1),(1491,1,1,1,28,1424,'2024-04-17 09:55:19',1),(1492,1,1,1,28,1430,'2024-04-17 09:55:19',1),(1493,1,1,1,28,1417,'2024-04-17 09:55:19',1),(1494,1,1,1,28,1421,'2024-04-17 09:55:19',1),(1495,1,1,1,28,1426,'2024-04-17 09:55:19',1),(1496,1,1,1,28,1462,'2024-04-17 09:55:19',1),(1497,1,1,1,28,1427,'2024-04-17 09:55:19',1),(1498,1,1,1,28,28,'2024-04-17 09:55:19',1),(1499,1,1,1,28,1463,'2024-04-17 09:55:19',1),(1500,1,1,1,28,1285,'2024-04-17 09:55:19',1),(1501,1,1,1,28,1289,'2024-04-17 09:55:19',1),(1502,1,1,1,28,1291,'2024-04-17 09:55:19',1),(1503,1,1,1,28,1294,'2024-04-17 09:55:19',1),(1544,1,1,1,20,485,'2024-04-17 10:43:26',1),(1545,1,1,1,20,498,'2024-04-17 10:43:26',1),(1546,1,1,1,20,504,'2024-04-17 10:43:26',1),(1547,1,1,1,20,512,'2024-04-17 10:43:26',1),(1548,1,1,1,20,517,'2024-04-17 10:43:26',1),(1549,1,1,1,20,522,'2024-04-17 10:43:26',1),(1550,1,1,1,20,528,'2024-04-17 10:43:26',1),(1551,1,1,1,20,535,'2024-04-17 10:43:26',1),(1552,1,1,1,20,537,'2024-04-17 10:43:26',1),(1553,1,1,1,20,545,'2024-04-17 10:43:26',1),(1554,1,1,1,20,553,'2024-04-17 10:43:26',1),(1555,1,1,1,20,8,'2024-04-17 10:43:26',1),(1556,1,1,1,20,335,'2024-04-17 10:43:26',1),(1557,1,1,1,20,340,'2024-04-17 10:43:26',1),(1558,1,1,1,20,345,'2024-04-17 10:43:26',1),(1559,1,1,1,20,350,'2024-04-17 10:43:26',1),(1560,1,1,1,20,354,'2024-04-17 10:43:26',1),(1561,1,1,1,20,358,'2024-04-17 10:43:26',1),(1562,1,1,1,20,362,'2024-04-17 10:43:26',1),(1563,1,1,1,20,368,'2024-04-17 10:43:26',1),(1564,1,1,1,20,375,'2024-04-17 10:43:26',1),(1565,1,1,1,20,383,'2024-04-17 10:43:26',1),(1566,1,1,1,20,387,'2024-04-17 10:43:26',1),(1567,1,1,1,20,390,'2024-04-17 10:43:26',1),(1568,1,1,1,20,393,'2024-04-17 10:43:26',1),(1569,1,1,1,20,394,'2024-04-17 10:43:26',1),(1570,1,1,1,20,395,'2024-04-17 10:43:26',1),(1571,1,1,1,20,396,'2024-04-17 10:43:26',1),(1572,1,1,1,20,397,'2024-04-17 10:43:26',1),(1573,1,1,1,20,398,'2024-04-17 10:43:26',1),(1574,1,1,1,20,399,'2024-04-17 10:43:26',1),(1575,1,1,1,20,401,'2024-04-17 10:43:26',1),(1576,1,1,1,20,403,'2024-04-17 10:43:26',1),(1577,1,1,1,20,405,'2024-04-17 10:43:26',1),(1578,1,1,1,20,407,'2024-04-17 10:43:26',1),(1579,1,1,1,20,409,'2024-04-17 10:43:26',1),(1580,1,1,1,20,410,'2024-04-17 10:43:26',1),(1581,1,1,1,20,422,'2024-04-17 10:43:26',1),(1582,1,1,1,20,431,'2024-04-17 10:43:26',1),(1583,1,1,1,20,449,'2024-04-17 10:43:26',1),(1584,1,1,1,20,468,'2024-04-17 10:43:26',1),(1625,1,1,1,22,15,'2024-04-17 10:45:29',1),(1626,1,1,1,22,818,'2024-04-17 10:45:29',1),(1627,1,1,1,22,827,'2024-04-17 10:45:29',1),(1628,1,1,1,22,836,'2024-04-17 10:45:29',1),(1629,1,1,1,22,846,'2024-04-17 10:45:29',1),(1630,1,1,1,22,857,'2024-04-17 10:45:29',1),(1631,1,1,1,22,865,'2024-04-17 10:45:29',1),(1632,1,1,1,22,878,'2024-04-17 10:45:29',1),(1633,1,1,1,22,889,'2024-04-17 10:45:29',1),(1634,1,1,1,22,901,'2024-04-17 10:45:29',1),(1635,1,1,1,22,912,'2024-04-17 10:45:29',1),(1636,1,1,1,22,916,'2024-04-17 10:45:29',1),(1637,1,1,1,22,925,'2024-04-17 10:45:29',1),(1638,1,1,1,22,930,'2024-04-17 10:45:29',1),(1639,1,1,1,22,935,'2024-04-17 10:45:29',1),(1640,1,1,1,22,880,'2024-04-17 10:45:29',1),(1641,1,1,1,22,933,'2024-04-17 10:45:29',1),(1642,1,1,1,22,941,'2024-04-17 10:45:29',1),(1643,1,1,1,22,945,'2024-04-17 10:45:29',1),(1644,1,1,1,22,947,'2024-04-17 10:45:29',1),(1645,1,1,1,22,953,'2024-04-17 10:45:29',1),(1646,1,1,1,22,957,'2024-04-17 10:45:29',1),(1647,1,1,1,22,959,'2024-04-17 10:45:29',1),(1648,1,1,1,22,967,'2024-04-17 10:45:29',1),(1649,1,1,1,22,976,'2024-04-17 10:45:29',1),(1650,1,1,1,22,986,'2024-04-17 10:45:29',1),(1651,1,1,1,22,998,'2024-04-17 10:45:29',1),(1652,1,1,1,22,1008,'2024-04-17 10:45:29',1),(1653,1,1,1,22,968,'2024-04-17 10:45:29',1),(1654,1,1,1,22,979,'2024-04-17 10:45:29',1),(1655,1,1,1,22,991,'2024-04-17 10:45:29',1),(1656,1,1,1,22,1000,'2024-04-17 10:45:29',1),(1657,1,1,1,22,1009,'2024-04-17 10:45:29',1),(1658,1,1,1,22,1018,'2024-04-17 10:45:29',1),(1659,1,1,1,22,1021,'2024-04-17 10:45:29',1),(1660,1,1,1,22,970,'2024-04-17 10:45:29',1),(1661,1,1,1,22,977,'2024-04-17 10:45:29',1),(1662,1,1,1,22,987,'2024-04-17 10:45:29',1),(1663,1,1,1,22,996,'2024-04-17 10:45:29',1),(1664,1,1,1,22,1007,'2024-04-17 10:45:29',1),(1665,1,1,1,23,1154,'2024-04-17 10:47:12',1),(1666,1,1,1,23,1158,'2024-04-17 10:47:12',1),(1667,1,1,1,23,1074,'2024-04-17 10:47:12',1),(1668,1,1,1,23,1082,'2024-04-17 10:47:12',1),(1669,1,1,1,23,1094,'2024-04-17 10:47:12',1),(1670,1,1,1,23,1103,'2024-04-17 10:47:12',1),(1671,1,1,1,23,1111,'2024-04-17 10:47:12',1),(1672,1,1,1,23,1119,'2024-04-17 10:47:12',1),(1673,1,1,1,23,1126,'2024-04-17 10:47:12',1),(1674,1,1,1,23,1136,'2024-04-17 10:47:12',1),(1675,1,1,1,23,1023,'2024-04-17 10:47:12',1),(1676,1,1,1,23,1026,'2024-04-17 10:47:12',1),(1677,1,1,1,23,1029,'2024-04-17 10:47:12',1),(1678,1,1,1,23,1032,'2024-04-17 10:47:12',1),(1679,1,1,1,23,1035,'2024-04-17 10:47:12',1),(1680,1,1,1,23,1042,'2024-04-17 10:47:12',1),(1681,1,1,1,23,1047,'2024-04-17 10:47:12',1),(1682,1,1,1,23,1053,'2024-04-17 10:47:12',1),(1683,1,1,1,23,1058,'2024-04-17 10:47:12',1),(1684,1,1,1,23,1065,'2024-04-17 10:47:12',1),(1685,1,1,1,23,1070,'2024-04-17 10:47:12',1),(1686,1,1,1,23,1081,'2024-04-17 10:47:12',1),(1687,1,1,1,23,1090,'2024-04-17 10:47:12',1),(1688,1,1,1,23,1099,'2024-04-17 10:47:12',1),(1689,1,1,1,23,1106,'2024-04-17 10:47:12',1),(1690,1,1,1,23,1114,'2024-04-17 10:47:12',1),(1691,1,1,1,23,1124,'2024-04-17 10:47:12',1),(1692,1,1,1,23,1369,'2024-04-17 10:47:12',1),(1693,1,1,1,23,1368,'2024-04-17 10:47:12',1),(1694,1,1,1,23,1373,'2024-04-17 10:47:12',1),(1695,1,1,1,23,1374,'2024-04-17 10:47:12',1),(1696,1,1,1,23,21,'2024-04-17 10:47:12',1),(1697,1,1,1,23,1052,'2024-04-17 10:47:12',1),(1698,1,1,1,23,1059,'2024-04-17 10:47:12',1),(1699,1,1,1,23,1068,'2024-04-17 10:47:12',1),(1700,1,1,1,23,1076,'2024-04-17 10:47:12',1),(1701,1,1,1,23,1085,'2024-04-17 10:47:12',1),(1702,1,1,1,23,1092,'2024-04-17 10:47:12',1),(1703,1,1,1,23,1144,'2024-04-17 10:47:12',1),(1704,1,1,1,23,1149,'2024-04-17 10:47:12',1),(1705,1,1,1,24,27,'2024-04-17 10:48:25',1),(1706,1,1,1,24,1379,'2024-04-17 10:48:25',1),(1707,1,1,1,24,1382,'2024-04-17 10:48:25',1),(1708,1,1,1,24,1429,'2024-04-17 10:48:25',1),(1709,1,1,1,24,1383,'2024-04-17 10:48:25',1),(1710,1,1,1,24,1433,'2024-04-17 10:48:25',1),(1711,1,1,1,24,1385,'2024-04-17 10:48:25',1),(1712,1,1,1,24,1386,'2024-04-17 10:48:25',1),(1713,1,1,1,24,1389,'2024-04-17 10:48:25',1),(1714,1,1,1,24,1390,'2024-04-17 10:48:25',1),(1715,1,1,1,24,1391,'2024-04-17 10:48:25',1),(1716,1,1,1,24,1395,'2024-04-17 10:48:25',1),(1717,1,1,1,24,1436,'2024-04-17 10:48:25',1),(1718,1,1,1,24,1396,'2024-04-17 10:48:25',1),(1719,1,1,1,24,1398,'2024-04-17 10:48:25',1),(1720,1,1,1,24,1399,'2024-04-17 10:48:25',1),(1721,1,1,1,24,1400,'2024-04-17 10:48:25',1),(1722,1,1,1,24,1408,'2024-04-17 10:48:25',1),(1723,1,1,1,24,1404,'2024-04-17 10:48:25',1),(1724,1,1,1,24,1403,'2024-04-17 10:48:25',1),(1725,1,1,1,24,1406,'2024-04-17 10:48:25',1),(1726,1,1,1,24,1409,'2024-04-17 10:48:25',1),(1727,1,1,1,24,1438,'2024-04-17 10:48:25',1),(1728,1,1,1,24,1411,'2024-04-17 10:48:25',1),(1729,1,1,1,24,1431,'2024-04-17 10:48:25',1),(1730,1,1,1,24,1415,'2024-04-17 10:48:25',1),(1731,1,1,1,24,1413,'2024-04-17 10:48:25',1),(1732,1,1,1,24,1410,'2024-04-17 10:48:25',1),(1733,1,1,1,24,1432,'2024-04-17 10:48:25',1),(1734,1,1,1,24,1435,'2024-04-17 10:48:25',1),(1735,1,1,1,24,1414,'2024-04-17 10:48:25',1),(1736,1,1,1,24,1437,'2024-04-17 10:48:25',1),(1737,1,1,1,24,1393,'2024-04-17 10:48:25',1),(1738,1,1,1,24,1439,'2024-04-17 10:48:25',1),(1739,1,1,1,24,1419,'2024-04-17 10:48:25',1),(1740,1,1,1,24,1423,'2024-04-17 10:48:25',1),(1741,1,1,1,24,1392,'2024-04-17 10:48:25',1),(1742,1,1,1,24,1418,'2024-04-17 10:48:25',1),(1743,1,1,1,24,1422,'2024-04-17 10:48:25',1),(1744,1,1,1,24,1425,'2024-04-17 10:48:25',1),(1745,1,1,1,19,35,'2024-04-17 12:28:45',1),(1746,1,1,1,19,49,'2024-04-17 12:28:45',1),(1747,1,1,1,19,58,'2024-04-17 12:28:45',1),(1748,1,1,1,19,65,'2024-04-17 12:28:45',1),(1749,1,1,1,19,71,'2024-04-17 12:28:45',1),(1750,1,1,1,19,78,'2024-04-17 12:28:45',1),(1751,1,1,1,19,86,'2024-04-17 12:28:45',1),(1752,1,1,1,19,91,'2024-04-17 12:28:45',1),(1753,1,1,1,19,95,'2024-04-17 12:28:45',1),(1754,1,1,1,19,104,'2024-04-17 12:28:45',1),(1755,1,1,1,19,107,'2024-04-17 12:28:45',1),(1756,1,1,1,19,110,'2024-04-17 12:28:45',1),(1757,1,1,1,19,153,'2024-04-17 12:28:45',1),(1758,1,1,1,19,158,'2024-04-17 12:28:45',1),(1759,1,1,1,19,164,'2024-04-17 12:28:45',1),(1760,1,1,1,19,167,'2024-04-17 12:28:45',1),(1761,1,1,1,19,174,'2024-04-17 12:28:45',1),(1762,1,1,1,19,180,'2024-04-17 12:28:45',1),(1763,1,1,1,19,185,'2024-04-17 12:28:45',1),(1764,1,1,1,19,1446,'2024-04-17 12:28:45',1),(1765,1,1,1,19,214,'2024-04-17 12:28:45',1),(1766,1,1,1,19,223,'2024-04-17 12:28:45',1),(1767,1,1,1,19,224,'2024-04-17 12:28:45',1),(1768,1,1,1,19,229,'2024-04-17 12:28:45',1),(1769,1,1,1,19,235,'2024-04-17 12:28:45',1),(1770,1,1,1,19,244,'2024-04-17 12:28:45',1),(1771,1,1,1,19,255,'2024-04-17 12:28:45',1),(1772,1,1,1,19,259,'2024-04-17 12:28:45',1),(1773,1,1,1,19,266,'2024-04-17 12:28:45',1),(1774,1,1,1,19,269,'2024-04-17 12:28:45',1),(1775,1,1,1,19,275,'2024-04-17 12:28:45',1),(1776,1,1,1,19,280,'2024-04-17 12:28:45',1),(1777,1,1,1,19,286,'2024-04-17 12:28:45',1),(1778,1,1,1,19,292,'2024-04-17 12:28:45',1),(1779,1,1,1,19,296,'2024-04-17 12:28:45',1),(1780,1,1,1,19,302,'2024-04-17 12:28:45',1),(1781,1,1,1,19,307,'2024-04-17 12:28:45',1),(1782,1,1,1,19,311,'2024-04-17 12:28:45',1),(1783,1,1,1,19,1465,'2024-04-17 12:28:45',1),(1784,1,1,1,19,316,'2024-04-17 12:28:45',1),(1785,1,1,1,19,318,'2024-04-17 12:28:45',1),(1786,1,1,1,21,36,'2024-04-17 12:29:24',1),(1787,1,1,1,21,577,'2024-04-17 12:29:24',1),(1788,1,1,1,21,579,'2024-04-17 12:29:24',1),(1789,1,1,1,21,581,'2024-04-17 12:29:24',1),(1790,1,1,1,21,583,'2024-04-17 12:29:24',1),(1791,1,1,1,21,584,'2024-04-17 12:29:24',1),(1792,1,1,1,21,586,'2024-04-17 12:29:24',1),(1793,1,1,1,21,590,'2024-04-17 12:29:24',1),(1794,1,1,1,21,591,'2024-04-17 12:29:24',1),(1795,1,1,1,21,594,'2024-04-17 12:29:24',1),(1796,1,1,1,21,596,'2024-04-17 12:29:24',1),(1797,1,1,1,21,597,'2024-04-17 12:29:24',1),(1798,1,1,1,21,598,'2024-04-17 12:29:24',1),(1799,1,1,1,21,600,'2024-04-17 12:29:24',1),(1800,1,1,1,21,602,'2024-04-17 12:29:24',1),(1801,1,1,1,21,622,'2024-04-17 12:29:24',1),(1802,1,1,1,21,628,'2024-04-17 12:29:24',1),(1803,1,1,1,21,632,'2024-04-17 12:29:24',1),(1804,1,1,1,21,635,'2024-04-17 12:29:24',1),(1805,1,1,1,21,640,'2024-04-17 12:29:24',1),(1806,1,1,1,21,642,'2024-04-17 12:29:24',1),(1807,1,1,1,21,648,'2024-04-17 12:29:24',1),(1808,1,1,1,21,652,'2024-04-17 12:29:24',1),(1809,1,1,1,21,656,'2024-04-17 12:29:24',1),(1810,1,1,1,21,660,'2024-04-17 12:29:24',1),(1811,1,1,1,21,664,'2024-04-17 12:29:24',1),(1812,1,1,1,21,671,'2024-04-17 12:29:24',1),(1813,1,1,1,21,673,'2024-04-17 12:29:24',1),(1814,1,1,1,21,678,'2024-04-17 12:29:24',1),(1815,1,1,1,21,681,'2024-04-17 12:29:24',1),(1816,1,1,1,21,686,'2024-04-17 12:29:24',1),(1817,1,1,1,21,691,'2024-04-17 12:29:24',1),(1818,1,1,1,21,695,'2024-04-17 12:29:24',1),(1819,1,1,1,21,1468,'2024-04-17 12:29:24',1),(1820,1,1,1,21,707,'2024-04-17 12:29:24',1),(1821,1,1,1,21,781,'2024-04-17 12:29:24',1),(1822,1,1,1,21,783,'2024-04-17 12:29:24',1),(1823,1,1,1,21,789,'2024-04-17 12:29:24',1),(1824,1,1,1,21,795,'2024-04-17 12:29:24',1),(1825,1,1,1,21,800,'2024-04-17 12:29:24',1),(1826,1,1,1,21,809,'2024-04-17 12:29:24',1);
+/*!40000 ALTER TABLE `recruit_to_squad` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -4555,6 +4456,137 @@ LOCK TABLES `slider` WRITE;
 /*!40000 ALTER TABLE `slider` DISABLE KEYS */;
 INSERT INTO `slider` VALUES (1,'EBRC Gate','65e76bc86cc1b_1.jpg',1,1,1,'2024-03-06 01:00:24','2024-03-06 01:00:24','1'),(2,'EBRC Get Together 2023','65e76bd7aa6eb_1.jpg',2,1,1,'2024-03-06 01:00:39','2024-03-06 01:00:39','1'),(3,'EBRC Complex','65e76be6b63ca_1.jpg',3,1,1,'2024-03-06 01:00:54','2024-03-06 01:00:54','1'),(4,'Recruit Parade','65e76bf25d875_1.jpg',4,1,1,'2024-03-06 01:01:06','2024-03-06 01:01:06','1');
 /*!40000 ALTER TABLE `slider` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `squad`
+--
+
+DROP TABLE IF EXISTS `squad`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `squad` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `center_id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `code` varchar(255) NOT NULL,
+  `order` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `center_id` (`center_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `squad`
+--
+
+LOCK TABLES `squad` WRITE;
+/*!40000 ALTER TABLE `squad` DISABLE KEYS */;
+INSERT INTO `squad` VALUES (1,1,'1 No Pl','01',1,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(2,1,'2 No Pl','02',2,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(3,1,'3 No Pl','03',3,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(4,1,'4 No Pl','04',4,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(5,1,'5 No Pl','05',5,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(6,1,'6 No Pl','06',6,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(7,1,'7 No Pl','07',7,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(8,1,'8 No Pl','08',8,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(9,1,'9 No Pl','09',9,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(10,1,'10 No Pl','10',10,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(11,1,'11 No Pl','11',11,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(12,1,'12 No Pl','12',12,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(13,1,'13 No Pl','13',13,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(14,1,'14 No Pl','14',14,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(15,1,'15 No Pl','15',15,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(16,1,'16 No Pl','16',16,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(17,1,'17 No Pl','17',17,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(18,1,'18 No Pl','18',18,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(19,1,'19 No Pl','19',19,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(20,1,'20 No Pl','20',20,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(21,1,'21 No Pl','21',21,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(22,1,'22 No Pl','22',22,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(23,1,'23 No Pl','23',23,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(24,1,'24 No Pl','24',24,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(25,1,'25 No Pl','25',25,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(26,1,'26 No Pl','26',26,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(27,1,'27 No Pl','27',27,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(28,1,'28 No Pl','28',28,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(29,1,'29 No Pl','29',29,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(30,1,'30 No Pl','30',30,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(31,1,'31 No Pl','31',31,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(32,1,'32 No Pl','32',32,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(33,1,'33 No Pl','33',33,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(34,1,'34 No Pl','34',34,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(35,1,'35 No Pl','35',35,'1','2023-12-23 11:27:01',3,'2023-12-23 11:27:01',3),(36,1,'36 No Pl','36',36,'1','2024-03-07 15:27:02',1,'2024-03-07 15:27:02',1),(37,1,'37 NO PL','RELIGATE',37,'1','2024-04-17 13:29:39',1,'2024-04-17 13:29:39',1);
+/*!40000 ALTER TABLE `squad` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `squad_inst_obsn_marking_lock`
+--
+
+DROP TABLE IF EXISTS `squad_inst_obsn_marking_lock`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `squad_inst_obsn_marking_lock` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `center_id` int(11) NOT NULL,
+  `term_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
+  `pl_role_id` int(11) NOT NULL,
+  `status` enum('1','2') DEFAULT '1' COMMENT '''1''=> "Lock", ''2''=>"Unlock Request"',
+  `unlock_message` text DEFAULT NULL,
+  `locked_at` datetime DEFAULT current_timestamp(),
+  `locked_by` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `batch_id` (`batch_id`) USING BTREE,
+  KEY `center_id` (`center_id`) USING BTREE,
+  KEY `term_id` (`term_id`) USING BTREE,
+  KEY `pl_role_id` (`pl_role_id`),
+  KEY `platoon_id` (`squad_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `squad_inst_obsn_marking_lock`
+--
+
+LOCK TABLES `squad_inst_obsn_marking_lock` WRITE;
+/*!40000 ALTER TABLE `squad_inst_obsn_marking_lock` DISABLE KEYS */;
+/*!40000 ALTER TABLE `squad_inst_obsn_marking_lock` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `squad_to_batch`
+--
+
+DROP TABLE IF EXISTS `squad_to_batch`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `squad_to_batch` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `center_id` int(11) NOT NULL,
+  `squad_id` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `center_id` (`center_id`),
+  KEY `platoon_id` (`squad_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=74 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `squad_to_batch`
+--
+
+LOCK TABLES `squad_to_batch` WRITE;
+/*!40000 ALTER TABLE `squad_to_batch` DISABLE KEYS */;
+INSERT INTO `squad_to_batch` VALUES (37,1,1,1,'2024-04-17 13:30:18',1),(38,1,1,2,'2024-04-17 13:30:18',1),(39,1,1,3,'2024-04-17 13:30:18',1),(40,1,1,4,'2024-04-17 13:30:18',1),(41,1,1,5,'2024-04-17 13:30:18',1),(42,1,1,6,'2024-04-17 13:30:18',1),(43,1,1,7,'2024-04-17 13:30:18',1),(44,1,1,8,'2024-04-17 13:30:18',1),(45,1,1,9,'2024-04-17 13:30:18',1),(46,1,1,10,'2024-04-17 13:30:18',1),(47,1,1,11,'2024-04-17 13:30:18',1),(48,1,1,12,'2024-04-17 13:30:18',1),(49,1,1,13,'2024-04-17 13:30:18',1),(50,1,1,14,'2024-04-17 13:30:18',1),(51,1,1,15,'2024-04-17 13:30:18',1),(52,1,1,16,'2024-04-17 13:30:18',1),(53,1,1,17,'2024-04-17 13:30:18',1),(54,1,1,18,'2024-04-17 13:30:18',1),(55,1,1,19,'2024-04-17 13:30:18',1),(56,1,1,20,'2024-04-17 13:30:18',1),(57,1,1,21,'2024-04-17 13:30:18',1),(58,1,1,22,'2024-04-17 13:30:18',1),(59,1,1,23,'2024-04-17 13:30:18',1),(60,1,1,24,'2024-04-17 13:30:18',1),(61,1,1,25,'2024-04-17 13:30:18',1),(62,1,1,26,'2024-04-17 13:30:18',1),(63,1,1,27,'2024-04-17 13:30:18',1),(64,1,1,28,'2024-04-17 13:30:18',1),(65,1,1,29,'2024-04-17 13:30:18',1),(66,1,1,30,'2024-04-17 13:30:18',1),(67,1,1,31,'2024-04-17 13:30:18',1),(68,1,1,32,'2024-04-17 13:30:18',1),(69,1,1,33,'2024-04-17 13:30:18',1),(70,1,1,34,'2024-04-17 13:30:18',1),(71,1,1,35,'2024-04-17 13:30:18',1),(72,1,1,36,'2024-04-17 13:30:18',1),(73,1,1,37,'2024-04-17 13:30:18',1);
+/*!40000 ALTER TABLE `squad_to_batch` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `squad_wise_grading_system`
+--
+
+DROP TABLE IF EXISTS `squad_wise_grading_system`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `squad_wise_grading_system` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `grade_name` varchar(30) NOT NULL,
+  `marks_percentage` varchar(30) NOT NULL,
+  `order` int(11) NOT NULL,
+  `status` enum('1','2') DEFAULT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `squad_wise_grading_system`
+--
+
+LOCK TABLES `squad_wise_grading_system` WRITE;
+/*!40000 ALTER TABLE `squad_wise_grading_system` DISABLE KEYS */;
+INSERT INTO `squad_wise_grading_system` VALUES (1,'1-5 (100%)','100',1,'1','2020-10-12 04:08:57',1,'2023-12-14 03:55:04',1),(2,'6-10 (90%)','90',2,'1','2020-10-12 04:09:10',1,'2023-12-14 03:55:20',1),(3,'11-15 (80%)','80',3,'1','2020-10-12 07:18:00',1,'2023-12-14 03:55:36',1),(4,'16-20 (70%)','70',4,'1','2020-10-12 07:18:18',1,'2023-12-14 03:55:49',1),(5,'21-25 (60%)','60',5,'1','2020-12-23 06:36:12',1,'2023-12-14 03:56:01',1),(6,'26-40 (50%)','50',6,'1','2020-12-23 06:36:28',1,'2023-12-14 03:56:18',1);
+/*!40000 ALTER TABLE `squad_wise_grading_system` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -4841,37 +4873,6 @@ LOCK TABLES `trade_event_mks_distr` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `training_cell`
---
-
-DROP TABLE IF EXISTS `training_cell`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `training_cell` (
-  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
-  `code` varchar(100) NOT NULL,
-  `order` int(11) NOT NULL,
-  `status` enum('1','2') NOT NULL COMMENT '"1"=>"Active", "2"=>"Inactive"',
-  `created_at` datetime NOT NULL,
-  `created_by` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `training_cell`
---
-
-LOCK TABLES `training_cell` WRITE;
-/*!40000 ALTER TABLE `training_cell` DISABLE KEYS */;
-INSERT INTO `training_cell` VALUES (1,'PT Cell','PT Cell',1,'1','2023-10-30 06:09:42',1,'2023-12-23 12:44:38',1),(2,'BMR Cell','BMR Cell',6,'1','2023-10-30 06:10:01',1,'2023-12-23 12:47:16',1),(3,'Firing Cell','FC',3,'1','2023-10-30 06:10:29',1,'2024-03-06 17:38:21',1),(4,'Drill Cell','Drill Cell',2,'1','2023-10-30 06:10:49',1,'2023-12-23 12:46:29',1),(5,'Wpn Trg Cell','Wpn Trg Cell',4,'1','2023-12-23 12:45:34',1,'2023-12-23 12:47:16',1),(6,'Tac Cell','T5',5,'1','2023-12-23 12:45:48',1,'2024-03-06 15:41:44',1),(7,'Comm Skill Cell','Comm Skill Cell',8,'1','2023-12-23 12:46:19',1,'2024-03-06 17:40:28',1),(8,'Boxing Cell','BC',9,'1','2024-03-06 17:35:03',1,'2024-03-06 17:40:28',1),(9,'Gmt Cell','GC',7,'1','2024-03-06 17:36:17',1,'2024-03-06 17:40:28',1);
-/*!40000 ALTER TABLE `training_cell` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `training_year`
 --
 
@@ -5038,4 +5039,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-07-14 11:40:11
+-- Dump completed on 2024-07-25 13:47:40

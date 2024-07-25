@@ -44,10 +44,10 @@
                <span>@lang('label.TERM'):
                    {{ !empty(request()->term_id) ? $termList[request()->term_id] : __('label.ALL') }}</span>
                |
-               <span>@lang('label.COMPANY'):
-                   {{ !empty(request()->company_id) ? $companyList[request()->company_id] : __('label.ALL') }}</span> |
-               <span>@lang('label.PLATOON'):
-                   {{ !empty(request()->platoon_id) ? $platoonList[request()->platoon_id] : __('label.ALL') }}</span>
+               <span>@lang('label.BATTERY'):
+                   {{ !empty(request()->battery_id) ? $batteryList[request()->battery_id] : __('label.ALL') }}</span> |
+               <span>@lang('label.SQUAD'):
+                   {{ !empty(request()->squad_id) ? $squadList[request()->squad_id] : __('label.ALL') }}</span>
            </div>
            <table class="table table-bordered table-hover">
                <thead>
@@ -68,12 +68,12 @@
                        <?php $numCol++; ?>
                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.BATCH')</th>
                        @endif
-                    
-                       <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.COMPANY')</th>
+
+                       <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.BATTERY')</th>
                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.MOBILE')</th>
                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.TRADE')</th>
                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.TRANSFERRED_UNIT')</th>
-                     
+
                        @if (!empty(Request::get('show_result')))
                            <th class="text-center vcenter" colspan="{{ $rowspan }}">@lang('label.WT')</th>
                        @endif
@@ -91,23 +91,23 @@
                    @if ($targetArr->isNotEmpty())
                        <?php
                        $sl = 0;
-                       $platoonId = null;
+                       $squadId = null;
                        ?>
                        @foreach ($targetArr as $item)
                            <?php
-                           if ($item->platoon_id != $platoonId) {
-                               $platoonId = $item->platoon_id;
+                           if ($item->squad_id != $squadId) {
+                               $squadId = $item->squad_id;
 
-                               if (!empty($platoonList[$item->platoon_id])) {
-                                   $platoonName = $platoonList[$item->platoon_id];
+                               if (!empty($squadList[$item->squad_id])) {
+                                   $squadName = $squadList[$item->squad_id];
                                } else {
-                                   $platoonName = null;
+                                   $squadName = null;
                                }
                                echo '<tr class="bg-grey-steel">
                                                                                                                                                                                                                                                                                                                                                     <th colspan="' .
                                    $numCol .
                                    '" class="text-center">' .
-                                   $platoonName .
+                                   $squadName .
                                    '</th>
                                                                                                                                                                                                                                                                                                                                                 </tr>';
                            }
@@ -143,11 +143,11 @@
                                @if (!empty(Request::get('batch_id')))
                                <td class="vcenter  text-center">{!! !empty($batchList[$item->batch_id]) ? $batchList[$item->batch_id] : '' !!}</td>
                                @endif
-                               <td class="vcenter  text-center">{!! $companyList [$item->company_id] ?? ''  !!}</td>
+                               <td class="vcenter  text-center">{!! $batteryList [$item->battery_id] ?? ''  !!}</td>
                                <td class="vcenter text-left">{!! $item->mobile_no !!}</td>
                                <td class="vcenter  text-center">{!! !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.NOT_ASSIGNED_TRADE') !!}</td>
                                <td class="vcenter  text-center">{!! isset($unitArr[$item->id]) ? $unitArr[$item->id] : ""  !!}</td>
-                            
+
                                @if (!empty(Request::get('show_result')))
                                    <td class="vcenter text-center">
                                     <?php
@@ -217,11 +217,11 @@
                     <span>@lang('label.TRAINING_YEAR'):{{ $trainingYearList[$request->training_year_id] }}</span> |
                     <span>@lang('label.BATCH'):{{ !empty($request->fil_batch_id) ? $batchList[$request->fil_batch_id] : __('label.ALL') }}</span> |
                     <span>@lang('label.TERM'):{{ !empty($request->term_id) ? $termList[$request->term_id] : __('label.ALL') }}</span> |
-                    <span>@lang('label.COMPANY'):{{ !empty($request->company_id) ? $companyList[$request->company_id] : __('label.ALL') }}</span> |
-                    <span>@lang('label.PLATOON'):{{ !empty($request->platoon_id) ? $platoonList[$request->platoon_id] : __('label.ALL') }}</span> 
-                  
+                    <span>@lang('label.BATTERY'):{{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
+                    <span>@lang('label.SQUAD'):{{ !empty($request->squad_id) ? $squadList[$request->squad_id] : __('label.ALL') }}</span>
+
                    </th>
-                      
+
                    </tr>
 
                </thead>
@@ -259,10 +259,10 @@
                         <th class="vcenter text-center"
                             style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;"
                             rowspan="2">@lang('label.BATCH')</th>
-                       @endif     
+                       @endif
                        <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
-                           {{ __('label.COMPANY') }}</th>
+                           {{ __('label.BATTERY') }}</th>
                        <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                            @lang('label.MOBILE')</th>
@@ -273,7 +273,7 @@
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                         {{ __('label.TRANSFERRED_UNIT') }}</th>
 
-                   
+
                        @if (!empty(Request::get('show_result')))
                            <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight:bold;"
                                colspan="2">@lang('label.WT')</th>
@@ -297,24 +297,24 @@
                    @if ($targetArr->isNotEmpty())
                        <?php
                        $sl = 0;
-                       $platoonId = null;
+                       $squadId = null;
                        ?>
                        @foreach ($targetArr as $item)
                            <?php
-                           if ($item->platoon_id != $platoonId) {
-                               $platoonId = $item->platoon_id;
+                           if ($item->squad_id != $squadId) {
+                               $squadId = $item->squad_id;
 
-                               if (!empty($platoonList[$item->platoon_id])) {
-                                   $platoonName = $platoonList[$item->platoon_id];
+                               if (!empty($squadList[$item->squad_id])) {
+                                   $squadName = $squadList[$item->squad_id];
                                } else {
-                                   $platoonName = null;
+                                   $squadName = null;
                                }
 
                                echo '<tr class="bg-grey-steel">
                                                                                                                                                                                                                                                                                                                                                 <th colspan="' .
                                    $numCol .
                                    '" class="text-center" style="border:1px solid #000; text-align : center;">' .
-                                   $platoonName .
+                                   $squadName .
                                    '</th>
                                                                                                                                                                                                                                                                                                                                             </tr>';
                            }
@@ -344,7 +344,7 @@
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                    {{ $item['full_name'] }}
                                </td>
-                               
+
                                <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                    {{ $item['army_no'] }}
@@ -360,10 +360,10 @@
                                </td>
                               @endif
 
-                             
+
                                <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                   {{ $companyList[$item->company_id] ?? '' }}
+                                   {{ $batteryList[$item->battery_id] ?? '' }}
                                </td>
                                <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
@@ -378,7 +378,7 @@
                                {{ isset($unitArr[$item->id]) ? $unitArr[$item->id] : ""  }}
                            </td>
 
-                          
+
                                @if (!empty(Request::get('show_result')))
                                    <td class="vcenter text-center" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                        <?php

@@ -39,7 +39,7 @@
                             @foreach($finalArr['targetArr'] as $target)
                             <tr>
                                 <td class="vcenter">{!! ++$sl !!}</td>
-                                <td class="vcenter text-center">{!! $target['cell'] !!}</td>
+                                <td class="vcenter text-center">{!! $target['branch'] !!}</td>
                                 <td class="vcenter text-center">{!! $target['total_event'] !!}</td>
                                 <td class="vcenter text-center">{!! $target['forwarded_event'] !!}</td>
                                 <td class="vcenter text-center">{!! $target['pending_event'] !!}</td>
@@ -48,7 +48,7 @@
                             @endforeach
                             @else
                             <tr>
-                                <td class="vcenter" colspan="5">@lang('label.PLATOON_NOT_AVAILABLE')</td>
+                                <td class="vcenter" colspan="5">@lang('label.SQUAD_NOT_AVAILABLE')</td>
                             </tr>
                             @endif
                         </tbody>

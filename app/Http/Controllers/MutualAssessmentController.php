@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\BnComdObservationMarkingLock;
-use App\Models\CellToSubject;
-use App\Models\CompanyToPlatoon;
+use App\Models\BranchToSubject;
+use App\Models\BatteryToSquad;
 use App\Models\Event;
 use App\Models\EventMarkingLock;
 use App\Models\EventWtDistr;
@@ -15,10 +15,10 @@ use App\Models\MutualAssmtWtDistr;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
-use App\Models\Platoon;
-use App\Models\PlatoonToBatch;
+use App\Models\Squad;
+use App\Models\SquadToBatch;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
@@ -40,7 +40,7 @@ class MutualAssessmentController extends Controller
     {
         //get only active training year
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
-        $batchList = $platoonList  = [];
+        $batchList = $squadList  = [];
         $msg = '';
         if (empty($activeTrainingYearInfo)) {
             $void['header'] = __('label.OIC_DONATION_MKS');
@@ -51,11 +51,11 @@ class MutualAssessmentController extends Controller
         $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
         if (!empty($batchInfo)) {
-            
-            //get companyList
-            $companyList=$this->getCompany($batchInfo->id);
-            //get fixed batch wise platoon list
-            $platoonList = $this->getPlatoon($batchInfo->id);
+
+            //get batteryList
+            $batteryList=$this->getBattery($batchInfo->id);
+            //get fixed batch wise squad list
+            $squadList = $this->getSquad($batchInfo->id);
             $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
                 ->where('term_to_batch.batch_id', $batchInfo->id)
                 ->where('term_to_batch.active', '1')
@@ -63,38 +63,38 @@ class MutualAssessmentController extends Controller
         } else {
             $msg = __('label.NO_RECRUIT_BATCH_FOUND');
         }
-        return view('mutualAssessment.index')->with(compact('activeTrainingYearInfo', 'batchInfo', 'termInfo', 'batchList', 'msg', 'platoonList','companyList'));
+        return view('mutualAssessment.index')->with(compact('activeTrainingYearInfo', 'batchInfo', 'termInfo', 'batchList', 'msg', 'squadList','batteryList'));
     }
-    private function getPlatoon($batchId = null)
+    private function getSquad($batchId = null)
     {
-        $platoonArr = PlatoonToBatch::join('platoon', 'platoon.id', '=', 'platoon_to_batch.platoon_id')
-            ->where('platoon_to_batch.center_id', 1)
-            ->where('platoon_to_batch.batch_id', $batchId)
-            ->where('platoon.status', '1')
+        $squadArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+            ->where('squad_to_batch.center_id', 1)
+            ->where('squad_to_batch.batch_id', $batchId)
+            ->where('squad.status', '1')
             ->get()->toArray();
-        if (!empty($platoonArr)) {
-            foreach ($platoonArr as $platoon) {
-                $platoonList[$platoon['id']] = $platoon['name'];
+        if (!empty($squadArr)) {
+            foreach ($squadArr as $squad) {
+                $squadList[$squad['id']] = $squad['name'];
             }
-            $platoonList = ['0' => __('label.ALL_PLATOON')] + $platoonList;
-            return $platoonList;
+            $squadList = ['0' => __('label.ALL_SQUAD')] + $squadList;
+            return $squadList;
         }
     }
 
-    public function getCompany($batchId = null){
-        $companyList = [];
+    public function getBattery($batchId = null){
+        $batteryList = [];
 
         if ($batchId != null) {
-            $companyList = ['0' => __('label.ALL_COMPANY')] + CompanyToPlatoon::join('company', 'company.id', 'company_to_platoon.company_id')
-                ->where('company_to_platoon.batch_id', $batchId)
-                ->where('company_to_platoon.center_id', 1)
-                ->pluck('company.name', 'company.id')->toArray();
+            $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->where('battery_to_squad.batch_id', $batchId)
+                ->where('battery_to_squad.center_id', 1)
+                ->pluck('battery.name', 'battery.id')->toArray();
         }
-        return $companyList;
-          
+        return $batteryList;
+
         }
 
-    
+
     public function getRecruit(Request $request)
     {
 
@@ -103,7 +103,7 @@ class MutualAssessmentController extends Controller
         $html = $errorMsg = '';
         $recruitArr = [];
         $totalMark=[];
-        $platoonList = Platoon::pluck('name', 'id')->toArray();
+        $squadList = Squad::pluck('name', 'id')->toArray();
         $eventList = Event::pluck('name', 'id')->toArray();
         $termArr = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
             ->where('term_to_batch.center_id', 1)
@@ -122,22 +122,22 @@ class MutualAssessmentController extends Controller
             $errorMsg = __('label.THERE_IS_NO_ACTIVE_TARM');
         } else {
             //get recruit data
-            $recruitArr = RecruitToPlatoon::join('company_to_platoon','company_to_platoon.platoon_id','recruit_to_platoon.platoon_id')
-                 ->join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+            $recruitArr = RecruitToSquad::join('battery_to_squad','battery_to_squad.squad_id','recruit_to_squad.squad_id')
+                 ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                ->where('recruit_to_platoon.center_id', 1)
+                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                ->where('recruit_to_squad.center_id', 1)
                 ->where('recruit.drop_status', '0')
-                ->where('recruit_to_platoon.term_id', $activeTermermInfo->term_id)
-                ->distinct('recruit_to_platoon.recruit_id')
-                ->when($request->company_id,function($collection,$companyId){
-                    $collection->where('company_to_platoon.company_id',$companyId);
+                ->where('recruit_to_squad.term_id', $activeTermermInfo->term_id)
+                ->distinct('recruit_to_squad.recruit_id')
+                ->when($request->battery_id,function($collection,$batteryId){
+                    $collection->where('battery_to_squad.battery_id',$batteryId);
                 })
-                ->when($request->platoon_id,function($collection,$platoonId){
-                 $collection->where('recruit_to_platoon.platoon_id', $platoonId);
+                ->when($request->squad_id,function($collection,$squadId){
+                 $collection->where('recruit_to_squad.squad_id', $squadId);
                 })
-               ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id')
-                ->orderBy('recruit_to_platoon.platoon_id', 'asc')
+               ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+                ->orderBy('recruit_to_squad.squad_id', 'asc')
                 ->orderBy('recruit.army_no', 'asc')
                 ->get();
         }
@@ -235,7 +235,7 @@ class MutualAssessmentController extends Controller
         //get observation mark and wt
         $observationInfo = ObservationWtDistr::where('batch_id', $request->batch_id)->first();
 
-        $pendingStatusArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->platoon_id);
+        $pendingStatusArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->squad_id);
         //        echo '<pre>';
         //        print_r($pendingStatusArr);exit;
         // get previous data
@@ -297,7 +297,7 @@ class MutualAssessmentController extends Controller
         $html = view('mutualAssessment.showRecruit', compact(
             'recruitArr',
             'eventMksWtArr',
-            'platoonList',
+            'squadList',
             'tradeList',
             'eventList',
             'headerMksWtTotalArr',
@@ -354,13 +354,13 @@ class MutualAssessmentController extends Controller
                         ['achieved_wt' =>  isset($achievedWtArr[$recruitId]) ? $achievedWtArr[$recruitId] : null,'total_weight'=>isset($totalWeightArr[$recruitId]) ? $totalWeightArr[$recruitId] : null,
                         'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id ]
                     );
-                    
+
 
                 }
             }
 
             // Insert recruit of that section to give marks later for this batch
-              
+
                 if (isset($request->submit_to_oic)) {
                     $muaMarkLock = new MutualAssessmentMarkingLock;
                     $muaMarkLock->batch_id = $request->batch_id;
@@ -380,7 +380,7 @@ class MutualAssessmentController extends Controller
             // DB::commit();
         } catch (\Exception $e) {
             // DB::rollback();
-       
+
             return Response::json(array('success' => false, 'message' => __('label.NO_WT_HAS_BEEN_SAVED')), 401);
         }
 
@@ -388,11 +388,11 @@ class MutualAssessmentController extends Controller
     }
     public function forwrdedStatus(Request $request)
     {
-        $finalArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->platoon_id);
+        $finalArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->squad_id);
         $html = view('mutualAssessment.showForwrdedStatus', compact('finalArr'))->render();
         return response()->json(['html' => $html]);
     }
-    private function getForwrdedStatus($batchId = null, $termId = null, $platoonId = null)
+    private function getForwrdedStatus($batchId = null, $termId = null, $squadId = null)
     {
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
@@ -404,33 +404,33 @@ class MutualAssessmentController extends Controller
 
 
 
-        // start get all assigned cell
+        // start get all assigned branch
 
-        $cellArr = CellToSubject::join('training_cell', 'training_cell.id', 'cell_to_subject.cell_id')
-            ->where('cell_to_subject.batch_id', $batchId)
-            ->select('training_cell.name', 'training_cell.id')
-            ->orderBy('training_cell.id')->get();
+        $branchArr = BranchToSubject::join('branch', 'branch.id', 'branch_to_subject.branch_id')
+            ->where('branch_to_subject.batch_id', $batchId)
+            ->select('branch.name', 'branch.id')
+            ->orderBy('branch.id')->get();
 
-        //start get total cell wise event (term_to_event table,cell_to_subject table)
+        //start get total branch wise event (term_to_event table,branch_to_subject table)
         $totalEvent = TermToEvent::join('event', 'event.id', 'term_to_event.event_id')
             ->join('event_wt_distr', 'event_wt_distr.event_id', 'event.id')
-            ->join('cell_to_subject', 'cell_to_subject.subject_id', 'event_wt_distr.subject_id')
+            ->join('branch_to_subject', 'branch_to_subject.subject_id', 'event_wt_distr.subject_id')
             ->where('term_to_event.batch_id', $batchId);
 
         if (!empty($termId)) {
             $totalEvent = $totalEvent->where('term_to_event.term_id', $termId);
         }
 
-        //Grouping by cell id and count event id
+        //Grouping by branch id and count event id
         $totalEvent = $totalEvent->where('term_to_event.center_id', 1)
-            ->select('cell_to_subject.cell_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
-            ->groupBy('cell_to_subject.cell_id')->get();
+            ->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
+            ->groupBy('branch_to_subject.branch_id')->get();
 
         $totalCellWiseEventArr = [];
 
-        //making cell wise total event array
+        //making branch wise total event array
         foreach ($totalEvent as $value) {
-            $totalCellWiseEventArr[$value->cell_id] = $value->total_event;
+            $totalCellWiseEventArr[$value->branch_id] = $value->total_event;
         }
 
         //get locked event data (event_marking_lock table)
@@ -443,14 +443,14 @@ class MutualAssessmentController extends Controller
         $totalLockedEventArr = $totalLockedEventArr->where('event_marking_lock.status', '1')
             ->select(
                 DB::raw('count(event_marking_lock.id) as total_locked_event'),
-                'event_marking_lock.cell_id'
+                'event_marking_lock.branch_id'
             )
-            ->groupBy('event_marking_lock.cell_id')
+            ->groupBy('event_marking_lock.branch_id')
             ->get();
         $lockedEventArr = [];
         if (!empty($totalLockedEventArr)) {
             foreach ($totalLockedEventArr as $item) {
-                $lockedEventArr[$item->cell_id] = $item->total_locked_event;
+                $lockedEventArr[$item->branch_id] = $item->total_locked_event;
             }
         }
 
@@ -469,11 +469,11 @@ class MutualAssessmentController extends Controller
 
         $eventInfo = Event::where('event.trade', '1')->first();
 
-        $rectList = RecruitToPlatoon::where('recruit_to_platoon.batch_id', $batchId)
+        $rectList = RecruitToSquad::where('recruit_to_squad.batch_id', $batchId)
             ->join("recruit_to_trade", function ($join) {
-                $join->on("recruit_to_trade.batch_id", "=", "recruit_to_platoon.batch_id")
-                    ->on("recruit_to_trade.center_id", "=", "recruit_to_platoon.center_id")
-                    ->on("recruit_to_trade.recruit_id", "=", "recruit_to_platoon.recruit_id");
+                $join->on("recruit_to_trade.batch_id", "=", "recruit_to_squad.batch_id")
+                    ->on("recruit_to_trade.center_id", "=", "recruit_to_squad.center_id")
+                    ->on("recruit_to_trade.recruit_id", "=", "recruit_to_squad.recruit_id");
             })
             ->join("particular_wt_distr", function ($join) {
                 $join->on("particular_wt_distr.batch_id", "=", "recruit_to_trade.batch_id")
@@ -481,18 +481,18 @@ class MutualAssessmentController extends Controller
                     ->on("particular_wt_distr.trade_id", "=", "recruit_to_trade.trade_id");
             });
         if (!empty($termId)) {
-            $rectList = $rectList->where('recruit_to_platoon.term_id', $termId);
+            $rectList = $rectList->where('recruit_to_squad.term_id', $termId);
         }
-        // if (!empty($platoonId)) {
-        //     $rectList = $rectList->where('recruit_to_platoon.platoon_id', $platoonId);
+        // if (!empty($squadId)) {
+        //     $rectList = $rectList->where('recruit_to_squad.squad_id', $squadId);
         // }
-        $rectList = $rectList->where('recruit_to_platoon.center_id', 1);
+        $rectList = $rectList->where('recruit_to_squad.center_id', 1);
 
-        $rectList = $rectList->get(['particular_wt_distr.particular_id', 'recruit_to_platoon.platoon_id']);
+        $rectList = $rectList->get(['particular_wt_distr.particular_id', 'recruit_to_squad.squad_id']);
 
         $recData = [];
         foreach ($rectList as $rect) {
-            $recData[$rect->platoon_id][$rect->particular_id] = $rect->particular_id;
+            $recData[$rect->squad_id][$rect->particular_id] = $rect->particular_id;
         }
 
         $totalTradeParticularArr = [];
@@ -516,30 +516,30 @@ class MutualAssessmentController extends Controller
         if (!empty($termId)) {
             $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.term_id', $termId);
         }
-        // if (!empty($platoonId)) {
-        //     $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.platoon_id', $platoonId);
+        // if (!empty($squadId)) {
+        //     $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.squad_id', $squadId);
         // }
         $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.status', '1')
             ->select(
                 DB::raw('count(particular_marking_lock.id) as total_locked_particular'),
-                'particular_marking_lock.cell_id',
+                'particular_marking_lock.branch_id',
                 'particular_marking_lock.event_id'
             )
-            ->groupBy('particular_marking_lock.cell_id')
+            ->groupBy('particular_marking_lock.branch_id')
             ->groupBy('particular_marking_lock.event_id')
             ->get();
 
-        $lockedPartList = $cellWiseArr = $lockPartEventArr = [];
+        $lockedPartList = $branchWiseArr = $lockPartEventArr = [];
         foreach ($totalLockedParticular as $item) {
-            $cellWiseArr[$item->cell_id][$item->event_id] = $item->total_locked_particular;
+            $branchWiseArr[$item->branch_id][$item->event_id] = $item->total_locked_particular;
         }
 
-        foreach ($cellWiseArr as $cellId => $data) {
+        foreach ($branchWiseArr as $branchId => $data) {
             $i = 1;
             foreach ($data as $eventId => $item) {
                 if (!empty($totalEventPartArr[$eventId])) {
                     if ($totalEventPartArr[$eventId] == $item) {
-                        $lockPartEventArr[$cellId] = $i++;
+                        $lockPartEventArr[$branchId] = $i++;
                     }
                 }
             }
@@ -560,16 +560,16 @@ class MutualAssessmentController extends Controller
         //make final array
         $targetArr = [];
         $pending = '';
-        if (!empty($cellArr)) {
-            foreach ($cellArr as $cell) {
-                $targetArr[$cell->id]['cell'] = $cell->name;
-                $targetArr[$cell->id]['total_event'] = !empty($totalCellWiseEventArr[$cell->id]) ? $totalCellWiseEventArr[$cell->id] : 0;
-                $targetArr[$cell->id]['forwarded_event'] = isset($totalLockedEventList[$cell->id]) ? $totalLockedEventList[$cell->id] : 0;
-                $targetArr[$cell->id]['pending_event'] = $targetArr[$cell->id]['total_event'] - $targetArr[$cell->id]['forwarded_event'];
+        if (!empty($branchArr)) {
+            foreach ($branchArr as $branch) {
+                $targetArr[$branch->id]['branch'] = $branch->name;
+                $targetArr[$branch->id]['total_event'] = !empty($totalCellWiseEventArr[$branch->id]) ? $totalCellWiseEventArr[$branch->id] : 0;
+                $targetArr[$branch->id]['forwarded_event'] = isset($totalLockedEventList[$branch->id]) ? $totalLockedEventList[$branch->id] : 0;
+                $targetArr[$branch->id]['pending_event'] = $targetArr[$branchchch->id]['total_event'] - $targetArr[$branch->id]['forwarded_event'];
 
-                //get total platoon pending status
+                //get total squad pending status
                 $pending = !empty($pending) ? $pending : 0;
-                $pending += $targetArr[$cell->id]['pending_event'];
+                $pending += $targetArr[$branch->id]['pending_event'];
             }
         }
 

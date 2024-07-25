@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\ExcelExport;
 use App\Models\BonusPenaltyMks;
-use App\Models\CompanyToPlatoon;
+use App\Models\BatteryToSquad;
 use App\Models\EventWtDistr;
 use App\Models\InstructorParameters;
 use App\Models\InstructorParameterConfiguration;
@@ -17,9 +17,9 @@ use App\Models\MutualAssmtWtDistr;
 use App\Models\ObservationMarking;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularWtDistr;
-use App\Models\PlatoonToBatch;
+use App\Models\SquadToBatch;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\TermToBatch;
 use App\Models\TermToParticular;
@@ -37,17 +37,17 @@ class ResultAnalysisController extends Controller
     public function index(Request $request)
     {
 
-        
+
         //get training year list
         $trainingYearList =TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')->toArray();
 
         //get empty batch list
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
-      
+
        //get empty term list
 
        $termList = array('0' => __('label.SELECT_TERM_OPT'));
- 
+
        //get empty subject list
 
        $subjectList=[];
@@ -55,11 +55,11 @@ class ResultAnalysisController extends Controller
        //get empty event list
        $eventList = [];
 
-       //get empty company list
-       $companyList = array('0' => __('label.SELECT_COMPANY_OPT'));
+       //get empty battery list
+       $batteryList = array('0' => __('label.SELECT_BATTERY_OPT'));
 
-       $platoonList = [];
-       
+       $squadList = [];
+
 
         if ($request->generate == 'true') {
 
@@ -76,7 +76,7 @@ class ResultAnalysisController extends Controller
                                     ->where('term_to_batch.center_id', 1)->orderBy('term.order', 'asc')
                                     ->pluck('term.name', 'term.id')->prepend(__('label.SELECT_TERM_OPT'),'0')->toArray();
 
-            //get Active term                              
+            //get Active term
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
                                         ->where('status', '1')
                                         ->where('active', '1')
@@ -90,12 +90,12 @@ class ResultAnalysisController extends Controller
                                         if (!empty($request->term_id)) {
                                             $activeOrSearchTermId = $request->term_id;
                                         }
-                                    
+
 
        $sortByList = ['chest_no' => __('label.CHEST_NO'),'recruit_no' => __('label.RECRUIT_NO'),  'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
-            
 
-            
+
+
             //SUBJECT LIST
             $subjectList = EventWtDistr::join('subject', 'subject.id', '=', 'event_wt_distr.subject_id')
                                         ->where('event_wt_distr.batch_id', $request->batch_id)
@@ -105,12 +105,12 @@ class ResultAnalysisController extends Controller
             //string to array
             $subjectIdArr = Helper::stringToArray($request->subject_id);
             $eventIdArr = Helper::stringToArray($request->event_id);
-            $platoonIdArr = Helper::stringToArray($request->platoon_id);
+            $squadIdArr = Helper::stringToArray($request->squad_id);
 
             //Event List
             $event_id_arr = [];
             if (!empty($request->term_id) || !empty($request->subject_id)) {
-    
+
                 $eventCollection = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
                                                 ->join('term_to_event', 'term_to_event.event_id', '=', 'event_wt_distr.event_id')
                                                 ->where('term_to_event.batch_id', $request->batch_id)
@@ -120,48 +120,48 @@ class ResultAnalysisController extends Controller
                                                 })->when($request->term_id,function($query,$termId){
                                                     return $query->where('term_to_event.term_id', $termId);
                                                 });
-    
+
                //get event id array
                 $event_id_arr = $eventCollection->pluck('event.id', 'event.id')->toArray();
-               
+
                 //get event list
                 $eventList = $eventCollection->pluck('event.name', 'event.id')->toArray();
-            }   
-            
-                   
-             //get companyList 
+            }
 
-              //COMPANY LIST
-                $companyList = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-                                                ->where('company_to_platoon.batch_id', $request->batch_id)
-                                                ->where('company_to_platoon.center_id', 1)
-                                                ->pluck('company.name', 'company.id')->prepend(__('label.SELECT_COMPANY_OPT'),'0')->toArray();
 
-                //get platoonList
-                $platoonList = PlatoonToBatch::join('platoon', 'platoon.id', '=', 'platoon_to_batch.platoon_id')
-                                                ->leftJoin('company_to_platoon', 'platoon.id', '=', 'company_to_platoon.platoon_id')
-                                                ->where('platoon_to_batch.batch_id', $request->batch_id)
-                                                ->where('platoon_to_batch.center_id', 1)
-                                                ->when($request->company_id, function($query,$companyId){
-                                                return $query->where('company_to_platoon.company_id',$companyId);
-                                                })->pluck('platoon.name', 'platoon.id')
-                                                ->prepend(__('label.SELECT_PLATOON_OPT'),'0')->toArray();
+             //get batteryList
+
+              //BATTERY LIST
+                $batteryList = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+                                                ->where('battery_to_squad.batch_id', $request->batch_id)
+                                                ->where('battery_to_squad.center_id', 1)
+                                                ->pluck('battery.name', 'battery.id')->prepend(__('label.SELECT_BATTERY_OPT'),'0')->toArray();
+
+                //get squadList
+                $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+                                                ->leftJoin('battery_to_squad', 'squad.id', '=', 'battery_to_squad.squad_id')
+                                                ->where('squad_to_batch.batch_id', $request->batch_id)
+                                                ->where('squad_to_batch.center_id', 1)
+                                                ->when($request->battery_id, function($query,$batteryId){
+                                                return $query->where('battery_to_squad.battery_id',$batteryId);
+                                                })->pluck('squad.name', 'squad.id')
+                                                ->prepend(__('label.SELECT_SQUAD_OPT'),'0')->toArray();
 
             //start table header data query
             //TERM TO PARTICULAR DATA WHEN SEARCH TEARM WISE
             $termToParticularCollection= TermToParticular::where('batch_id', $request->batch_id)
                                                      ->where('center_id', 1)
                                                      ->when($request->term_id,function($query,$termId){
-                                                          return  $query->where('term_id',$termId);  
+                                                          return  $query->where('term_id',$termId);
                                                      })->when($request->event_id,function($query)use($eventIdArr){
                                                         return $query->whereIn('event_id',$eventIdArr);
                                                      });
-                               
+
 
           $termToParticularIdArr = $termToParticularCollection->pluck('particular_id')->toArray();
           $checkEventIdArr2 = $termToParticularCollection->pluck('event_id', 'event_id')->toArray();
 
-                          
+
           $instructorList = InstructorParameters::join('instructor_parameter_configuration','instructor_parameter_configuration.instr_parameter_id','instructor_parameters.id')->pluck('instructor_parameters.name', 'instructor_parameters.id')->toArray();
 
             //get event list and mks/wt
@@ -230,7 +230,7 @@ class ResultAnalysisController extends Controller
             if (!empty($request->event_id)) {
                 $particularList = $particularList->whereIn('particular_wt_distr.event_id', $eventIdArr);
             }
-      
+
             if (empty($request->event_id) && !empty($request->term_id)) {
                 $particularList = $particularList->whereIn('particular_wt_distr.event_id', $event_id_arr);
             }
@@ -327,7 +327,7 @@ class ResultAnalysisController extends Controller
                                                             return $query->selectRaw('term1_weight + term2_weight AS weight');
                                                         })->first();
 
-       
+
             $instructorAssessmentInfo = InstructorWtDistr::where('batch_id', $request->batch_id)
                                                           ->when($request->term_id,function($query,$termId){
                                                                 if($termId == '1') return $query->select('term1_weight as weight');
@@ -543,18 +543,18 @@ class ResultAnalysisController extends Controller
                 ->where('trade.status', '1')
                 ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
             //GET RECRUIT DATA
-            $lastCloseTerm = RecruitToPlatoon::join('term', 'term.id', '=', 'recruit_to_platoon.term_id')
+            $lastCloseTerm = RecruitToSquad::join('term', 'term.id', '=', 'recruit_to_squad.term_id')
                 ->where('term.status', '1')
-                ->where('recruit_to_platoon.batch_id', $request->batch_id);
+                ->where('recruit_to_squad.batch_id', $request->batch_id);
 
             if (!empty($request->term_id)) {
                 $lastCloseTerm = $lastCloseTerm->where('term.id', $request->term_id);
             }
 
             if (!empty($request->center_id)) {
-                $lastCloseTerm = $lastCloseTerm->where('recruit_to_platoon.center_id', $request->center_id);
+                $lastCloseTerm = $lastCloseTerm->where('recruit_to_squad.center_id', $request->center_id);
             } else {
-                $lastCloseTerm = $lastCloseTerm->where('recruit_to_platoon.center_id', 1);
+                $lastCloseTerm = $lastCloseTerm->where('recruit_to_squad.center_id', 1);
             }
             $lastCloseTerm = $lastCloseTerm->orderBy('term.order', 'desc')
                 ->select('term.id as term_id')->first();
@@ -568,7 +568,7 @@ class ResultAnalysisController extends Controller
                 }
             }
 
-            //$platoonIdArr
+            //$squadIdArr
             $recruitNo = '';
             if (!empty($request->recruit_no)) {
                 $recruitNo = explode(',', $request->recruit_no);
@@ -578,44 +578,44 @@ class ResultAnalysisController extends Controller
                 $chestNo = explode(',', $request->chest_no);
             }
 
-            //company wise recruit
-            $companyWisePlatoon = CompanyToPlatoon::where('company_to_platoon.batch_id', $request->batch_id)
-                ->where('company_to_platoon.company_id', $request->company_id);
+            //battery wise recruit
+            $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
+                ->where('battery_to_squad.battery_id', $request->battery_id);
             if (!empty($request->center_id)) {
-                $companyWisePlatoon = $companyWisePlatoon->where('company_to_platoon.center_id', $request->center_id);
+                $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.center_id', $request->center_id);
             }
-            $companyWisePlatoon = $companyWisePlatoon->pluck('company_to_platoon.platoon_id')->toArray();
+            $batteryWiseSquad = $batteryWiseSquad->pluck('battery_to_squad.squad_id')->toArray();
 
-            $recruitToPlatoonArr = [];
+            $recruitToSquadArr = [];
 
-            $recruitToPlatoonArr = RecruitToPlatoon::where('batch_id', $request->batch_id)
-                ->whereIn('platoon_id', $companyWisePlatoon);
+            $recruitToSquadArr = RecruitToSquad::where('batch_id', $request->batch_id)
+                ->whereIn('squad_id', $batteryWiseSquad);
 
             if (!empty($activeTerm)) {
-                $recruitToPlatoonArr = $recruitToPlatoonArr->where('term_id', $activeTerm->term_id);
+                $recruitToSquadArr = $recruitToSquadArr->where('term_id', $activeTerm->term_id);
             } else {
-                $recruitToPlatoonArr = $recruitToPlatoonArr->where('term_id', $request->term_id);
+                $recruitToSquadArr = $recruitToSquadArr->where('term_id', $request->term_id);
             }
 
             if (!empty($request->center_id)) {
-                $recruitToPlatoonArr = $recruitToPlatoonArr->where('center_id', $request->center_id);
+                $recruitToSquadArr = $recruitToSquadArr->where('center_id', $request->center_id);
             }
-            $recruitToPlatoonArr = $recruitToPlatoonArr->pluck('recruit_id')->toArray();
+            $recruitToSquadArr = $recruitToSquadArr->pluck('recruit_id')->toArray();
 
-            // endOF Company Wise Recruit Show
+            // endOF Battery Wise Recruit Show
 
-            $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+            $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                ->where('recruit_to_platoon.center_id', 1);
+                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                ->where('recruit_to_squad.center_id', 1);
             if (!empty($request->term_id)) {
-                $recruitArr = $recruitArr->where('recruit_to_platoon.term_id', $termId);
+                $recruitArr = $recruitArr->where('recruit_to_squad.term_id', $termId);
             }
-            if (!empty($request->platoon_id)) {
-                $recruitArr = $recruitArr->whereIn('recruit_to_platoon.platoon_id', $platoonIdArr);
+            if (!empty($request->squad_id)) {
+                $recruitArr = $recruitArr->whereIn('recruit_to_squad.squad_id', $squadIdArr);
             }
-            if (!empty($request->company_id)) {
-                $recruitArr = $recruitArr->whereIn('recruit.id', $recruitToPlatoonArr);
+            if (!empty($request->battery_id)) {
+                $recruitArr = $recruitArr->whereIn('recruit.id', $recruitToSquadArr);
             }
             if (!empty($recruitNo)) {
                 $recruitArr = $recruitArr->whereIn('recruit.recruit_no', $recruitNo);
@@ -625,7 +625,7 @@ class ResultAnalysisController extends Controller
             }
             $recruitArr = $recruitArr->where('recruit.status', '1')
                 ->where('recruit.drop_status', '0')
-                ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id');
+                ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id');
 
             if ($request->sort == 'recruit_no') {
                 $recruitArr = $recruitArr->orderBy('recruit.recruit_no', 'asc');
@@ -656,13 +656,13 @@ class ResultAnalysisController extends Controller
             /*
             Get All Instr marking data
              */
- 
+
          //get active instr parameter id list
           $activeInstrArr = InstructorParameterConfiguration::where('batch_id',$request->batch_id)->pluck('instr_parameter_id');
-    
-  
+
+
           $instrWtArr=[];
-  
+
           //get Instr Mrk using Dynamic Model Name By Helper
           //this helper take instructor Parameter Id As argument and return Instructor Marking Model name
               foreach($activeInstrArr As $roleId){
@@ -693,7 +693,7 @@ class ResultAnalysisController extends Controller
                             ->groupBy('recruit_id')
                             ->pluck('weight','recruit_id'); ;
 
-                   
+
 
             if (!empty($recruitArr)) {
 
@@ -848,7 +848,7 @@ class ResultAnalysisController extends Controller
                     $targetArr[$recruit->id]['trade'] = isset($tradeList[$recruit->id]) ? $tradeList[$recruit->id] : null;
                     $targetArr[$recruit->id]['photo'] = $recruit->photo;
                     $targetArr[$recruit->id]['name'] = $recruit->full_name . (!empty($recruit->nick_name) ? ' (' . $recruit->nick_name . ')' : '');
-                    $targetArr[$recruit->id]['platoon'] = isset($platoonList[$recruit->platoon_id]) ? $platoonList[$recruit->platoon_id] : null;
+                    $targetArr[$recruit->id]['squad'] = isset($squadList[$recruit->squad_id]) ? $squadList[$recruit->squad_id] : null;
 
                     if (!empty($eventList2)) {
                         foreach ($eventList2 as $subjectId => $values) {
@@ -923,7 +923,7 @@ class ResultAnalysisController extends Controller
 
             //Percentage Search Wise Data Featch
             $percentageArr = [];
-        
+
 
             $afterCharacterAssmtTotal = (isset($eventTotalWt) ? $eventTotalWt : 0) + $instructorAssessmentInfo->sum() + (isset($mutualAssessmentInfo->weight) ? $mutualAssessmentInfo->weight : 0);
             $afterBnComdAssmtTotal = $afterCharacterAssmtTotal + (isset($bnComdObservationInfo->bn_comd_weight) ? $bnComdObservationInfo->bn_comd_weight : 0);
@@ -1071,7 +1071,7 @@ class ResultAnalysisController extends Controller
                 }
             }
             //end position
-       
+
 
          if ($request->view == 'excel') {
 
@@ -1087,7 +1087,7 @@ class ResultAnalysisController extends Controller
             $data['particularList'] = $particularList;
             $data['particularData'] = $particularData;
             $data['totalParticular'] = $totalParticular;
-            $data['platoonList'] = $platoonList;
+            $data['squadList'] = $squadList;
             $data['targetArr'] = $targetArr;
             $data['tradeList'] = $tradeList;
             $data['positionArr'] = $positionArr;
@@ -1099,7 +1099,7 @@ class ResultAnalysisController extends Controller
             $data['markData'] = $markData;
             $data['totalMark'] = $totalMark;
             $data['termList'] = $termList;
-            $data['companyList'] = $companyList;
+            $data['batteryList'] = $batteryList;
             $data['instructorList'] = $instructorList;
             $data['instructorAssessmentInfo'] = $instructorAssessmentInfo;
             $data['instrWtArr'] = $instrWtArr;
@@ -1117,12 +1117,12 @@ class ResultAnalysisController extends Controller
                 , 'totalParticular', 'tradeList', 'targetArr', 'positionArr'
                 , 'countEventList', 'countParticularList', 'totalEventList', 'grandTotalMark'
                 , 'grandTotalWt', 'markData', 'totalMark', 'sortByList', 'subjectList'
-                , 'eventList', 'termList', 'platoonList', 'companyList', 'eventIdArr', 'platoonIdArr'
+                , 'eventList', 'termList', 'squadList', 'batteryList', 'eventIdArr', 'squadIdArr'
                 , 'instructorList', 'instructorAssessmentInfo','instrWtArr', 'mutualAssessmentInfo'
                 , 'bnComdObservationInfo', 'dyComdtObservationInfo', 'comdtObservationInfo', 'eventTotalMks', 'eventTotalWt'));
         }
       }else{
-        return view('resultAnalysis.index')->with(compact('trainingYearList','batchList','batchList','termList','subjectList','eventList','companyList','platoonList','request'));
+        return view('resultAnalysis.index')->with(compact('trainingYearList','batchList','batchList','termList','subjectList','eventList','batteryList','squadList','request'));
       } //if debug true
     }
 
@@ -1156,9 +1156,9 @@ class ResultAnalysisController extends Controller
         return response()->json(['subject' => $subject]);
     }
 
-    public function getTermCompany(Request $request)
+    public function getTermBattery(Request $request)
     {
-        $term = $company = '';
+        $term = $battery = '';
 
         //START TERM LIST
         $termList = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
@@ -1177,23 +1177,23 @@ class ResultAnalysisController extends Controller
             $term = view('resultAnalysis.showTerm', compact('termList'))->render();
         }
 
-        //STRAT COMPANY LIST
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-            ->where('company_to_platoon.batch_id', $request->batch_id)
-            ->where('company_to_platoon.center_id', 1)
-            ->pluck('company.name', 'company.id')->toArray();
+        //STRAT BATTERY LIST
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+            ->where('battery_to_squad.batch_id', $request->batch_id)
+            ->where('battery_to_squad.center_id', 1)
+            ->pluck('battery.name', 'battery.id')->toArray();
 
-        if (!empty($companyArr)) {
-            $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
-            $company = view('resultAnalysis.showCompany', compact('companyList'))->render();
+        if (!empty($batteryArr)) {
+            $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
+            $battery = view('resultAnalysis.showBattery', compact('batteryList'))->render();
         }
 
-        return response()->json(['term' => $term, 'company' => $company]);
+        return response()->json(['term' => $term, 'battery' => $battery]);
     }
 
-    public function getPlatoon(Request $request)
+    public function getSquad(Request $request)
     {
-        $platoon = '';
+        $squad = '';
 
         //active term
         $termInfo = TermToBatch::where('batch_id', $request->batch_id)
@@ -1215,39 +1215,39 @@ class ResultAnalysisController extends Controller
 
         //endif active term
 
-        if (!empty($request->company_id)) {
-            //COMPANY WISE PLATOON LIST
-            $platoonList = CompanyToPlatoon::join('platoon', 'platoon.id', '=', 'company_to_platoon.platoon_id')
-                ->where('company_to_platoon.batch_id', $request->batch_id)
-                ->where('company_to_platoon.company_id', $request->company_id);
+        if (!empty($request->battery_id)) {
+            //BATTERY WISE SQUAD LIST
+            $squadList = BatteryToSquad::join('squad', 'squad.id', '=', 'battery_to_squad.squad_id')
+                ->where('battery_to_squad.batch_id', $request->batch_id)
+                ->where('battery_to_squad.battery_id', $request->battery_id);
             if (!empty($request->center_id)) {
-                $platoonList = $platoonList->where('company_to_platoon.center_id', $request->center_id);
+                $squadList = $squadList->where('battery_to_squad.center_id', $request->center_id);
             } else {
-                $platoonList = $platoonList->where('company_to_platoon.center_id', 1);
+                $squadList = $squadList->where('battery_to_squad.center_id', 1);
             }
-            $platoonList = $platoonList->pluck('platoon.name', 'platoon.id')->toArray();
+            $squadList = $squadList->pluck('squad.name', 'squad.id')->toArray();
         } else {
 
-            $platoonList = PlatoonToBatch::join('platoon', 'platoon.id', '=', 'platoon_to_batch.platoon_id')
-                ->where('platoon_to_batch.batch_id', $request->batch_id)
-                ->where('platoon_to_batch.center_id', 1)
-                ->pluck('platoon.name', 'platoon.id')->toArray();
+            $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+                ->where('squad_to_batch.batch_id', $request->batch_id)
+                ->where('squad_to_batch.center_id', 1)
+                ->pluck('squad.name', 'squad.id')->toArray();
 
-            // //TERM WISE PLATOON LIST
-            // $platoonList = PlCmdrToPlatoon::join('platoon', 'platoon.id', '=', 'pl_cmdr_to_platoon.platoon_id')
-            //     ->where('pl_cmdr_to_platoon.batch_id', $request->batch_id);
+            // //TERM WISE SQUAD LIST
+            // $squadList = PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
+            //     ->where('pl_cmdr_to_squad.batch_id', $request->batch_id);
             // if (!empty($request->center_id)) {
-            //     $platoonList = $platoonList->where('pl_cmdr_to_platoon.center_id', $request->center_id);
+            //     $squadList = $squadList->where('pl_cmdr_to_squad.center_id', $request->center_id);
             // } else {
-            //     $platoonList = $platoonList->where('pl_cmdr_to_platoon.center_id', 1);
+            //     $squadList = $squadList->where('pl_cmdr_to_squad.center_id', 1);
             // }
-            // $platoonList = $platoonList->where('pl_cmdr_to_platoon.term_id', $termId)
-            //     ->pluck('platoon.name', 'platoon.id')->toArray();
+            // $squadList = $squadList->where('pl_cmdr_to_squad.term_id', $termId)
+            //     ->pluck('squad.name', 'squad.id')->toArray();
         }
 
-        $platoon = view('resultAnalysis.showPlatoon', compact('platoonList'))->render();
+        $squad = view('resultAnalysis.showSquad', compact('squadList'))->render();
 
-        return response()->json(['platoon' => $platoon]);
+        return response()->json(['squad' => $squad]);
     }
 
     public function getEvent(Request $request)
@@ -1291,7 +1291,7 @@ class ResultAnalysisController extends Controller
 
         $subjectId = Helper::arrayToString($request->subject_id);
         $eventId = Helper::arrayToString($request->event_id);
-        $platoonId = Helper::arrayToString($request->platoon_id);
+        $squadId = Helper::arrayToString($request->squad_id);
         $recruitNo = Helper::arrayToStringUseComma($request->recruit_no);
         $chestNo = Helper::arrayToStringUseComma($request->chest_no);
         if (empty($request->subject_id) && empty($request->term_id)) {
@@ -1302,7 +1302,7 @@ class ResultAnalysisController extends Controller
             return redirect('resultAnalysis?training_year_id='
                 . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&sort=' . $request->sort
                 . '&term_id=' . $request->term_id . '&subject_id=' . $subjectId . '&event_id=' . $eventId
-                . '&company_id=' . $request->company_id . '&platoon_id=' . $platoonId
+                . '&battery_id=' . $request->battery_id . '&squad_id=' . $squadId
                 . '&wt_above=' . $request->wt_above . '&wt_from=' . $request->wt_from . '&wt_to=' . $request->wt_to
                 . '&wt_below=' . $request->wt_below . '&check_id=' . $request->check_id . '&recruit_no=' . $recruitNo . '&recruit_id=' . $request->recruit_id . '&chest_no=' . $chestNo)
                 ->withInput()
@@ -1312,7 +1312,7 @@ class ResultAnalysisController extends Controller
         return redirect('resultAnalysis?generate=true&training_year_id='
             . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&sort=' . $request->sort
             . '&term_id=' . $request->term_id . '&subject_id=' . $subjectId . '&event_id=' . $eventId
-            . '&company_id=' . $request->company_id . '&platoon_id=' . $platoonId
+            . '&battery_id=' . $request->battery_id . '&squad_id=' . $squadId
             . '&wt_above=' . $request->wt_above . '&wt_from=' . $request->wt_from . '&wt_to=' . $request->wt_to
             . '&wt_below=' . $request->wt_below . '&check_id=' . $request->check_id . '&recruit_no=' . $recruitNo . '&recruit_id=' . $request->recruit_id . '&chest_no=' . $chestNo);
     }

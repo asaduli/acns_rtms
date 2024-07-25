@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-md-offset-3 col-md-6">
-        @if (empty($mutualAssmtLockInfo) || empty($companyWiseAssmtLockInfo) || empty($platoonWiseAssmtLockInfo))
+        @if (empty($mutualAssmtLockInfo) || empty($batteryWiseAssmtLockInfo) || empty($squadWiseAssmtLockInfo))
             <span class='label label-danger'>@lang('label.CHARACTER_ASSMT_PENDING_STATUS_MESSAGE') </span>
         @endif
     </div>
@@ -26,7 +26,7 @@
                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
-                        <th class=" vcenter text-center" rowspan="3">@lang('label.PLATOON')</th>
+                        <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">@lang('label.EVENT')</th>
                         <th class=" vcenter text-center" colspan="{{ count($instructorArr) + 2 }}">@lang('label.CHARACTER_ASSESSMENT')
                         </th>
@@ -80,7 +80,7 @@
                             </th>
                             <th class="vcenter text-center">@lang('label.WT') <span>({!! isset($headerMksWtTotalArr['total_weight']) ? Helper::numberFormat($headerMksWtTotalArr['total_weight']) : 0 !!})</span>
                             </th>
-                       
+
                             @foreach ($instructorArr as $roleId=>$roleName)
                                 <th class="vcenter text-center">@lang('label.WT') <span
                                         id="instructorWt-"{{ $roleId }}>({{ isset($instructorAssessmentInfo[$roleId])  ?  Helper::numberFormat($instructorAssessmentInfo[$roleId]) : 0 }})</span>
@@ -108,7 +108,7 @@
                         <!-- check recruitArr -->
                         <?php
                         $sl = 0;
-                        if (!empty($mutualAssmtLockInfo) && !empty($companyWiseAssmtLockInfo) && !empty($platoonWiseAssmtLockInfo) && empty($lockInfo)) {
+                        if (!empty($mutualAssmtLockInfo) && !empty($batteryWiseAssmtLockInfo) && !empty($squadWiseAssmtLockInfo) && empty($lockInfo)) {
                             $readonly = '';
                         } else {
                             $readonly = 'readonly';
@@ -138,7 +138,7 @@
                                     @endif
                                 </td>
                                 <td class="vcenter">{!! $target->full_name . (!empty($recruit->nick_name) ?' (' . $recruit->nick_name . ')':'' ) !!}</td>
-                                <td class="vcenter text-center">{!! isset($platoonList[$target->platoon_id]) ? $platoonList[$target->platoon_id] : '--' !!}</td>
+                                <td class="vcenter text-center">{!! isset($squadList[$target->squad_id]) ? $squadList[$target->squad_id] : '--' !!}</td>
                                 <!--show recruit wise mark/weight data-->
                                 @if (!empty($eventMksWtArr))
                                     <!-- check eventMksWtArr -->
@@ -172,17 +172,17 @@
                                     <!-- oic put observation mark and weight-->
                                 @endif
 
-                          
+
                                      @foreach ( $instructorArr as $roleId=>$roleName )
 
                                      <td class="vcenter text-right">
                                         {{ !empty($allInstrMksArr[$roleId][$target->id]) ? Helper::numberFormat($allInstrMksArr[$roleId][$target->id]) : '--' }}
                                     </td>
-                                   
 
-                                         
+
+
                                      @endforeach
-                              
+
 
                                 <td class="vcenter text-right">{!! isset($muaDataArr['term_weight'][$target->id])
                                     ? Helper::numberFormat($muaDataArr['term_weight'][$target->id])
@@ -243,7 +243,7 @@
                                             $defaultWeight =  Helper::numberFormatSpecial ( (isset($bnComdObservationInfo->bn_comd_weight) ? $bnComdObservationInfo->bn_comd_weight: 0) * $achievedPercentage ,6);
 
                                         @endphp
-        
+
                                         {!! Form::text('bn_comd_wt[' . $target->id . ']', isset($defaultWeight) ? Helper::numberFormat($defaultWeight) : 0, [
                                             'id' => 'bnComdWt-' . $target->id,
                                             'class' => 'form-control integer-decimal-only text-right donation-mark-wt bn-comd-wt',
@@ -336,8 +336,8 @@
         <div class="clear-fix"></div>
         @if (
             !empty($mutualAssmtLockInfo) &&
-                !empty($companyWiseAssmtLockInfo) &&
-                !empty($platoonWiseAssmtLockInfo) &&
+                !empty($batteryWiseAssmtLockInfo) &&
+                !empty($squadWiseAssmtLockInfo) &&
                 empty($lockInfo))
             <div class="form-actions">
                 <div class="row">
@@ -345,9 +345,9 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
 
-                        @canany(['trg_cell_oic','bn_comd'])
+                        @canany(['trg_branch_oic','bn_comd'])
 
-                        @if(empty($request->platoon_id))
+                        @if(empty($request->squad_id))
                             <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
                                 @lang('label.LOCK_AND_FORWARD')</button>
 
@@ -361,7 +361,7 @@
         @elseif(!empty($lockInfo) && $lockInfo->status == '1')
             <div class="col-md-offset-5 col-md-5">
 
-                @canany(['trg_cell_oic','bn_comd'])
+                @canany(['trg_branch_oic','bn_comd'])
                     @if (is_null($lockStatus))
                         <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
                             href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top" data-rel="tooltip"

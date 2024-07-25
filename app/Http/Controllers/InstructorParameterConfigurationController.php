@@ -18,10 +18,10 @@ class InstructorParameterConfigurationController extends Controller
     //
 
     public function index(Request $request){
-     
+
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYear)) {
-            $void['header'] = __('label.RELATE_PLATOON_TO_BATCH');
+            $void['header'] = __('label.RELATE_SQUAD_TO_BATCH');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
@@ -31,7 +31,7 @@ class InstructorParameterConfigurationController extends Controller
             ->where('center_to_batch.center_id', 1)
             ->orderBy('recruit_batch.id', 'desc')
             ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
-        $typeList = ['0' => __('label.SELECT_PARAMETER_TYPE')];            
+        $typeList = ['0' => __('label.SELECT_PARAMETER_TYPE')];
         return view('instrParameterConfiguration.index')->with(compact('activeTrainingYear', 'batchList','typeList'));
 
     }
@@ -67,14 +67,14 @@ class InstructorParameterConfigurationController extends Controller
         //instructor Marking data
         $instructorMks=[];
         if(!empty($previousDataArr)){
-       
+
             foreach($previousDataArr as $roleId){
                 $instructorMks[$roleId]= (Helper::getCoyPlInfo($roleId))::where('batch_id', $request->batch_id)
                                                                             ->where('center_id', 1)
                                                                             ->select(DB::raw('sum(weight) as weight ,recruit_id'))
                                                                             ->groupBy('recruit_id')
                                                                             ->get()->keyBy('recruit_id')->pluck('weight','recruit_id');
-                                                                      
+
                                                                         }
         }
 
@@ -93,7 +93,7 @@ class InstructorParameterConfigurationController extends Controller
     }
     public function saveParameters(Request $request){
 
-        
+
         $parameterArr = $request->parameter_id;
 
         $data = [];
@@ -108,10 +108,10 @@ class InstructorParameterConfigurationController extends Controller
                     $data[$key]['updated_by'] = Auth::user()->id;
                     $data[$key]['updated_at'] = date('Y-m-d H:i:s');
                 }
-            
+
             }
-           
-           
+
+
                 InstructorParameterConfiguration::where('batch_id', $request->batch_id)->where('type_id',$request->type_id)->delete();
                 InstructorWtDistr::where('batch_id', $request->batch_id)->delete();
         }

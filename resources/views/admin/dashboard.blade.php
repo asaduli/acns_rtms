@@ -156,7 +156,7 @@ if(!empty($dashboardLayout[1]) && in_array(1, $dashboardLayout[1])){
 <!--REPORT SHORT ICON-->
 <div class="row margin-top-10">
     @if(!empty($assignedCmdrInfo))
-    @canany(['trg_cell_oic', 'trg_nco_clerk'])
+    @canany(['trg_branch_oic', 'trg_nco_clerk'])
     <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
         <a class="dashboard-stat dashboard-stat-v2 blue-hoki tooltips" href="{{URL::to('rctState')}}" title="@lang('label.RCT_STATE')">
             <div class="visual">
@@ -199,7 +199,7 @@ if(!empty($dashboardLayout[1]) && in_array(1, $dashboardLayout[1])){
     </div>
     @endif
     <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-        <a class="dashboard-stat dashboard-stat-v2 yellow-gold tooltips" href="{{URL::to('platoonWiseResult')}}" title="@lang('label.REPORT')">
+        <a class="dashboard-stat dashboard-stat-v2 yellow-gold tooltips" href="{{URL::to('squadWiseResult')}}" title="@lang('label.REPORT')">
             <div class="visual">
                 <i class="fa fa-file-text-o"></i>
             </div>
@@ -207,7 +207,7 @@ if(!empty($dashboardLayout[1]) && in_array(1, $dashboardLayout[1])){
                 <div class="number">
                     <i class="fa fa-file-text-o"></i>
                 </div>
-                <div class="desc">@lang('label.PLATOON_WISE_RESULT')</div>
+                <div class="desc">@lang('label.SQUAD_WISE_RESULT')</div>
             </div>
         </a>
     </div>

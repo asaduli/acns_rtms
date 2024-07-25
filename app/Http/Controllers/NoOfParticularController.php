@@ -8,9 +8,9 @@ use App\Models\Event;
 use App\Models\NoOfParticular;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
-use Response;
-use Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Response;
 
 class NoOfParticularController extends Controller {
 
@@ -36,7 +36,7 @@ class NoOfParticularController extends Controller {
 
 
         //select only those event which has details event in event to subject relationship
-        
+
         $targetArr =  Event::join('event_wt_distr',function($join) use ($request){
                             $join->on('event_wt_distr.event_id','event.id')
                                    ->where('event_wt_distr.batch_id',$request->batch_id);

@@ -85,7 +85,7 @@
                 // $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
                 // $('#eventId').html('<option value="0">@lang('label.SELECT_EVENT_OPT')</option>');
                 // $('#particularId').html('<option value="0">@lang('label.SELECT_PARTICULAR_OPT')</option>');
-                // $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                // $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
                 var trainingYearId = $("#trainingYearId").val();
                 var options = {

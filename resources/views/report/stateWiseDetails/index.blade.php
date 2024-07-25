@@ -75,14 +75,14 @@
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="platoonId">@lang('label.PLATOON'):<span
+                            <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD'):<span
                                     class="text-danger"> *</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('platoon_id', $platoonList, Request::get('platoon_id'), [
+                                {!! Form::select('squad_id', $squadList, Request::get('squad_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'platoonId',
+                                    'id' => 'squadId',
                                 ]) !!}
-                                <span class="text-danger">{{ $errors->first('platoon_id') }}</span>
+                                <span class="text-danger">{{ $errors->first('squad_id') }}</span>
                             </div>
                         </div>
                     </div>
@@ -283,7 +283,7 @@
 
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
 
                 var trainingYearId = $("#trainingYearId").val();
@@ -328,7 +328,7 @@
             //get center and term
             $(document).on("change", "#batchId,#centerId", function() {
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
 
                 var batchId = $("#batchId").val();
@@ -377,7 +377,7 @@
 
             $(document).on("change", "#termId", function() {
 
-                $('#platoonId').html('<option value="0">@lang('label.SELECT_PLATOON_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
                 $('#reportBody').html('');
 
                 var batchId = $("#batchId").val();
@@ -391,7 +391,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('stateWiseDetails/getPlatoon') }}",
+                    url: "{{ URL::to('stateWiseDetails/getSquad') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -407,9 +407,9 @@
                         });
                     },
                     success: function(res) {
-                        if (res.platoon != '') {
+                        if (res.squad != '') {
 
-                            $('#platoonId').html(res.platoon);
+                            $('#squadId').html(res.squad);
                             $('.js-source-states').select2();
 
                         }

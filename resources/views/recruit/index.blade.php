@@ -16,9 +16,9 @@
                         <i class="fa fa-plus create-new"></i>
                     </a>
                 </div>
-                    
+
                 @endcannot
-           
+
             </div>
             <div class="portlet-body">
                 <div id="filterOpt">
@@ -50,11 +50,11 @@
                         </div> --}}
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY'):</label>
+                                <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY'):</label>
                                 <div class="col-md-8">
-                                    {!! Form::select('company_id', $companyList, Request::get('company_id'), [
+                                    {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [
                                         'class' => 'form-control js-source-states',
-                                        'id' => 'companyId',
+                                        'id' => 'batteryId',
                                     ]) !!}
                                 </div>
                             </div>
@@ -160,7 +160,7 @@
                                 <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                                 <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
                                 <th class="text-center vcenter">@lang('label.BATCH')</th>
-                                <th class="text-center vcenter">@lang('label.COMPANY')</th>
+                                <th class="text-center vcenter">@lang('label.BATTERY')</th>
                                 {{-- <th class="text-center vcenter">@lang('label.ARMS_AND_SERVICES')</th> --}}
                                 {{-- <th class="text-center vcenter">@lang('label.CENTER')</th>
                             <th class="text-center vcenter">@lang('label.TRANSFERRED_UNIT')</th> --}}
@@ -196,7 +196,7 @@
                                         <td class="vcenter">{!! $target->full_name !!}</td>
                                         <td class="text-center vcenter">{!! $target->batch_name !!}</td>
                                         <td class="text-center vcenter">
-                                            {{ !empty($target->company) ? $target->company : __('label.NOT_ASSIGNED_YET') }}
+                                            {{ !empty($target->battery) ? $target->battery : __('label.NOT_ASSIGNED_YET') }}
                                         </td>
                                         {{-- <td class="vcenter text-center">{{ $target->arms_service_code  }}</td> --}}
                                         {{-- <td class="text-center vcenter">{!! $target->center_name !!}</td>
@@ -217,7 +217,7 @@
                                                     data-original-title="Delete">
                                                     <i class="fa fa-trash"></i>
                                                 </button>
-                                                    
+
                                                 @endcannot
 
                                                 @php
@@ -230,7 +230,7 @@
                                                         $icon ='fa fa-eye';
                                                     }
                                                 @endphp
-                                   
+
                                                 <a class="btn btn-xs btn-info tooltips vcenter " title="{{$title  }}"
                                                     href="{!! URL::to('recruitDetails/' . $target->id . Helper::queryPageStr($qpArr)) !!}">
                                                     <i class="{{$icon  }}"></i>

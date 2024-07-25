@@ -9,7 +9,7 @@ use App\Models\CharacterWarning;
 use App\Models\PenaltyWtDistr;
 use App\Models\Recruit;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TrainingYear;
 use Session;
@@ -99,11 +99,11 @@ class CharacterWarningController extends Controller
         ->where('term_to_batch.active','1')
         ->select('term.name','term.id')->first();
 
-      
-        $recruitList = ['0' => __('label.SELECT_RECRUIT_OPT')] + RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+
+        $recruitList = ['0' => __('label.SELECT_RECRUIT_OPT')] + RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                                                                  ->where('recruit.batch_id', $activeBatch->id)
                                                                  ->where('drop_status', '0')
-                                                                 ->where('recruit_to_platoon.term_id', $activeTerm->id)
+                                                                 ->where('recruit_to_squad.term_id', $activeTerm->id)
                                                                  ->select(DB::raw("CONCAT(full_name, ' (',  army_no,' )' ) as rect_full_name, recruit.id"))
                                                                  ->orderBy('army_no')->pluck('rect_full_name', 'id')->toArray();
 
@@ -113,10 +113,10 @@ class CharacterWarningController extends Controller
         $penaltyWt = PenaltyWtDistr::where('batch_id', $activeBatch->id)->where('category_id',3);
         if($activeTerm->id ==1){
             $penaltyWt = $penaltyWt->value('term1_wt');
-           } 
+           }
            else if($activeTerm->id ==2){
             $penaltyWt = $penaltyWt->value('term2_wt');
-           }   
+           }
 
 
 
@@ -228,7 +228,7 @@ class CharacterWarningController extends Controller
     public function edit(Request $request, $id)
     {
         $target = CharacterWarning::find($id);
-        
+
         $activeTrainingYear = TrainingYear::where('status', '1')->where('id', $target->training_year_id)->first();
         $activeBatch = RecruitBatch:: where('training_year_id',$activeTrainingYear->id)->where('status', '1')->first();
         $activeTerm =  TermToBatch::join('term','term.id','term_to_batch.term_id')
@@ -249,10 +249,10 @@ class CharacterWarningController extends Controller
         $penaltyWt = PenaltyWtDistr::where('batch_id', $activeBatch->id)->where('category_id',3);
         if($activeTerm->id ==1){
             $penaltyWt = $penaltyWt->value('term1_wt');
-           } 
+           }
            else if($activeTerm->id ==2){
             $penaltyWt = $penaltyWt->value('term2_wt');
-           }   
+           }
 
 
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->controller, 2);

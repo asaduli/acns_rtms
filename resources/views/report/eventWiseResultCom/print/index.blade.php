@@ -28,7 +28,7 @@
         <h5 class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
             <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[request()->training_year_id] }}</span> |
             <span>@lang('label.BATCH'): {{ $batchList[request()->batch_id] }}</span> |
-            <span>@lang('label.COMPANY'): {{ !empty (request()->company_id ) ?$companyList[request()->company_id] : __('label.ALL') }}</span>
+            <span>@lang('label.BATTERY'): {{ !empty (request()->battery_id ) ?$batteryList[request()->battery_id] : __('label.ALL') }}</span>
 
         </h5>
         <table class="table table-bordered table-hover">
@@ -39,7 +39,7 @@
                     <th class="text-center vcenter" rowspan="2">@lang('label.CHEST_NO')</th>
                     <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
                     <th class=" vcenter" rowspan="2">@lang('label.NAME')</th>
-                    <th class="text-center vcenter" rowspan="2">@lang('label.COMPANY')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.BATTERY')</th>
                     <th class="text-center vcenter" rowspan="2">@lang('label.TRADE')</th>
                     <!-- show event name-->
                     @if (!empty($eventMksWtArr))
@@ -94,7 +94,7 @@
                             <td class="vcenter text-center">{!!  $target['chest_no'] !!}</td>
                             <td class="vcenter text-center">{!! $target['recruit_no']  !!}</td>
                             <td class="vcenter">{!! $target['name'] !!}</td>
-                            <td class="vcenter text-center">{!! $companyList[$target['company_id']] !!}</td>
+                            <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
                             <td class="vcenter text-center">{!! !empty($target['trade'] ) ? $target['trade']: __('label.NOT_ASSIGNED_YET') !!}</td>
 
                             <!-- show mark and weight -->
@@ -160,7 +160,7 @@
                     <th colspan="14" rowspan="2" style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
                         <span>@lang('label.TRAINING_YEAR'): {{$trainingYearList[$request->training_year_id]}}</span> |
                         <span>@lang('label.BATCH'): {{$batchList[$request->batch_id]}}</span> |
-                        <span>@lang('label.COMPANY'): {{ !empty($request->company_id) ?  $companyList[$request->company_id] : __('label.ALL')}}</span> 
+                        <span>@lang('label.BATTERY'): {{ !empty($request->battery_id) ?  $batteryList[$request->battery_id] : __('label.ALL')}}</span>
 
                     </th>
                 </tr>
@@ -171,13 +171,13 @@
                 <th  style="border:1px solid #000; text-align : center;vertical-align: middle; font-weight:bold;">
                     @lang('label.PHOTO')</th>
                 <th style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;">
-                    {{ __('label.CHEST_NO') }}</th>    
+                    {{ __('label.CHEST_NO') }}</th>
                 <th style="border:1px solid #000; text-align : center; vertical-align: middle; font-weight:bold;">
                     @lang('label.RECRUIT_NO')</th>
                 <th style="border:1px solid #000; text-align : center; vertical-align: middle; font-weight:bold;">
                     @lang('label.NAME')</th>
                 <th style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;">
-                    {{ __('label.COMPANY') }}</th>
+                    {{ __('label.BATTERY') }}</th>
                 <th style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;">
                     {{ __('label.TRADE') }}</th>
 
@@ -260,8 +260,8 @@
                             style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                             {!!  $target['recruit_no'] !!}
                         </td>
-                       
-                  
+
+
                         <td class="vcenter text-center"
                             style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                             {!! $target['name'] !!}
@@ -269,7 +269,7 @@
 
                         <td class="vcenter text-center"
                             style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                            {!! $companyList[$target['company_id']]  !!}
+                            {!! $batteryList[$target['battery_id']]  !!}
                         </td>
                         <td class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">

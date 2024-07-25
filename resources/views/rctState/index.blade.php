@@ -107,12 +107,12 @@
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="platoonId">@lang('label.PLATOON') :<span
+                            <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD') :<span
                                     class="text-danger"> *</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('platoon_id', $platoonListArr, null, [
+                                {!! Form::select('squad_id', $squadListArr, null, [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'platoonId',
+                                    'id' => 'squadId',
                                 ]) !!}
                             </div>
                         </div>
@@ -132,11 +132,11 @@
 
         $(document).on("change", "#stateDate", function() {
             $('#showRecruit').html('');
-            $('#platoonId').val('0').trigger('change');
+            $('#squadId').val('0').trigger('change');
         });
 
-        $(document).on("change", "#platoonId", function() {
-            if($("#platoonId").val() == '0'){
+        $(document).on("change", "#squadId", function() {
+            if($("#squadId").val() == '0'){
                 $('#showRecruit').html('');
                 return false;
             }
@@ -148,7 +148,7 @@
             };
             var batchId = $("#batchId").val();
             var stateDate = $("#stateDate").val();
-            var platoonId = $("#platoonId").val();
+            var squadId = $("#squadId").val();
             // if (batchId == '0') {
             //     toastr.error('@lang('label.NO_RECRUIT_BATCH_FOUND')', 'Error', options);
             //     return false;
@@ -164,7 +164,7 @@
                 data: {
                     batch_id: batchId,
                     state_date: stateDate,
-                    platoon_id: platoonId,
+                    squad_id: squadId,
                 },
                 beforeSend: function() {
                     App.blockUI({
@@ -209,7 +209,7 @@
             formData.append('batch_id', $('input[name="batch_id"]').val())
             formData.append('term_id', $('input[name="term_id"]').val())
             formData.append('state_date', $('input[name="state_date"]').val())
-            formData.append('platoon_id', $('select[name="platoon_id"]').val())
+            formData.append('squad_id', $('select[name="squad_id"]').val())
 
             $.each(x, function(i, field) {
                 formData.append(field.name, field.value);
@@ -224,7 +224,7 @@
 
             swal({
                 title: 'Are you sure?',
-                text: 'Parade state of all recruits of this platoon will be submitted!',
+                text: 'Parade state of all recruits of this squad will be submitted!',
                 type: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#DD6B55',
@@ -263,7 +263,7 @@
                             // recall recruit
                             var batchId = $("#batchId").val();
                             var stateDate = $("#stateDate").val();
-                            var platoonId = $("#platoonId").val();
+                            var squadId = $("#squadId").val();
                             $.ajax({
                                 url: "{{ URL::to('rctState/getRecruitState') }}",
                                 type: "POST",
@@ -274,7 +274,7 @@
                                 data: {
                                     batch_id: batchId,
                                     state_date: stateDate,
-                                    platoon_id: platoonId,
+                                    squad_id: squadId,
                                 },
                                 beforeSend: function() {
                                     App.blockUI({
@@ -303,7 +303,7 @@
         $(document).on('click', '#unlockReqBtn', function() {
 
             var batchId = $("#batchId").val();
-            var platoonId = $("#platoonId").val();
+            var squadId = $("#squadId").val();
             var stateDate = $("#stateDate").val();
             var unlockMessage = $('#unlockMessage').val();
 
@@ -338,7 +338,7 @@
                         },
                         data: {
                             batch_id: batchId,
-                            platoon_id: platoonId,
+                            squad_id: squadId,
                             state_date: stateDate,
                             unlock_message: unlockMessage,
                         },
@@ -354,7 +354,7 @@
                             // recall recruit after assign mark
                             var batchId = $("#batchId").val();
                             var stateDate = $("#stateDate").val();
-                            var platoonId = $("#platoonId").val();
+                            var squadId = $("#squadId").val();
 
                             $.ajax({
                                 url: "{{ URL::to('rctState/getRecruitState') }}",
@@ -367,7 +367,7 @@
                                 },
                                 data: {
                                     batch_id: batchId,
-                                    platoon_id: platoonId,
+                                    squad_id: squadId,
                                     state_date: stateDate,
                                 },
                                 beforeSend: function() {

@@ -147,9 +147,9 @@ class CenterController extends Controller {
     //     $dependencyArr = ['CenterToBatch' => 'center_id','User' => 'center_id','CiObservationMarkingLock' => 'center_id','CiToBatch' => 'center_id'
     //         ,'CourseReport' => 'center_id','EventMarkingLock' => 'center_id','Marking' => 'center_id','ObservationMarking' => 'center_id'
     //         ,'ObservationMarkingLock' => 'center_id','OicObservationMarkingLock' => 'center_id','OicToBatch' => 'center_id','Particular' => 'center_id'
-    //         ,'ParticularMarkingLock' => 'center_id','ParticularWtDistr' => 'center_id','Platoon' => 'center_id'
-    //         ,'PlatoonToBatch' => 'center_id','PlCmdrToPlatoon' => 'center_id','RctState' => 'center_id'
-    //         ,'Recruit' => 'center_id','RecruitToPlatoon' => 'center_id','RecruitToTrade' => 'center_id'
+    //         ,'ParticularMarkingLock' => 'center_id','ParticularWtDistr' => 'center_id','Squad' => 'center_id'
+    //         ,'SquadToBatch' => 'center_id','PlCmdrToSquad' => 'center_id','RctState' => 'center_id'
+    //         ,'Recruit' => 'center_id','RecruitToSquad' => 'center_id','RecruitToTrade' => 'center_id'
     //         ,'TermToBatch' => 'center_id' ,'TermToEvent' => 'center_id','TermToParticular' => 'center_id'];
 
     //     foreach($dependencyArr as $model => $key){

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\ExcelExport;
 use App\Models\BonusPenaltyMks;
-use App\Models\CompanyToPlatoon;
+use App\Models\BatteryToSquad;
 use App\Models\CoyAdminJcoMarking;
 use App\Models\CoyComdMarking;
 use App\Models\CoyTrgCoordMarking;
@@ -17,7 +17,7 @@ use App\Models\MutualAssmtWtDistr;
 use App\Models\ObservationMarking;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularWtDistr;
-use App\Models\PlatoonToBatch;
+use App\Models\SquadToBatch;
 use App\Models\PlBmrInstrMarking;
 use App\Models\PlDrillInstrMarking;
 use App\Models\PlPtInstrMarking;
@@ -25,7 +25,7 @@ use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
 use App\Models\Recruit;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\RecruitToUnit;
 use App\Models\TermToBatch;
@@ -51,20 +51,20 @@ class NominalRollReportController extends Controller
                                         ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')->toArray();
 
          //get empty batch list
-         
-         $batchList = ['0' => __('label.SELECT_BATCH_OPT')] ;
-         
-        //get empty companyList
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT'));
+         $batchList = ['0' => __('label.SELECT_BATCH_OPT')] ;
+
+        //get empty batteryList
+
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT'));
 
 
         //get empty term list
         $termList = ['0' => __('label.SELECT_TERM_OPT')] ;
 
-        //get empty platoon list
+        //get empty squad list
 
-        $platoonList = ['0' => __('label.SELECT_PLATOON_OPT')];
+        $squadList = ['0' => __('label.SELECT_SQUAD_OPT')];
 
 
         //get batch total weight
@@ -82,28 +82,28 @@ class NominalRollReportController extends Controller
                                                             ->pluck('name', 'id')
                                                             ->prepend(__('label.SELECT_BATCH_OPT'),'0')->toArray();
            //get term List
-           
+
             $termList = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
                                     ->where('term_to_batch.batch_id', $request->batch_id)->where('term_to_batch.center_id',1)
                                     ->pluck('term.name', 'term.id')->prepend(__('label.SELECT_TERM_OPT'))->toArray();
 
 
-           //get companyList
-           $companyList = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-                                          ->where('company_to_platoon.batch_id', $request->batch_id)
-                                          ->where('company_to_platoon.center_id', 1)
-                                          ->pluck('company.name', 'company.id')
-                                          ->prepend(__('label.SELECT_COMPANY_OPT'),'0')->toArray();
-  
-           //get platoonList
-            $platoonList = PlatoonToBatch::join('platoon', 'platoon.id', '=', 'platoon_to_batch.platoon_id')
-                                        ->leftJoin('company_to_platoon', 'platoon.id', '=', 'company_to_platoon.platoon_id')
-                                        ->where('platoon_to_batch.batch_id', $request->batch_id)
-                                        ->where('platoon_to_batch.center_id', 1)
-                                        ->when($request->company_id, function($query,$companyId){
-                                        return $query->where('company_to_platoon.company_id',$companyId);
-                                        })->pluck('platoon.name', 'platoon.id')
-                                        ->prepend(__('label.SELECT_PLATOON_OPT'),'0')->toArray();
+           //get batteryList
+           $batteryList = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+                                          ->where('battery_to_squad.batch_id', $request->batch_id)
+                                          ->where('battery_to_squad.center_id', 1)
+                                          ->pluck('battery.name', 'battery.id')
+                                          ->prepend(__('label.SELECT_BATTERY_OPT'),'0')->toArray();
+
+           //get squadList
+            $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+                                        ->leftJoin('battery_to_squad', 'squad.id', '=', 'battery_to_squad.squad_id')
+                                        ->where('squad_to_batch.batch_id', $request->batch_id)
+                                        ->where('squad_to_batch.center_id', 1)
+                                        ->when($request->battery_id, function($query,$batteryId){
+                                        return $query->where('battery_to_squad.battery_id',$batteryId);
+                                        })->pluck('squad.name', 'squad.id')
+                                        ->prepend(__('label.SELECT_SQUAD_OPT'),'0')->toArray();
 
 
             //get trade list
@@ -119,27 +119,27 @@ class NominalRollReportController extends Controller
                                         ->pluck('unit.name','recruit_to_unit.recruit_id')->toArray();
 
 
-            //company wise recruit
-            $companyWisePlatoon = CompanyToPlatoon::where('company_to_platoon.batch_id', $request->batch_id)
-                                                    ->where('company_to_platoon.company_id', $request->company_id)
-                                                    ->where('company_to_platoon.center_id',1)
-                                                    ->pluck('company_to_platoon.platoon_id')->toArray();
+            //battery wise recruit
+            $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
+                                                    ->where('battery_to_squad.battery_id', $request->battery_id)
+                                                    ->where('battery_to_squad.center_id',1)
+                                                    ->pluck('battery_to_squad.squad_id')->toArray();
 
 
-            // endOF Company Wise Recruit Show
+            // endOF Battery Wise Recruit Show
 
 
-            //for empty request term 
+            //for empty request term
 
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
                                      ->where('active', '1')
                                      ->where('center_id', 1)
                                      ->select('term_id')->first();
 
-            $lastCloseTerm = RecruitToPlatoon::join('term', 'term.id', '=', 'recruit_to_platoon.term_id')
+            $lastCloseTerm = RecruitToSquad::join('term', 'term.id', '=', 'recruit_to_squad.term_id')
                                                 ->where('term.status', '1')
-                                                ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                                                ->where('recruit_to_platoon.center_id', 1)
+                                                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                                ->where('recruit_to_squad.center_id', 1)
                                                 ->orderBy('term.order', 'desc')
                                                 ->select('term.id as term_id')->first();
 
@@ -151,31 +151,31 @@ class NominalRollReportController extends Controller
                     $termIds = $lastCloseTerm->term_id;
                 }
             }
-      
-      
+
+
             //get recruit list
-                $targetArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+                $targetArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                                                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                                ->leftJoin('company_to_platoon', 'company_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
+                                                ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
                                                 ->leftJoin('rec_address', 'rec_address.recruit_id', '=', 'recruit.id')
-                                                ->where('recruit_to_platoon.center_id', 1)
+                                                ->where('recruit_to_squad.center_id', 1)
                                                 ->where('recruit.drop_status', '0')
-                                                ->where('recruit_to_platoon.batch_id', $request->batch_id)
+                                                ->where('recruit_to_squad.batch_id', $request->batch_id)
                                                 ->when( $request->term_id, function($query,$termId) {
-                                                $query->where('recruit_to_platoon.term_id', $termId);
+                                                $query->where('recruit_to_squad.term_id', $termId);
                                                 },function($query) use($termIds){
-                                                    $query->where('recruit_to_platoon.term_id', $termIds);
-                                                })->when($request->platoon_id,function($query,$platoonId){
-                                                    return $query->where('recruit_to_platoon.platoon_id', $platoonId);
-                                                })->when($request->company_id , function($query, $companyId){
-                                                    return $query->where('company_to_platoon.company_id', $companyId);
-                                                })->select('recruit.*' , 'recruit_to_platoon.platoon_id', 'arms_service.code as arms_name','company_to_platoon.company_id')
-                                                ->orderBy('recruit_to_platoon.platoon_id', 'asc')
+                                                    $query->where('recruit_to_squad.term_id', $termIds);
+                                                })->when($request->squad_id,function($query,$squadId){
+                                                    return $query->where('recruit_to_squad.squad_id', $squadId);
+                                                })->when($request->battery_id , function($query, $batteryId){
+                                                    return $query->where('battery_to_squad.battery_id', $batteryId);
+                                                })->select('recruit.*' , 'recruit_to_squad.squad_id', 'arms_service.code as arms_name','battery_to_squad.battery_id')
+                                                ->orderBy('recruit_to_squad.squad_id', 'asc')
                                                 ->orderBy('recruit.recruit_no', 'asc')
                                                 ->get();
 
 
-                                    
+
             //get event and particular mark / wt
             $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
                                     ->join('term_to_event', 'term_to_event.event_id', 'event.id')
@@ -521,15 +521,15 @@ class NominalRollReportController extends Controller
             }
 
             // dd($finalArr);
- 
+
 
         if ($request->view == 'print') {
-            return view('report.nominalRoll.print.index')->with(compact( 'trainingYearList', 'batchList', 'termList', 'platoonList', 'targetArr', 'finalArr', 'tradeArr','unitArr', 'companyList', 'batchTotalWtList', 'headerMksWtTotalArr', 'instructorTotalWt', 'mutualAssessmentInfo', 'bnComdObservationInfo'
+            return view('report.nominalRoll.print.index')->with(compact( 'trainingYearList', 'batchList', 'termList', 'squadList', 'targetArr', 'finalArr', 'tradeArr','unitArr', 'batteryList', 'batchTotalWtList', 'headerMksWtTotalArr', 'instructorTotalWt', 'mutualAssessmentInfo', 'bnComdObservationInfo'
                 , 'dyComdtObservationInfo', 'comdtObservationInfo'));
         } elseif ($request->view == 'pdf') {
             // $pdf = Pdf::loadView('report.nominalRoll.print.index', compact('request', 'trainingYearList', 'batchList'
-            //     , 'centerList', 'termList', 'platoonList', 'targetArr', 'finalArr', 'tradeArr', 'recruitTradeArr'
-            //     , 'companyList', 'batchTotalWtList', 'achievedWt', 'totalObsnWeight', 'totalMutualAssessmentWt'
+            //     , 'centerList', 'termList', 'squadList', 'targetArr', 'finalArr', 'tradeArr', 'recruitTradeArr'
+            //     , 'batteryList', 'batchTotalWtList', 'achievedWt', 'totalObsnWeight', 'totalMutualAssessmentWt'
             //     , 'totalAllInstrAssessmentWt', 'headerMksWtTotalArr', 'instructorTotalWt', 'mutualAssessmentInfo', 'bnComdObservationInfo'
             //     , 'dyComdtObservationInfo', 'comdtObservationInfo'))
             //     ->setPaper('a4', 'landscape')
@@ -541,7 +541,7 @@ class NominalRollReportController extends Controller
                 'default_font' => 'nikosh',
                 'mode' => 'utf-8',
             ]);
-            $html = view('report.nominalRoll.print.index',  compact( 'request','trainingYearList', 'batchList', 'termList', 'platoonList', 'targetArr', 'finalArr', 'tradeArr','unitArr' , 'companyList', 'batchTotalWtList', 'headerMksWtTotalArr', 'instructorTotalWt', 'mutualAssessmentInfo', 'bnComdObservationInfo' , 'dyComdtObservationInfo', 'comdtObservationInfo'))->render();
+            $html = view('report.nominalRoll.print.index',  compact( 'request','trainingYearList', 'batchList', 'termList', 'squadList', 'targetArr', 'finalArr', 'tradeArr','unitArr' , 'batteryList', 'batchTotalWtList', 'headerMksWtTotalArr', 'instructorTotalWt', 'mutualAssessmentInfo', 'bnComdObservationInfo' , 'dyComdtObservationInfo', 'comdtObservationInfo'))->render();
 
             $mpdf->defaultfooterfontsize=7;
             $mpdf->defaultfooterfontstyle='R';
@@ -561,12 +561,12 @@ class NominalRollReportController extends Controller
             $data['trainingYearList'] = $trainingYearList;
             $data['batchList'] = $batchList;
             $data['termList'] = $termList;
-            $data['platoonList'] = $platoonList;
+            $data['squadList'] = $squadList;
             $data['targetArr'] = $targetArr;
             $data['finalArr'] = $finalArr;
             $data['tradeArr'] = $tradeArr;
             $data['unitArr'] = $unitArr;
-            $data['companyList'] = $companyList;
+            $data['batteryList'] = $batteryList;
             $data['batchTotalWtList'] = $batchTotalWtList;
             $data['headerMksWtTotalArr'] = $headerMksWtTotalArr;
             $data['instructorTotalWt'] = $instructorTotalWt;
@@ -577,12 +577,12 @@ class NominalRollReportController extends Controller
             return Excel::download(new ExcelExport($viewFile, $data), $downLoadFileName);
 
         } else {
-            return view('report.nominalRoll.index')->with(compact('trainingYearList', 'batchList' , 'termList', 'platoonList', 'targetArr', 'finalArr', 'tradeArr','unitArr'
-                , 'companyList', 'batchTotalWtList', 'headerMksWtTotalArr', 'instructorTotalWt', 'mutualAssessmentInfo'    , 'bnComdObservationInfo', 'dyComdtObservationInfo', 'comdtObservationInfo'));
+            return view('report.nominalRoll.index')->with(compact('trainingYearList', 'batchList' , 'termList', 'squadList', 'targetArr', 'finalArr', 'tradeArr','unitArr'
+                , 'batteryList', 'batchTotalWtList', 'headerMksWtTotalArr', 'instructorTotalWt', 'mutualAssessmentInfo'    , 'bnComdObservationInfo', 'dyComdtObservationInfo', 'comdtObservationInfo'));
         }
 
      }else{
-        return view('report.nominalRoll.index')->with(compact('trainingYearList','batchList','termList','companyList','platoonList'));
+        return view('report.nominalRoll.index')->with(compact('trainingYearList','batchList','termList','batteryList','squadList'));
      }
     }
 
@@ -617,34 +617,34 @@ class NominalRollReportController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function getPlatoon(Request $request)
+    public function getSquad(Request $request)
     {
-        $platoonList = PlatoonToBatch::join('platoon', 'platoon.id', '=', 'platoon_to_batch.platoon_id')
-                                    ->leftJoin('company_to_platoon', 'platoon.id', '=', 'company_to_platoon.platoon_id')
-                                    ->where('platoon_to_batch.batch_id', $request->batch_id)
-                                    ->where('platoon_to_batch.center_id', 1)
-                                    ->when($request->company_id, function($query,$companyId){
-                                    return $query->where('company_to_platoon.company_id',$companyId);
-                                    })->pluck('platoon.name', 'platoon.id')
-                                    ->prepend(__('label.SELECT_PLATOON_OPT'),'0')->toArray();
+        $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+                                    ->leftJoin('battery_to_squad', 'squad.id', '=', 'battery_to_squad.squad_id')
+                                    ->where('squad_to_batch.batch_id', $request->batch_id)
+                                    ->where('squad_to_batch.center_id', 1)
+                                    ->when($request->battery_id, function($query,$batteryId){
+                                    return $query->where('battery_to_squad.battery_id',$batteryId);
+                                    })->pluck('squad.name', 'squad.id')
+                                    ->prepend(__('label.SELECT_SQUAD_OPT'),'0')->toArray();
 
-        $html = view('report.nominalRoll.getPlatoon', compact('platoonList'))->render();
+        $html = view('report.nominalRoll.getSquad', compact('squadList'))->render();
         return response()->json(['html' => $html]);
     }
 
-    public function getCompany(Request $request)
+    public function getBattery(Request $request)
     {
-        $company = '';
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-            ->where('company_to_platoon.batch_id', $request->batch_id)->where('company_to_platoon.center_id', 1)
-             ->pluck('company.name', 'company.id')->toArray();
+        $battery = '';
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+            ->where('battery_to_squad.batch_id', $request->batch_id)->where('battery_to_squad.center_id', 1)
+             ->pluck('battery.name', 'battery.id')->toArray();
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
-        if (!empty($companyList)) {
-            $company = view('report.nominalRoll.showCompany', compact('companyList'))->render();
+        if (!empty($batteryList)) {
+            $battery = view('report.nominalRoll.showBattery', compact('batteryList'))->render();
         }
-        return response()->json(['company' => $company]);
+        return response()->json(['battery' => $battery]);
     }
 
     public function filter(Request $request)
@@ -658,15 +658,15 @@ class NominalRollReportController extends Controller
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             return redirect('nominalRoll?training_year_id='
-                . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&term_id=' . $request->term_id . '&platoon_id=' . $request->platoon_id
-                . '&company_id=' . $request->company_id . '&show_result=' . $request->show_result)
+                . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&term_id=' . $request->term_id . '&squad_id=' . $request->squad_id
+                . '&battery_id=' . $request->battery_id . '&show_result=' . $request->show_result)
                 ->withInput()
                 ->withErrors($validator);
         }
 
         return redirect('nominalRoll?generate=true&training_year_id='
-            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&term_id=' . $request->term_id . '&platoon_id=' . $request->platoon_id
-            . '&company_id=' . $request->company_id . '&show_result=' . $request->show_result);
+            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&term_id=' . $request->term_id . '&squad_id=' . $request->squad_id
+            . '&battery_id=' . $request->battery_id . '&show_result=' . $request->show_result);
     }
 
 }

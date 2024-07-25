@@ -8,10 +8,10 @@ use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
-use App\Models\Platoon;
-use App\Models\PlCmdrToPlatoon;
+use App\Models\Squad;
+use App\Models\PlCmdrToSquad;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\SubjectWtDistr;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
@@ -56,10 +56,10 @@ class AssignMksController extends Controller {
             return view('layouts.void', compact('void'));
         }
         //get assigned pl Cmdr wise batch
-        $batchArr = PlCmdrToPlatoon::join('recruit_batch', 'recruit_batch.id', '=', 'pl_cmdr_to_platoon.batch_id')
+        $batchArr = PlCmdrToSquad::join('recruit_batch', 'recruit_batch.id', '=', 'pl_cmdr_to_squad.batch_id')
                         ->where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
-                        ->where('pl_cmdr_to_platoon.center_id', 1 )
-                        ->where('pl_cmdr_to_platoon.pl_cmdr_id', Auth::user()->id)
+                        ->where('pl_cmdr_to_squad.center_id', 1 )
+                        ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
                         ->where('recruit_batch.status', '1')
                         ->orderBy('recruit_batch.id', 'desc')
                         ->select('recruit_batch.name', 'recruit_batch.id')
@@ -107,8 +107,8 @@ class AssignMksController extends Controller {
 
     public function getData(Request $request) {
         // empty variable
-        $viewParticular = $viewPlatoon = $viewRecruit = $viewTrade = '';
-        $platoonList = [];
+        $viewParticular = $viewSquad = $viewRecruit = $viewTrade = '';
+        $squadList = [];
         // get event info
         //$eventInfo = Event::find($request->event_id);
         $eventInfo = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
@@ -144,24 +144,24 @@ class AssignMksController extends Controller {
             $subjectId = $moduleSubjectInfo->subject_id;
         }
 
-        // get platoon list, thats Pl Cmdr allready assigned
-        $platoonArr = PlCmdrToPlatoon::join('platoon', 'platoon.id', '=', 'pl_cmdr_to_platoon.platoon_id')
-                ->where('pl_cmdr_to_platoon.batch_id', $request->batch_id)
-                ->where('pl_cmdr_to_platoon.center_id', 1 )
-                ->where('pl_cmdr_to_platoon.term_id', $request->term_id)
-                ->where('pl_cmdr_to_platoon.pl_cmdr_id', Auth::user()->id)
-                ->select('platoon.id', 'platoon.name')
+        // get squad list, thats Pl Cmdr allready assigned
+        $squadArr = PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
+                ->where('pl_cmdr_to_squad.batch_id', $request->batch_id)
+                ->where('pl_cmdr_to_squad.center_id', 1 )
+                ->where('pl_cmdr_to_squad.term_id', $request->term_id)
+                ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
+                ->select('squad.id', 'squad.name')
                 ->get();
 
-        if (!$platoonArr->isEmpty()) {
-            if (count($platoonArr) == 1) {
-                //if platoon fixed than execute this operation
-                $platoonId = $platoonArr[0]->id;
-                $platoonInfo = Platoon::find($platoonId);
-                // if platoon fixed and event has no particular, get platoon wise recruit data
+        if (!$squadArr->isEmpty()) {
+            if (count($squadArr) == 1) {
+                //if squad fixed than execute this operation
+                $squadId = $squadArr[0]->id;
+                $squadInfo = Squad::find($squadId);
+                // if squad fixed and event has no particular, get squad wise recruit data
                 if (!empty($eventInfo) && $eventInfo->particular != '1') {
                     $recruitArr = $this->getRecruit($request->batch_id, $request->term_id, $moduleSubjectInfo->module_id, $moduleSubjectInfo->subject_id, $request->event_id, $request->particular_id
-                            , $platoonInfo->id);
+                            , $squadInfo->id);
 
 //                    echo '<pre>';
 //                    print_r($recruitArr->toArray());exit;
@@ -180,15 +180,15 @@ class AssignMksController extends Controller {
                     }
                 }
             } else {
-                //if multiple platoon than execute this operation
-                foreach ($platoonArr as $platoon) {
-                    $platoonList[$platoon['id']] = $platoon['name'];
+                //if multiple squad than execute this operation
+                foreach ($squadArr as $squad) {
+                    $squadList[$squad['id']] = $squad['name'];
                 }
-                $platoonList = ['0' => __('label.SELECT_PLATOON_OPT')] + $platoonList;
+                $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadList;
             }
-            $viewPlatoon = view('assignMks.showPlatoon', compact('platoonInfo', 'platoonList'))->render();
+            $viewSquad = view('assignMks.showSquad', compact('squadInfo', 'squadList'))->render();
         }
-        return response()->json(['viewParticular' => $viewParticular, 'viewPlatoon' => $viewPlatoon, 'viewRecruit' => $viewRecruit
+        return response()->json(['viewParticular' => $viewParticular, 'viewSquad' => $viewSquad, 'viewRecruit' => $viewRecruit
                     , 'moduleId' => $moduleId, 'subjectId' => $subjectId, 'viewTrade' => $viewTrade]);
     }
 
@@ -216,8 +216,8 @@ class AssignMksController extends Controller {
 
     public function getTredeData(Request $request) {
         // empty variable
-        $viewParticular = $viewPlatoon = $viewRecruit = $viewTrade = '';
-        $platoonList = [];
+        $viewParticular = $viewSquad = $viewRecruit = $viewTrade = '';
+        $squadList = [];
         // get event info
         $eventInfo = Event::find($request->event_id);
         $tradeId = $request->trade_id;
@@ -252,36 +252,36 @@ class AssignMksController extends Controller {
             $subjectId = $moduleSubjectInfo->subject_id;
         }
 
-        // get platoon list, thats Pl Cmdr allready assigned
-        $platoonArr = PlCmdrToPlatoon::join('platoon', 'platoon.id', '=', 'pl_cmdr_to_platoon.platoon_id')
-                ->where('pl_cmdr_to_platoon.batch_id', $request->batch_id)
-                ->where('pl_cmdr_to_platoon.center_id', 1 )
-                ->where('pl_cmdr_to_platoon.term_id', $request->term_id)
-                ->where('pl_cmdr_to_platoon.pl_cmdr_id', Auth::user()->id)
-                ->select('platoon.id', 'platoon.name')
+        // get squad list, thats Pl Cmdr allready assigned
+        $squadArr = PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
+                ->where('pl_cmdr_to_squad.batch_id', $request->batch_id)
+                ->where('pl_cmdr_to_squad.center_id', 1 )
+                ->where('pl_cmdr_to_squad.term_id', $request->term_id)
+                ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
+                ->select('squad.id', 'squad.name')
                 ->get();
 
-        if (!$platoonArr->isEmpty()) {
-            if (count($platoonArr) == 1) {
+        if (!$squadArr->isEmpty()) {
+            if (count($squadArr) == 1) {
 
             } else {
-                //if multiple platoon than execute this operation
-                foreach ($platoonArr as $platoon) {
-                    $platoonList[$platoon['id']] = $platoon['name'];
+                //if multiple squad than execute this operation
+                foreach ($squadArr as $squad) {
+                    $squadList[$squad['id']] = $squad['name'];
                 }
-                $platoonList = ['0' => __('label.SELECT_PLATOON_OPT')] + $platoonList;
+                $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadList;
             }
-            if (!empty($platoonList)) {
-                $viewPlatoon = view('assignMks.showPlatoon', compact('platoonInfo', 'platoonList'))->render();
+            if (!empty($squadList)) {
+                $viewSquad = view('assignMks.showSquad', compact('squadInfo', 'squadList'))->render();
             }
         }
-        return response()->json(['viewParticular' => $viewParticular, 'viewPlatoon' => $viewPlatoon
+        return response()->json(['viewParticular' => $viewParticular, 'viewSquad' => $viewSquad
                     , 'moduleId' => $moduleId, 'subjectId' => $subjectId, 'viewTrade' => $viewTrade]);
     }
 
     public function getRecruitInfo(Request $request) {
         $recruitArr = $this->getRecruit($request->batch_id, $request->term_id, $request->module_id, $request->subject_id, $request->event_id
-                , $request->particular_id, $request->platoon_id, $request->trade_id);
+                , $request->particular_id, $request->squad_id, $request->trade_id);
 
 
 
@@ -307,7 +307,7 @@ class AssignMksController extends Controller {
         $deleteMarking = Marking::where('batch_id', $request->batch_id)->where('term_id', $request->term_id)
                         ->where('module_id', $request->module_id)->where('subject_id', $request->subject_id)
                         ->where('event_id', $request->event_id)->where('particular_id', $particularId)
-                        ->where('platoon_id', $request->platoon_id)->delete();
+                        ->where('squad_id', $request->squad_id)->delete();
 
         if ($deleteMarking) {
             return Response::json(['success' => true], 200);
@@ -320,7 +320,7 @@ class AssignMksController extends Controller {
 
 
 
-        $platoonInfo = Platoon::find($request->platoon_id);
+        $squadInfo = Squad::find($request->squad_id);
 
         $recruitArr = $request->recruit_id;
         $recruitNoArr = $request->recruit_number;
@@ -414,7 +414,7 @@ class AssignMksController extends Controller {
                     $data[$i]['subject_id'] = $subject;
                     $data[$i]['event_id'] = $request->event_id;
                     $data[$i]['particular_id'] = $request->particular_id;
-                    $data[$i]['platoon_id'] = $request->platoon_id;
+                    $data[$i]['squad_id'] = $request->squad_id;
                     $data[$i]['recruit_id'] = $recruitId;
                     $data[$i]['mark'] = $markArr[$recruitId] ?? null;
 
@@ -439,7 +439,7 @@ class AssignMksController extends Controller {
             }
             Marking::where(['batch_id' => $request->batch_id, 'center_id' => 1 ,
                         'term_id' => $request->term_id, 'module_id' => $module, 'subject_id' => $subject,
-                        'event_id' => $request->event_id, 'particular_id' => $request->particular_id, 'platoon_id' => $request->platoon_id])
+                        'event_id' => $request->event_id, 'particular_id' => $request->particular_id, 'squad_id' => $request->squad_id])
                     ->delete();
             // Insert recruit of that section to give marks later for this batch
             if (count($data) > 0) {
@@ -454,7 +454,7 @@ class AssignMksController extends Controller {
                         $particularData->subject_id = $subject;
                         $particularData->event_id = $request->event_id;
                         $particularData->particular_id = $request->particular_id;
-                        $particularData->platoon_id = $request->platoon_id;
+                        $particularData->squad_id = $request->squad_id;
                         $particularData->status = '1';
                         $particularData->locked_at = date('Y-m-d H:i:s');
                         $particularData->locked_by = Auth::user()->id;
@@ -467,13 +467,13 @@ class AssignMksController extends Controller {
                         $eventData->module_id = $module;
                         $eventData->subject_id = $subject;
                         $eventData->event_id = $request->event_id;
-                        $eventData->platoon_id = $request->platoon_id;
+                        $eventData->squad_id = $request->squad_id;
                         $eventData->status = '1';
                         $eventData->locked_at = date('Y-m-d H:i:s');
                         $eventData->locked_by = Auth::user()->id;
                         $eventData->save();
                     }
-                    return Response::json(['success' => true, 'message' => $platoonInfo->name . " " . __('label.SUBMITTED_TO_OIC')], 200);
+                    return Response::json(['success' => true, 'message' => $squadInfo->name . " " . __('label.SUBMITTED_TO_OIC')], 200);
                 } elseif ($request->save_as_draft == 1) {
                     return Response::json(['save_as_draft' => '1', 'success' => true], 200);
                 }
@@ -542,13 +542,13 @@ class AssignMksController extends Controller {
 //                        ->select('term.name', 'term.id')->first();
 
         $termArr = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-                        ->join('pl_cmdr_to_platoon', function($join) use($batchId) {
-                            $join->on('pl_cmdr_to_platoon.batch_id', '=', 'term_to_batch.batch_id')
-                            ->on('pl_cmdr_to_platoon.center_id', '=', 'term_to_batch.center_id')
-                            ->on('pl_cmdr_to_platoon.term_id', '=', 'term_to_batch.term_id')
-                            ->where('pl_cmdr_to_platoon.center_id', 1 )
-                            ->where('pl_cmdr_to_platoon.pl_cmdr_id', Auth::user()->id)
-                            ->where('pl_cmdr_to_platoon.batch_id', $batchId);
+                        ->join('pl_cmdr_to_squad', function($join) use($batchId) {
+                            $join->on('pl_cmdr_to_squad.batch_id', '=', 'term_to_batch.batch_id')
+                            ->on('pl_cmdr_to_squad.center_id', '=', 'term_to_batch.center_id')
+                            ->on('pl_cmdr_to_squad.term_id', '=', 'term_to_batch.term_id')
+                            ->where('pl_cmdr_to_squad.center_id', 1 )
+                            ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
+                            ->where('pl_cmdr_to_squad.batch_id', $batchId);
                         })
                         ->orderBy('term.order', 'asc')
                         ->pluck('term.name', 'term.id')->toArray();
@@ -571,10 +571,10 @@ class AssignMksController extends Controller {
     }
 
     // this function reuse with this controller
-    private function getRecruit($batchId = null, $termId = null, $moduleId = null, $subjectId = null, $eventId = null, $particularId = null, $platoonId = null, $tradeId = null) {
+    private function getRecruit($batchId = null, $termId = null, $moduleId = null, $subjectId = null, $eventId = null, $particularId = null, $squadId = null, $tradeId = null) {
 
         $eventInfo = Event::find($eventId);
-        $platoonInfo = Platoon::find($platoonId);
+        $squadInfo = Squad::find($squadId);
         $moduleInfo = Module::find($moduleId);
         $subjectInfo = Subject::find($subjectId);
 
@@ -599,15 +599,15 @@ class AssignMksController extends Controller {
                         ->where('trade_id', $tradeId)
                         ->pluck('recruit_id')->toArray();
 
-        $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+        $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_platoon.batch_id', $batchId)
-                ->where('recruit_to_platoon.center_id', 1 )
-                ->where('recruit_to_platoon.term_id', $termId)
-                ->where('recruit_to_platoon.platoon_id', $platoonId);
+                ->where('recruit_to_squad.batch_id', $batchId)
+                ->where('recruit_to_squad.center_id', 1 )
+                ->where('recruit_to_squad.term_id', $termId)
+                ->where('recruit_to_squad.squad_id', $squadId);
 
         if (!empty($tradeId)) {
-            $recruitArr = $recruitArr->whereIn('recruit_to_platoon.recruit_id', $recruitIdArr);
+            $recruitArr = $recruitArr->whereIn('recruit_to_squad.recruit_id', $recruitIdArr);
         }
         $recruitArr = $recruitArr->where('recruit.status', '1')
                 ->where('recruit.drop_status', '0')
@@ -635,7 +635,7 @@ class AssignMksController extends Controller {
                 ->where('subject_id', $subjectId)
                 ->where('event_id', $eventId)
                 ->where('particular_id', $particularId)
-                ->where('platoon_id', $platoonId)
+                ->where('squad_id', $squadId)
                 ->orderBy('mark', 'desc')
                 ->get();
         $previousDataArr = [];
@@ -673,7 +673,7 @@ class AssignMksController extends Controller {
                     ->where('event_marking_lock.module_id', $moduleId)
                     ->where('event_marking_lock.subject_id', $subjectId)
                     ->where('event_marking_lock.event_id', $eventId)
-                    ->where('event_marking_lock.platoon_id', $platoonId)
+                    ->where('event_marking_lock.squad_id', $squadId)
                     ->select('event_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
                     ->first();
         } else {
@@ -686,7 +686,7 @@ class AssignMksController extends Controller {
                     ->where('particular_marking_lock.subject_id', $subjectId)
                     ->where('particular_marking_lock.event_id', $eventId)
                     ->where('particular_marking_lock.particular_id', $particularId)
-                    ->where('particular_marking_lock.platoon_id', $platoonId)
+                    ->where('particular_marking_lock.squad_id', $squadId)
                     ->select('particular_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
                     ->first();
         }//EOF-If Particular is set
@@ -695,7 +695,7 @@ class AssignMksController extends Controller {
         $valuesArr = $this->valuesArr;
         $resultArr = $this->resultArr;
         return $targetArr = ['recruit' => $recruitArr, 'remarks' => $remarksList, 'eventPartWt' => $eventPartWtInfo, 'prevDataArr' => $previousDataArr,
-            'lockInfo' => $lockInfo, 'remarksArr' => $remarksArr, 'eventInfo' => $eventInfo, 'platoonInfo' => $platoonInfo, 'positionArr' => $positionArr
+            'lockInfo' => $lockInfo, 'remarksArr' => $remarksArr, 'eventInfo' => $eventInfo, 'squadInfo' => $squadInfo, 'positionArr' => $positionArr
             , 'moduleInfo' => $moduleInfo, 'subjectInfo' => $subjectInfo, 'ovearllStArr' => $overallStandardList
             , 'physicalArr' => $physialFitnessList, 'mentalArr' => $mentalCourageList, 'stateArr' => $stateList
             , 'valuesArr' => $valuesArr, 'resultArr' => $resultArr];

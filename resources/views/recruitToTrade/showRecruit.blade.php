@@ -20,7 +20,7 @@
                     <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                     <th class=" vcenter text-center">@lang('label.PHOTO')</th>
                     <th class=" vcenter">@lang('label.NAME')</th>
-                    <th class=" vcenter">@lang('label.PLATOON')</th>  
+                    <th class=" vcenter">@lang('label.SQUAD')</th>
                     {{-- <th class=" vcenter text-center">@lang('label.ARMS_SERVICES')</th> --}}
                     <th class=" vcenter text-center">@lang('label.ASSIGNED_TRADE_LIST')</th>
                 </tr>
@@ -54,9 +54,9 @@
                         <img width="50" height="60" src="{!! URL::to('/') !!}/public/img/unknown.png" alt="{!! $target->full_name !!}"/>
                         @endif
                     </td>
-                  
+
                     <td class="vcenter">{!! $target->full_name .' ('. $target->nick_name .')' !!}</td>
-                    <td class="vcenterr">{{!empty($platoonArr[$target->id])?$platoonArr[$target->id]:__('label.NOT_ASSIGNED_YET')}}</td>
+                    <td class="vcenterr">{{!empty($squadArr[$target->id])?$squadArr[$target->id]:__('label.NOT_ASSIGNED_YET')}}</td>
                     {{-- <td class="vcenter text-center">{{!empty($recruitEduDivArr[$target->id])?$recruitEduDivArr[$target->id]:''}}</td> --}}
                     {{-- <td class="vcenter text-center">{!! $target->arms_service !!}</td> --}}
                     <td class="vcenter text-center">{!! isset($previousDataList['trade_id'][$target->id]) ? $tradeArr[$previousDataList['trade_id'][$target->id]] : null !!}</td>
@@ -84,7 +84,7 @@
 {!! Form::close() !!}
 <!-- Modal start -->
 <div class="modal fade" id="modalAssingedRecruit" tabindex="-1" role="basic" aria-hidden="true">
-    <div id="showAssigendRecruit"></div> 
+    <div id="showAssigendRecruit"></div>
 </div>
 <!-- Modal end-->
 <script type="text/javascript">

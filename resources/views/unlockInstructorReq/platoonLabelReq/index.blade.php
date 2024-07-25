@@ -18,7 +18,7 @@
                                     <th class="vcenter">@lang('label.SL_NO')</th>
                                     <th class="vcenter">@lang('label.BATCH')</th>
                                     <th class="vcenter">@lang('label.TERM')</th>
-                                    <th class="vcenter">@lang('label.PLATOON')</th>
+                                    <th class="vcenter">@lang('label.SQUAD')</th>
                                     <th class="vcenter">@lang('label.PL_LEVEL')</th>
                                     <th class="vcenter">@lang('label.UNLOCK_REASON')</th>
                                     <th class="vcenter">@lang('label.REQUEST_BY')</th>
@@ -33,7 +33,7 @@
 									<td class="vcenter">{!! ++$sl !!}</td>
 									<td class="vcenter">{!! $target['batch'] !!}</td>
 									<td class="vcenter">{!! $target['term'] !!}</td>
-									<td class="vcenter">{!! $target['platoon'] !!}</td>
+									<td class="vcenter">{!! $target['squad'] !!}</td>
 									<td class="vcenter">{!! $target['instrRole'] !!}</td>
                                     <td class="vcenter">{!! $target['unlock_message'] !!}</td>
 					            	<td class="vcenter">{!! $target['rank'] .' '. $target['full_name'] .'('. $target['official_name'] .')' !!}</td>
@@ -55,7 +55,7 @@
 								@endforeach<!-- foreach targetArr -->
 								@else
 								<tr>
-									<td class="vcenter" colspan="10">@lang('label.PLATOON_INSTR_ASSMT_UNLOCK_REQUEST_NOT_AVAILABLE_HERE')</td>
+									<td class="vcenter" colspan="10">@lang('label.SQUAD_INSTR_ASSMT_UNLOCK_REQUEST_NOT_AVAILABLE_HERE')</td>
 								</tr>
 								@endif<!-- check targetArr-->
 							</tbody>

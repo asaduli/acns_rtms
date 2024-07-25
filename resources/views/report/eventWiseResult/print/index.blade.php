@@ -1,5 +1,5 @@
 @if ($request->view == 'print' || $request->view == 'pdf')
-{{-- 
+{{--
 @php
 if(($request->view == 'pdf'))
 ini_set('memory_limit', '10000000M');
@@ -52,7 +52,7 @@ ini_set("pcre.backtrack_limit", "30000000");
         <p class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
             <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[$request->training_year_id] }}</span> |
             <span>@lang('label.BATCH'): {{ $batchList[$request->batch_id] }}</span> |
-            <span>@lang('label.COMPANY'): {{ !empty($request->company_id)? $companyList[$request->company_id]: __('label.ALL')}}</span> |
+            <span>@lang('label.BATTERY'): {{ !empty($request->battery_id)? $batteryList[$request->battery_id]: __('label.ALL')}}</span> |
             <span>@lang('label.MODULE'): {!! $moduleInfo->name ?? '' !!} </span> |
             <span>@lang('label.SUBJECT'): {!! $subjectInfo->name ?? '' !!}</span> |
             <span>@lang('label.EVENT'): {{ $eventList[$request->event_id] }}</span>
@@ -65,7 +65,7 @@ ini_set("pcre.backtrack_limit", "30000000");
                     <th class="text-center vcenter" rowspan="2">@lang('label.CHEST_NO')</th>
                     <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
                     <th class=" vcenter" rowspan="2">@lang('label.NAME')</th>
-                    <th class="text-center vcenter" rowspan="2">@lang('label.COMPANY')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.BATTERY')</th>
                     <th class="text-center vcenter" rowspan="2">@lang('label.TRADE')</th>
 
                     <!-- show event name-->
@@ -121,7 +121,7 @@ ini_set("pcre.backtrack_limit", "30000000");
                             <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
                             <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                             <td class="vcenter">{!! $target['name'] !!}</td>
-                            <td class="vcenter text-center">{!! $companyList [$target['company_id']]  !!}</td>
+                            <td class="vcenter text-center">{!! $batteryList [$target['battery_id']]  !!}</td>
                             <td class="vcenter text-center">{!! !empty( $target['trade']) ?  $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
                             <!-- show mark and weight -->
                             @if (is_array($target['mark']))
@@ -173,7 +173,7 @@ ini_set("pcre.backtrack_limit", "30000000");
                 </th>
             </tr>
             <tr>
-    
+
             </tr>
         </thead>
     </table>
@@ -198,13 +198,13 @@ ini_set("pcre.backtrack_limit", "30000000");
                 <tr>
                     <th colspan="12" rowspan="2"
                         style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
-                        <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[$request->training_year_id] }}</span> |               
+                        <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[$request->training_year_id] }}</span> |
                         <span>@lang('label.BATCH'): {{ $batchList[$request->batch_id] }}</span> |
-                        <span>@lang('label.COMPANY'): {{ !empty($request->company_id)?$companyList[$request->company_id]:__('label.ALL') }}</span>|
+                        <span>@lang('label.BATTERY'): {{ !empty($request->battery_id)?$batteryList[$request->battery_id]:__('label.ALL') }}</span>|
                         <span>@lang('label.MODULE'): {{ $moduleInfo->name ?? ''  }}</span>|
                         <span>@lang('label.SUBJECT'): {{ $subjectInfo->name ?? '' }}</span>|
                         <span>@lang('label.EVENT'): {{ $eventList[$request->event_id] }}</span>
-        
+
                     </th>
                 </tr>
                 <tr></tr>
@@ -222,17 +222,17 @@ ini_set("pcre.backtrack_limit", "30000000");
                         @lang('label.PHOTO')</th>
                     <th class="vcenter text-center"
                     style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold " rowspan="2">
-                    {{ __('label.CHEST_NO') }}</th>   
+                    {{ __('label.CHEST_NO') }}</th>
                     <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold" rowspan="2">
                         @lang('label.RECRUIT_NO')</th>
-                      
+
                     <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold" rowspan="2">
                         @lang('label.NAME')</th>
                     <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold " rowspan="2">
-                        {{ __('label.COMPANY') }}</th>
+                        {{ __('label.BATTERY') }}</th>
                     <th class="vcenter text-center"  style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold " rowspan="2">
                         {{ __('label.TRADE') }}</th>
 
@@ -312,7 +312,7 @@ ini_set("pcre.backtrack_limit", "30000000");
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                 {!! $target['recruit_no'] !!}
                             </td>
-                  
+
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                 {!! $target['name'] !!}
@@ -320,7 +320,7 @@ ini_set("pcre.backtrack_limit", "30000000");
 
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! $companyList [$target['company_id']]  !!}
+                                {!! $batteryList [$target['battery_id']]  !!}
                             </td>
                             <td class="vcenter text-center"
                             style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">

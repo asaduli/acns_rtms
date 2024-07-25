@@ -14,7 +14,7 @@ use App\Models\CourseReport; //model class
 use App\Models\EventMarkingLock; //model class
 use App\Models\ModuleWtDistr; //model class
 use App\Models\ParticularMarkingLock; //model class
-use App\Models\PlatoonToBatch; //model class
+use App\Models\SquadToBatch; //model class
 use App\Models\SubjectWtDistr; //model class
 use App\Models\TermToParticular; //model class
 use Session;
@@ -53,8 +53,8 @@ class UserController extends Controller {
         //passing param for custom function
 
         $qpArr = $request->all();
-        // $userPermissionArr = [ '3' => ['1','3', '4', '6', '7', '8', '10', '11', '12','13']]; //Previous Array  
-        $userPermissionArr = [ '1','3', '4', '6', '7','8', '10', '11', '12','13','14']; 
+        // $userPermissionArr = [ '3' => ['1','3', '4', '6', '7', '8', '10', '11', '12','13']]; //Previous Array
+        $userPermissionArr = [ '1','3', '4', '6', '7','8', '10', '11', '12','13','14'];
 
         $groupList = UserGroup::select('user_group.id', 'user_group.name as user_group_name')
                                     ->whereIn('user_group.id', $userPermissionArr)
@@ -132,7 +132,7 @@ class UserController extends Controller {
         $userNameArr = User::select('users.full_name')->where('status', '1')->orderBy('id', 'desc')->get();
 
         $userPermissionArr = ['1', '2', '3', '4', '6','7', '8', '10', '11', '12' ,'13','14'];
-        
+
         $groupList = UserGroup::select('user_group.id', 'user_group.name as user_group_name')
                                 ->whereIn('user_group.id', $userPermissionArr)
                                 ->orderBy('user_group.order', 'asc')
@@ -416,20 +416,20 @@ class UserController extends Controller {
             'ObservationMarking' => ['1' => 'updated_by'],
             'ObservationWtDistr' => ['1' => 'updated_by'],
             'Particular' => ['1' => 'created_by', '2' => 'updated_by'],
-            'Platoon' => ['1' => 'created_by', '2' => 'updated_by'],
+            'Squad' => ['1' => 'created_by', '2' => 'updated_by'],
             'ParticularMarkingLock' => ['1' => 'locked_by'],
             'ParticularWtDistr' => ['1' => 'updated_by'],
-            'PlatoonToBatch' => ['1' => 'updated_by'],
+            'SquadToBatch' => ['1' => 'updated_by'],
             'RctState' => ['1' => 'created_by', '2' => 'unlock_request_by'],
             'RecruitBatch' => ['1' => 'created_by', '2' => 'updated_by'],
-            'RecruitToPlatoon' => ['1' => 'updated_by'],
+            'RecruitToSquad' => ['1' => 'updated_by'],
             'RecruitToTrade' => ['1' => 'updated_by'],
             'SubjectWtDistr' => ['1' => 'updated_by'],
             'TermToBatch' => ['1' => 'updated_by'],
             'TermToEvent' => ['1' => 'updated_by'],
             'TermToParticular' => ['1' => 'updated_by'],
             'AbsentRecord' => ['1' => 'updated_by'],
-            'TrainingCell' => ['1' => 'created_by', '2' => 'updated_by'],
+            'Branch' => ['1' => 'created_by', '2' => 'updated_by'],
             'MutualAssessment' => [ '1' => 'updated_by'],
             'MutualAssmtWtDistr' => [ '1' => 'updated_by'],
             'MutualAssessmentMarkingLock' => [ '1' => 'locked_by'],
@@ -442,8 +442,8 @@ class UserController extends Controller {
             'PlBmrInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
             'PlTacInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
             'PlWpnInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'CompanyInstObservationMarkingLock' => [ '1' => 'locked_by'],
-            'PlatoonInstObservationMarkingLock' => [ '1' => 'locked_by'],
+            'BatteryInstObservationMarkingLock' => [ '1' => 'locked_by'],
+            'SquadInstObservationMarkingLock' => [ '1' => 'locked_by'],
             'BnComdObservationMarkingLock' => [ '1' => 'locked_by'],
             'ComdtObservationMarkingLock' => [ '1' => 'locked_by'],
             'DyComdtObservationMarkingLock' => [ '1' => 'locked_by'],

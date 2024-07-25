@@ -22,7 +22,7 @@
                                 <div class="col-md-8">
                                         {!! Form::text('chest_no[]', Request::get('chest_no'),
                                          ['class' =>'form-control tooltips','placeholder'=>'Enter Chest No','autocomplete'=>'off','id' => 'chestNo','data-placement'=>'bottom','title' =>__('label.CHEST_NO_FORMAT_SUPPORT')]) !!}
-                                       
+
                                         <span class="text-danger">{{ $errors->first('chest_no') }}</span>
                                         {{-- <span class="font-blue-steel">@lang('label.CHEST_NO_FORMAT_SUPPORT')</span> --}}
 
@@ -33,7 +33,7 @@
                             <div class="form-group">
                                 <label class="control-label col-md-4" for="recruitNo">@lang('label.RECRUIT_NO'):</label>
                                 <div class="col-md-8">
-                                        {!! Form::text('recruit_no[]', Request::get('recruit_no'), 
+                                        {!! Form::text('recruit_no[]', Request::get('recruit_no'),
                                         ['class' =>'form-control tooltips','placeholder'=>'Enter Recruit No','autocomplete'=>'off','id' => 'recruitNo','data-placement'=>'bottom','title' =>__('label.FORMAT_SUPPORT')]) !!}
                                         <span class="text-danger">{{ $errors->first('recruit_no') }}</span>
                                         {{-- <span class="font-blue-steel">@lang('label.FORMAT_SUPPORT')</span> --}}
@@ -51,7 +51,7 @@
                                 </div>
                             </div>
                         </div>
-                  
+
                     </div>
                 </div>
                 <div class="row">
@@ -77,20 +77,20 @@
 
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY'):</label>
+                                <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY'):</label>
                                 <div class="col-md-8">
-                                    {!! Form::select('company_id', $companyList, Request::get('company_id'), ['class' =>'form-control js-source-states', 'id' => 'companyId']) !!}
-                                    <span class="text-danger">{{ $errors->first('company_id') }}</span>
+                                    {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), ['class' =>'form-control js-source-states', 'id' => 'batteryId']) !!}
+                                    <span class="text-danger">{{ $errors->first('battery_id') }}</span>
                                 </div>
                             </div>
                         </div>
 
-                      
+
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                       
+
                         <div class=" col-md-offset-5 col-md-4">
                             <button type="submit" class="btn btn-md green filter-submit margin-bottom-20">
                                 <i class="fa fa-search"></i> @lang('label.GENERATE')
@@ -190,7 +190,7 @@
             $('#centerId').html('<option value="0">@lang("label.SELECT_CENTER_OPT")</option>');
             $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
             $('#recruitId').html('<option value="0">@lang("label.SELECT_RECRUIT_OPT")</option>');
-            $('#companyId').html('<option value="0">@lang("label.SELECT_COMPANY_OPT")</option>');
+            $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
             $('#reportBody').html('');
             var trainingYearId = $("#trainingYearId").val();
             var options = {
@@ -235,7 +235,7 @@ if (in_array(Auth::user()->group_id, ['1', '2'])) {
             $(document).on("change", "#batchId", function () {
                 $('#centerId').html('<option value="0">@lang("label.SELECT_CENTER_OPT")</option>');
                 $('#recruitId').html('<option value="0">@lang("label.SELECT_RECRUIT_OPT")</option>');
-                $('#companyId').html('<option value="0">@lang("label.SELECT_COMPANY_OPT")</option>');
+                $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 if (batchId == '0') {
@@ -280,9 +280,9 @@ if (in_array(Auth::user()->group_id, ['1', '2'])) {
 <?php } ?>
 
 
-        //get company
+        //get battery
         $(document).on("change", "#batchId,#centerId", function () {
-            $('#companyId').html('<option value="0">@lang("label.SELECT_COMPANY_OPT")</option>');
+            $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
             $('#reportBody').html('');
             var batchId = $("#batchId").val();
             var centerId = $("#centerId").val();
@@ -297,7 +297,7 @@ if (in_array(Auth::user()->group_id, ['1', '2'])) {
                 onclick: null
             };
             $.ajax({
-                url: "{{ URL::to('recruitBioData/getCompany')}}",
+                url: "{{ URL::to('recruitBioData/getBattery')}}",
                 type: "POST",
                 dataType: "json",
                 headers: {
@@ -312,8 +312,8 @@ if (in_array(Auth::user()->group_id, ['1', '2'])) {
                 },
                 success: function (res) {
 
-                    if (res.company != '') {
-                        $('#companyId').html(res.company);
+                    if (res.battery != '') {
+                        $('#batteryId').html(res.battery);
                         $('.js-source-states').select2();
                     } else {
                         $('#reportBody').html('');

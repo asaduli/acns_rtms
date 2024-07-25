@@ -22,8 +22,8 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="filSearch">@lang('label.SEARCH')</label>
                             <div class="col-md-8">
-                                {!! Form::text('fil_search',  Request::get('fil_search'), ['class' => 'form-control tooltips', 'id' => 'filSearch', 'title' => 'Name', 'placeholder' => 'Name', 'list' => 'cell', 'autocomplete' => 'off']) !!}
-                                <datalist id="cell">
+                                {!! Form::text('fil_search',  Request::get('fil_search'), ['class' => 'form-control tooltips', 'id' => 'filSearch', 'title' => 'Name', 'placeholder' => 'Name', 'list' => 'branch', 'autocomplete' => 'off']) !!}
+                                <datalist id="branch">
                                     @if (!$nameArr->isEmpty())
                                     @foreach($nameArr as $item)
                                     <option value="{{$item->name}}" />

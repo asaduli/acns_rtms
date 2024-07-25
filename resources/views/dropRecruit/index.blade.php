@@ -1,4 +1,4 @@
-@extends('layouts.default.master') 
+@extends('layouts.default.master')
 @section('data_count')
 
 <div class="col-md-12">
@@ -14,7 +14,7 @@
                 <!-- Begin Filter-->
                 {!! Form::open(array('group' => 'form', 'url' => 'dropRecruit/filter','class' => 'form-horizontal')) !!}
 
-            
+
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
@@ -27,14 +27,14 @@
                             </div>
                         </div>
                     </div>
-         
+
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY'):</label>
+                            <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY'):</label>
                             <div class="col-md-8">
-                                {!! Form::select('company_id', $companyList, Request::get('company_id'), [
+                                {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'companyId',
+                                    'id' => 'batteryId',
                                 ]) !!}
                             </div>
                         </div>
@@ -129,7 +129,7 @@
                             <th class="text-center vcenter">@lang('label.CHEST_NO')</th>
                             <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                             <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
-                            <th class="text-center vcenter">@lang('label.COMPANY')</th>
+                            <th class="text-center vcenter">@lang('label.BATTERY')</th>
                             <th class="text-center vcenter">@lang('label.BATCH')</th>
                             {{-- <th class="text-center vcenter">@lang('label.ARMS_SERVICES')</th> --}}
                             <th class="td-actions text-center vcenter">@lang('label.ACTION')</th>
@@ -156,7 +156,7 @@
                             <td class=" text-center  vcenter">{!! $target->army_no !!}</td>
                             <td class=" text-center  vcenter">{!! $target->recruit_no !!}</td>
                             <td class="vcenter">{!! $target->full_name !!}</td>
-                            <td class="text-center vcenter">{{ !empty($target->company) ? $target->company : __('label.NOT_ASSIGNED_YET') }}</td>
+                            <td class="text-center vcenter">{{ !empty($target->battery) ? $target->battery : __('label.NOT_ASSIGNED_YET') }}</td>
                             <td class="text-center vcenter">{!! $target->batch_name !!}</td>
                             {{-- <td class="text-center vcenter">{!! $target->center_name !!}</td> --}}
                             {{-- <td class="text-center vcenter">{!! $target->arms_service_code !!}</td> --}}
@@ -172,7 +172,7 @@
                                 <p class="label label-danger">@lang('label.DROPED')</p>
                             </td>
                             @endif
-                        
+
                         </tr>
                         @endforeach
                          @else

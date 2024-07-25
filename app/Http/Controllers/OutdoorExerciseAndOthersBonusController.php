@@ -6,7 +6,7 @@ use App\Models\BonusWtDistr;
 use App\Models\OutdoorExerciseAndOthersBonus;
 use App\Models\Recruit;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use Helper;
@@ -57,10 +57,10 @@ class OutdoorExerciseAndOthersBonusController extends Controller
 
         //end filtering
 
-       
+
             // $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
             $targetArr = $targetArr->get();
-        
+
 
         // dd($targetArr);
 
@@ -88,10 +88,10 @@ class OutdoorExerciseAndOthersBonusController extends Controller
                                         ->where('term_to_batch.active','1')
                                         ->select('term.name','term.id')->first();
 
-        $recruitList = ['0' => __('label.SELECT_RECRUIT_OPT')] + RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+        $recruitList = ['0' => __('label.SELECT_RECRUIT_OPT')] + RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                                                                  ->where('recruit.batch_id', $activeBatch->id)
                                                                  ->where('drop_status', '0')
-                                                                 ->where('recruit_to_platoon.term_id', $activeTerm->id)
+                                                                 ->where('recruit_to_squad.term_id', $activeTerm->id)
                                                                  ->select(DB::raw("CONCAT(full_name, ' (',  army_no,' )' ) as rect_full_name, recruit.id"))
                                                                  ->orderBy('army_no')->pluck('rect_full_name', 'id')->toArray();
 
@@ -193,11 +193,11 @@ class OutdoorExerciseAndOthersBonusController extends Controller
             if ($request->order != $presentOrder) {
                 Helper::updateOrder($this->controller, $request->order, $target->id, $presentOrder);
             }
-       
+
 
             return Response::json(['success' => true, 'id' => $target->id, 'message' => __('label.OUTDOOR_EXERCISE_AND_OTHERS_BONUS_HAS_BEEN_UPDATED_SUCCESSFULLY')], 200);
         } else {
-    
+
             return Response::json(array('success' => false, 'message' => __('label.COULD_NOT_BE_UPDATED')), 401);
         }
     }

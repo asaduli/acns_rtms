@@ -217,7 +217,7 @@
                 var id = $('#characterWarningId').val();
                 var order = $('#order').val();
 
-                // var companyId = $(this).val();
+                // var batteryId = $(this).val();
 
 
                 var options = {

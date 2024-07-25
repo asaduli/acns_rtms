@@ -88,9 +88,9 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div id="showCoyRole"> </div>
-                        <div id="showCompany"></div>
+                        <div id="showBattery"></div>
                         {{-- <div id="showTrade"></div>
-                        <div id="showPlatoon"></div> --}}
+                        <div id="showSquad"></div> --}}
                         <div id="showRecruit"></div>
                     </div>
                 </div>
@@ -105,7 +105,7 @@
 
 
             var batchId = $("#batchId").val();
-            var platoonId = $('#platoonId').val();
+            var squadId = $('#squadId').val();
             var termId = $('#termId').val();
             if (batchId != '0') {
                 $('#showRecruit').html('');
@@ -151,8 +151,8 @@
             $(document).on("change", "#coyRoleId", function() {
                 // $('#showSubject').html('');
                 // $('#showCoyRole').html('');
-                $('#showCompany').html('');
-                // $('#showPlatoon').html('');
+                $('#showBattery').html('');
+                // $('#showSquad').html('');
                 $('#showRecruit').html('');
                 // var subjecId = $("#subjectId").val();
                 var moduleId = $("#moduleId").val();
@@ -167,7 +167,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('coyInstAssessment/getCompany') }}",
+                    url: "{{ URL::to('coyInstAssessment/getBattery') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -189,11 +189,11 @@
 
 
                     success: function(res) {
-                        if (res.companyView != '') {
-                            $('#showCompany').html(res.companyView);
+                        if (res.batteryView != '') {
+                            $('#showBattery').html(res.batteryView);
                             $('.js-source-states').select2();
                         } else {
-                            $('#showCompany').html('');
+                            $('#showBattery').html('');
                         }
 
                         // if (res.viewRecruit != '') {
@@ -201,10 +201,10 @@
                         // } else {
                         //     $('#showRecruit').html('');
                         // }
-                        // if (res.viewPlatoon != '') {
-                        //     $('#showPlatoon').html(res.viewPlatoon);
+                        // if (res.viewSquad != '') {
+                        //     $('#showSquad').html(res.viewSquad);
                         // } else {
-                        //     $('#showPlatoon').html('');
+                        //     $('#showSquad').html('');
                         // }
 
                         App.unblockUI();
@@ -218,18 +218,18 @@
 
 
 
-            $(document).on("change", "#companyId", function() {
+            $(document).on("change", "#batteryId", function() {
                 // $('#showSubject').html('');
                 // $('#showCoyRole').html('');
-                // $('#showCompany').html('');
-                // $('#showPlatoon').html('');
+                // $('#showBattery').html('');
+                // $('#showSquad').html('');
                 $('#showRecruit').html('');
                 // var subjecId = $("#subjectId").val();
                 var moduleId = $("#moduleId").val();
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
                 var coyRoleId = $("#coyRoleId").val();
-                var companyId = $(this).val();
+                var batteryId = $(this).val();
                 var options = {
                     closeButton: true,
                     debug: false,
@@ -251,7 +251,7 @@
                         batch_id: batchId,
                         term_id: termId,
                         coy_role_id: coyRoleId,
-                        company_id: companyId,
+                        battery_id: batteryId,
                     },
                     beforeSend: function() {
                         App.blockUI({
@@ -273,10 +273,10 @@
                         // } else {
                         //     $('#showRecruit').html('');
                         // }
-                        // if (res.viewPlatoon != '') {
-                        //     $('#showPlatoon').html(res.viewPlatoon);
+                        // if (res.viewSquad != '') {
+                        //     $('#showSquad').html(res.viewSquad);
                         // } else {
-                        //     $('#showPlatoon').html('');
+                        //     $('#showSquad').html('');
                         // }
 
                         App.unblockUI();
@@ -383,7 +383,7 @@
                 var subjectId = $('#subjectId').val();
                 var moduleId = $('#moduleId').val();
                 var coyRoleId = $("#coyRoleId").val();
-                var companyId = $("#companyId").val();
+                var batteryId = $("#batteryId").val();
 
                 var options = {
                     closeButton: true,
@@ -442,7 +442,7 @@
                                 }
 
                                 var batchId = $("#batchId").val();
-                                var platoonId = $('#platoonId')
+                                var squadId = $('#squadId')
                                 .val();
                                 var options = {
                                     closeButton: true,
@@ -462,13 +462,13 @@
                                     },
                                     data: {
                                         batch_id: batchId,
-                                        // platoon_id: platoonId,
+                                        // squad_id: squadId,
                                         module_id: moduleId,
                                         // subject_id: subjecId,
                                         term_id: termId,
                                         coy_tier_id: coyTierId,
                                         coy_role_id: coyRoleId,
-                                        company_id: companyId,
+                                        battery_id: batteryId,
                                     },
                                     beforeSend: function() {
                                         App.blockUI({
@@ -567,7 +567,7 @@
                 var moduleId = $('#moduleId').val();
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
-                var platoonId = $('#platoonId').val();
+                var squadId = $('#squadId').val();
                 var tradeId = $('#tradeId').val();
 
 
@@ -612,7 +612,7 @@
                                 subject_id: subjectId,
                                 event_id: eventId,
                                 particular_id: particularId,
-                                platoon_id: platoonId,
+                                squad_id: squadId,
                                 trade_id: tradeId,
                             },
                             beforeSend: function() {
@@ -646,7 +646,7 @@
                                             subject_id: subjectId,
                                             event_id: eventId,
                                             particular_id: particularId,
-                                            platoon_id: platoonId,
+                                            squad_id: squadId,
                                             trade_id: tradeId,
                                         },
                                         beforeSend: function() {
@@ -720,7 +720,7 @@
                 e.preventDefault();
                 var termId = $(this).data('id');
                 var batchId = $("#batchId").val();
-                var platoonId = $("#platoonId").val();
+                var squadId = $("#squadId").val();
                 $.ajax({
                     url: "{!! URL::to('allInstAssessment/forwrdedStatus') !!}",
                     type: "POST",
@@ -732,7 +732,7 @@
                     data: {
                         batch_id: batchId,
                         term_id: termId,
-                        platoon_id: platoonId
+                        squad_id: squadId
                     },
                     success: function(res) {
                         $('#showStatus').html(res.html);
@@ -751,7 +751,7 @@
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
                 var coyRoleId = $("#coyRoleId").val();
-                var companyId = $("#companyId").val();
+                var batteryId = $("#batteryId").val();
                 var lockId = $('#lockId').val();
                 var unlockMessage = $('#unlockMessage').val();
 
@@ -818,7 +818,7 @@
                                         batch_id: batchId,
                                         term_id: termId,
                                         coy_role_id: coyRoleId,
-                                        company_id: companyId,
+                                        battery_id: batteryId,
                                     },
                                     beforeSend: function() {
                                         App.blockUI({

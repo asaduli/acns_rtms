@@ -77,7 +77,7 @@
                 </tr>
                 <tr class="text-center">
                     <th class="text-center vcenter">@lang('label.TERM')</th>
-                    <th class="text-center vcenter">@lang('label.PLATOON')</th>
+                    <th class="text-center vcenter">@lang('label.SQUAD')</th>
                     <th class="text-center vcenter">@lang('label.MKS')
                         <span>({!! isset($headerMksWtTotalArr['total_weight'])
                             ? Helper::numberFormat($headerMksWtTotalArr['total_mark'])
@@ -97,7 +97,7 @@
                         ?>
                         <tr>
                             <td class="vcenter text-center">{!! $termList[$termId] ?? null !!}</td>
-                            <td class="vcenter text-center">{!! $platoonList[$request->recruit_id] ?? null !!}</td>
+                            <td class="vcenter text-center">{!! $squadList[$request->recruit_id] ?? null !!}</td>
                             <td class="vcenter text-center">{!! isset($mark['mark']) ? Helper::numberFormat($mark['mark']) : null !!}</td>
                             <td class="vcenter text-center">{!! isset($mark['weight']) ? Helper::numberFormat($mark['weight']) : null !!}</td>
                             <td class="vcenter text-center">{!! $percentage ?? null !!}</td>
@@ -301,7 +301,7 @@
                 </tr>
                 <tr class="text-center">
                     <th class="text-center vcenter" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">@lang('label.TERM')</th>
-                    <th class="text-center vcenter" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">@lang('label.PLATOON')</th>
+                    <th class="text-center vcenter" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">@lang('label.SQUAD')</th>
                     <th class="text-center vcenter" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">@lang('label.MKS')
                         <span>({!! isset($headerMksWtTotalArr['total_weight'])
                             ? Helper::numberFormat($headerMksWtTotalArr['total_mark'])
@@ -321,7 +321,7 @@
                         ?>
                         <tr>
                             <td class="vcenter text-center" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $termList[$termId] ?? null !!}</td>
-                            <td class="vcenter text-center" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $platoonList[$request->recruit_id] ?? null !!}</td>
+                            <td class="vcenter text-center" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $squadList[$request->recruit_id] ?? null !!}</td>
                             <td class="vcenter text-center" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! isset($mark['mark']) ? Helper::numberFormat($mark['mark']) : null !!}</td>
                             <td class="vcenter text-center" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! isset($mark['weight']) ? Helper::numberFormat($mark['weight']) : null !!}</td>
                             <td class="vcenter text-center" style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $percentage ?? null !!}</td>

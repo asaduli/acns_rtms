@@ -55,9 +55,9 @@ class GradingSystemController extends Controller
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
-            return redirect('/companyWiseTier?page=' . $page);
+            return redirect('/batteryWiseTier?page=' . $page);
         } else {
-            return view('companyWiseTier.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
+            return view('batteryWiseTier.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
         }
     }
 
@@ -68,7 +68,7 @@ class GradingSystemController extends Controller
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->controller, 1);
         $lastOrderNumber = Helper::getLastOrder($this->controller, 1);
 
-        return view('companyWiseTier.create')->with(compact('qpArr', 'orderList', 'lastOrderNumber'));
+        return view('batteryWiseTier.create')->with(compact('qpArr', 'orderList', 'lastOrderNumber'));
     }
 
     public function store(Request $request)
@@ -86,7 +86,7 @@ class GradingSystemController extends Controller
 
 
         if ($validator->fails()) {
-            return redirect('companyWiseTier/create' . $pageNumber)
+            return redirect('batteryWiseTier/create' . $pageNumber)
                 ->withInput()
                 ->withErrors($validator);
         }
@@ -101,10 +101,10 @@ class GradingSystemController extends Controller
         if ($target->save()) {
             Helper::insertOrder($this->controller, $request->order, $target->id);
             Session::flash('success', __('label.TIER_CREATED_SUCCESSFULLY'));
-            return redirect('companyWiseTier');
+            return redirect('batteryWiseTier');
         } else {
             Session::flash('error', __('label.TIER_COULD_NOT_BE_CREATED'));
-            return redirect('companyWiseTier/create' . $pageNumber);
+            return redirect('batteryWiseTier/create' . $pageNumber);
         }
     }
 
@@ -115,13 +115,13 @@ class GradingSystemController extends Controller
 
         if (empty($target)) {
             Session::flash('error', trans('label.INVALID_DATA_ID'));
-            return redirect('companyWiseTier');
+            return redirect('batteryWiseTier');
         }
 
         //passing param for custom function
         $qpArr = $request->all();
 
-        return view('companyWiseTier.edit')->with(compact('target', 'qpArr', 'orderList'));
+        return view('batteryWiseTier.edit')->with(compact('target', 'qpArr', 'orderList'));
     }
 
     public function update(Request $request, $id)
@@ -141,7 +141,7 @@ class GradingSystemController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect('companyWiseTier/' . $id . '/edit' . $pageNumber)
+            return redirect('batteryWiseTier/' . $id . '/edit' . $pageNumber)
                 ->withInput()
                 ->withErrors($validator);
         }
@@ -156,10 +156,10 @@ class GradingSystemController extends Controller
                 Helper::updateOrder($this->controller, $request->order, $target->id, $presentOrder);
             }
             Session::flash('success', trans('label.TIER_UPDATED_SUCCESSFULLY'));
-            return redirect('/companyWiseTier' . $pageNumber);
+            return redirect('/batteryWiseTier' . $pageNumber);
         } else {
             Session::flash('error', trans('label.TIER_COULD_NOT_BE_UPDATED'));
-            return redirect('companyWiseTier/' . $id . '/edit' . $pageNumber);
+            return redirect('batteryWiseTier/' . $id . '/edit' . $pageNumber);
         }
     }
 
@@ -186,7 +186,7 @@ class GradingSystemController extends Controller
             $dependentData = $namespacedModel::where($key, $id)->first();
             if (!empty($dependentData)) {
                 Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
-                return redirect('companyWiseTier' . $pageNumber);
+                return redirect('batteryWiseTier' . $pageNumber);
             }
         }
 
@@ -196,12 +196,12 @@ class GradingSystemController extends Controller
         } else {
             Session::flash('error', __('label.TIER_COULD_NOT_BE_DELETED'));
         }
-        return redirect('companyWiseTier' . $pageNumber);
+        return redirect('batteryWiseTier' . $pageNumber);
     }
 
     public function filter(Request $request)
     {
         $url = 'fil_search=' . urlencode($request->fil_search);
-        return Redirect::to('companyWiseTier?' . $url);
+        return Redirect::to('batteryWiseTier?' . $url);
     }
 }

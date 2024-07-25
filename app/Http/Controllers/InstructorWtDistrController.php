@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\CharacterAssmtWtDistr;
-use App\Models\CompanyInstObservationMarkingLock;
+use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\InstObservationMarkingLock;
 use App\Models\InstructorParameters;
 use App\Models\InstructorWtDistr;
 use App\Models\ModuleWtDistr;
-use App\Models\PlatoonInstObservationMarkingLock;
+use App\Models\SquadInstObservationMarkingLock;
 use App\Models\RecruitBatch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
@@ -77,11 +77,11 @@ class InstructorWtDistrController extends Controller
 
 
         //dependency check Mark input
-        $companyInstrObsnMarkingLock = CompanyInstObservationMarkingLock::where('batch_id', $batchId)->first();
-        $platoonInstrObsnMarkingLock = PlatoonInstObservationMarkingLock::where('batch_id', $batchId)->first();
+        $batteryInstrObsnMarkingLock = BatteryInstObservationMarkingLock::where('batch_id', $batchId)->first();
+        $squadInstrObsnMarkingLock = SquadInstObservationMarkingLock::where('batch_id', $batchId)->first();
         $msg = '';
         $disabled = '';
-        if (!empty($companyInstrObsnMarkingLock) || !empty($platoonInstrObsnMarkingLock)) {
+        if (!empty($batteryInstrObsnMarkingLock) || !empty($squadInstrObsnMarkingLock)) {
             $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.INSTRUCTOR_WT_DISTR') . '.';
             $disabled = 'disabled';
         }
@@ -101,7 +101,7 @@ class InstructorWtDistrController extends Controller
        ->where('instructor_parameters.status', '1')->get();
         }
 
-    
+
         $view = view('instructorWtDistr.getInstructor', compact(
             'moduleInfo',
             'characterAssmtInfo',

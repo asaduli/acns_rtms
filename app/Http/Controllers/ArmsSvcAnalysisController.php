@@ -32,7 +32,7 @@ class ArmsSvcAnalysisController extends Controller {
 
 
 
-        //get platoon List before and after generate trendAnalysis
+        //get squad List before and after generate trendAnalysis
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
@@ -44,7 +44,7 @@ class ArmsSvcAnalysisController extends Controller {
                             ->orderBy('order', 'asc')
                             ->pluck('code', 'id')->toArray();
 
-            //Mark show (%) way platoon wise total event
+            //Mark show (%) way squad wise total event
             $markingArr = Marking::join('recruit', 'recruit.id', '=', 'marking.recruit_id')
                     ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                     ->where('marking.batch_id', $request->batch_id)
@@ -128,7 +128,7 @@ class ArmsSvcAnalysisController extends Controller {
             'batch_id' => 'required|not_in:0',
             'event_id' => 'required|not_in:0',
         ];
-     
+
 
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {

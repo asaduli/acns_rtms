@@ -65,24 +65,24 @@
 
             <div class="row">
                 <div class="col-md-5 col-md-offset-1">
-                    <div id="showCompany">
-                        @if(!empty($companyList))
+                    <div id="showBattery">
+                        @if(!empty($batteryList))
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY') :</label>
+                            <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY') :</label>
                             <div class="col-md-8">
-                                {!! Form::select('company_id', $companyList, null, ['class' => 'form-control js-source-states', 'id' => 'companyId']) !!}
+                                {!! Form::select('battery_id', $batteryList, null, ['class' => 'form-control js-source-states', 'id' => 'batteryId']) !!}
                             </div>
                         </div>
                         @endif
                     </div>
                 </div>
                 <div class="col-md-5">
-                    <div id="showPlatoon">
-                        @if(!empty($platoonList))
+                    <div id="showSquad">
+                        @if(!empty($squadList))
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="platoonId">@lang('label.PLATOON') :</label>
+                            <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD') :</label>
                             <div class="col-md-8">
-                                {!! Form::select('platoon_id', $platoonList, null, ['class' => 'form-control js-source-states', 'id' => 'platoonId']) !!}
+                                {!! Form::select('squad_id', $squadList, null, ['class' => 'form-control js-source-states', 'id' => 'squadId']) !!}
                             </div>
                         </div>
                         @endif
@@ -108,10 +108,10 @@
 </div>
 <script type="text/javascript">
     $(function () {
-     
+
         var batchId = $("#batchId").val();
-        var companyId = $('#companyId').val();
-        var platoonId = $('#platoonId').val();
+        var batteryId = $('#batteryId').val();
+        var squadId = $('#squadId').val();
         var termId =$('#termId').val();
         if (batchId != '0') {
             $('#showRecruit').html('');
@@ -130,8 +130,8 @@
                 },
                 data: {
                     batch_id: batchId,
-                    company_id: companyId,
-                    platoon_id: platoonId,
+                    battery_id: batteryId,
+                    squad_id: squadId,
                     term_id:termId,
                 },
                 beforeSend: function () {
@@ -158,7 +158,7 @@
         // $(document).on("click", ".generate", function () {
         //     $('#showRecruit').html('');
         //     var batchId = $("#batchId").val();
-        //     var platoonId = $('#platoonId').val();
+        //     var squadId = $('#squadId').val();
         //     var options = {
         //         closeButton: true,
         //         debug: false,
@@ -174,7 +174,7 @@
         //         },
         //         data: {
         //             batch_id: batchId,
-        //             platoon_id: platoonId,
+        //             squad_id: squadId,
         //         },
         //         beforeSend: function () {
         //             App.blockUI({
@@ -196,11 +196,11 @@
         //     }); //ajax
         // });
 
-        $(document).on("change", "#platoonId, #companyId", function () {
+        $(document).on("change", "#squadId, #batteryId", function () {
             $('#showRecruit').html('');
             var batchId = $("#batchId").val();
-            var companyId = $('#companyId').val();
-            var platoonId = $('#platoonId').val();
+            var batteryId = $('#batteryId').val();
+            var squadId = $('#squadId').val();
             var termId =$('#termId').val();
             var options = {
                 closeButton: true,
@@ -217,8 +217,8 @@
                 },
                 data: {
                     batch_id: batchId,
-                    company_id : companyId,
-                    platoon_id: platoonId,
+                    battery_id : batteryId,
+                    squad_id: squadId,
                     term_id:termId,
                 },
                 beforeSend: function () {
@@ -329,7 +329,7 @@
                             }
 
                             var batchId = $("#batchId").val();
-                            var platoonId = $('#platoonId').val();
+                            var squadId = $('#squadId').val();
                             var termId =$('#termId').val();
                             var options = {
                                 closeButton: true,
@@ -348,7 +348,7 @@
                                 },
                                 data: {
                                     batch_id: batchId,
-                                    platoon_id: platoonId,
+                                    squad_id: squadId,
                                     term_id:termId,
                                 },
                                 beforeSend: function () {
@@ -416,7 +416,7 @@
             e.preventDefault();
             var termId = $(this).data('id');
             var batchId = $("#batchId").val();
-            var platoonId = $("#platoonId").val();
+            var squadId = $("#squadId").val();
             $.ajax({
                 url: "{!! URL::to('bnComdObservationMks/forwrdedStatus') !!}",
                 type: "POST",
@@ -427,7 +427,7 @@
                 data: {
                     batch_id: batchId,
                     term_id: termId,
-                    platoon_id: platoonId
+                    squad_id: squadId
                 },
                 success: function (res) {
                     $('#showStatus').html(res.html);
@@ -483,7 +483,7 @@
                             // recall recruit after assign mark
 
                             var batchId = $("#batchId").val();
-                            var platoonId = $('#platoonId').val();
+                            var squadId = $('#squadId').val();
                             var termId =$('#termId').val();
 
                             var options = {
@@ -503,7 +503,7 @@
                                 },
                                 data: {
                                     batch_id: batchId,
-                                    platoon_id: platoonId,
+                                    squad_id: squadId,
                                     term_id: termId,
                                 },
                                 beforeSend: function () {

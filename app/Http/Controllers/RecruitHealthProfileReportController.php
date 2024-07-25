@@ -34,12 +34,12 @@ class RecruitHealthProfileReportController extends Controller
                             ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
                             ->select(['recruit.*', 'arms_service.code as arms_service', 'training_year.name as training_year', 'recruit_batch.name as batch'])
                             ->orderBy('recruit.army_no')
-                            ->paginate(Session::get('paginatorCount'));  
+                            ->paginate(Session::get('paginatorCount'));
 
             if($recruits->count() == 1){
                 return redirect("recuitHealthProfile/viewReport?recruit_id={$recruits->first()->id}");
             }
-            
+
         }
 
         return view('report.recruitMedicalProfile.index', ['targetArr' => $recruits ?? null,'batchList'=>$batchList]);
@@ -49,11 +49,11 @@ class RecruitHealthProfileReportController extends Controller
     {
         $recruit = Recruit::leftJoin('rec_health_profiles', 'rec_health_profiles.recruit_id', 'recruit.id')
                             ->where('recruit.id', request('recruit_id'))
-                            ->join('recruit_to_platoon', 'recruit_to_platoon.recruit_id', 'recruit.id')
-                            ->join('company_to_platoon', 'company_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
-                            ->join('company', 'company.id', 'company_to_platoon.company_id')
+                            ->join('recruit_to_squad', 'recruit_to_squad.recruit_id', 'recruit.id')
+                            ->join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                            ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
                             ->selectRaw("recruit.full_name, recruit.photo, CONCAT_WS(' ', CONCAT(recruit.ht_ft,'\''), CONCAT(recruit.ht_inch,'\"')) as height,
-                                        recruit_no, company.name as company, rec_health_profiles.health_history, rec_health_profiles.health_issue_during_training")
+                                        recruit_no, battery.name as battery, rec_health_profiles.health_history, rec_health_profiles.health_issue_during_training")
                             ->first();
 
         // $recruit->health_history = json_decode($recruit->health_history) ?? json_decode(json_encode(RecHealthProfile::HEALTH_HISTORY_OBJECT)); empty history made by emon vai /Previous code

@@ -87,13 +87,13 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="platoonId">@lang('label.PLATOON'):<span
+                            <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD'):<span
                                     class="text-danger"> *</span></label>
                             <div class="col-md-4">
-                                {!! Form::select('platoon_id', $platoonList, Request::get('platoon_id'), ['class' =>
+                                {!! Form::select('squad_id', $squadList, Request::get('squad_id'), ['class' =>
                                 'form-control
-                                js-source-states', 'id' => 'platoonId']) !!}
-                                <span class="text-danger">{{ $errors->first('platoon_id') }}</span>
+                                js-source-states', 'id' => 'squadId']) !!}
+                                <span class="text-danger">{{ $errors->first('squad_id') }}</span>
                             </div>
                         </div>
                     </div>
@@ -299,7 +299,7 @@
                     App.blockUI({ boxed: true });
                 },
                 success: function (res) {
-                
+
                     if (res.center != '') {
                         $('#centerId').html(res.center);
                         $('.js-source-states').select2();
@@ -318,7 +318,7 @@
         $(document).on("change", "#batchId,#centerId", function () {
             var batchId = $("#batchId").val();
             var centerId = $("#centerId").val();
-            $('#platoonId').html('<option value="0">@lang("label.SELECT_PLATOON_OPT")</option>');
+            $('#squadId').html('<option value="0">@lang("label.SELECT_SQUAD_OPT")</option>');
             $('#showRecruit').html('');
             $('.js-source-states').select2();
             var options = {
@@ -358,7 +358,7 @@
             var termId = $("#termId").val();
             var centerId = $("#centerId").val();
             $('#showRecruit').html('');
-            $('#platoonId').html('<option value="0">@lang("label.SELECT_PLATOON_OPT")</option>');
+            $('#squadId').html('<option value="0">@lang("label.SELECT_SQUAD_OPT")</option>');
             var options = {
                 closeButton: true,
                 debug: false,
@@ -367,7 +367,7 @@
             };
             if (batchId != '0' && termId != '0') {
                 $.ajax({
-                    url: "{{ URL::to('studentList/getPlatoon')}}",
+                    url: "{{ URL::to('studentList/getSquad')}}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -382,7 +382,7 @@
                         App.blockUI({boxed: true});
                     },
                     success: function (res) {
-                        $('#platoonId').html(res.html);
+                        $('#squadId').html(res.html);
                         $('.js-source-states').select2();
                         App.unblockUI();
                     },

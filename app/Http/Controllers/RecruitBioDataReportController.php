@@ -7,7 +7,7 @@ use App\Models\RecruitBatch;
 use App\Models\RecruitToUnit;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\AcademicActivity;
 use App\Models\Address;
 use App\Models\Center;
@@ -39,7 +39,7 @@ use App\Models\BRU;
 use App\Models\Trade;
 use App\Models\VerificaitonInformation;
 use App\Models\RecDivision;
-use App\Models\CompanyToPlatoon;
+use App\Models\BatteryToSquad;
 use App\Models\CovidVaccineDose;
 use App\Models\Profession;
 use Auth;
@@ -75,12 +75,12 @@ class RecruitBioDataReportController extends Controller
 
 
 
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-            ->where('company_to_platoon.batch_id', $request->batch_id)
-            ->where('company_to_platoon.center_id', 1)
-            ->pluck('company.name', 'company.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+            ->where('battery_to_squad.batch_id', $request->batch_id)
+            ->where('battery_to_squad.center_id', 1)
+            ->pluck('battery.name', 'battery.id')->toArray();
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
 
         //        FILTER END
@@ -94,25 +94,25 @@ class RecruitBioDataReportController extends Controller
             $batchId = RecruitBatch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
 
 
-            //company wise recruit
-            $companyWisePlatoon = CompanyToPlatoon::where('company_to_platoon.batch_id', $request->batch_id)
-                ->where('company_to_platoon.company_id', $request->company_id)
-                ->where('company_to_platoon.center_id', 1)
-                ->pluck('company_to_platoon.platoon_id')->toArray();
+            //battery wise recruit
+            $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
+                ->where('battery_to_squad.battery_id', $request->battery_id)
+                ->where('battery_to_squad.center_id', 1)
+                ->pluck('battery_to_squad.squad_id')->toArray();
 
 
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id) ->where('center_id', 1)->where('status', '1')->where('active','1')->first();
 
-            $recruitToPlatoonArr = [];
+            $recruitToSquadArr = [];
             if (!empty($activeTerm)) {
-                $recruitToPlatoonArr = RecruitToPlatoon::where('batch_id', $request->batch_id)
+                $recruitToSquadArr = RecruitToSquad::where('batch_id', $request->batch_id)
                     ->where('term_id', $activeTerm->term_id)
-                    ->whereIn('platoon_id', $companyWisePlatoon)
+                    ->whereIn('squad_id', $batteryWiseSquad)
                     ->where('center_id', 1)
                     ->pluck('recruit_id')->toArray();
             }
 
-            // endOF Company Wise Recruit Show
+            // endOF Battery Wise Recruit Show
 
             $recruitNo = '';
             if (!empty($request->recruit_no)) {
@@ -132,8 +132,8 @@ class RecruitBioDataReportController extends Controller
                 ->where('recruit.drop_status', '0')
                 ->where('recruit.center_id', 1);
 
-            if (!empty($request->company_id)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToPlatoonArr);
+            if (!empty($request->battery_id)) {
+                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToSquadArr);
             }
 
             if (!empty($recruitNo)) {
@@ -145,7 +145,7 @@ class RecruitBioDataReportController extends Controller
             if (!empty($request->recruit_id)) {
                 $recruitInfoArr = $recruitInfoArr->where('recruit.id', $request->recruit_id);
             }
-         
+
             if (!empty($request->training_year_id) && empty($request->batch_id)) {
                 $recruitInfoArr = $recruitInfoArr->whereIn('recruit.batch_id', $batchId);
             }
@@ -183,7 +183,7 @@ class RecruitBioDataReportController extends Controller
                 'centerList',
                 'recruitList',
                 'recruitInfoArr',
-                'companyList',
+                'batteryList',
                 'batchDuration',
                 'trainingYearArr'
             ));
@@ -240,7 +240,7 @@ class RecruitBioDataReportController extends Controller
             '1' => __('label.ISLAM'), '2' => __('label.HINDUISM'), '3' => __('label.BUDDHISM'), '4' => __('label.CHRISTIANITY'), '5' => __('label.OTHERS')
         );
 
-          
+
         $covidVaccineList = CovidVaccineDose::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $bruList = BRU::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $battalionAppointmentList = BattalionAppointment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
@@ -569,23 +569,23 @@ class RecruitBioDataReportController extends Controller
         return response()->json(['center' => $center]);
     }
 
-    public function getCompany(Request $request)
+    public function getBattery(Request $request)
     {
-        $company = '';
+        $battery = '';
         //get center list
 
-        $companyArr = CompanyToPlatoon::join('company', 'company.id', '=', 'company_to_platoon.company_id')
-            ->where('company_to_platoon.batch_id', $request->batch_id)
-             ->where('company_to_platoon.center_id', 1)
-            ->pluck('company.name', 'company.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+            ->where('battery_to_squad.batch_id', $request->batch_id)
+             ->where('battery_to_squad.center_id', 1)
+            ->pluck('battery.name', 'battery.id')->toArray();
 
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT')) + $companyArr;
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
-        if (!empty($companyList)) {
-            $company = view('report.recruitBioData.showCompany', compact('companyList'))->render();
+        if (!empty($batteryList)) {
+            $battery = view('report.recruitBioData.showBattery', compact('batteryList'))->render();
         }
-        return response()->json(['company' => $company]);
+        return response()->json(['battery' => $battery]);
     }
 
     public function getRecruit(Request $request)
@@ -603,12 +603,12 @@ class RecruitBioDataReportController extends Controller
     {
         $recruitNo = Helper::arrayToStringUseComma($request->recruit_no);
         $chestNo = Helper::arrayToStringUseComma($request->chest_no);
-    
+
 
         return redirect('recruitBioData?generate=true&training_year_id='
             . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&recruit_id=' . $request->recruit_id
             . '&recruit_no=' . $recruitNo. '&chest_no=' . $chestNo . '&name_search=' . $request->name_search . '&name_id=' . $request->name_id
-            . '&company_id=' . $request->company_id);
+            . '&battery_id=' . $request->battery_id);
     }
 
     public function loadRecruitName(Request $request)

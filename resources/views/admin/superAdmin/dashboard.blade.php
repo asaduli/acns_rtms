@@ -47,7 +47,7 @@
         if (!empty($dashboardLayout[1]) && in_array(1, $dashboardLayout[1])) {
             $col1Slider = 'slider-div';
         }
-        
+
         ?>
         <div class="row margin-top-20 {{ $col1Slider }}">
             <div class="col-md-6">
@@ -438,7 +438,7 @@
         @if (in_array(Auth::user()->group_id, [1, 2]))
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 green-seagreen tooltips"
-                    href="{{ URL::to('platoonWiseResult') }}" title="@lang('label.REPORT')">
+                    href="{{ URL::to('squadWiseResult') }}" title="@lang('label.REPORT')">
                     <div class="visual">
                         <i class="fa fa-file-text-o"></i>
                     </div>
@@ -446,7 +446,7 @@
                         <div class="number">
                             <i class="fa fa-file-text-o"></i>
                         </div>
-                        <div class="desc">@lang('label.PLATOON_WISE_RESULT')</div>
+                        <div class="desc">@lang('label.SQUAD_WISE_RESULT')</div>
                     </div>
                 </a>
             </div>
@@ -529,7 +529,7 @@
             </div>
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 red-soft tooltips"
-                    href="{{ URL::to('platoonList') }}" title="@lang('label.REPORT')">
+                    href="{{ URL::to('squadList') }}" title="@lang('label.REPORT')">
                     <div class="visual">
                         <i class="fa fa-reorder"></i>
                     </div>
@@ -539,7 +539,7 @@
                                 <i class="fa fa-reorder"></i>
                             </span>
                         </div>
-                        <div class="desc">@lang('label.PLATOON_LIST')</div>
+                        <div class="desc">@lang('label.SQUAD_LIST')</div>
                     </div>
                 </a>
             </div>
@@ -567,7 +567,7 @@
             </div>
         </div>
     </div>
-    
+
     <script src="{{ asset('public/js/apexcharts.min.js') }}" type="text/javascript"></script>
     <script type="text/javascript">
         $(function() {

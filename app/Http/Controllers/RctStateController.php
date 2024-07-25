@@ -8,9 +8,9 @@ use App\Models\PenaltyWtDistr;
 use App\Models\TrainingYear;
 use App\Models\RecruitBatch;
 use App\Models\TermToBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\RctState;
-use App\Models\PlatoonToBatch;
+use App\Models\SquadToBatch;
 use Helper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -42,21 +42,21 @@ class RctStateController extends Controller {
                                         ->first();
 
 
-        $platoonArr = PlatoonToBatch::join('platoon', 'platoon.id', '=', 'platoon_to_batch.platoon_id')
-                                    ->where('platoon_to_batch.center_id', 1)
-                                    ->where('platoon_to_batch.batch_id', $activeBatch->id)
-                                    ->where('platoon.status', '1')
+        $squadArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+                                    ->where('squad_to_batch.center_id', 1)
+                                    ->where('squad_to_batch.batch_id', $activeBatch->id)
+                                    ->where('squad.status', '1')
                                     ->get()
                                     ->toArray();
 
-        if (!empty($platoonArr)) {
-            foreach ($platoonArr as $platoon) {
-                $platoonListArr[$platoon['id']] = $platoon['name'];
+        if (!empty($squadArr)) {
+            foreach ($squadArr as $squad) {
+                $squadListArr[$squad['id']] = $squad['name'];
             }
         }
 
-        $platoonListArr = ['0' => __('label.SELECT_PLATOON_OPT')] + $platoonListArr;
-        return view('rctState.index')->with(compact('activeTrainingYear', 'activeBatch', 'activeTerm', 'platoonListArr'));
+        $squadListArr = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadListArr;
+        return view('rctState.index')->with(compact('activeTrainingYear', 'activeBatch', 'activeTerm', 'squadListArr'));
     }
 
     public function stateSave(Request $request) {
@@ -73,7 +73,7 @@ class RctStateController extends Controller {
 
         DB::beginTransaction();
         try {
-            RctState::updateOrCreate($request->only(['batch_id', 'term_id', 'center_id', 'platoon_id', 'state_date']),
+            RctState::updateOrCreate($request->only(['batch_id', 'term_id', 'center_id', 'squad_id', 'state_date']),
                                     ['info' => json_encode($request->rct_state),'status' => $request->status]);
 
             $absentPenalty = PenaltyWtDistr::where('batch_id',$request->batch_id)
@@ -88,7 +88,7 @@ class RctStateController extends Controller {
 
             $recStateInfoCollection = RctState::whereBatchId($request->batch_id)
                                                 ->whereTermId($request->term_id)
-                                                ->wherePlatoonId($request->platoon_id)
+                                                ->whereSquadId($request->squad_id)
                                                 ->get(['info'])
                                                 ->transform(function($value, $index){
                                                     $appended = Arr::map(json_decode($value->info, true), function($value, $index){
@@ -103,7 +103,7 @@ class RctStateController extends Controller {
                                                     return [
                                                         'batch_id' => $request->batch_id,
                                                         'term_id' => $request->term_id,
-                                                        'platoon_id' => $request->platoon_id,
+                                                        'squad_id' => $request->squad_id,
                                                         'rect_id' => $index,
                                                         'total_absent_days' => $value->whereNotIn('parade_state', array_keys(Helper::paradeStates('present')) )->count(),
                                                         'total_weight' => $value->whereNotIn('parade_state', array_keys(Helper::paradeStates('present')) )->count()*$absentPenalty,
@@ -140,18 +140,18 @@ class RctStateController extends Controller {
                                 ->where('rct_state.batch_id', $request->batch_id)
                                 ->where('rct_state.term_id', $activeTerm->id)
                                 ->where('rct_state.center_id', 1)
-                                ->where('rct_state.platoon_id', $request->platoon_id)
+                                ->where('rct_state.squad_id', $request->squad_id)
                                 ->where('rct_state.state_date', $request->state_date)
                                 ->firstOr(['rct_state.*', 'users.full_name', 'users.official_name', 'rank.code as rank'], function(){
                                     return (object) array_fill_keys(Schema::getColumnListing('rct_state'), null);
                                 });
         // dd($prevDataInfo);
-        $prevDataInfo->info = RecruitToPlatoon::join('recruit', 'recruit.id', 'recruit_to_platoon.recruit_id')
+        $prevDataInfo->info = RecruitToSquad::join('recruit', 'recruit.id', 'recruit_to_squad.recruit_id')
                                     ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
-                                    ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                                    ->where('recruit_to_platoon.center_id', 1)
-                                    ->where('recruit_to_platoon.term_id', $activeTerm->id)
-                                    ->where('recruit_to_platoon.platoon_id', $request->platoon_id)
+                                    ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                    ->where('recruit_to_squad.center_id', 1)
+                                    ->where('recruit_to_squad.term_id', $activeTerm->id)
+                                    ->where('recruit_to_squad.squad_id', $request->squad_id)
                                     ->where('recruit.status', '1')
                                     ->where('recruit.drop_status', '0')
                                     ->get(['recruit.id', 'recruit.recruit_no', 'recruit.army_no','recruit.full_name', 'recruit.photo'])
@@ -182,7 +182,7 @@ class RctStateController extends Controller {
         $activeTermInfo = $this->getActiveTerm($request->batch_id);
         $errorMsg = '';
         // if (!empty($activeTermInfo)) {
-        //     $platoonInfo = $this->getPlatoon($request->batch_id, $activeTermInfo->term_id);
+        //     $squadInfo = $this->getSquad($request->batch_id, $activeTermInfo->term_id);
         // } else {
         //     $errorMsg = __('label.THERE_IS_NO_ACTIVE_TARM');
         // }
@@ -192,7 +192,7 @@ class RctStateController extends Controller {
         }
         $target = RctState::where('batch_id', $request->batch_id)
                 ->where('state_date', $request->state_date)
-                ->where('platoon_id', $request->platoon_id)
+                ->where('squad_id', $request->squad_id)
                 ->first();
 
 
@@ -226,12 +226,12 @@ class RctStateController extends Controller {
         $targetArr = RctState::leftjoin('users', 'users.id', '=', 'rct_state.unlock_request_by')
                 ->leftjoin('rank', 'rank.id', '=', 'users.rank_id')
                 ->join('recruit_batch', 'recruit_batch.id', '=', 'rct_state.batch_id')
-                ->join('platoon', 'platoon.id', '=', 'rct_state.platoon_id')
+                ->join('squad', 'squad.id', '=', 'rct_state.squad_id')
                 // ->where('rct_state.center_id', 1)
                 ->where('rct_state.status', '2')
                 ->select('rct_state.*', 'users.full_name', 'users.official_name'
                         , 'rank.code as rank', 'recruit_batch.name as batch'
-                        , 'platoon.name as platoon')
+                        , 'squad.name as squad')
                 ->get()
                 ->toArray();
 
@@ -265,14 +265,14 @@ class RctStateController extends Controller {
     }
 
     // this function reuse with this controller
-    private function getRecruit($batchId = null, $termId = null, $platoonId = null, $dateOfState = null) {
+    private function getRecruit($batchId = null, $termId = null, $squadId = null, $dateOfState = null) {
         $previousDataArr = $prevDataInfo = '';
-        $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+        $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_platoon.batch_id', $batchId)
-                ->where('recruit_to_platoon.center_id', 1)
-                ->where('recruit_to_platoon.term_id', $termId)
-                ->where('recruit_to_platoon.platoon_id', $platoonId)
+                ->where('recruit_to_squad.batch_id', $batchId)
+                ->where('recruit_to_squad.center_id', 1)
+                ->where('recruit_to_squad.term_id', $termId)
+                ->where('recruit_to_squad.squad_id', $squadId)
                 ->where('recruit.status', '1')
                 ->where('recruit.drop_status', '0')
                 ->select('recruit.*', 'arms_service.code as arms_service')
@@ -283,7 +283,7 @@ class RctStateController extends Controller {
                 ->leftjoin('rank', 'rank.id', '=', 'users.rank_id')
                 ->where('rct_state.batch_id', $batchId)
                 ->where('rct_state.center_id', 1)
-                ->where('rct_state.platoon_id', $platoonId)
+                ->where('rct_state.squad_id', $squadId)
                 ->where('rct_state.state_date', $dateOfState)
                 ->select('rct_state.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
                 ->first();
@@ -294,19 +294,19 @@ class RctStateController extends Controller {
         return $targetArr = ['recruit' => $recruitArr, 'previousDataArr' => $previousDataArr, 'prevDataInfo' => $prevDataInfo];
     }
 
-    // this function reuse with this controller for getting platoon
+    // this function reuse with this controller for getting squad
 
 
-    private function getPlatoon($batchId = null, $termId = null) {
+    private function getSquad($batchId = null, $termId = null) {
 
-        // get platoon list, thats Pl Cmdr allready assigned
-        $platoonInfo = RecruitToPlatoon::join('platoon', 'platoon.id', '=', 'recruit_to_platoon.platoon_id')
-                ->where('recruit_to_platoon.batch_id', $batchId)
-                ->where('recruit_to_platoon.center_id', 1)
-                ->where('recruit_to_platoon.term_id', $termId)
+        // get squad list, thats Pl Cmdr allready assigned
+        $squadInfo = RecruitToSquad::join('squad', 'squad.id', '=', 'recruit_to_squad.squad_id')
+                ->where('recruit_to_squad.batch_id', $batchId)
+                ->where('recruit_to_squad.center_id', 1)
+                ->where('recruit_to_squad.term_id', $termId)
                 ->first();
 
-        return $platoonInfo;
+        return $squadInfo;
     }
 
 
@@ -315,13 +315,13 @@ class RctStateController extends Controller {
     private function getActiveTerm($batchId = null) {
 
 
-        $activeTermInfo = TermToBatch::join('recruit_to_platoon', function($join) use($batchId) {
-            $join->on('recruit_to_platoon.batch_id', '=', 'term_to_batch.batch_id')
-            ->on('recruit_to_platoon.center_id', '=', 'term_to_batch.center_id')
-            ->on('recruit_to_platoon.term_id', '=', 'term_to_batch.term_id')
-            ->where('recruit_to_platoon.center_id', 1)
-            // ->where('pl_cmdr_to_platoon.pl_cmdr_id', Auth::user()->id)
-            ->where('recruit_to_platoon.batch_id', $batchId);
+        $activeTermInfo = TermToBatch::join('recruit_to_squad', function($join) use($batchId) {
+            $join->on('recruit_to_squad.batch_id', '=', 'term_to_batch.batch_id')
+            ->on('recruit_to_squad.center_id', '=', 'term_to_batch.center_id')
+            ->on('recruit_to_squad.term_id', '=', 'term_to_batch.term_id')
+            ->where('recruit_to_squad.center_id', 1)
+            // ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
+            ->where('recruit_to_squad.batch_id', $batchId);
         })
         ->where('term_to_batch.active', '1')
         ->select('term_to_batch.term_id')->first();

@@ -42,14 +42,14 @@
                             </div>
                         </div>
                     </div>
-         
+
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="companyId">@lang('label.COMPANY'):</label>
+                            <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY'):</label>
                             <div class="col-md-8">
-                                {!! Form::select('company_id', $companyList, Request::get('company_id'), [
+                                {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'companyId',
+                                    'id' => 'batteryId',
                                 ]) !!}
                             </div>
                         </div>
@@ -85,7 +85,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="chestNo">@lang('label.CHEST_NO'): </label>
-                                
+
                             <div class="col-md-8">
                                 {!! Form::text('chest_no[]', Request::get('chest_no'), [
                                     ' data-placement'=>'bottom',
@@ -94,7 +94,7 @@
                                     'autocomplete' => 'off',
                                     'id' => 'chestNo',
                                     'title' =>__('label.CHEST_NO_FORMAT_SUPPORT'),
-                                   
+
                                 ]) !!}
                                 <span class="text-danger">{{ $errors->first('chest_no') }}</span>
 
@@ -126,10 +126,10 @@
             <h5 class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
                 <span>@lang('label.BATCH'): {{!empty($request->fil_batch_id)?$batchList[$request->fil_batch_id]:__('label.ALL')}}</span> |
 
-                <span>@lang('label.COMPANY'): {{!empty($request->company_id)?$companyList[$request->company_id]:__('label.ALL')}}</span> |
+                <span>@lang('label.BATTERY'): {{!empty($request->battery_id)?$batteryList[$request->battery_id]:__('label.ALL')}}</span> |
 
                 <span>@lang('label.SEARCH'): {{!empty($request->fil_search)?$request->fil_search:__('label.ALL')}}</span> |
-    
+
                 <span>@lang('label.DROP_STATUS'): {{!empty($request->fil_drop_sts_id)?$dropStatusList[$request->fil_drop_sts_id]:__('label.ALL')}}</span>
              </h5>
             <div class="table-responsive">
@@ -142,7 +142,7 @@
                             <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                             <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
                             <th class="text-center vcenter">@lang('label.BATCH')</th>
-                            <th class="text-center vcenter">@lang('label.COMPANY')</th>
+                            <th class="text-center vcenter">@lang('label.BATTERY')</th>
                             <th class="text-center vcenter">@lang('label.DROP_STATUS')</th>
                             <th class="text-center vcenter">@lang('label.DROP_DATE')</th>
                             <th class="text-center vcenter">@lang('label.DROP_REMARKS')</th>
@@ -172,13 +172,13 @@
                             <td class="vcenter text-center">{!! $target->recruit_no !!}</td>
                             <td class="vcenter">{!! $target->full_name !!}</td>
                             <td class="text-center vcenter">{!! $target->batch_name !!}</td>
-                            <td class="text-center vcenter">{!! $target->company !!}</td>
+                            <td class="text-center vcenter">{!! $target->battery !!}</td>
                             <td class="text-center vcenter">{!! $target->drop_status_name !!}</td>
                             <td class="text-center vcenter">{!! !empty($target->drop_date) ? Helper::formatDate2($target->drop_date) : '' !!}</td>
                             <td class="text-center vcenter">{!! $target->drop_remarks !!}</td>
                         </tr>
-                        @endforeach 
-                        
+                        @endforeach
+
                         @else
                         <tr>
                             <td colspan="12" class="vcenter">@lang('label.NO_RECRUIT_FOUND')</td>

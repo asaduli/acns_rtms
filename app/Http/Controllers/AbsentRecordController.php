@@ -6,11 +6,11 @@ use Validator;
 use App\Models\AbsentRecord;
 use App\Models\BonusPenaltyWtDistr;
 use App\Models\PenaltyWtDistr;
-use App\Models\Platoon;
+use App\Models\Squad;
 use App\Models\RctState;
 use App\Models\Recruit;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
@@ -39,7 +39,7 @@ class AbsentRecordController extends Controller
     public function index(Request $request)
     {
 
-      
+
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
         $activeBatchInfo = RecruitBatch::where('status', '1')
@@ -50,16 +50,16 @@ class AbsentRecordController extends Controller
     ->where('term_to_batch.active', '1')
     ->select('term.name', 'term.id')->first();
 
-        $platoonListArr = ['0' => __('label.SELECT_PLATOON_OPT')] + Platoon::join('recruit_to_platoon', 'recruit_to_platoon.platoon_id', 'platoon.id')
-            ->where('platoon.center_id', '1')
-            ->where('recruit_to_platoon.term_id', $activeTermInfo->id)
-            ->where('recruit_to_platoon.batch_id', $activeBatchInfo->id)
-            ->orderBy('platoon.id','asc')
-            ->pluck('platoon.name', 'platoon.id')->toArray();
+        $squadListArr = ['0' => __('label.SELECT_SQUAD_OPT')] + Squad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'squad.id')
+            ->where('squad.center_id', '1')
+            ->where('recruit_to_squad.term_id', $activeTermInfo->id)
+            ->where('recruit_to_squad.batch_id', $activeBatchInfo->id)
+            ->orderBy('squad.id','asc')
+            ->pluck('squad.name', 'squad.id')->toArray();
 
         if (!empty($activeTermInfo)) {
             return view('absentRecord.index')->with(compact(
-                'platoonListArr',
+                'squadListArr',
                 'activeTrainingYear',
                 'activeTermInfo',
                 'activeBatchInfo'
@@ -80,7 +80,7 @@ class AbsentRecordController extends Controller
         $recruitArr = $request->recruit_id;
         $batchId = $request->batch_id;
         $termId = $request->term_id;
-        $platoonId = $request->platoon_id;
+        $squadId = $request->squad_id;
         $totalAbsentDaysArr =  $request->total_absent_days;
         $totalWeightArr = $request->total_weight;
 
@@ -109,7 +109,7 @@ class AbsentRecordController extends Controller
                     $data[$i]['batch_id'] = $batchId;
                     $data[$i]['term_id'] = $termId;
                     $data[$i]['center_id'] = 1;
-                    $data[$i]['platoon_id'] = $platoonId;
+                    $data[$i]['squad_id'] = $squadId;
                     $data[$i]['rect_id'] = isset($recruitArr[$recruitId]) ?  $recruitArr[$recruitId] : null;
                     $data[$i]['total_absent_days'] = isset($totalAbsentDaysArr[$recruitId]) ?  $totalAbsentDaysArr[$recruitId] : null;
                     $data[$i]['total_weight'] = isset($totalWeightArr[$recruitId]) ? $totalWeightArr[$recruitId] : null;
@@ -121,7 +121,7 @@ class AbsentRecordController extends Controller
                 }
             }
 
-             AbsentRecord::where('batch_id', $batchId)->where('term_id',$termId )->where('platoon_id',$platoonId)->delete();
+             AbsentRecord::where('batch_id', $batchId)->where('term_id',$termId )->where('squad_id',$squadId)->delete();
 
                 if(!empty($data)){
                     AbsentRecord::insert($data);
@@ -156,10 +156,10 @@ class AbsentRecordController extends Controller
 
         $qpArr = $request->all();
 
-        $platoonId = $request->platoon_id;
+        $squadId = $request->squad_id;
         $termId = $request->term_id;
         $batchId = $request->batch_id;
-        
+
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
         $rctStateInfo = RctState::leftJoin('recruit_batch', 'recruit_batch.id', '=', 'rct_state.batch_id')
@@ -167,19 +167,19 @@ class AbsentRecordController extends Controller
                                 ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
                                 ->where('rct_state.term_id', $termId)
                                 ->where('rct_state.batch_id', $batchId)
-                                ->where('rct_state.platoon_id', $platoonId)
+                                ->where('rct_state.squad_id', $squadId)
                                 ->where('rct_state.center_id', 1)
                                 ->select('rct_state.*')
                                 // ->groupBy('rct_state.state_date')
                                 ->get();
 
 
-        $recruitArr = RecruitToPlatoon::leftJoin('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+        $recruitArr = RecruitToSquad::leftJoin('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             ->leftJoin('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit_to_platoon.batch_id', $batchId)
-            ->where('recruit_to_platoon.center_id', 1)
-            ->where('recruit_to_platoon.term_id', $termId)
-            ->where('recruit_to_platoon.platoon_id', $platoonId)
+            ->where('recruit_to_squad.batch_id', $batchId)
+            ->where('recruit_to_squad.center_id', 1)
+            ->where('recruit_to_squad.term_id', $termId)
+            ->where('recruit_to_squad.squad_id', $squadId)
             ->where('recruit.status', '1')
             ->where('recruit.drop_status', '0')
             ->select('recruit.full_name', 'recruit.recruit_no','recruit.army_no', 'recruit.id', 'arms_service.code as arms_service')
@@ -189,21 +189,21 @@ class AbsentRecordController extends Controller
 
 
 
-        $prevData = AbsentRecord::where('batch_id', $batchId)->where('term_id',$termId )->where('platoon_id',$platoonId)->get()->KeyBy('rect_id');
+        $prevData = AbsentRecord::where('batch_id', $batchId)->where('term_id',$termId )->where('squad_id',$squadId)->get()->KeyBy('rect_id');
 
 
         // dd($recruitArr);
 
         $allotedTermWeight = PenaltyWtDistr::where('batch_id', $batchId)
                               ->where('category_id',1); //for absent penalty
-                           
+
                if($termId ==1){
                 $allotedTermWeight = $allotedTermWeight->value('term1_wt');
-               } 
+               }
                else if($termId ==2){
                 $allotedTermWeight = $allotedTermWeight->value('term2_wt');
-               }                            
-    
+               }
+
         $html = view('absentRecord.showRecruit', compact(
             'qpArr',
             'recruitArr',

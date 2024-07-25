@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Exports\ExcelExport;
 use App\Models\BonusPenaltyMks;
 use App\Models\CharacterAssmtWtDistr;
-use App\Models\Company;
-use App\Models\CompanyToPlatoon;
+use App\Models\Battery;
+use App\Models\BatteryToSquad;
 use App\Models\CoyAdminJcoMarking;
 use App\Models\CoyComdMarking;
 use App\Models\CoyTrgCoordMarking;
@@ -27,9 +27,9 @@ use App\Models\Recruit;
 use App\Models\RecruitBatch;
 use App\Models\TrainingYear;
 use App\Models\Subject;
-use App\Models\Platoon;
+use App\Models\Squad;
 use App\Models\RecruitToTrade;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\Marking;
 use App\Models\TermToBatch;
 use App\Models\ObservationMarking;
@@ -48,20 +48,20 @@ class CourseDetailsResultReportController extends Controller
     public function index(Request $request)
     {
 
-           
+
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-       
-            
+
+
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
 
-        $companyList = array('0' => __('label.SELECT_COMPANY_OPT'));    
-     
+        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT'));
+
         if ($request->generate == 'true') {
 
             $batchId =  $request->batch_id;
 
             $sortByList = ['chest_no' => __('label.CHEST_NO'),'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
-           
+
             //get batch list
             $batchList =RecruitBatch::where('training_year_id', $request->training_year_id)
                                             ->where('recruit_batch.status', '!=', '0')
@@ -130,7 +130,7 @@ class CourseDetailsResultReportController extends Controller
                                                         ->get();
 
 
-         
+
             //End Trade event Wt & Mks
 
 
@@ -150,7 +150,7 @@ class CourseDetailsResultReportController extends Controller
 
                         $totalParticular['total_particular_mark'] = !empty($totalParticular['total_particular_mark']) ? $totalParticular['total_particular_mark'] : 0;
                         $totalParticular['total_particular_mark'] += $particular->mark;
-                    
+
                 }
             }
 
@@ -223,19 +223,19 @@ class CourseDetailsResultReportController extends Controller
             //end table header data query
             //start table body data
             //get recruit data
-            $platoonList = Platoon::where('status', '1')->pluck('name', 'id')->toArray();
+            $squadList = Squad::where('status', '1')->pluck('name', 'id')->toArray();
 
             $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
                 ->where('trade.status', '1')
                 ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
 
-                //get company list
-             $companyList =  CompanyToPlatoon::join('recruit_to_platoon', 'recruit_to_platoon.platoon_id', 'company_to_platoon.platoon_id')
-                                    ->Join('company', 'company.id', 'company_to_platoon.company_id')
-                                    ->distinct('company_to_platoon.company_id')
-                                    ->pluck('company.name', 'company.id')
-                                    ->prepend(__('label.ALL_COMPANY'),'0')->toArray();
-                                            
+                //get battery list
+             $batteryList =  BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
+                                    ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                                    ->distinct('battery_to_squad.battery_id')
+                                    ->pluck('battery.name', 'battery.id')
+                                    ->prepend(__('label.ALL_BATTERY'),'0')->toArray();
+
 
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
                                       ->where('active', '1')
@@ -243,10 +243,10 @@ class CourseDetailsResultReportController extends Controller
                                       ->select('term_id')->first();
 
 
-            $lastCloseTerm = RecruitToPlatoon::join('term', 'term.id', '=', 'recruit_to_platoon.term_id')
+            $lastCloseTerm = RecruitToSquad::join('term', 'term.id', '=', 'recruit_to_squad.term_id')
                                             ->where('term.status', '1')
-                                            ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                                            ->where('recruit_to_platoon.center_id',1)
+                                            ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                            ->where('recruit_to_squad.center_id',1)
                                             ->orderBy('term.order', 'desc')
                                             ->select('term.id as term_id')->first();
 
@@ -264,9 +264,9 @@ class CourseDetailsResultReportController extends Controller
 
             $instructorList = InstructorParameters::join('instructor_parameter_configuration','instructor_parameter_configuration.instr_parameter_id','instructor_parameters.id')->pluck('instructor_parameters.name', 'instructor_parameters.id')->toArray();
 
-             
-           
-           
+
+
+
                      //get instructor observation wt
         $instructorAssessmentInfo = InstructorWtDistr::join('instructor_parameter_configuration',function($join) use ($batchId) {
                                                         $join->on('instructor_parameter_configuration.instr_parameter_id','instructor_wt_distr.instructor_id')
@@ -295,14 +295,14 @@ class CourseDetailsResultReportController extends Controller
 
             $afterObsnWt = (isset($afterCharacterAssmtWt) ? $afterCharacterAssmtWt : 0) + (isset($totalObsnWeight) ? $totalObsnWeight : 0);
 
-            /* if recruit platoon is also needed term id must be considered*/
-            // $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+            /* if recruit squad is also needed term id must be considered*/
+            // $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             //     ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            //     ->where('recruit_to_platoon.batch_id', $request->batch_id)
-            //     ->where('recruit_to_platoon.term_id', $termId)
-            //     ->where('recruit_to_platoon.center_id', 1)
+            //     ->where('recruit_to_squad.batch_id', $request->batch_id)
+            //     ->where('recruit_to_squad.term_id', $termId)
+            //     ->where('recruit_to_squad.center_id', 1)
             //     ->where('recruit.status', '1')->where('recruit.drop_status', '0')
-            //     ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id')
+            //     ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
             //     ->when(($request->sort == 'recruit_no'),function($query){
             //         return $query->orderBy('recruit.recruit_no', 'asc');
             //     })->when(($request->sort == 'army_no' || empty($request->sort)),function($query){
@@ -311,17 +311,17 @@ class CourseDetailsResultReportController extends Controller
 
 
             // get recruit data
-                    
-           $recruitArr = RecruitToPlatoon::join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
-                                        ->leftJoin('company_to_platoon', 'company_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
+
+           $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+                                        ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
                                         ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                        ->where('recruit_to_platoon.batch_id', $request->batch_id)
-                                        ->where('recruit_to_platoon.center_id', 1)
+                                        ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                        ->where('recruit_to_squad.center_id', 1)
                                         ->where('recruit.drop_status', '0')
-                                        ->distinct('recruit_to_platoon.recruit_id')
-                                        ->when($request->company_id, function ($query, $companyId) {
-                                            return $query->where('company_to_platoon.company_id', $companyId);
-                                        })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_platoon.platoon_id','company_to_platoon.company_id')
+                                        ->distinct('recruit_to_squad.recruit_id')
+                                        ->when($request->battery_id, function ($query, $batteryId) {
+                                            return $query->where('battery_to_squad.battery_id', $batteryId);
+                                        })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id','battery_to_squad.battery_id')
                                         ->when(($request->sort == 'recruit_no'),function($query){
                                             return $query->orderBy('recruit.recruit_no', 'asc');
                                         })->when(($request->sort == 'army_no' || empty($request->sort)),function($query){
@@ -446,14 +446,14 @@ class CourseDetailsResultReportController extends Controller
 
 
             // Start: get all instr 1st term + Final term wt summary
-            
+
          //get active instr parameter id list
           $activeInstrArr = InstructorParameterConfiguration::where('batch_id',$request->batch_id)->pluck('instr_parameter_id');
 
-          //get company instr mks data 
-  
+          //get battery instr mks data
+
             $instrWtArr=[];
-  
+
           //get Instr Mrk using Dynamic Model Name By Helper
           //this helper take instructor Parameter Id As argument and return Instructor Marking Model name
               foreach($activeInstrArr As $roleId){
@@ -477,8 +477,8 @@ class CourseDetailsResultReportController extends Controller
                       'term1Weight' => $term1Weight,
                       'term2Weight' => $term2Weight,
                   ];
-              });                                                
-  
+              });
+
               }
 
             $allInstrTotalWtArr = [];
@@ -514,7 +514,7 @@ class CourseDetailsResultReportController extends Controller
                 }
             }
 
-          
+
 
 
             //get assigned final mark data (observation_marking table)
@@ -570,7 +570,7 @@ class CourseDetailsResultReportController extends Controller
                     $targetArr[$recruit->id]['trade'] = isset($tradeList[$recruit->id]) ? $tradeList[$recruit->id] : null;
                     $targetArr[$recruit->id]['photo'] = $recruit->photo;
                     $targetArr[$recruit->id]['name'] = $recruit->full_name . (!empty($recruit->nick_name) ?  ' (' . $recruit->nick_name . ')' : '' );
-                    $targetArr[$recruit->id]['company_id'] = $recruit->company_id;
+                    $targetArr[$recruit->id]['battery_id'] = $recruit->battery_id;
 
                     foreach ($eventList as $subjectId => $values) {
                         foreach ($values as $eventId => $event) {
@@ -750,7 +750,7 @@ class CourseDetailsResultReportController extends Controller
                 $data['grandTotalWt'] = $grandTotalWt;
                 $data['markData'] = $markData;
                 $data['totalMark'] = $totalMark;
-                $data['companyList'] = $companyList;
+                $data['batteryList'] = $batteryList;
 
 
                 return Excel::download(new ExcelExport($viewFile, $data), $downloadFileName);
@@ -788,7 +788,7 @@ class CourseDetailsResultReportController extends Controller
                     'markData',
                     'totalMark',
                     'sortByList',
-                    'companyList'
+                    'batteryList'
                 ));
             }
         } //if debug true
@@ -796,7 +796,7 @@ class CourseDetailsResultReportController extends Controller
         return view('report.courseDetailsResult.index')->with(compact(
             'batchList',
             'trainingYearList',
-            'companyList'
+            'batteryList'
         ));
     }
 
@@ -813,15 +813,15 @@ class CourseDetailsResultReportController extends Controller
         }
         return response()->json(['html' => $html]);
     }
-    public function getCompany(Request $request){
-        $companyView='';
-           //get company list
-       $companyList = ['0' => __('label.SELECT_COMPANY_OPT')] + Company::where('company.center_id', 1)
-                                                             ->pluck('company.name', 'company.id')->toArray();
-       if(!empty($companyList)){
-        $companyView = view('report.courseDetailsResult.showCompany', compact('companyList'))->render();
+    public function getBattery(Request $request){
+        $batteryView='';
+           //get battery list
+       $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::where('battery.center_id', 1)
+                                                             ->pluck('battery.name', 'battery.id')->toArray();
+       if(!empty($batteryList)){
+        $batteryView = view('report.courseDetailsResult.showBattery', compact('batteryList'))->render();
        }
-       return response()->json(['company' => $companyView]);
+       return response()->json(['battery' => $batteryView]);
     }
 
     public function filter(Request $request)
@@ -831,17 +831,17 @@ class CourseDetailsResultReportController extends Controller
             'training_year_id' => 'required|not_in:0',
             'batch_id' => 'required|not_in:0',
         ];
-   
+
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             return redirect('courseDetailsResult?training_year_id='
-                . $request->training_year_id . '&batch_id=' . $request->batch_id  .'&company_id='.$request->company_id. '&sort=' . $request->sort)
+                . $request->training_year_id . '&batch_id=' . $request->batch_id  .'&battery_id='.$request->battery_id. '&sort=' . $request->sort)
                 ->withInput()
                 ->withErrors($validator);
         }
 
         return redirect('courseDetailsResult?generate=true&training_year_id='
-            . $request->training_year_id . '&batch_id=' . $request->batch_id  .'&company_id='.$request->company_id . '&sort=' . $request->sort);
+            . $request->training_year_id . '&batch_id=' . $request->batch_id  .'&battery_id='.$request->battery_id . '&sort=' . $request->sort);
     }
 
 }

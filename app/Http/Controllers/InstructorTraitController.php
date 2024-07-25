@@ -146,7 +146,7 @@ class InstructorTraitController extends Controller
         }
         // $dependencyArr = ['TermToBatch' => 'term_id', 'TermToEvent' => 'term_id', 'TermToParticular' => 'term_id'
         //     , 'EventMarkingLock' => 'term_id', 'ParticularMarkingLock' => 'term_id'
-        //     , 'Marking' => 'term_id', 'PlCmdrToPlatoon' => 'term_id', 'RecruitToPlatoon' => 'term_id'];
+        //     , 'Marking' => 'term_id', 'PlCmdrToSquad' => 'term_id', 'RecruitToSquad' => 'term_id'];
         // foreach ($dependencyArr as $model => $key) {
         //     $namespacedModel = '\\App\\Models\\' . $model;
         //     $dependentData = $namespacedModel::where($key, $id)->first();

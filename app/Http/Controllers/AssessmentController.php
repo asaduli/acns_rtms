@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CellToSubject;
-use App\Models\Company;
-use App\Models\CompanyInstObservationMarkingLock;
-use App\Models\CompanyToPlatoon;
+use App\Models\BranchToSubject;
+use App\Models\Battery;
+use App\Models\BatteryInstObservationMarkingLock;
+use App\Models\BatteryToSquad;
 use App\Models\Event;
 use App\Models\EventMarkingLock;
 use App\Models\EventWtDistr;
@@ -14,12 +14,12 @@ use App\Models\Module;
 use App\Models\MutualAssessmentMarkingLock;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
-use App\Models\Platoon;
-use App\Models\PlatoonInstObservationMarkingLock;
-use App\Models\PlatoonToBatch;
+use App\Models\Squad;
+use App\Models\SquadInstObservationMarkingLock;
+use App\Models\SquadToBatch;
 use App\Models\Recruit;
 use App\Models\RecruitBatch;
-use App\Models\RecruitToPlatoon;
+use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Subject;
 use App\Models\SubjectWtDistr;
@@ -28,7 +28,7 @@ use App\Models\TermToBatch;
 use App\Models\TermToEvent;
 use App\Models\TermToParticular;
 use App\Models\Trade;
-use App\Models\TrainingCell;
+use App\Models\Branch;
 use App\Models\TrainingYear;
 use Helper;
 use Illuminate\Http\Request;
@@ -75,23 +75,23 @@ class AssessmentController extends Controller
 
         // get subject list for Trg Cell Oic/ Trg Cell Clerk
         if ($userGroupId == '4' || $userGroupId == '10') {
-            $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')] + Subject::join('cell_to_subject', 'cell_to_subject.subject_id', 'subject.id')
-                ->where('cell_to_subject.batch_id', $activeBatchInfo->id)
+            $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')] + Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
+                ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
                 ->orderBy('subject.order', 'ASC')
                 ->pluck('subject.name', 'subject.id')->toArray();
         } else if ($userGroupId == '8' || $userGroupId == '11') {
 
-            $query = TrainingCell::join('executor_to_cell', 'executor_to_cell.cell_id', 'training_cell.id');
+            $query = Branch::join('executor_to_branch', 'executor_to_branch.branch_id', 'branch.id');
             if ($userGroupId == '8') {
-                $query =  $query->where('executor_to_cell.cell_oic_id', Auth::user()->id);
+                $query =  $query->where('executor_to_branch.branch_oic_id', Auth::user()->id);
             } else if ($userGroupId == '11') {
-                $query =  $query->where('executor_to_cell.cell_clk_id', Auth::user()->id);
+                $query =  $query->where('executor_to_branch.branch_clk_id', Auth::user()->id);
             }
-            $cellInfo = $query->select('training_cell.name', 'training_cell.id')->first();
+            $branchInfo = $query->select('branch.name', 'branch.id')->first();
 
-            $subjectInfo = Subject::join('cell_to_subject', 'cell_to_subject.subject_id', 'subject.id')
-                ->where('cell_to_subject.batch_id', $activeBatchInfo->id)
-                ->where('cell_to_subject.cell_id', $cellInfo->id)
+            $subjectInfo = Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
+                ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
+                ->where('branch_to_subject.branch_id', $branchInfo->id)
                 ->select('subject.name', 'subject.id')->first();
 
             $moduleInfo = SubjectWtDistr::join('module', 'module.id', 'subject_wt_distr.module_id')
@@ -188,9 +188,9 @@ class AssessmentController extends Controller
     public function getData(Request $request)
     {
       // empty variable
-        $viewParticular = $eventWtInfo = $viewPlatoon = $viewRecruit = $viewTrade = $viewCompany = '';
-        $platoonList = [];
-        $companyList = [];
+        $viewParticular = $eventWtInfo = $viewSquad = $viewRecruit = $viewTrade = $viewBattery = '';
+        $squadList = [];
+        $batteryList = [];
         // get event info
         //$eventInfo = Event::find($request->event_id);
         $eventInfo = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
@@ -236,27 +236,27 @@ class AssessmentController extends Controller
                 // End Course parameter check
                 $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'eventWtInfo', 'request'))->render();
             }
-            //get platoon list
-       
-             $viewPlatoon =$this->getPlatoon($request->batch_id);
+            //get squad list
+
+             $viewSquad =$this->getSquad($request->batch_id);
 
 
-            $companyList = $this->getCompany($request->batch_id);
-            if (!empty($companyList)) {
-                $viewCompany = view('assessment.showCompany', compact('companyList'))->render();
+            $batteryList = $this->getBattery($request->batch_id);
+            if (!empty($batteryList)) {
+                $viewBattery = view('assessment.showBattery', compact('batteryList'))->render();
             }
         }
         return response()->json([
-            'viewParticular' => $viewParticular, 'viewPlatoon' => $viewPlatoon, 'viewCompany' => $viewCompany, 'viewRecruit' => $viewRecruit, 'moduleId' => $request->module_id, 'subjectId' => $request->subject_id, 'viewTrade' => $viewTrade
+            'viewParticular' => $viewParticular, 'viewSquad' => $viewSquad, 'viewBattery' => $viewBattery, 'viewRecruit' => $viewRecruit, 'moduleId' => $request->module_id, 'subjectId' => $request->subject_id, 'viewTrade' => $viewTrade
         ]);
     }
     // this function reuse with this controller
-    private function getRecruit($batchId = null, $termId = null, $moduleId = null, $subjectId = null, $eventId = null, $particularId = null, $platoonId = null, $companyId = null)
+    private function getRecruit($batchId = null, $termId = null, $moduleId = null, $subjectId = null, $eventId = null, $particularId = null, $squadId = null, $batteryId = null)
     {
 
         $eventInfo = Event::find($eventId);
-        $platoonInfo = Platoon::find($platoonId);
-        $companyInfo = Company::find($companyId);
+        $squadInfo = Squad::find($squadId);
+        $batteryInfo = Battery::find($batteryId);
         $moduleInfo = Module::find($moduleId);
         $subjectInfo = Subject::find($subjectId);
         $eventPartWtInfo = '';
@@ -280,17 +280,17 @@ class AssessmentController extends Controller
             ->where('center_id', 1)
             ->pluck('recruit_id')->toArray();
 
-        $recruitArr = RecruitToPlatoon::join('company_to_platoon', 'company_to_platoon.platoon_id', 'recruit_to_platoon.platoon_id')
-            ->join('recruit', 'recruit.id', '=', 'recruit_to_platoon.recruit_id')
+        $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+            ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
-            ->where('recruit_to_platoon.batch_id', $batchId)
-            ->where('recruit_to_platoon.center_id', 1)
-            ->where('recruit_to_platoon.term_id', $termId)
-            ->when($companyId, function ($collection, $companyId) {
-                $collection->where('company_to_platoon.company_id', $companyId);
+            ->where('recruit_to_squad.batch_id', $batchId)
+            ->where('recruit_to_squad.center_id', 1)
+            ->where('recruit_to_squad.term_id', $termId)
+            ->when($batteryId, function ($collection, $batteryId) {
+                $collection->where('battery_to_squad.battery_id', $batteryId);
             })
-            ->when($platoonId, function ($collection, $platoonId) {
-                $collection->where('recruit_to_platoon.platoon_id', $platoonId);
+            ->when($squadId, function ($collection, $squadId) {
+                $collection->where('recruit_to_squad.squad_id', $squadId);
             })->where('recruit.status', '1')
             ->where('recruit.drop_status', '0')
             ->select('recruit.*', 'arms_service.code as arms_service')
@@ -315,7 +315,7 @@ class AssessmentController extends Controller
             ->where('subject_id', $subjectId)
             ->where('event_id', $eventId)
             ->where('particular_id', $particularId)
-            // ->where('platoon_id', $platoonId)
+            // ->where('squad_id', $squadId)
             ->orderBy('mark', 'desc')
             ->get();
         $previousDataArr = [];
@@ -349,7 +349,7 @@ class AssessmentController extends Controller
                 ->where('event_marking_lock.module_id', $moduleId)
                 ->where('event_marking_lock.subject_id', $subjectId)
                 ->where('event_marking_lock.event_id', $eventId)
-                // ->where('event_marking_lock.platoon_id', $platoonId)
+                // ->where('event_marking_lock.squad_id', $squadId)
                 ->select('event_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
                 ->first();
         } else {
@@ -362,7 +362,7 @@ class AssessmentController extends Controller
                 ->where('particular_marking_lock.subject_id', $subjectId)
                 ->where('particular_marking_lock.event_id', $eventId)
                 ->where('particular_marking_lock.particular_id', $particularId)
-                // ->where('particular_marking_lock.platoon_id', $platoonId)
+                // ->where('particular_marking_lock.squad_id', $squadId)
                 ->select('particular_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
                 ->first();
 
@@ -372,8 +372,8 @@ class AssessmentController extends Controller
 
 
 
-        $lockStatus1 = CompanyInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
-        $lockStatus2 = PlatoonInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
+        $lockStatus1 = BatteryInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
+        $lockStatus2 = SquadInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
         $lockStatus3 = MutualAssessmentMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
 
 
@@ -390,7 +390,7 @@ class AssessmentController extends Controller
 
         return $targetArr = [
             'recruit' => $recruitArr, 'remarks' => $remarksList, 'eventPartWt' => $eventPartWtInfo, 'prevDataArr' => $previousDataArr,
-            'lockInfo' => $lockInfo, 'remarksArr' => $remarksArr, 'eventInfo' => $eventInfo, 'companyInfo' => $companyInfo, 'platoonInfo' => $platoonInfo,
+            'lockInfo' => $lockInfo, 'remarksArr' => $remarksArr, 'eventInfo' => $eventInfo, 'batteryInfo' => $batteryInfo, 'squadInfo' => $squadInfo,
             'positionArr' => $positionArr, 'moduleInfo' => $moduleInfo, 'subjectInfo' => $subjectInfo,
             'ovearllStArr' => $overallStandardList, 'physicalArr' => $physialFitnessList,
             'mentalArr' => $mentalCourageList, 'stateArr' => $stateList,
@@ -401,9 +401,9 @@ class AssessmentController extends Controller
     public function getRecruitInfo(Request $request)
     {
 
-        $platoonList = [];
-        $viewPlatoon = '';
-        $viewCompany = '';
+        $squadList = [];
+        $viewSquad = '';
+        $viewBattery = '';
         $recruitArr = $this->getRecruit(
             $request->batch_id,
             $request->term_id,
@@ -411,8 +411,8 @@ class AssessmentController extends Controller
             $request->subject_id,
             $request->event_id,
             $request->particular_id,
-            $request->platoon_id,
-            $request->company_id,
+            $request->squad_id,
+            $request->battery_id,
         );
 
 
@@ -431,64 +431,64 @@ class AssessmentController extends Controller
         }
 
 
-        if ($request->platoon_id) {
+        if ($request->squad_id) {
         } else {
-            //get platoon list
-            $viewPlatoon = $this->getPlatoon($request->batch_id, $request->company_id);
-          
+            //get squad list
+            $viewSquad = $this->getSquad($request->batch_id, $request->battery_id);
+
         }
-        if (!$request->company_id) {
-            //get platoon list
-            $companyList = $this->getCompany($request->batch_id);
-            if (!empty($companyList)) {
-                $viewCompany = view('assessment.showCompany', compact('companyList'))->render();
+        if (!$request->battery_id) {
+            //get squad list
+            $batteryList = $this->getBattery($request->batch_id);
+            if (!empty($batteryList)) {
+                $viewBattery = view('assessment.showBattery', compact('batteryList'))->render();
             }
         }
 
 
-        return response()->json(['viewRecruit' => $viewRecruit, 'viewPlatoon' => $viewPlatoon, 'viewCompany' => $viewCompany]);
+        return response()->json(['viewRecruit' => $viewRecruit, 'viewSquad' => $viewSquad, 'viewBattery' => $viewBattery]);
     }
-    public function getPlatoon($batchId = null,$companyId=null)
+    public function getSquad($batchId = null,$batteryId=null)
     {
 
-        $platoonList = [];
-        $viewPlatoon = [];
+        $squadList = [];
+        $viewSquad = [];
 
         if ($batchId != null) {
-            $platoonList = ['0' => __('label.ALL_PLATOON')] + 
-                PlatoonToBatch::join('platoon', 'platoon.id', 'platoon_to_batch.platoon_id')
-                ->join('company_to_platoon','company_to_platoon.platoon_id','platoon.id')
-                ->where('platoon_to_batch.batch_id', $batchId)
-                ->when($companyId,function($query, $companyId){
-                    return $query->where('company_to_platoon.company_id',$companyId) ;
+            $squadList = ['0' => __('label.ALL_SQUAD')] +
+                SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
+                ->join('battery_to_squad','battery_to_squad.squad_id','squad.id')
+                ->where('squad_to_batch.batch_id', $batchId)
+                ->when($batteryId,function($query, $batteryId){
+                    return $query->where('battery_to_squad.battery_id',$batteryId) ;
                 })
-                ->where('platoon_to_batch.center_id', 1)
-                ->pluck('platoon.name', 'platoon.id')->toArray();
+                ->where('squad_to_batch.center_id', 1)
+                ->pluck('squad.name', 'squad.id')->toArray();
         }
 
-        if (!empty($platoonList)) {
-            $viewPlatoon = view('assessment.showPlatoon', compact('platoonList'))->render();
+        if (!empty($squadList)) {
+            $viewSquad = view('assessment.showSquad', compact('squadList'))->render();
         }
 
-      return $viewPlatoon; 
-             
+      return $viewSquad;
+
     }
-    public function getCompany($batchId = null)
+    public function getBattery($batchId = null)
     {
-        $companyList = [];
+        $batteryList = [];
 
         if ($batchId != null) {
-            $companyList = ['0' => __('label.ALL_COMPANY')] + CompanyToPlatoon::join('company', 'company.id', 'company_to_platoon.company_id')
-                ->where('company_to_platoon.batch_id', $batchId)
-                ->where('company_to_platoon.center_id', 1)
-                ->pluck('company.name', 'company.id')->toArray();
+            $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->where('battery_to_squad.batch_id', $batchId)
+                ->where('battery_to_squad.center_id', 1)
+                ->pluck('battery.name', 'battery.id')->toArray();
         }
-        return $companyList;
+        return $batteryList;
     }
     public function markSave(Request $request)
     {
-      
-        $cellInfo = CellToSubject::where('subject_id', $request->subject_id)->first();
+
+        $branchInfo = BranchToSubject::where('subject_id', $request->subject_id)->first();
         $recruitArr = $request->recruit_id;
         $ChestNoArr = $request->chest_number;
         $markArr = $request->mark;
@@ -565,25 +565,25 @@ class AssessmentController extends Controller
 
              //for enum type data
 
-              $cellMark ='0';
+              $branchMark ='0';
               $trgCellMark ='0';
 
             if (Auth::user()->group_id == 8 || Auth::user()->group_id == 11) {
-              $cellMark = '1';
+              $branchMark = '1';
             } else if (Auth::user()->group_id == 4 || Auth::user()->group_id == 10) {
              $trgCellMark = '1';
             }
             if (!empty($recruitArr)) {
                 foreach ($recruitArr as $recruitId) {
 
-                 
-               // update recruit event/detail event mark if already exit or create if not exits. 
 
-               //first argument check if the data exits 
+               // update recruit event/detail event mark if already exit or create if not exits.
+
+               //first argument check if the data exits
                //if data exit then second argument update the data
                //if data not exit then new record insert with marge two argument
               $updateOrInsert=  Marking::updateOrInsert(['batch_id'=>$request->batch_id,'center_id'=>1,'term_id'=>$request->term_id,'module_id'=>$module,'subject_id'=>$subject,'event_id'=> $request->event_id,'particular_id'=>$request->particular_id,'recruit_id'=>$recruitId],
-                  ['cell_id'=>$cellInfo->cell_id ?? null,'mark'=>$markArr[$recruitId] ?? null,'weight'=>$weightArr[$recruitId] ?? null,'remarks_id'=>$remarksArr[$recruitId] ?? null,'cell_mark'=>$cellMark,'trg_cell_mark'=>$trgCellMark,'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id]);
+                  ['branch_id'=>$branchInfo->branch_id ?? null,'mark'=>$markArr[$recruitId] ?? null,'weight'=>$weightArr[$recruitId] ?? null,'remarks_id'=>$remarksArr[$recruitId] ?? null,'branch_mark'=>$branchMark,'trg_branch_mark'=>$trgCellMark,'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id]);
 
                 }
             }
@@ -600,7 +600,7 @@ class AssessmentController extends Controller
                         $particularData->subject_id = $subject;
                         $particularData->event_id = $request->event_id;
                         $particularData->particular_id = $request->particular_id;
-                        $particularData->cell_id = $cellInfo->cell_id ?? null;
+                        $particularData->branch_id = $branchInfo->branch_id ?? null;
                         $particularData->status = '1';
                         $particularData->locked_at = date('Y-m-d H:i:s');
                         $particularData->locked_by = Auth::user()->id;
@@ -613,7 +613,7 @@ class AssessmentController extends Controller
                         $eventData->module_id = $module;
                         $eventData->subject_id = $subject;
                         $eventData->event_id = $request->event_id;
-                        $eventData->cell_id = $cellInfo->cell_id ?? null;
+                        $eventData->branch_id = $branchInfo->branch_id ?? null;
                         $eventData->status = '1';
                         $eventData->locked_at = date('Y-m-d H:i:s');
                         $eventData->locked_by = Auth::user()->id;

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BnComdObservationMarkingLock;
-use App\Models\CompanyInstObservationMarkingLock;
+use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\RecruitBatch;
 use App\Models\TermToBatch;
 use Validator;
@@ -13,7 +13,7 @@ use App\Models\MutualAssessment;
 use App\Models\MutualAssessmentMarkingLock;
 use App\Models\ObservationMarking;
 use App\Models\ParticularMarkingLock;
-use App\Models\PlatoonInstObservationMarkingLock;
+use App\Models\SquadInstObservationMarkingLock;
 use Response;
 use Auth;
 use DB;
@@ -37,7 +37,7 @@ class UnlockRequestController extends Controller
             ->join('module', 'module.id', '=', 'event_marking_lock.module_id')
             ->join('subject', 'subject.id', '=', 'event_marking_lock.subject_id')
             ->join('event', 'event.id', '=', 'event_marking_lock.event_id')
-            // ->join('platoon', 'platoon.id', '=', 'event_marking_lock.platoon_id')
+            // ->join('squad', 'squad.id', '=', 'event_marking_lock.squad_id')
             ->where('event_marking_lock.status', '2')
             ->where('ci_to_batch.center_id', Auth::user()->center_id)
             ->where('ci_to_batch.ci_id', Auth::user()->id)
@@ -66,7 +66,7 @@ class UnlockRequestController extends Controller
             ->join('subject', 'subject.id', '=', 'particular_marking_lock.subject_id')
             ->join('event', 'event.id', '=', 'particular_marking_lock.event_id')
             ->join('particular', 'particular.id', '=', 'particular_marking_lock.particular_id')
-            // ->join('platoon', 'platoon.id', '=', 'particular_marking_lock.platoon_id')
+            // ->join('squad', 'squad.id', '=', 'particular_marking_lock.squad_id')
             ->where('particular_marking_lock.status', '2')
             ->where('ci_to_batch.center_id', Auth::user()->center_id)
             ->where('ci_to_batch.ci_id', Auth::user()->id)
@@ -112,12 +112,12 @@ class UnlockRequestController extends Controller
             EventMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->delete();
         }
 
-        CompanyInstObservationMarkingLock::where('batch_id', $activeBatch->id)
+        BatteryInstObservationMarkingLock::where('batch_id', $activeBatch->id)
         ->where('center_id', 1)
         ->where('term_id', $activeTerm->term_id)
         ->delete();
 
-        PlatoonInstObservationMarkingLock::where('batch_id', $activeBatch->id)
+        SquadInstObservationMarkingLock::where('batch_id', $activeBatch->id)
         ->where('center_id', 1)
         ->where('term_id', $activeTerm->term_id)
         ->delete();
@@ -134,7 +134,7 @@ class UnlockRequestController extends Controller
                                                         ->where('center_id', 1)
                                                         ->where('term_id', $activeTerm->term_id)
                                                         ->delete();
-    
+
                                       }
 
         MutualAssessment::where('batch_id', $activeBatch->id)

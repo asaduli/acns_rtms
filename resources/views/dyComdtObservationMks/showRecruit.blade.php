@@ -26,7 +26,7 @@
                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
-                        <th class=" vcenter text-center" rowspan="3">@lang('label.PLATOON')</th>
+                        <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">@lang('label.EVENT')</th>
                         <th class=" vcenter text-center" colspan="{{ count($instructorArr) + 2 }}">@lang('label.CHARACTER_ASSESSMENT')
                         </th>
@@ -148,7 +148,7 @@
                                     @endif
                                 </td>
                                 <td class="vcenter">{!! $target->full_name . (!empty($recruit->nick_name) ?' (' . $recruit->nick_name . ')':'' ) !!}</td>
-                                <td class="vcenter text-center" rowspan="">{!! isset($platoonList[$target->platoon_id]) ? $platoonList[$target->platoon_id] : '--' !!}</td>
+                                <td class="vcenter text-center" rowspan="">{!! isset($squadList[$target->squad_id]) ? $squadList[$target->squad_id] : '--' !!}</td>
                                 <!--show recruit wise mark/weight data-->
                                 @if (!empty($eventMksWtArr))
                                     <!-- check eventMksWtArr -->
@@ -189,10 +189,10 @@
                                 <td class="vcenter text-right">
                                     {{ !empty($allInstrMksArr[$roleId][$target->id]) ? Helper::numberFormat($allInstrMksArr[$roleId][$target->id]) : '--' }}
                                 </td>
-                                    
+
                                 @endforeach
-                              
-                               
+
+
                                 <td class="vcenter text-right">{!! isset($muaDataArr['term_weight'][$target->id])
                                     ? Helper::numberFormat($muaDataArr['term_weight'][$target->id])
                                     : '--' !!}</td>
@@ -376,8 +376,8 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
 
-                        @canany(['trg_cell_oic','dy_comdt'])
-                         @if(empty($request->platoon_id))
+                        @canany(['trg_branch_oic','dy_comdt'])
+                         @if(empty($request->squad_id))
                             <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
                              @lang('label.LOCK_AND_FORWARD')</button>
                         @endif
@@ -387,7 +387,7 @@
             </div>
         @elseif(!empty($lockInfo) && $lockInfo->status == '1')
             <div class="col-md-offset-5 col-md-5">
-                @canany(['trg_cell_oic','dy_comdt'])
+                @canany(['trg_branch_oic','dy_comdt'])
                     @if (is_null($lockStatus))
                         <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
                             href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top" data-rel="tooltip"

@@ -10,7 +10,7 @@ use App\Models\RecruitBatch;
 use App\Models\TrainingYear;
 use App\Models\CenterToBatch;
 use App\Models\ComdtObservationMarkingLock;
-use App\Models\CompanyInstObservationMarkingLock;
+use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\DyComdtObservationMarkingLock;
 use App\Models\Wing;
 use App\Models\Term;
@@ -25,7 +25,7 @@ use App\Models\ParticularMarkingLock;
 use App\Models\Event;
 use App\Models\InstructorParameters;
 use App\Models\MutualAssessmentMarkingLock;
-use App\Models\PlatoonInstObservationMarkingLock;
+use App\Models\SquadInstObservationMarkingLock;
 use Session;
 use Redirect;
 use Helper;
@@ -250,61 +250,61 @@ class TermToBatchController extends Controller {
             #endregion event level lock checking
 
             #region character assessment level lock checking
-            $companyLevelInstructorWithCompany = InstructorParameters::join('instructor_parameter_configuration', 'instructor_parameter_configuration.instr_parameter_id', 'instructor_parameters.id')
+            $batteryLevelInstructorWithBattery = InstructorParameters::join('instructor_parameter_configuration', 'instructor_parameter_configuration.instr_parameter_id', 'instructor_parameters.id')
                                                                     ->where('instructor_parameter_configuration.type_id', '1')
-                                                                    ->crossJoin('company')
+                                                                    ->crossJoin('battery')
                                                                     ->where('type', 1)
                                                                     ->get(['instructor_parameters.id as instructor_id',
                                                                             'instructor_parameters.name as instructor',
-                                                                            'company.id as company_id',
-                                                                            'company.name as company'
+                                                                            'battery.id as battery_id',
+                                                                            'battery.name as battery'
                                                                     ])
                                                                     ->keyBy(function($value, $index){
-                                                                        return "instructor{$value->instructor_id}_company{$value->company_id}";
+                                                                        return "instructor{$value->instructor_id}_battery{$value->battery_id}";
                                                                     });
 
-            $companyLevelInstructorLocked = CompanyInstObservationMarkingLock::where([['batch_id', $request->batch_id], ['term_id', $request->term_id]])
+            $batteryLevelInstructorLocked = BatteryInstObservationMarkingLock::where([['batch_id', $request->batch_id], ['term_id', $request->term_id]])
                                                                     // ->where('status', '1')
                                                                     ->get()
                                                                     ->keyBy(function($value, $index){
-                                                                        return "instructor{$value->coy_role_id}_company{$value->company_id}";
+                                                                        return "instructor{$value->coy_role_id}_battery{$value->battery_id}";
                                                                     });
 
-            $openCompanyLevelMarking = $companyLevelInstructorWithCompany->diffKeys($companyLevelInstructorLocked)->transform(function($value, $index){
-                                                                        $value->message = "$value->instructor ($value->company)";
+            $openBatteryLevelMarking = $batteryLevelInstructorWithBattery->diffKeys($batteryLevelInstructorLocked)->transform(function($value, $index){
+                                                                        $value->message = "$value->instructor ($value->battery)";
                                                                         return $value;
                                                                     })
                                                                     ->pluck('message');
 
-            // dd($companyLevelInstructorLocked->toArray(), $openCompanyLevelMarking->toArray());
-            
+            // dd($batteryLevelInstructorLocked->toArray(), $openBatteryLevelMarking->toArray());
 
-            $platoonLevelInstructorWithPlatoon = InstructorParameters::join('instructor_parameter_configuration', 'instructor_parameter_configuration.instr_parameter_id', 'instructor_parameters.id')
+
+            $squadLevelInstructorWithSquad = InstructorParameters::join('instructor_parameter_configuration', 'instructor_parameter_configuration.instr_parameter_id', 'instructor_parameters.id')
                                                                     ->where('instructor_parameter_configuration.type_id', '2')
-                                                                    ->crossJoin('platoon_to_batch', function($join) use($request){
-                                                                        $join->where('platoon_to_batch.batch_id', $request->batch_id);
+                                                                    ->crossJoin('squad_to_batch', function($join) use($request){
+                                                                        $join->where('squad_to_batch.batch_id', $request->batch_id);
                                                                     })
-                                                                    ->join('platoon', 'platoon.id', 'platoon_to_batch.platoon_id')
+                                                                    ->join('squad', 'squad.id', 'squad_to_batch.squad_id')
                                                                     ->where('type', 2)
                                                                     ->get(['instructor_parameters.id as instructor_id',
                                                                             'instructor_parameters.name as instructor',
-                                                                            'platoon.id as platoon_id',
-                                                                            'platoon.name as platoon'
+                                                                            'squad.id as squad_id',
+                                                                            'squad.name as squad'
                                                                     ])
                                                                     ->keyBy(function($value, $index){
-                                                                        return "instructor{$value->instructor_id}_platoon{$value->platoon_id}";
+                                                                        return "instructor{$value->instructor_id}_squad{$value->squad_id}";
                                                                     });
 
-            $platoonLevelInstructorLocked = PlatoonInstObservationMarkingLock::where([['batch_id', $request->batch_id], ['term_id', $request->term_id]])
+            $squadLevelInstructorLocked = SquadInstObservationMarkingLock::where([['batch_id', $request->batch_id], ['term_id', $request->term_id]])
                                                                             // ->where('status', '1')
                                                                             ->get()
                                                                             ->keyBy(function($value, $index){
-                                                                                return "instructor{$value->pl_role_id}_platoon{$value->platoon_id}";
+                                                                                return "instructor{$value->pl_role_id}_squad{$value->squad_id}";
                                                                             });
 
 
-            $openPlatoonLevelMarking = $platoonLevelInstructorWithPlatoon->diffKeys($platoonLevelInstructorLocked)->transform(function($value, $index){
-                                                                                $value->message = "$value->instructor ($value->platoon)";
+            $openSquadLevelMarking = $squadLevelInstructorWithSquad->diffKeys($squadLevelInstructorLocked)->transform(function($value, $index){
+                                                                                $value->message = "$value->instructor ($value->squad)";
                                                                                 return $value;
                                                                             })
                                                                             ->pluck('message');
@@ -314,7 +314,7 @@ class TermToBatchController extends Controller {
                                                                         // ->where('status', '1')
                                                                         ->first() ? collect([]) : collect(['Mutual Assessment']);
 
-            if($openCompanyLevelMarking->isNotEmpty() || $openPlatoonLevelMarking->isNotEmpty() || $mutualAssessmentMarkingState->isNotEmpty()) return Response::json(array('success' => false, 'heading' => __('label.FOLLOWING_EVENT_NOT_FORWARDED'), 'message' => $openCompanyLevelMarking->merge($openPlatoonLevelMarking)->merge($mutualAssessmentMarkingState)), 400);
+            if($openBatteryLevelMarking->isNotEmpty() || $openSquadLevelMarking->isNotEmpty() || $mutualAssessmentMarkingState->isNotEmpty()) return Response::json(array('success' => false, 'heading' => __('label.FOLLOWING_EVENT_NOT_FORWARDED'), 'message' => $openBatteryLevelMarking->merge($openSquadLevelMarking)->merge($mutualAssessmentMarkingState)), 400);
             #endregion character assessment level lock checking
 
             #region obsn level lock checking

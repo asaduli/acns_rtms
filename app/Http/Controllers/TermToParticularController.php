@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CenterToBatch;
-use App\PlatoonToBatch;
-use App\PlCmdrToPlatoon;
+use App\SquadToBatch;
+use App\PlCmdrToSquad;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
 use App\Models\TrainingYear;

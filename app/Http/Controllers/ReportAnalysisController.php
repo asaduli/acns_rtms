@@ -106,7 +106,7 @@ class ReportAnalysisController extends Controller {
                                                                 $query->whereIn('event_id', $request->event_id);
                                                             })
                                                             ->groupBy('recruit_id')
-                                                            #region company instructor marking union
+                                                            #region battery instructor marking union
                                                             ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
                                                                 $query->unionAll(
                                                                             CoyAdminJcoMarking::whereIn('batch_id', $batchIdArr)
@@ -129,8 +129,8 @@ class ReportAnalysisController extends Controller {
                                                                                             ->groupBy('recruit_id')
                                                                         );
                                                             })
-                                                            #endregion company instructor marking union
-                                                            #region platoon instructor marking union
+                                                            #endregion battery instructor marking union
+                                                            #region squad instructor marking union
                                                             ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
                                                                 $query->unionAll(
                                                                             PlBmrInstrMarking::whereIn('batch_id', $batchIdArr)
@@ -158,7 +158,7 @@ class ReportAnalysisController extends Controller {
                                                                                             ->groupBy('recruit_id')
                                                                         );
                                                             })
-                                                            #endregion platoon instructor marking union
+                                                            #endregion squad instructor marking union
                                                             #region mutual assessment marking union
                                                             ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
                                                                 $query->unionAll(

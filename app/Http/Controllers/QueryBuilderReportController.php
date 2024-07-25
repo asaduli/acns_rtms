@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
-use App\Models\PlCmdrToPlatoon;
+use App\Models\PlCmdrToSquad;
 use App\Models\RecruitBatch;
 use App\Models\TrainingYear;
 use App\Models\TermToBatch;
@@ -72,15 +72,15 @@ class QueryBuilderReportController extends Controller {
         // if (Auth::user()->group_id == '8') {
         //     $trainingYearInfo = TrainingYear::where('status', '1')->first();
         //     if (empty($trainingYearInfo)) {
-        //         $void['header'] = __('label.PLATOON_WISE_RESULT_REPORT');
+        //         $void['header'] = __('label.SQUAD_WISE_RESULT_REPORT');
         //         $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
         //         return view('layouts.void', compact('void'));
         //     }
         //     //get assigned pl Cmdr wise batch
-        //     $batchArr = PlCmdrToPlatoon::join('recruit_batch', 'recruit_batch.id', '=', 'pl_cmdr_to_platoon.batch_id')
+        //     $batchArr = PlCmdrToSquad::join('recruit_batch', 'recruit_batch.id', '=', 'pl_cmdr_to_squad.batch_id')
         //                     ->where('recruit_batch.training_year_id', $trainingYearInfo->id)
-        //                     ->where('pl_cmdr_to_platoon.center_id', Auth::user()->center_id)
-        //                     ->where('pl_cmdr_to_platoon.pl_cmdr_id', Auth::user()->id)
+        //                     ->where('pl_cmdr_to_squad.center_id', Auth::user()->center_id)
+        //                     ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
         //                     ->orderBy('recruit_batch.id', 'desc')
         //                     ->select('recruit_batch.name', 'recruit_batch.id')
         //                     ->distinct()->get();
