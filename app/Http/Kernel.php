@@ -62,15 +62,11 @@ class Kernel extends HttpKernel {
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         //add security middleware
-        'ahqpaobserver' => \App\Http\Middleware\ahqPaObserver::class, //group id = 1
-        'hqartdocobserver' => \App\Http\Middleware\hqArtdocObserver::class, //group id = 2
-        'superadmin' => \App\Http\Middleware\superAdmin::class, //group id = 3
-        'trgcelloic' => \App\Http\Middleware\trgCellOic::class, //group id = 4
-        'centeradmin' => \App\Http\Middleware\centerAdmin::class, //group id = 5
+        'superadmin' => \App\Http\Middleware\SuperAdmin::class, //group id = 2
+        'rectOic' => \App\Http\Middleware\RectOic::class, //group id = 6
+        'brOic' => \App\Http\Middleware\BrOic::class, //group id = 7
         'centerci' => \App\Http\Middleware\centerCi::class, //group id = 6
         'centeroic' => \App\Http\Middleware\centerOic::class, //group id = 7
-        'centerplcmdr' => \App\Http\Middleware\centerPlCmdr::class, //group id = 8
-        'coyclerk' => \App\Http\Middleware\coyClerk::class, //group id = 9
         'trgncoclerk' => \App\Http\Middleware\trgNcoClerk::class, //group id = 10
         'cellclerk' => \App\Http\Middleware\cellClerk::class, //group id = 11
         'comdt' => \App\Http\Middleware\comdt::class, //group id = 1

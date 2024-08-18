@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CharacterAssessment;
 use App\Models\CharacterAssmtWtDistr;
 use App\Models\ModuleWtDistr;
 use App\Models\MutualAssessmentMarkingLock;
@@ -47,21 +48,27 @@ class CharacterAssmtWtDistrController extends Controller
     public function getCharacter(Request $request) {
 
 
+
+
         $moduleInfo = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
                 ->where('module_wt_distr.batch_id', $request->batch_id)
                 ->where('module.observation_type', '2')
                 ->select('module.id', 'module.name', 'module_wt_distr.weight')
                 ->first();
+
+            if (empty($moduleInfo->weight)) {
+                return Response::json(array('success' => false, 'message' => __('label.MODULE_WT_NOT_SET')), 401);
+            }
+
+           $CharacterAssessmentList = CharacterAssessment::where('status','1')->orderBy('order','asc')->pluck('name','id');
+           
+
+
         $totalDstrWt = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
                 ->select(DB::raw('sum(module_wt_distr.weight) as total_dstr_wt'))
                 ->where('module_wt_distr.batch_id', $request->batch_id)
                 ->where('module.observation_type', '0')
                 ->first();
-
-
-                if (empty($moduleInfo->weight)) {
-                    return Response::json(array('success' => false, 'message' => __('label.MODULE_WT_NOT_SET')), 401);
-                }
 
         //dependency check Mark input
 
@@ -75,26 +82,21 @@ class CharacterAssmtWtDistrController extends Controller
         // //End dependency check Mark input
 
         $totalWt = RecruitBatch::select('total_wt')->where('id', $request->batch_id)->first();
-        $previousData = CharacterAssmtWtDistr::join('character_assessment','character_assessment.id','character_assmt_wt_distr.character_assessment_id')
-                                              ->select('character_assmt_wt_distr.character_assessment_id as id','character_assmt_wt_distr.weight','character_assessment.name')
-                                              ->where('batch_id', $request->batch_id)->get();
-          if($previousData->isEmpty()){
-            $previousData=CharacterAssmtWtDistr::rightJoin('character_assessment','character_assessment.id','character_assmt_wt_distr.character_assessment_id')
-                                                 ->select('character_assessment.name','character_assessment.id','character_assmt_wt_distr.weight')
-                                                 ->where('character_assessment.status','1')->get();
 
-          }
+        $previousData = CharacterAssmtWtDistr::where('batch_id', $request->batch_id)->select('mark','weight','character_assessment_id')->get()
+                                                ->keyBy('character_assessment_id')->map(function($item){
+                                                    return ['mark'=>$item->mark,'weight'=>$item->weight];
+                                                });
 
-        $view = view('characterAssmtWtDistr.getCharacter', compact('moduleInfo', 'totalDstrWt', 'totalWt', 'previousData'
-                        , 'msg', 'disabled'))->render();
+        $view = view('characterAssmtWtDistr.getCharacter', compact('moduleInfo', 'totalDstrWt', 'totalWt','CharacterAssessmentList', 'previousData' , 'msg', 'disabled'))->render();
         return response()->json(['html' => $view]);
     }
 
     public function save(Request $request) {
-
         $characterAssmtTotalWt = $request->character_assessment_total_wt;
         $totalWt = $request->total_wt;
         $weightArr=$request->weight;
+        $markArr = $request->mark;
 
 
         // Start error msg
@@ -111,16 +113,17 @@ class CharacterAssmtWtDistrController extends Controller
         $data = [];
         $i = 0;
         if (!empty($weightArr)) {
-            foreach ($weightArr as $character_id => $weight) {
+            foreach ($weightArr as $roleId => $weight) {
                 if (!empty($weight)) {
                     $data[$i]['batch_id'] = $request->batch_id;
                     $data[$i]['module_id'] = $request->module_id;
-                    $data[$i]['character_assessment_id'] = $character_id;
+                    $data[$i]['character_assessment_id'] = $roleId;
+                    $data[$i]['mark'] = !empty($markArr[$roleId]) ? $markArr[$roleId] :null;
                     $data[$i]['weight'] = $weight;
                     $data[$i]['updated_at'] = date('Y-m-d H:i:s');
                     $data[$i]['updated_by'] = Auth::user()->id;
 
-                CharacterAssmtWtDistr::where(['batch_id' => $request->batch_id, 'module_id' => $request->module_id,'character_assessment_id'=> $character_id])->delete();
+                CharacterAssmtWtDistr::where(['batch_id' => $request->batch_id, 'module_id' => $request->module_id,'character_assessment_id'=> $roleId])->delete();
 
                 }
                 $i++;

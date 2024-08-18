@@ -189,27 +189,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="control-label col-md-4" for="covidId">@lang('label.COVID_VACCINE')</label>
-                            <div class="col-md-8">
-                                {!! Form::select('covid_vac_id', $covidVaccineDoseList, null, ['class' => 'form-control js-source-states', 'id' => 'covidId','tabindex'=>'11']) !!}
-                                <span class="text-danger">{{ $errors->first('covid_vac_id') }}</span>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-4" for="bruId">@lang('label.BRU_NAME')</label>
-                            <div class="col-md-8">
-                                {!! Form::select('bru_id', $bruList, null, ['class' => 'form-control js-source-states', 'id' => 'bruId','tabindex'=>'11']) !!}
-                                <span class="text-danger">{{ $errors->first('bru_id') }}</span>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-4" for="appointmentId">@lang('label.APPOINMENT')</label>
-                            <div class="col-md-8">
-                                {!! Form::select('appointment_id', $battalionAppointmentList, null, ['class' => 'form-control js-source-states', 'id' => 'appointmentId','tabindex'=>'11']) !!}
-                                <span class="text-danger">{{ $errors->first('appointment_id') }}</span>
-                            </div>
-                        </div>
+                 
                         <div class="form-group">
                             <label class="control-label col-md-4" for="status">@lang('label.STATUS') :</label>
                             <div class="col-md-8">

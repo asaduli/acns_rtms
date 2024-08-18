@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CenterToBatch;
-use App\SquadToBatch;
-use App\PlCmdrToSquad;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
 use App\Models\TrainingYear;
@@ -13,6 +10,7 @@ use App\Models\TermToParticular;
 use App\User;
 use App\Models\Term;
 use App\Models\Marking;
+use App\Models\RecruitBatch;
 use Auth;
 use DB;
 use Illuminate\Http\Request;
@@ -31,9 +29,7 @@ class TermToEventController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
-                        ->where('center_to_batch.center_id', 1 )
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
                         ->where('recruit_batch.status', '1')
                         ->orderby('recruit_batch.id', 'desc')
                         ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();

@@ -43,7 +43,7 @@ class UserController extends Controller {
 
     public function index(Request $request) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id !=3) {
+        if (Auth::user()->group_id !=2) {
             return redirect('dashboard');
         }
         // End Security Check
@@ -53,8 +53,8 @@ class UserController extends Controller {
         //passing param for custom function
 
         $qpArr = $request->all();
-        // $userPermissionArr = [ '3' => ['1','3', '4', '6', '7', '8', '10', '11', '12','13']]; //Previous Array
-        $userPermissionArr = [ '1','3', '4', '6', '7','8', '10', '11', '12','13','14'];
+        
+        $userPermissionArr = [ '1','2','3', '4', '6', '7','8'];
 
         $groupList = UserGroup::select('user_group.id', 'user_group.name as user_group_name')
                                     ->whereIn('user_group.id', $userPermissionArr)
@@ -70,12 +70,11 @@ class UserController extends Controller {
                                                                                             ->where('status', '1')
                                                                                             ->pluck('code', 'id')->toArray();
 
-        $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + Center::orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-
+        $centerList = array('0' => __('label.SELECT_CENTER_OPT')) ;
         $targetArr = User::with('rank', 'appointment')
                             ->join('user_group', 'user_group.id', '=', 'users.group_id')
                             ->leftJoin('center', 'center.id', '=', 'users.center_id')
-                            ->select('user_group.category_id', 'user_group.name as group_name', 'center.name as center_name'
+                            ->select('user_group.name as group_name', 'center.name as center_name'
                                     , 'users.group_id', 'users.id', 'users.center_id'
                                     , 'users.full_name', 'users.official_name', 'users.username'
                                     , 'users.personal_no', 'users.rank_id', 'users.appointment_id'
@@ -122,7 +121,7 @@ class UserController extends Controller {
 
     public function create(Request $request) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id != 3) {
+        if (Auth::user()->group_id != 2) {
             return redirect('dashboard');
         }
         // End Security Check
@@ -155,7 +154,7 @@ class UserController extends Controller {
 
     public function store(Request $request) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id != 3) {
+        if (Auth::user()->group_id != 2) {
             return redirect('dashboard');
         }
         // End Security Check

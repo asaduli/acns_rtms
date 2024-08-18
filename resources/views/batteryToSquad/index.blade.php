@@ -5,7 +5,7 @@
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-line-chart"></i>@lang('label.BATTERY_TO_PALTOON')
+                <i class="fa fa-line-chart"></i>@lang('label.BATTERY_TO_SQUAD')
             </div>
         </div>
 

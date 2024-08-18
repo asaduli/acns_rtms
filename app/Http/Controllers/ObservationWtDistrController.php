@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\BnComdObservationMarkingLock;
-use App\Models\ComdtObservationMarkingLock;
-use App\Models\DyComdtObservationMarkingLock;
+
 use Validator;
 use App\Models\TrainingYear;
 use App\Models\RecruitBatch;
-use App\Models\Module;
 use App\Models\ModuleWtDistr;
 use App\Models\ObservationWtDistr;
+use App\Models\Observer;
 use Response;
 use Auth;
 use DB;
@@ -48,67 +46,72 @@ class ObservationWtDistrController extends Controller {
     }
 
     public function getData(Request $request) {
+
+        $observerList = Observer::where('status','1')->orderBy('order','asc')->pluck('name','id');
         $moduleInfo = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
                 ->where('module_wt_distr.batch_id', $request->batch_id)
                 ->where('module.observation_type', '1')
                 ->select('module.id', 'module.name', 'module_wt_distr.weight')
                 ->first();
-        $totalDstrWt = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
-                ->select(DB::raw('sum(module_wt_distr.weight) as total_dstr_wt'))
-                ->where('module_wt_distr.batch_id', $request->batch_id)
-                ->where('module.observation_type', '0')
-                ->first();
+
+         $totalDstrWt  = [];      
+        // $totalDstrWt = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
+        //         ->select(DB::raw('sum(module_wt_distr.weight) as total_dstr_wt'))
+        //         ->where('module_wt_distr.batch_id', $request->batch_id)
+        //         ->where('module.observation_type', '0')
+        //         ->first();
 
         //dependency check Mark input
-        $bnComdObsnMarkingLock = BnComdObservationMarkingLock::where('batch_id', $request->batch_id)->where('center_id',1)->first();
-        $dyComdtObsnMarkingLock = DyComdtObservationMarkingLock::where('batch_id', $request->batch_id)->where('center_id',1)->first();
-        $comdtObservationMarkingLock =ComdtObservationMarkingLock::where('batch_id', $request->batch_id)->where('center_id',1)->first();
+
         $msg = '';
         $disabled = '';
-        if (!empty($bnComdObsnMarkingLock) || !empty($dyComdtObsnMarkingLock) || !empty($comdtObservationMarkingLock)) {
-            $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.OBSERVATION_WT_DISTR') . '.';
-            $disabled = 'disabled';
-        }
+        // if (!empty($bnComdObsnMarkingLock) || !empty($dyComdtObsnMarkingLock) || !empty($comdtObservationMarkingLock)) {
+        //     $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.OBSERVATION_WT_DISTR') . '.';
+        //     $disabled = 'disabled';
+        // }
         //End dependency check Mark input
 
         $totalWt = RecruitBatch::select('total_wt')->where('id', $request->batch_id)->first();
-        $previousData = ObservationWtDistr::where('batch_id', $request->batch_id)->first();
+        $previousData = ObservationWtDistr::where('batch_id', $request->batch_id)->get()->keyBy('observer_id')->map(function($item, $key){
+                                                return ['marks'=>$item->mark,'weight'=>$item->weight];
+                                            });
 
-        $view = view('observationWtDistr.getModule', compact('moduleInfo', 'totalDstrWt', 'totalWt', 'previousData'
+                             
+
+        $view = view('observationWtDistr.getModule', compact('observerList','moduleInfo', 'totalDstrWt', 'totalWt', 'previousData'
                         , 'msg', 'disabled'))->render();
         return response()->json(['html' => $view]);
     }
 
     public function save(Request $request) {
-        $obsnTotalWt = $request->obsn_total_wt;
-        $totalWt = $request->total_wt;
-
-        // Start error msg
-        $error = [];
-        if ($obsnTotalWt != $totalWt) {
-            return Response::json(array('success' => false, 'message' => __('label.OBSERVATION_TOTAL_WT_SHOULD_BE') . $obsnTotalWt), 401);
-        }
-        if (empty($request->bn_comd_term1_weight))  {
-        $error[1] = __('label.BN_COMD_TERM_1_WT_NOT_PUT');
-        }
-        if (empty($request->bn_comd_term2_weight)) {
-        $error[2] = __('label.BN_COMD_TERM_2_WT_NOT_PUT');
-        }
-        if (empty($request->dy_comdt_term1_weight)){
-        $error[3] = __('label.DY_COMDT_TERM_1_WT_NOT_PUT');
-        }
-        if (empty($request->dy_comdt_term2_weight)){
-        $error[4] = __('label.DY_COMDT_TERM_2_WT_NOT_PUT');
-        }
-        if (empty($request->comdt_term1_weight)){
-        $error[5] = __('label.COMDT_TERM_1_WT_NOT_PUT');
-        }
-        if (empty($request->comdt_term2_weight)){
-        $error[6] = __('label.COMDT_TERM_2_WT_NOT_PUT');
-        }
 
 
+        // $obsnTotalWt = $request->obsn_total_wt;
+        // $totalWt = $request->total_wt;
 
+        $observerList = Observer::where('status','1')->orderBy('order','asc')->pluck('name','id');
+   
+
+        $markArr = $request->mark;
+        $weightArr = $request->weight;
+
+        
+
+          // Start error msg
+          $error = [];
+          foreach ($weightArr as $observerId=> $weight) {
+              if (empty($weight) && empty($markArr[$observerId])) {
+                  $error[$observerId] = $observerList[$observerId] . ' ' . __('label.MKS_AND_WT_NOT_PUT');
+              } else if (empty($weight)) {
+                  $error[$observerId] = $observerList[$observerId] . ' ' . __('label.WT_NOT_PUT');
+              } else if (empty($markArr[$observerId])) {
+                  $error[$observerId] = $observerList[$observerId] . ' ' . __('label.MKS_NOT_PUT');
+              }
+          }
+        // if ($obsnTotalWt != $totalWt) {
+        //     return Response::json(array('success' => false, 'message' => __('label.OBSERVATION_TOTAL_WT_SHOULD_BE') . $obsnTotalWt), 401);
+        // }
+       
         if (!empty($error)) {
             return Response::json(array('success' => false, 'message' => $error), 400);
         }
@@ -117,19 +120,24 @@ class ObservationWtDistrController extends Controller {
         //End error msg
 
         ObservationWtDistr::where(['batch_id' => $request->batch_id, 'module_id' => $request->module_id])->delete();
+ 
+      
+        $i =0;
+        $data = [];
+        foreach($observerList As $observerId=>$name){
 
-        $target = new ObservationWtDistr;
-        $target->batch_id = $request->batch_id;
-        $target->module_id = $request->module_id;
-        $target->comdt_term1_weight = $request->comdt_term1_weight;
-        $target->comdt_term2_weight = $request->comdt_term2_weight;
-        $target->dy_comdt_term1_weight = $request->dy_comdt_term1_weight;
-        $target->dy_comdt_term2_weight = $request->dy_comdt_term2_weight;
-        $target->bn_comd_term1_weight = $request->bn_comd_term1_weight;
-        $target->bn_comd_term2_weight = $request->bn_comd_term2_weight;
-        $target->updated_at = date('Y-m-d H:i:s');
-        $target->updated_by = Auth::user()->id;
-        if ($target->save()) {
+           $data[$i]['batch_id']=$request->batch_id;
+           $data[$i]['module_id']=$request->module_id;
+           $data[$i]['observer_id']=$observerId;
+           $data[$i]['mark'] = isset($markArr[$observerId]) ? $markArr[$observerId]:null;
+           $data[$i]['weight'] = isset($weightArr[$observerId]) ? $weightArr[$observerId]:null;
+           $data[$i]['updated_at'] =  date('Y-m-d H:i:s');
+           $data[$i]['updated_by'] = Auth::user()->id;
+           $i++;
+
+        }
+
+        if (ObservationWtDistr::insert($data)) {
             return Response::json(['success' => true], 200);
         } else {
             return Response::json(array('success' => false, 'message' => __('label.COULD_NOT_SET_MKS_AND_WT')), 401);

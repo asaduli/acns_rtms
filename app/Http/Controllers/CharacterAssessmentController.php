@@ -21,7 +21,7 @@ class CharacterAssessmentController extends Controller
         //passing param for custom function
         $qpArr = $request->all();
 
-        $targetArr = CharacterAssessment::select('character_assessment.id', 'character_assessment.name', 'character_assessment.order', 'character_assessment.status')->orderBy('order', 'asc');
+        $targetArr = CharacterAssessment::select('*')->orderBy('order', 'asc');
 
         //begin filtering
         $searchText = $request->fil_search;
@@ -74,6 +74,7 @@ class CharacterAssessmentController extends Controller
         $target = new CharacterAssessment;
         $target->name = $request->name;
         $target->order = 0;
+        $target->module_wise_obsn = isset($request->module_wise_obsn) ? $request->module_wise_obsn : '0';
         $target->status = $request->status;
 
         if ($target->save()) {
@@ -119,6 +120,7 @@ class CharacterAssessmentController extends Controller
 
         $target->name = $request->name;
         $target->order = $request->order;
+        $target->module_wise_obsn = isset($request->module_wise_obsn) ? $request->module_wise_obsn : '0';
         $target->status = $request->status;
 
         if ($target->save()) {

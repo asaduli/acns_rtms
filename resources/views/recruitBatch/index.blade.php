@@ -49,9 +49,10 @@
                     <thead>
                         <tr>
                             <th class="vcenter">@lang('label.SL_NO')</th>
-                            <th class="vcenter">@lang('label.TRAINING_YEAR')</th>
-                            <th class="vcenter">@lang('label.BATCH_ID')</th>
+                            <th class="text-center vcenter">@lang('label.TRAINING_YEAR')</th>
+                            <th class="text-center vcenter">@lang('label.BATCH_ID')</th>
                             <th class="text-center vcenter">@lang('label.TOTAL_WT')</th>
+                            <th class="text-center vcenter">@lang('label.PLANNED_RECT')</th>
                             <th class="text-center vcenter">@lang('label.TENURE')</th>
                             <th class="text-center vcenter">@lang('label.NO_OF_WEEKS')</th>
                             <th class="text-center vcenter">@lang('label.STATUS')</th>
@@ -68,9 +69,10 @@
                         @foreach($targetArr as $target)
                         <tr>
                             <td class="vcenter">{{ ++$sl }}</td>
-                            <td class="vcenter">{{ $target->tranining_year_name }}</td>
-                            <td class="vcenter">{{ $target->name }}</td>
-                            <td class="vcenter">{{ $target->total_wt }}</td>
+                            <td class="vcenter text-center">{{ $target->training_year_name }}</td>
+                            <td class="vcenter text-center">{{ $target->name }}</td>
+                            <td class="vcenter text-center ">{{ $target->total_wt }}</td>
+                            <td class="vcenter text-center">{{ $target->planned_rect }}</td>
                             <td class="text-center vcenter">
                                 {{ Helper::printDate($target->initial_date) .' '. __('label.TO') .' '.  Helper::printDate($target->termination_date) }}
                             </td>

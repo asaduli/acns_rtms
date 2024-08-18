@@ -14,11 +14,6 @@ use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\DyComdtObservationMarkingLock;
 use App\Models\Wing;
 use App\Models\Term;
-use App\Models\User;
-use App\Models\MarkWeight;
-use App\Models\LockTerm;
-use App\Models\ServiceCourse;
-use App\Models\TermToEvent;
 use App\Models\EventMarkingLock;
 use App\Models\TermToParticular;
 use App\Models\ParticularMarkingLock;
@@ -46,10 +41,7 @@ class TermToBatchController extends Controller {
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                        ->where('center_to_batch.center_id', 1 )
-                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('recruit_batch.training_year_id', $activeTrainingYear->id)->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
 
         return view('termToBatch.index')->with(compact('trainingYearList', 'activeTrainingYear', 'batchList'));
     }
@@ -143,10 +135,9 @@ class TermToBatchController extends Controller {
             return view('layouts.void', compact('void'));
         }
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '1')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                        ->where('center_to_batch.center_id', 1 )
-                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                                                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
 
 
 

@@ -8,10 +8,10 @@ use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Redirect;
-use Response;
-use Session;
-use Validator;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 use View;
 
 class RecruitBatchController extends Controller
@@ -23,17 +23,7 @@ class RecruitBatchController extends Controller
         //passing param for custom function
         $qpArr = $request->all();
         $targetArr = RecruitBatch::join('training_year', 'training_year.id', '=', 'recruit_batch.training_year_id')
-            ->select(
-                'recruit_batch.id',
-                'recruit_batch.name',
-                'recruit_batch.total_wt',
-                'recruit_batch.initial_date',
-                'recruit_batch.termination_date',
-                'recruit_batch.no_of_weeks',
-                'recruit_batch.short_info',
-                'recruit_batch.status',
-                'training_year.name as tranining_year_name'
-            )
+            ->select( 'recruit_batch.*', 'training_year.name as training_year_name')
             ->orderBy('recruit_batch.id', 'asc');
 
         //begin filtering
@@ -64,6 +54,7 @@ class RecruitBatchController extends Controller
 
     public function store(Request $request)
     {
+
         //begin back same page after update
         $qpArr = $request->all();
         $pageNumber = !empty($qpArr['page']) ? '?page=' . $qpArr['page'] : '';
@@ -76,6 +67,7 @@ class RecruitBatchController extends Controller
             'name' => 'required',
             'initial_date' => 'required|date',
             'total_wt' => 'required|numeric',
+            'planned_rect' => 'required|numeric',
             'termination_date' => 'required|date|after_or_equal:initial_date',
             'no_of_weeks' => 'required',
         ], $messages);
@@ -90,6 +82,7 @@ class RecruitBatchController extends Controller
         $target->training_year_id = $request->training_year_id;
         $target->name = $request->name;
         $target->total_wt = $request->total_wt;
+        $target->planned_rect = $request->planned_rect;
         $target->initial_date = $request->initial_date;
         $target->termination_date = $request->termination_date;
         $target->no_of_weeks = $request->no_of_weeks;
@@ -137,6 +130,7 @@ class RecruitBatchController extends Controller
             'name' => 'required',
             'initial_date' => 'required|date',
             'total_wt' => 'required|numeric',
+            'planned_rect' => 'required|numeric',
             'termination_date' => 'required|date|after_or_equal:initial_date',
             'no_of_weeks' => 'required',
         ], $messages);
@@ -150,6 +144,7 @@ class RecruitBatchController extends Controller
         $target->training_year_id = $request->training_year_id;
         $target->name = $request->name;
         $target->total_wt = $request->total_wt;
+        $target->planned_rect = $request->planned_rect;
         $target->initial_date = $request->initial_date;
         $target->termination_date = $request->termination_date;
         $target->no_of_weeks = $request->no_of_weeks;
@@ -180,7 +175,7 @@ class RecruitBatchController extends Controller
 
         //Check Dependency before deletion
         $dependencyArr = [
-             'CenterToBatch' => 'batch_id', 'CourseReport' => 'batch_id'
+              'CourseReport' => 'batch_id'
             , 'EventMarkingLock' => 'batch_id', 'EventWtDistr' => 'batch_id'
             , 'Marking' => 'batch_id', 'ObservationMarking' => 'batch_id', 'ObservationWtDistr' => 'batch_id'
             , 'ParticularMarkingLock' => 'batch_id', 'ParticularWtDistr' => 'batch_id'

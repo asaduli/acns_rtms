@@ -29,6 +29,7 @@ use App\Models\TermToEvent;
 use App\Models\TermToParticular;
 use App\Models\Trade;
 use App\Models\Branch;
+use App\Models\BranchToBatch;
 use App\Models\TrainingYear;
 use Helper;
 use Illuminate\Http\Request;
@@ -58,51 +59,42 @@ class AssessmentController extends Controller
 
         $subjectList =  $termList = [];
         $moduleInfo = $subjectInfo = $moduleId =  '';
+
         if (empty($activeTrainingYearInfo)) {
             $void['header'] = __('label.EVENT_ASSESSMENT');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
         $activeBatchInfo = RecruitBatch::where('status', '1')
-            ->where('training_year_id', $activeTrainingYearInfo->id)->first();
+            ->where('training_year_id', $activeTrainingYearInfo->id)->latest()->first();
 
         $activeTermInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
-            ->where('term_to_batch.batch_id', $activeBatchInfo->id)
-            ->where('term_to_batch.active', '1')
-            ->select('term.name', 'term.id')->first();
+                                        ->where('term_to_batch.batch_id', $activeBatchInfo->id)
+                                        ->where('term_to_batch.active', '1')
+                                        ->select('term.name', 'term.id')->first();
+
         $userGroupId = Auth::user()->group_id;
 
 
-        // get subject list for Trg Cell Oic/ Trg Cell Clerk
-        if ($userGroupId == '4' || $userGroupId == '10') {
+          // get subject list for Trg Cell Oic/ Trg Cell Clerk
             $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')] + Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
-                ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
-                ->orderBy('subject.order', 'ASC')
-                ->pluck('subject.name', 'subject.id')->toArray();
-        } else if ($userGroupId == '8' || $userGroupId == '11') {
+                                                                                ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
+                                                                                ->orderBy('subject.order', 'ASC')
+                                                                                ->pluck('subject.name', 'subject.id')->toArray();
+                
+            if ($userGroupId == '7' ) {
 
-            $query = Branch::join('executor_to_branch', 'executor_to_branch.branch_id', 'branch.id');
-            if ($userGroupId == '8') {
-                $query =  $query->where('executor_to_branch.branch_oic_id', Auth::user()->id);
-            } else if ($userGroupId == '11') {
-                $query =  $query->where('executor_to_branch.branch_clk_id', Auth::user()->id);
-            }
-            $branchInfo = $query->select('branch.name', 'branch.id')->first();
+             
+            $branchInfo = BranchToBatch::join('branch','branch_to_batch.branch_id','branch.id')
+                                         ->where('branch_to_batch.batch_id',$activeBatchInfo->id)
+                                         ->where('branch_to_batch.branch_oic_id',Auth::user()->id)
+                                         ->select('branch.name', 'branch.id')->first();
 
             $subjectInfo = Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
                 ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
                 ->where('branch_to_subject.branch_id', $branchInfo->id)
                 ->select('subject.name', 'subject.id')->first();
 
-            $moduleInfo = SubjectWtDistr::join('module', 'module.id', 'subject_wt_distr.module_id')
-                ->where('subject_wt_distr.subject_id', $subjectInfo->id)
-                ->select('module.name', 'module.id')
-                ->first();
-
-            //for return only module id
-            if (!empty($moduleInfo)) {
-                $moduleId = $moduleInfo->id;
-            }
             $termList = ['0' => __('label.SELECT_TERM_OPT')] + Term::join('term_to_batch', 'term_to_batch.term_id', 'term.id')->where('term_to_batch.batch_id',  $activeBatchInfo->id)
                 ->pluck('term.name', 'term.id')->toArray();
         }
@@ -370,11 +362,13 @@ class AssessmentController extends Controller
         } //EOF-If Particular is set
 
 
+        $lockStatus1 =[];
+        $lockStatus2 =[];
+        $lockStatus3 =[];
 
-
-        $lockStatus1 = BatteryInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
-        $lockStatus2 = SquadInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
-        $lockStatus3 = MutualAssessmentMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
+        // $lockStatus1 = BatteryInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
+        // $lockStatus2 = SquadInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
+        // $lockStatus3 = MutualAssessmentMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
 
 
         // $aa = (($lockStatus1) && ($lockStatus2))

@@ -13,7 +13,7 @@ class Observer
     {
              //START:: Access for Observer
              if (Auth::check()) {
-                if (!in_array(Auth::user()->group_id, [1])) {
+                if (Auth::user()->group_id !=1) {
                     return redirect('dashboard');
                 }
             } else {

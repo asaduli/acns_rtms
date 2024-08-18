@@ -2,13 +2,11 @@
 
 namespace App\Providers;
 
-use App\Models\BonusPenaltyConfiguration;
 use App\Models\Branch;
 use Illuminate\Support\ServiceProvider;
 use App\Models\TrainingYear;
 use App\Models\Slider;
 use App\Models\RecruitBatch;
-use App\Models\PlCmdrToSquad;
 use App\Models\Recruit;
 use App\Models\RctState;
 use Illuminate\Pagination\Paginator;
@@ -33,13 +31,15 @@ class AppServiceProvider extends ServiceProvider {
 
                 // $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-                $query = Branch::join('executor_to_branch', 'executor_to_branch.branch_id', 'branch.id');
-                if (Auth::user()->group_id == '8') {
-                    $query =  $query->where('executor_to_branch.branch_oic_id', Auth::user()->id);
-                } else if ( Auth::user()->group_id == '11') {
-                    $query =  $query->where('executor_to_branch.branch_clk_id', Auth::user()->id);
-                }
-                $assignedCellClkOicInfo = $query->select('branch.name', 'branch.id')->first();
+                // $query = Branch::join('executor_to_branch', 'executor_to_branch.branch_id', 'branch.id');
+                // if (Auth::user()->group_id == '8') {
+                //     $query =  $query->where('executor_to_branch.branch_oic_id', Auth::user()->id);
+                // } else if ( Auth::user()->group_id == '11') {
+                //     $query =  $query->where('executor_to_branch.branch_clk_id', Auth::user()->id);
+                // }
+                // $assignedCellClkOicInfo = $query->select('branch.name', 'branch.id')->first();
+
+                $assignedCellClkOicInfo = [];
 
                 $assignedCmdrInfo = Auth::user()->id;
 
@@ -66,37 +66,22 @@ class AppServiceProvider extends ServiceProvider {
                 $recruitPlanned = 0;
                 if (!empty($activeTrainingYear)) {
                     //all batch recruit planned active training year wise
-                    $recruitPlanned = RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'recruit_batch.id');
-                    if (!empty(Auth::user()->center_id)) {
-                        $recruitPlanned = $recruitPlanned->where('center_to_batch.center_id', Auth::user()->center_id);
-                    }
-                    $recruitPlanned = $recruitPlanned->where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                            ->sum('planned_rect');
-
+                    $recruitPlanned = RecruitBatch::where('recruit_batch.training_year_id', $activeTrainingYear->id)->sum('planned_rect');
+                     
+                    
                     // Total Recruit Count
-                    $recruitJoint = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id');
-                    if (!empty(Auth::user()->center_id)) {
-                        $recruitJoint = $recruitJoint->where('recruit.center_id', Auth::user()->center_id);
-                    }
-                    $recruitJoint = $recruitJoint->where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                            ->count();
+                    $recruitJoint = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+                                            ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                            ->count();
 
-
-                    $recruitCurrent = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id');
-                    if (!empty(Auth::user()->center_id)) {
-                        $recruitCurrent = $recruitCurrent->where('recruit.center_id', Auth::user()->center_id);
-                    }
-                    $recruitCurrent = $recruitCurrent->where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                            ->where('recruit.drop_status', '0')
-                            ->count();
+                    $recruitCurrent = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+                                               ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                               ->where('recruit.drop_status', '0')
+                                              ->count();
                 }
-                // all center & all batches on-parade & absent :: Today Date
+                //all batches on-parade & absent :: Today Date
                 $today = date('Y-m-d');
-                $getRctStateDetails = RctState::where('state_date', $today);
-                if (!empty(Auth::user()->center_id)) {
-                    $getRctStateDetails = $getRctStateDetails->where('center_id', Auth::user()->center_id);
-                }
-                $getRctStateDetails = $getRctStateDetails->select('rct_state.*')->get();
+                $getRctStateDetails = RctState::where('state_date', $today)->select('rct_state.*')->get();
 
 
 

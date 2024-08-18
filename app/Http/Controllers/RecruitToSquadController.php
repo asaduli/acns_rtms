@@ -32,13 +32,11 @@ class RecruitToSquadController extends Controller
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-            ->where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
-            ->where('center_to_batch.center_id', 1)
-            ->where('recruit_batch.status', '1')
-            ->orderBy('recruit_batch.id', 'desc')
-            ->pluck('recruit_batch.name', 'recruit_batch.id')
-            ->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
+                                                                    ->where('recruit_batch.status', '1')
+                                                                    ->orderBy('recruit_batch.id', 'desc')
+                                                                    ->pluck('recruit_batch.name', 'recruit_batch.id')
+                                                                    ->toArray();
 
         $termList = ['0' => __('label.SELECT_TERM_OPT')] + TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
             ->where('term_to_batch.batch_id', $request->batch_id)
