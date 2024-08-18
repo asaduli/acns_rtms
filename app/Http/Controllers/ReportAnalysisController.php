@@ -12,7 +12,7 @@ use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\ModuleWtDistr;
 use App\Models\MutualAssessment;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\ObservationMarking;
 use App\Models\PlBmrInstrMarking;
@@ -39,7 +39,7 @@ class ReportAnalysisController extends Controller {
         // dd($request->all());
 
         $trainingYearSelect = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::whereNot('status', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchSelect = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchSelect = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                                                                             ->whereNot('status', '0')
                                                                             ->orderBy('id', 'desc')
                                                                             ->pluck('name', 'id')
@@ -70,7 +70,7 @@ class ReportAnalysisController extends Controller {
 
 
 
-            $batchIdArr = RecruitBatch::whereTrainingYearId($request->training_year_id)
+            $batchIdArr = Batch::whereTrainingYearId($request->training_year_id)
                                         ->when($request->batch_id, function($query) use($request){
                                             $query->whereId($request->batch_id);
                                         })
@@ -198,9 +198,9 @@ class ReportAnalysisController extends Controller {
             $perStudentsTotalMarking = DB::query()
                                         ->fromSub($allStudentsMarkingTupleFromAllTabel, 'subquery')
                                         ->join('recruit', 'recruit.id', 'subquery.recruit_id')
-                                        ->join('recruit_batch', 'recruit_batch.id', 'recruit.batch_id')
+                                        ->join('batches', 'batches.id', 'recruit.batch_id')
                                         ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
-                                        ->selectRaw('subquery.batch_id as batch_id, recruit_batch.name as batch, subquery.recruit_id,
+                                        ->selectRaw('subquery.batch_id as batch_id, batches.name as batch, subquery.recruit_id,
                                                     recruit.full_name,recruit.army_no, recruit.photo, round(sum(achived_weight), 2) as total_achived_weight, round(sum(achived_weight) / ? * 100, 2) as percentage,
                                                     recruit.recruit_no, arms_service.code as arms_svc', [$curatedWeight])
                                         ->groupBy('recruit_id')
@@ -275,7 +275,7 @@ class ReportAnalysisController extends Controller {
 
 
     public function getBatch(Request $request) {
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
 

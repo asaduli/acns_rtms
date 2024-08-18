@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InstructorTraitWtSetup;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +15,7 @@ class InstructorTraitWtSetupController extends Controller
 
     public function index(){
 
-        
+
         $trainingYearList = TrainingYear::where('status', '1')->orderBy('id', 'asc')->pluck('name', 'id')->toArray();
         //if no active training year, get an message
 
@@ -29,12 +29,12 @@ class InstructorTraitWtSetupController extends Controller
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
 
         return view("instructorTraitWtSetup.index")->with(compact('trainingYearList', 'batchList'));
-        
+
     }
 
     public function getBatch(Request $request)  {
-        
-        $batchList = RecruitBatch::where('status', '!=', '0')
+
+        $batchList = Batch::where('status', '!=', '0')
         ->where('training_year_id', $request->training_year_id)
         ->orderBy('id', 'desc')
         ->pluck('name', 'id')->toArray();
@@ -51,7 +51,7 @@ class InstructorTraitWtSetupController extends Controller
 
 
         // //dependency check Mark input
-       
+
         $msg = '';
         $disabled = '';
         if (!empty($msg)) {
@@ -64,7 +64,7 @@ class InstructorTraitWtSetupController extends Controller
 
         $view = view('instructorTraitWtSetup.getData', compact('previousData' , 'msg', 'disabled'))->render();
         return response()->json(['html' => $view]);
-        
+
     }
 
 
@@ -73,22 +73,22 @@ class InstructorTraitWtSetupController extends Controller
 
 
    if(!empty($request)){
-    
+
 
     try {
         //code...
 
         //insert new data or update if exist data
-        if(InstructorTraitWtSetup::updateOrInsert( ['batch_id'=>$request->batch_id], 
-           ['from_wt'=>$request->from_wt,'to_wt'=>$request->to_wt,'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id] )){ 
-                
+        if(InstructorTraitWtSetup::updateOrInsert( ['batch_id'=>$request->batch_id],
+           ['from_wt'=>$request->from_wt,'to_wt'=>$request->to_wt,'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id] )){
+
             return Response::json(['success' => true, 'message' => __('label.INSTR_TRAIT_ASSMT_WT_SETUP_SUCCESSFULLY')], 200);
 
          }
          else {
             return Response::json(array('success' => false, 'message' => __('label.INSTR_TRAIT_ASSMT_WT_SETUP_COULD_NOT_BE_SAVED')), 401);
         }
-        
+
 
     } catch (\Exception $e) {
         //throw $e;

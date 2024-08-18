@@ -12,7 +12,7 @@ use App\Models\InstructorTraitMarkingLock;
 use App\Models\InstructorTraitMks;
 use App\Models\InstructorTraitWtSetup;
 use App\Models\Rank;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,7 +36,7 @@ class InstructorController extends Controller
 
 
 
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::orderBy('id', 'asc')
+        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::orderBy('id', 'asc')
             ->where('status', '1')
             ->pluck('name', 'id')->toArray();
         $rankList = array('0' => __('label.SELECT_RANK_OPT')) + Rank::orderBy('order', 'asc')->where('status', '1')->pluck('code', 'id')->toArray();
@@ -44,8 +44,8 @@ class InstructorController extends Controller
         $targetArr = Instructor::join('rank', 'rank.id', 'instructors.rank_id')
             ->join('districts', 'districts.id', 'instructors.district_id')
             ->leftJoin('instructor_to_batch', 'instructors.id', 'instructor_to_batch.instructor_id')
-            ->leftJoin('recruit_batch','recruit_batch.id','instructor_to_batch.batch_id')
-            ->select('instructors.*', 'rank.code AS rank', 'districts.name AS district','recruit_batch.name as batch_name','recruit_batch.id as batch_id');
+            ->leftJoin('batches','batches.id','instructor_to_batch.batch_id')
+            ->select('instructors.*', 'rank.code AS rank', 'districts.name AS district','batches.name as batch_name','batches.id as batch_id');
 
 
 
@@ -60,7 +60,7 @@ class InstructorController extends Controller
         }
 
         if (!empty($request->fil_batch_id)) {
-            $targetArr = $targetArr->where('recruit_batch.id', $request->fil_batch_id);
+            $targetArr = $targetArr->where('batches.id', $request->fil_batch_id);
         }
         if (!empty($request->fil_rank_id)) {
             $targetArr = $targetArr->where('rank.id', $request->fil_rank_id);
@@ -88,7 +88,7 @@ class InstructorController extends Controller
 
          })->pluck('mks','instructor_id')->toArray();
 
-    
+
          $traitLockData = InstructorTraitMarkingLock::when($request->fil_batch_id,function($query,$batchId){
             $query->where('batch_id',$batchId);
 
@@ -124,7 +124,7 @@ class InstructorController extends Controller
     public function store(Request $request)
     {
 
-        // Security Check *************** access superAdmn 
+        // Security Check *************** access superAdmn
         if (Auth::user()->group_id != 3) {
             return redirect('dashboard');
         }
@@ -372,13 +372,13 @@ class InstructorController extends Controller
             ->select('instructors.*', 'rank.code AS rank', 'districts.name AS district')
             ->where('instructors.id', $instructorId)->first();
 
-         //get grade list 
+         //get grade list
         $gradeList =InstructorGrade::where('status','1')->orderBy('order','desc')->pluck('name','id')->toArray();
-        
+
         //get previous GradeMks Data
         $previousGradeMksData = InstructorGradeMks::where('instructor_id',$instructorId)->where('batch_id',$batchId)->first();
 
-       
+
         //get trait list
         $traitList =InstructorTrait::where('status',1)->orderBy('order','asc')->pluck('name','id')->toArray();
 
@@ -387,7 +387,7 @@ class InstructorController extends Controller
         $previousTraitMksData = InstructorTraitMks::where('instructor_id',$instructorId)->where('batch_id',$batchId)->get()->keyBy('trait_id');
 
 
-        //calculating total wt using collection method 
+        //calculating total wt using collection method
         $prevTraitTotal =  $previousTraitMksData->sum('mks');
 
         //get average trait wt using collection method
@@ -401,7 +401,7 @@ class InstructorController extends Controller
 
         $traitLockStatus = InstructorTraitMarkingLock::where('instructor_id',$instructorId)->where('batch_id',$batchId)->first();
 
-  
+
 
         $view = view('instructor.instrAssmt', compact('target','gradeList','previousGradeMksData','traitList','previousTraitMksData','prevTraitTotal','prevTraitAvg','traitLockStatus','traitWtSetupData','batchId'))->render();
         return response()->json(['html' => $view]);

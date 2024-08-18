@@ -6,7 +6,7 @@ use App\Models\BnComdObservationMarkingLock;
 use App\Models\BonusPenaltyMksLock;
 use Validator;
 use App\Models\TermToBatch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\CenterToBatch;
 use App\Models\ComdtObservationMarkingLock;
@@ -46,10 +46,10 @@ class TermToBatchController extends Controller {
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
+                        ->where('batches.training_year_id', $activeTrainingYear->id)
                         ->where('center_to_batch.center_id', 1 )
-                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+                        ->pluck('batches.name', 'batches.id')->toArray();
 
         return view('termToBatch.index')->with(compact('trainingYearList', 'activeTrainingYear', 'batchList'));
     }
@@ -143,10 +143,10 @@ class TermToBatchController extends Controller {
             return view('layouts.void', compact('void'));
         }
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '1')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
+                        ->where('batches.training_year_id', $activeTrainingYear->id)
                         ->where('center_to_batch.center_id', 1 )
-                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+                        ->pluck('batches.name', 'batches.id')->toArray();
 
 
 
@@ -178,7 +178,7 @@ class TermToBatchController extends Controller {
 
         if ($request->status == '1') {
 
-            //Find out if there is already any active term under this RecruitBatch
+            //Find out if there is already any active term under this Batch
             $alreadyActiveTerm = Term::select('term.name')
                     ->join('term_to_batch', 'term.id', '=', 'term_to_batch.term_id')
                     ->where('term_to_batch.status', '1')

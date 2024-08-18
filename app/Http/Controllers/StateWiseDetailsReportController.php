@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\TrainingYear;
 use App\Models\TermToBatch;
 use App\Models\Squad;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RctState;
 use App\Models\RecruitToSquad;
 use Auth;
@@ -60,7 +60,7 @@ class StateWiseDetailsReportController extends Controller
 
 
 
-         $batchList = RecruitBatch::where('status', '1')
+         $batchList = Batch::where('status', '1')
                                      ->where('training_year_id', $activeTrainingYearInfo->id)
                                      ->pluck('name', 'id')
                                      ->prepend(__('label.SELECT_BATCH_OPT'),'0')->toArray();
@@ -88,9 +88,9 @@ class StateWiseDetailsReportController extends Controller
             $absentIds = explode(',', $request->absent_id);
             $presentIds = explode(',', $request->present_id);
 
-            $rctStateInfo = RctState::join('recruit_batch', 'recruit_batch.id', '=', 'rct_state.batch_id')
+            $rctStateInfo = RctState::join('batches', 'batches.id', '=', 'rct_state.batch_id')
                                     ->join('term_to_batch', 'term_to_batch.batch_id', '=', 'rct_state.batch_id')
-                                    ->where('recruit_batch.training_year_id', $request->training_year_id)
+                                    ->where('batches.training_year_id', $request->training_year_id)
                                     ->where('term_to_batch.term_id', $request->term_id)
                                     ->where('rct_state.batch_id', $request->batch_id)
                                     ->where('rct_state.center_id', 1);
@@ -232,7 +232,7 @@ class StateWiseDetailsReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
 

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Validator;
 use App\Models\TrainingYear;
-use App\RecruitBatch;
+use App\Batch;
 use App\Models\CenterToBatch;
 use App\Models\User;
 use App\Models\CiToBatch;
@@ -31,10 +31,10 @@ class CiToBatchController extends Controller
 
 
             //get training year and center wise batch list
-            $batchList = CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                ->where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
+            $batchList = CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
+                ->where('batches.training_year_id', $activeTrainingYearInfo->id)
                 ->where('center_to_batch.center_id', 1)
-                ->select('recruit_batch.*')
+                ->select('batches.*')
                 ->get();
 
             $msg = !$batchList->isEmpty() ? '' : __('label.NO_RECRUIT_BATCH_FOUND');

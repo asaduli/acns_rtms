@@ -10,7 +10,7 @@ use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\ParticularWtDistr;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToTrade;
 use App\Models\TrainingYear;
 use App\Models\TermToEvent;
@@ -39,8 +39,8 @@ class EventWiseResultComController extends Controller
 
         $trainingYearList = TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->prepend( __('label.SELECT_TRAINING_YEAR_OPT'),'0')->toArray();
 
-        $batchList =RecruitBatch::where('training_year_id', $request->training_year_id)
-                                ->where('recruit_batch.status', '!=', '0')
+        $batchList =Batch::where('training_year_id', $request->training_year_id)
+                                ->where('batches.status', '!=', '0')
                                 ->orderBy('id', 'desc')
                                 ->pluck('name', 'id')->prepend(__('label.SELECT_BATCH_OPT'),'0')->toArray();
 
@@ -366,7 +366,7 @@ class EventWiseResultComController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

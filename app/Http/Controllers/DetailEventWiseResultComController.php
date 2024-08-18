@@ -9,7 +9,7 @@ use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\Module;
 use App\Models\ParticularWtDistr;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Subject;
@@ -33,8 +33,8 @@ class DetailEventWiseResultComController extends Controller
 
         $subjectId = $request->subject_id;
         $batteryList = array('0' => __('label.SELECT_BATTERY_OPT'));
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
-            ->where('recruit_batch.status', '!=', '0')
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
+            ->where('batches.status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->prepend(__('label.SELECT_BATCH_OPT'), '0')->toArray();
 
@@ -402,7 +402,7 @@ class DetailEventWiseResultComController extends Controller
         $html = '';
         $particularList = [];
 
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

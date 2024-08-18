@@ -7,7 +7,7 @@ use App\Models\BonusPenaltyMksLock;
 use App\Models\BonusWtDistr;
 use App\Models\PenaltyCategory;
 use App\Models\PenaltyWtDistr;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Exception;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Response;
 class PenaltyWtDistrController extends Controller
 {
     //
-    
+
     public function index(Request $request){
 
         //get only active training year
@@ -29,13 +29,13 @@ class PenaltyWtDistrController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $activeBatchInfo = RecruitBatch::where('status', '1')
+        $activeBatchInfo = Batch::where('status', '1')
             ->where('training_year_id', $activeTrainingYearInfo->id)->first();
 
 
        $prevDataArr = PenaltyWtDistr::where('batch_id', $activeBatchInfo->id)->select('category_id','term1_wt','term2_wt')->get()->keyBy('category_id');
 
-      
+
 
       $penaltyCategoryList = PenaltyCategory::pluck('name','id')->toArray();
 
@@ -64,9 +64,9 @@ $term2WtArray = $request->weight_t2;
 try {
   if(!empty($penaltyCategoryArray)){
       foreach ($penaltyCategoryArray as  $catId) {
-               
+
           PenaltyWtDistr::updateOrInsert(['batch_id'=>$request->batch_id,'category_id'=>$catId],
-          ['term1_wt'=>(!empty($term1WtArray[$catId]) ? $term1WtArray[$catId]:null),'term2_wt'=>(!empty($term2WtArray[$catId]) ? $term2WtArray[$catId]:null),'updated_at' =>date('Y-m-d H:i:s'),'updated_by' => Auth::user()->id]);  
+          ['term1_wt'=>(!empty($term1WtArray[$catId]) ? $term1WtArray[$catId]:null),'term2_wt'=>(!empty($term2WtArray[$catId]) ? $term2WtArray[$catId]:null),'updated_at' =>date('Y-m-d H:i:s'),'updated_by' => Auth::user()->id]);
       }
       return Response::json(['success' => true], 200);
    }

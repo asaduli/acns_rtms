@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\ModuleWtDistr;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\SubjectWtDistr;
 use App\Models\EventWtDistr;
 use App\Models\EventMarkingLock;
@@ -25,7 +25,7 @@ class EventWtDistrController extends Controller {
     }
 
     public function getBatch(Request $request) {
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
                         ->where('training_year_id', $request->training_year_id)
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -113,7 +113,7 @@ class EventWtDistrController extends Controller {
                             ->whereIn('event_id', $eventId)->first();
             $particularMarkingLock = ParticularMarkingLock::where('batch_id', $request->batch_id)
                             ->whereIn('event_id', $eventId)->first();
-          
+
             if (!empty($eventMarkingLock) || !empty($particularMarkingLock || $markingData->isNotEmpty())) {
                 $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.EVENT_WT_DISTR') . '.';
                 $disabled = 'disabled';
@@ -178,11 +178,11 @@ class EventWtDistrController extends Controller {
     }
 
     public function removeWt(Request $request) {
-        
+
 
 
     //    $detailEventdependentData = ParticularWtDistr::where([['batch_id', $request->batch_id],['module_id', $request->module_id],['subject_id',$request->subject_id]])->first();
-   
+
     //       if (!empty($detailEventdependentData)) {
     //         return Response::json(array('success' => false, 'message' => __('label.EVENT_MSK_WT_COULD_NOT_REMOVED').'. '. __('label.DETAILS_EVENT_MKS_&_WT_MUST_REMOVED_FIRST')), 401);
     //     }
@@ -192,7 +192,7 @@ class EventWtDistrController extends Controller {
     //     if (!empty($markingDependentData)) {
     //         return Response::json(array('success' => false, 'message' => __('label.EVENT_MSK_WT_COULD_NOT_REMOVED').'. '. __('label.EVENT_MKS_HAS_BEEN_PUT')), 401);
     //     }
-             
+
         $update = EventWtDistr::where('batch_id', $request->batch_id)
                 ->where('module_id', $request->module_id)
                 ->where('subject_id', $request->subject_id)

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CenterToBatch;
-use App\RecruitBatch;
+use App\Batch;
 use App\TermToBatch;
 use App\TrainingYear;
 use App\Recruit;
@@ -22,7 +22,7 @@ class PoliticallyInvolvedListController extends Controller {
     public function index(Request $request) {
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -42,7 +42,7 @@ class PoliticallyInvolvedListController extends Controller {
 
         $politicallyInvolvedSummary = Recruit::join('rec_student_political_activities', 'rec_student_political_activities.recruit_id', '=', 'recruit.id')
                 ->join('center', 'center.id', '=', 'recruit.center_id')
-                ->join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id');
+                ->join('batches', 'batches.id', '=', 'recruit.batch_id');
         if (!empty($request->batch_id)) {
             $politicallyInvolvedSummary = $politicallyInvolvedSummary->where('recruit.batch_id', $request->batch_id);
         }
@@ -54,8 +54,8 @@ class PoliticallyInvolvedListController extends Controller {
 
         if (!empty(Auth::user()->center_id)) {
             $politicallyInvolvedSummary = $politicallyInvolvedSummary->groupBy('recruit.id')->groupBy('recruit.batch_id')
-                            ->orderBy('recruit_batch.id', 'asc')
-                            ->select('recruit_batch.name as batch_name', 'recruit.batch_id', 'recruit.id', DB::raw('COUNT(recruit.id) as total_rect'))->get();
+                            ->orderBy('batches.id', 'asc')
+                            ->select('batches.name as batch_name', 'recruit.batch_id', 'recruit.id', DB::raw('COUNT(recruit.id) as total_rect'))->get();
         } else {
             $politicallyInvolvedSummary = $politicallyInvolvedSummary->groupBy('recruit.id')->groupBy('recruit.center_id')
                             ->orderBy('center.order', 'asc')
@@ -121,7 +121,7 @@ class PoliticallyInvolvedListController extends Controller {
 
     public function getBatch(Request $request) {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -155,7 +155,7 @@ class PoliticallyInvolvedListController extends Controller {
 
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -198,7 +198,7 @@ class PoliticallyInvolvedListController extends Controller {
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();

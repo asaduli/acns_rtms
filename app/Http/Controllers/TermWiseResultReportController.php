@@ -20,7 +20,7 @@ use App\Models\ObservationMarking;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularWtDistr;
 use App\Models\Squad;;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\TrainingYear;
@@ -65,7 +65,7 @@ class TermWiseResultReportController extends Controller
             $sortByList = ['chest_no' => __('label.CHEST_NO'),'recruit_no' => __('label.RECRUIT_NO'),  'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
 
-             $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+             $batchList = Batch::where('training_year_id', $request->training_year_id)
                                         ->where('status', '!=', '0')
                                         ->orderBy('id', 'desc')
                                         ->pluck('name', 'id')->prepend(__('label.SELECT_BATCH_OPT'),'0')->toArray();
@@ -596,7 +596,7 @@ class TermWiseResultReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
 

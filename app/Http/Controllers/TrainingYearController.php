@@ -158,7 +158,7 @@ class TrainingYearController extends Controller {
         }
 
         //Check Dependency before deletion
-        $dependencyArr = ['RecruitBatch' => 'training_year_id'];
+        $dependencyArr = ['Batch' => 'training_year_id'];
 
         foreach($dependencyArr as $model => $key){
             $namespacedModel = '\\App\\Models\\' . $model;

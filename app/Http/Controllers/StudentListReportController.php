@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CenterToBatch;
 use App\PlCmdrToSquad;
-use App\RecruitBatch;
+use App\Batch;
 use App\TermToBatch;
 use App\TrainingYear;
 use Auth;
@@ -19,7 +19,7 @@ class StudentListReportController extends Controller
     {
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -98,7 +98,7 @@ class StudentListReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

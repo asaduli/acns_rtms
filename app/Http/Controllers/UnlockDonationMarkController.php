@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CiObservationMarkingLock;
 use App\Models\OicObservationMarkingLock;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use Auth;
 use Illuminate\Http\Request;
 use Response;
@@ -21,13 +21,13 @@ class UnlockDonationMarkController extends Controller {
         $targetArr = OicObservationMarkingLock::join('ci_to_batch', 'ci_to_batch.batch_id', '=', 'oic_observation_marking_lock.batch_id')
                         ->leftjoin('users', 'users.id', '=', 'oic_observation_marking_lock.locked_by')
                         ->join('rank', 'rank.id', '=', 'users.rank_id')
-                        ->join('recruit_batch', 'recruit_batch.id', '=', 'oic_observation_marking_lock.batch_id')
+                        ->join('batches', 'batches.id', '=', 'oic_observation_marking_lock.batch_id')
                         ->where('oic_observation_marking_lock.status', '2')
                         ->where('ci_to_batch.center_id', Auth::user()->center_id)
                         ->where('ci_to_batch.ci_id', Auth::user()->id)
                         ->select('oic_observation_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank'
-                                , 'recruit_batch.name as batch')
-                        ->orderBy('recruit_batch.id', 'asc')
+                                , 'batches.name as batch')
+                        ->orderBy('batches.id', 'asc')
                         ->get()->toArray();
 
         return view('unlockDonationMark.oicUnlockReq')->with(compact('targetArr'));
@@ -78,7 +78,7 @@ class UnlockDonationMarkController extends Controller {
 
 
 
-        $batchList = RecruitBatch::where('status', '1')
+        $batchList = Batch::where('status', '1')
                 ->pluck('name', 'id')
                 ->toArray();
 
@@ -100,12 +100,12 @@ class UnlockDonationMarkController extends Controller {
 
         $targetArr = CiObservationMarkingLock::leftjoin('users', 'users.id', '=', 'ci_observation_marking_lock.locked_by')
                         ->join('rank', 'rank.id', '=', 'users.rank_id')
-                        ->join('recruit_batch', 'recruit_batch.id', '=', 'ci_observation_marking_lock.batch_id')
+                        ->join('batches', 'batches.id', '=', 'ci_observation_marking_lock.batch_id')
                         ->where('ci_observation_marking_lock.status', '2')
                         ->where('ci_observation_marking_lock.batch_id', $request->batch_id)
                         ->select('ci_observation_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank'
-                                , 'recruit_batch.name as batch')
-                        ->orderBy('recruit_batch.id', 'asc')
+                                , 'batches.name as batch')
+                        ->orderBy('batches.id', 'asc')
                         ->get()->toArray();
         $html = view('unlockDonationMark.showCiUnlockReq', compact('targetArr'))->render();
         return response()->json(['html' => $html]);

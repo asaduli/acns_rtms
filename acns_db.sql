@@ -80,6 +80,43 @@ INSERT INTO `arms_service` VALUES (16,'Armed Forces Nursing Svc','AFNS',17,1,'20
 UNLOCK TABLES;
 
 --
+-- Table structure for table `batches`
+--
+
+DROP TABLE IF EXISTS `batches`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `batches` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `training_year_id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `total_wt` decimal(10,2) NOT NULL,
+  `daily_period` int(11) unsigned NOT NULL,
+  `initial_date` date NOT NULL,
+  `termination_date` date NOT NULL,
+  `no_of_weeks` int(11) NOT NULL,
+  `short_info` varchar(255) DEFAULT NULL,
+  `status` enum('0','1','2') NOT NULL COMMENT '0 = InActive,1 = Active 2=Close',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `training_year_id` (`training_year_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `batches`
+--
+
+LOCK TABLES `batches` WRITE;
+/*!40000 ALTER TABLE `batches` DISABLE KEYS */;
+INSERT INTO `batches` VALUES (1,1,'2024',100.00,10,'2024-03-01','2024-12-31',44,NULL,'1','2024-03-05 18:12:30',1,'2024-03-05 18:12:30',1);
+/*!40000 ALTER TABLE `batches` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `battery`
 --
 
@@ -1540,33 +1577,65 @@ LOCK TABLES `oic_to_batch` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `parade_state`
+-- Table structure for table `parade_state_parameter_to_batch`
 --
 
-DROP TABLE IF EXISTS `parade_state`;
+DROP TABLE IF EXISTS `parade_state_parameter_to_batch`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `parade_state` (
+CREATE TABLE `parade_state_parameter_to_batch` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
-  `code` varchar(100) NOT NULL,
-  `order` int(11) NOT NULL,
-  `status` enum('1','2') NOT NULL COMMENT '"1"=>"Active", "2"=>"Inactive"',
+  `batch_id` int(11) unsigned NOT NULL,
+  `parade_state_parameter_id` int(11) unsigned NOT NULL,
+  `absent_period_count` int(11) unsigned DEFAULT NULL,
   `created_at` datetime NOT NULL,
-  `created_by` int(11) NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
   `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `parade_state`
+-- Dumping data for table `parade_state_parameter_to_batch`
 --
 
-LOCK TABLES `parade_state` WRITE;
-/*!40000 ALTER TABLE `parade_state` DISABLE KEYS */;
-/*!40000 ALTER TABLE `parade_state` ENABLE KEYS */;
+LOCK TABLES `parade_state_parameter_to_batch` WRITE;
+/*!40000 ALTER TABLE `parade_state_parameter_to_batch` DISABLE KEYS */;
+INSERT INTO `parade_state_parameter_to_batch` VALUES (1,1,1,NULL,'2024-08-10 16:24:43',1,'2024-08-10 17:16:04',1),(2,1,2,6,'2024-08-10 16:24:43',1,'2024-08-10 17:16:04',1),(3,1,3,15,'2024-08-10 16:24:43',1,'2024-08-10 17:16:04',1),(4,1,4,15,'2024-08-10 16:24:43',1,'2024-08-10 17:16:04',1),(5,1,5,15,'2024-08-10 16:24:43',1,'2024-08-10 17:16:04',1),(6,1,6,15,'2024-08-10 16:24:43',1,'2024-08-10 17:16:04',1),(10,1,8,15,'2024-08-10 17:16:04',1,'2024-08-10 17:16:04',1),(11,1,9,15,'2024-08-10 17:16:04',1,'2024-08-10 17:16:04',1);
+/*!40000 ALTER TABLE `parade_state_parameter_to_batch` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `parade_state_parameters`
+--
+
+DROP TABLE IF EXISTS `parade_state_parameters`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `parade_state_parameters` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `code` varchar(100) NOT NULL,
+  `type` enum('1','2') NOT NULL COMMENT '"1"=>"present", "2" => "absent"',
+  `order` int(11) NOT NULL,
+  `status` enum('0','1') NOT NULL COMMENT '"1"=>"Active", "0"=>"Inactive"',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `parade_state_parameters`
+--
+
+LOCK TABLES `parade_state_parameters` WRITE;
+/*!40000 ALTER TABLE `parade_state_parameters` DISABLE KEYS */;
+INSERT INTO `parade_state_parameters` VALUES (1,'On Parade','OP','1',1,'1','2024-07-28 12:51:55',1,'2024-07-28 13:00:10',1),(2,'PPGF','PPGF','2',2,'1','2024-07-28 12:52:10',1,'2024-07-28 13:08:05',1),(3,'CMH','CMH','2',3,'1','2024-07-28 12:52:22',1,'2024-07-28 12:52:22',1),(4,'AWOL/OSL','AWOL/OSL','2',4,'1','2024-07-28 12:52:37',1,'2024-07-28 12:52:37',1),(5,'COMD','COMD','2',5,'1','2024-07-28 12:52:49',1,'2024-07-28 12:52:49',1),(6,'LEAVE','LEAVE','2',6,'1','2024-07-28 12:52:58',1,'2024-07-28 12:52:58',1),(7,'TMC','TMC','2',7,'1','2024-07-28 12:53:05',1,'2024-07-28 12:53:05',1),(8,'ATTN B','ATTN B','2',8,'1','2024-07-28 12:53:19',1,'2024-07-28 12:53:19',1),(9,'ATTN C/LINE SICK','ATTN C/LINE SICK','2',9,'1','2024-07-28 12:53:53',1,'2024-07-28 13:00:19',1);
+/*!40000 ALTER TABLE `parade_state_parameters` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1782,6 +1851,36 @@ LOCK TABLES `post_code` WRITE;
 /*!40000 ALTER TABLE `post_code` DISABLE KEYS */;
 INSERT INTO `post_code` VALUES (1,2,42,64,'Pak-sreerampur','3236','1','2020-02-02 21:39:43',1,'2020-02-02 21:39:43',1),(2,3,1,145,'Demra','1360','1','2021-02-02 17:07:11',1,'2021-02-02 17:07:11',1),(3,3,1,145,'Saruiia','1361','1','2021-02-02 17:07:55',1,'2021-02-02 17:07:55',1),(4,3,1,145,'Matuail','1362','1','2021-02-02 17:08:16',1,'2021-02-02 17:08:16',1),(5,8,10,208,'Bhaluka','2240','1','2021-02-02 17:09:59',1,'2021-02-02 17:09:59',1),(6,8,10,217,'Mymenshing Sadar','2200','1','2021-02-02 17:11:45',1,'2021-02-02 17:11:45',1),(7,8,10,217,'Kawatkhali','2201','1','2021-02-02 17:12:33',1,'2021-02-02 17:12:33',1),(8,8,10,217,'Agricultural University','2202','1','2021-02-02 17:13:10',1,'2021-02-02 17:13:10',1),(9,8,10,217,'Shombhuganj','2203','1','2021-02-02 17:13:37',1,'2021-02-02 17:13:37',1),(10,8,10,217,'Biddyaganj','2204','1','2021-02-02 17:14:09',1,'2021-02-02 17:14:09',1),(11,8,10,217,'Pearpur','2205','1','2021-02-02 17:14:37',1,'2021-02-02 17:14:37',1),(12,8,13,233,'Atpara','2470','1','2021-02-02 17:15:54',1,'2021-02-02 17:15:54',1),(13,8,13,234,'Barhatta','2440','1','2021-02-02 17:16:26',1,'2021-02-02 17:16:26',1),(14,8,13,241,'Khailajuri','2460','1','2021-02-02 17:17:31',1,'2021-02-02 17:17:31',1),(15,8,13,241,'Khaliajuri','2462','1','2021-02-02 17:18:08',1,'2021-02-02 17:18:08',1),(16,5,18,329,'Adamdighi','5890','1','2021-02-02 17:19:20',1,'2021-02-02 17:19:20',1),(17,5,18,329,'Adamdighi','5892','1','2021-02-02 17:19:43',1,'2021-02-02 17:19:43',1),(18,5,18,329,'Santahar','5891','1','2021-02-02 17:20:11',1,'2021-02-02 17:20:11',1),(19,5,18,330,'Bogura Cantt','5801','1','2021-02-02 17:20:45',1,'2021-02-02 17:20:45',1),(20,5,18,330,'Bagura Sadar','5800','1','2021-02-02 17:21:04',1,'2021-02-02 17:21:04',1),(21,5,18,332,'Dhunat','5850','1','2021-02-02 17:21:27',1,'2021-02-02 17:21:27',1),(22,5,18,332,'Dhunat','5851','1','2021-02-02 17:21:43',1,'2021-02-02 17:21:43',1),(23,5,18,333,'Dupchanchia','5880','1','2021-02-02 17:22:15',1,'2021-02-02 17:22:15',1),(24,2,42,61,'Rampurbazar','3654','1','2021-02-02 17:24:37',1,'2021-02-02 17:24:37',1),(25,2,42,61,'Rupsha','3652','1','2021-02-02 17:25:17',1,'2021-02-02 17:25:17',1),(26,2,42,63,'Bolakhal','3611','1','2021-02-02 17:26:18',1,'2021-02-02 17:26:18',1),(27,2,42,63,'Haziganj','3610','1','2021-02-02 17:26:48',1,'2021-02-02 17:26:48',1),(28,2,42,62,'Hayemchar','3660','1','2021-02-02 17:27:56',1,'2021-02-02 17:27:56',1),(29,2,42,64,'kachua','3630','1','2021-02-02 17:28:47',1,'2021-02-02 17:28:47',1),(30,4,63,319,'Kamalprotap','7500','1','2021-02-02 17:36:46',1,'2021-02-02 17:36:46',1),(31,4,58,292,'Biddydharpur','7340','1','2021-02-02 17:39:59',1,'2021-02-02 17:39:59',1),(32,3,9,202,'Haridia','1333','1','2021-02-04 20:53:50',1,'2021-02-04 20:53:50',1),(33,3,9,202,'Gouragonj','1334','1','2021-02-04 21:14:15',1,'2021-02-04 21:14:15',1),(34,3,9,202,'Madini Mandal','1335','1','2021-02-04 21:14:54',1,'2021-02-04 21:14:54',1),(35,3,9,204,'Munshigonj Sadar','1500','1','2021-02-04 21:22:41',1,'2021-02-04 21:22:41',1),(36,3,9,204,'Munshigonj Sadar','1501','1','2021-02-04 21:28:58',1,'2021-02-04 21:28:58',1),(37,4,55,270,'Bagerhet Sadar','9300','1','2021-02-09 15:13:41',1,'2021-02-09 15:13:41',1),(38,4,55,270,'P.C College','9301','1','2021-02-09 15:14:06',1,'2021-02-09 15:14:06',1),(39,4,55,270,'Rangdia','9302','1','2021-02-09 15:14:25',1,'2021-02-09 15:14:25',1),(40,4,55,271,'Barabaria','9361','1','2021-02-09 15:15:29',1,'2021-02-09 15:15:29',1),(41,4,55,271,'Chitalmari','9360','1','2021-02-09 15:15:58',1,'2021-02-09 15:15:58',1),(42,4,55,272,'Bhanganpar Bazar','9372','1','2021-02-09 15:16:30',1,'2021-02-09 15:16:30',1),(43,4,55,272,'Fakirhat','9370','1','2021-02-09 15:16:51',1,'2021-02-09 15:16:51',1),(44,4,55,272,'Mansa','9371','1','2021-02-09 15:17:14',1,'2021-02-09 15:17:14',1),(45,4,55,273,'Kachua','9310','1','2021-02-09 15:17:38',1,'2021-02-09 15:17:38',1),(46,4,55,273,'Sonarkola','9311','1','2021-02-09 15:18:02',1,'2021-02-09 15:18:02',1),(47,4,55,274,'Charkulia','9383','1','2021-02-09 15:18:44',1,'2021-02-09 15:18:44',1),(48,4,55,274,'Dariala','9382','1','2021-02-09 15:28:17',1,'2021-02-09 15:28:17',1),(49,4,55,274,'Kahakpur','9381','1','2021-02-09 15:28:56',1,'2021-02-09 15:28:56',1),(50,4,55,274,'Mollahat','9380','1','2021-02-09 15:29:35',1,'2021-02-09 15:29:35',1),(51,4,55,274,'Nagarkandi','9384','1','2021-02-09 15:30:19',1,'2021-02-09 15:30:19',1),(52,4,55,274,'Pak Gangni','9385','1','2021-02-09 15:30:50',1,'2021-02-09 15:30:50',1),(53,4,55,274,'Morelganj','9320','1','2021-02-09 15:31:18',1,'2021-02-09 15:31:18',1),(54,4,55,276,'Sannasi Bazar','9321','1','2021-02-09 15:31:56',1,'2021-02-09 15:31:56',1),(55,4,55,276,'Teligatee','9322','1','2021-02-09 15:32:27',1,'2021-02-09 15:32:27',1),(56,4,55,277,'Fiykaghat','9341','1','2021-02-09 15:33:07',1,'2021-02-09 15:33:07',1),(57,4,55,277,'Gourambha','9343','1','2021-02-09 15:33:38',1,'2021-02-09 15:33:38',1),(58,4,55,277,'Rampal','9340','1','2021-02-09 15:34:04',1,'2021-02-09 15:34:04',1),(59,4,55,277,'Sonatunia','9342','1','2021-02-09 15:34:49',1,'2021-02-09 15:34:49',1),(60,4,55,277,'Rayenda','9330','1','2021-02-09 15:36:00',1,'2021-02-09 15:36:00',1),(61,4,56,282,'Alandanga','7210','1','2021-02-09 15:36:30',1,'2021-02-09 15:36:30',1),(62,4,56,282,'Hardi','7211','1','2021-02-09 15:37:14',1,'2021-02-09 15:37:14',1),(63,4,56,280,'Chuadanga Sadar','7200','1','2021-02-09 15:37:45',1,'2021-02-09 15:37:45',1),(64,4,56,280,'Munshiganj','7201','1','2021-02-09 15:38:35',1,'2021-02-09 15:38:35',1),(65,4,56,279,'Andulbaria','7222','1','2021-02-09 15:39:05',1,'2021-02-09 15:39:05',1),(66,4,56,279,'Darshana','7221','1','2021-02-09 15:39:44',1,'2021-02-09 15:39:44',1),(67,4,56,279,'Doulatganj','7230','1','2021-02-09 15:41:00',1,'2021-02-09 15:41:00',1),(68,4,57,285,'Bagherpara','7471','1','2021-02-09 15:41:39',1,'2021-02-09 15:41:39',1),(69,4,57,285,'Chougachha','7410','1','2021-02-09 15:42:46',1,'2021-02-09 15:42:46',1),(70,4,57,286,'Basundia','7406','1','2021-02-09 15:43:15',1,'2021-02-09 15:43:15',1),(71,4,57,286,'Chanchra','7402','1','2021-02-09 15:43:39',1,'2021-02-09 15:43:39',1),(72,4,57,286,'Churankathi','7407','1','2021-02-09 15:44:13',1,'2021-02-09 15:44:13',1),(73,4,57,286,'JashoreAirbach','7404','1','2021-02-09 15:45:28',1,'2021-02-09 15:45:28',1),(74,4,57,286,'Jashore Cantt','7403','1','2021-02-09 15:46:04',1,'2021-02-09 15:46:04',1),(75,4,57,286,'Jashore Sadar','7400','1','2021-02-09 15:46:26',1,'2021-02-09 15:46:26',1),(76,4,57,286,'Rupdia','7405','1','2021-02-09 15:46:54',1,'2021-02-09 15:46:54',1),(77,4,57,289,'Jhikargacha','7420','1','2021-02-09 15:47:36',1,'2021-02-09 15:47:36',1),(78,4,57,284,'Keshabpur','7450','1','2021-02-09 15:49:08',1,'2021-02-09 15:49:08',1),(79,4,57,284,'Bhugolhat','7462','1','2021-02-09 15:58:07',1,'2021-02-09 15:58:07',1),(80,4,57,288,'Monirampur','7440','1','2021-02-09 15:58:48',1,'2021-02-09 15:58:48',1),(81,4,57,290,'Bag Achra','7433','1','2021-02-09 15:59:58',1,'2021-02-09 15:59:58',1),(82,4,57,290,'Benapole','7431','1','2021-02-09 16:00:30',1,'2021-02-09 16:00:30',1),(83,4,57,290,'Jadebpur','7432','1','2021-02-09 16:00:51',1,'2021-02-09 16:00:51',1),(84,4,57,290,'Sarsa','7430','1','2021-02-09 16:01:35',1,'2021-02-09 16:01:35',1),(85,4,58,296,'Harinakundu','7310','1','2021-02-09 16:02:05',1,'2021-02-09 16:02:05',1),(86,4,58,291,'Jhenaidah Cadet College','7301','1','2021-02-09 16:02:41',1,'2021-02-09 16:02:41',1),(87,4,58,291,'Jhenaidha Sadar Thana','7300','1','2021-02-09 16:03:11',1,'2021-02-09 16:03:11',1),(88,4,58,294,'Kotchandpur','7330','1','2021-02-09 16:04:01',1,'2021-02-09 16:04:01',1),(89,4,58,295,'Kumiradaha','7321','1','2021-02-09 16:10:15',1,'2021-02-09 16:10:15',1),(90,4,58,295,'Shailakupa','7320','1','2021-02-09 16:10:39',1,'2021-02-09 16:10:39',1),(91,4,59,298,'Batiaghat','9260','1','2021-02-09 16:12:27',1,'2021-02-09 16:12:27',1),(92,4,59,298,'Surkalee','9261','1','2021-02-09 16:12:52',1,'2021-02-09 16:12:52',1),(93,4,59,301,'Chandni Mahal','9221','1','2021-02-09 16:13:42',1,'2021-02-09 16:13:42',1),(94,4,59,301,'Digalia','9220','1','2021-02-09 16:14:12',1,'2021-02-09 16:14:12',1),(95,4,59,301,'Ganirhat','9224','1','2021-02-09 16:14:43',1,'2021-02-09 16:14:43',1),(96,4,59,301,'Ghoshghati','9223','1','2021-02-09 16:15:08',1,'2021-02-09 16:15:08',1),(97,4,59,301,'Senhati','9222','1','2021-02-09 16:15:31',1,'2021-02-09 16:15:31',1),(98,4,59,302,'Amadee','9291','1','2021-02-09 16:16:57',1,'2021-02-09 16:16:57',1),(99,4,59,302,'Koyra','9290','1','2021-02-09 16:17:30',1,'2021-02-09 16:17:30',1),(100,4,59,303,'Chandkhali','9284','1','2021-02-09 16:18:01',1,'2021-02-09 16:18:01',1),(101,4,59,303,'Garaikhali','9285','1','2021-02-09 16:43:03',1,'2021-02-09 16:43:03',1),(102,4,59,303,'godaipur','9281','1','2021-02-09 16:43:42',1,'2021-02-09 16:43:42',1),(103,4,59,303,'kapilmoni','9282','1','2021-02-09 16:44:09',1,'2021-02-09 16:44:09',1),(104,4,59,303,'katipara','9283','1','2021-02-09 16:44:36',1,'2021-02-09 16:44:36',1),(105,4,59,303,'phultala','9210','1','2021-02-09 16:44:59',1,'2021-02-09 16:44:59',1),(106,4,59,297,'Pak Barasat','9231','1','2021-02-09 16:46:37',1,'2021-02-09 16:46:37',1),(107,4,59,297,'Terakhada','9230','1','2021-02-09 16:47:04',1,'2021-02-09 16:47:04',1),(108,4,60,310,'Allardarga','7042','1','2021-02-09 16:47:54',1,'2021-02-09 16:47:54',1),(109,4,60,310,'Bheramara','7040','1','2021-02-09 16:48:26',1,'2021-02-09 16:48:26',1),(110,4,60,310,'Ganges Bheramara','7041','1','2021-02-09 16:49:00',1,'2021-02-09 16:49:00',1),(111,4,60,307,'Kumarkhali','7010','1','2021-02-09 16:50:00',1,'2021-02-09 16:50:00',1),(112,4,60,307,'Panti','7011','1','2021-02-09 16:50:50',1,'2021-02-09 16:50:50',1),(113,4,60,306,'Islamic University','7003','1','2021-02-09 16:51:32',1,'2021-02-09 16:51:32',1),(114,4,60,306,'Jagati','7002','1','2021-02-09 16:51:55',1,'2021-02-09 16:51:55',1),(115,4,60,306,'Kushtia Mohini','7001','1','2021-02-09 16:52:32',1,'2021-02-09 16:52:32',1),(116,4,60,306,'Kushtia Sadar','7000','1','2021-02-09 16:52:55',1,'2021-02-09 16:52:55',1),(117,4,60,309,'Mirpur','7030','1','2021-02-09 16:53:24',1,'2021-02-09 16:53:24',1),(118,4,60,309,'Amla Sadarpur','7032','1','2021-02-09 16:54:05',1,'2021-02-09 16:54:05',1),(119,4,60,309,'Poradaha','7031','1','2021-02-09 16:54:38',1,'2021-02-09 16:54:38',1),(120,4,61,312,'Magura Sadar','7600','1','2021-02-09 16:58:11',1,'2021-02-09 16:58:11',1),(121,4,61,313,'Binodpur','7631','1','2021-02-09 16:58:52',1,'2021-02-09 16:58:52',1),(122,4,61,313,'mohammadpur','7630','1','2021-02-09 16:59:19',1,'2021-02-09 16:59:19',1),(123,4,61,313,'Nahata','7632','1','2021-02-09 17:00:35',1,'2021-02-09 17:00:35',1),(124,4,61,315,'Langalbadh','7611','1','2021-02-09 17:01:05',1,'2021-02-09 17:01:05',1),(125,4,61,315,'gangni','7110','1','2021-02-09 17:10:50',1,'2021-02-09 17:10:50',1),(126,4,62,318,'Amjhupi','7152','1','2021-02-09 17:12:07',1,'2021-02-09 17:12:07',1),(127,4,62,318,'Meherpur Sadar','7100','1','2021-02-09 17:13:06',1,'2021-02-09 17:13:06',1),(128,4,62,318,'Mujib Nagar Complex','7102','1','2021-02-09 17:13:57',1,'2021-02-09 17:13:57',1);
 /*!40000 ALTER TABLE `post_code` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `punishments`
+--
+
+DROP TABLE IF EXISTS `punishments`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `punishments` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `order` int(11) unsigned NOT NULL,
+  `status` enum('0','1') NOT NULL DEFAULT '1' COMMENT ' ''0'' => ''inactive'', ''1'' => ''active''',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `punishments`
+--
+
+LOCK TABLES `punishments` WRITE;
+/*!40000 ALTER TABLE `punishments` DISABLE KEYS */;
+INSERT INTO `punishments` VALUES (1,'Absent in Class (Per Day)',1,'1','2024-04-01 12:43:30',1,'2024-04-01 12:43:32',1),(2,'Imprisonment (Per Day)',2,'1','2024-04-01 12:46:49',1,'2024-04-01 12:46:50',1),(3,'Character Warning (Per Incident)',3,'1','2024-04-01 12:48:57',1,'2024-04-01 12:48:58',1),(4,'Extra Drill (Per Day)',4,'1','2024-04-01 12:49:32',1,'2024-08-11 16:54:48',1);
+/*!40000 ALTER TABLE `punishments` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -2725,39 +2824,40 @@ INSERT INTO `recruit` VALUES (1,1,1,21,'1','62344','Md Abdul Wakil','Wakil','Mol
 UNLOCK TABLES;
 
 --
--- Table structure for table `recruit_batch`
+-- Table structure for table `recruit_to_punishment`
 --
 
-DROP TABLE IF EXISTS `recruit_batch`;
+DROP TABLE IF EXISTS `recruit_to_punishment`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `recruit_batch` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `training_year_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `total_wt` decimal(10,2) NOT NULL,
-  `initial_date` date NOT NULL,
-  `termination_date` date NOT NULL,
-  `no_of_weeks` int(11) NOT NULL,
-  `short_info` varchar(255) DEFAULT NULL,
-  `status` enum('0','1','2') NOT NULL COMMENT '0 = InActive,1 = Active 2=Close',
+CREATE TABLE `recruit_to_punishment` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `recruit_id` int(11) unsigned NOT NULL,
+  `date` date NOT NULL,
+  `punishment_id` int(11) unsigned NOT NULL,
+  `remarks` varchar(255) NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
   `created_at` datetime NOT NULL,
-  `created_by` int(11) NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
   `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `training_year_id` (`training_year_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+  KEY `recruit_id` (`recruit_id`),
+  KEY `punishment_id` (`punishment_id`),
+  KEY `created_by` (`created_by`),
+  KEY `updated_by` (`updated_by`),
+  CONSTRAINT `FK_recruit_to_punishment_punishments` FOREIGN KEY (`punishment_id`) REFERENCES `punishments` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `FK_recruit_to_punishment_recruit` FOREIGN KEY (`recruit_id`) REFERENCES `recruit` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `recruit_batch`
+-- Dumping data for table `recruit_to_punishment`
 --
 
-LOCK TABLES `recruit_batch` WRITE;
-/*!40000 ALTER TABLE `recruit_batch` DISABLE KEYS */;
-INSERT INTO `recruit_batch` VALUES (1,1,'2024',100.00,'2024-03-01','2024-12-31',44,NULL,'1','2024-03-05 18:12:30',1,'2024-03-05 18:12:30',1);
-/*!40000 ALTER TABLE `recruit_batch` ENABLE KEYS */;
+LOCK TABLES `recruit_to_punishment` WRITE;
+/*!40000 ALTER TABLE `recruit_to_punishment` DISABLE KEYS */;
+INSERT INTO `recruit_to_punishment` VALUES (1,1,'2024-08-15',1,'ok',0,'0000-00-00 00:00:00',0,'0000-00-00 00:00:00'),(2,3,'2024-08-15',1,'ok',0,'0000-00-00 00:00:00',0,'0000-00-00 00:00:00'),(3,3,'2024-08-14',1,'ok',0,'0000-00-00 00:00:00',0,'0000-00-00 00:00:00');
+/*!40000 ALTER TABLE `recruit_to_punishment` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -3414,4 +3514,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-07-25 14:57:16
+-- Dump completed on 2024-08-18 11:29:42

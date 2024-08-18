@@ -7,7 +7,7 @@ use App\Models\ComdtObservationMarkingLock;
 use App\Models\DyComdtObservationMarkingLock;
 use Validator;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\Module;
 use App\Models\ModuleWtDistr;
 use App\Models\ObservationWtDistr;
@@ -34,7 +34,7 @@ class ObservationWtDistrController extends Controller {
     }
 
     public function getBatch(Request $request) {
-        $batchList = RecruitBatch::where('status', '!=', '0')
+        $batchList = Batch::where('status', '!=', '0')
                         ->where('training_year_id', $request->training_year_id)
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -71,7 +71,7 @@ class ObservationWtDistrController extends Controller {
         }
         //End dependency check Mark input
 
-        $totalWt = RecruitBatch::select('total_wt')->where('id', $request->batch_id)->first();
+        $totalWt = Batch::select('total_wt')->where('id', $request->batch_id)->first();
         $previousData = ObservationWtDistr::where('batch_id', $request->batch_id)->first();
 
         $view = view('observationWtDistr.getModule', compact('moduleInfo', 'totalDstrWt', 'totalWt', 'previousData'

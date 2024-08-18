@@ -25,7 +25,7 @@ use App\Models\PlPtInstrMarking;
 use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TermToBatch;
@@ -45,7 +45,7 @@ class RecruitProfileReportController extends Controller
     {
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -71,7 +71,7 @@ class RecruitProfileReportController extends Controller
         if ($request->generate == 'true') {
             $trainingYearArr = TrainingYear::orderBy('id', 'desc')->pluck('name', 'id')->toArray();
             //recruit info without drop recruit
-            $batchId = RecruitBatch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
+            $batchId = Batch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
 
             //battery wise recruit
             $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
@@ -104,7 +104,7 @@ class RecruitProfileReportController extends Controller
                 ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
                 ->leftJoin('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
                 ->join('center', 'center.id', '=', 'recruit.center_id')
-                ->join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+                ->join('batches', 'batches.id', '=', 'recruit.batch_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                 ->where('recruit.drop_status', '0')
                 ->where('recruit.center_id', 1);
@@ -137,10 +137,10 @@ class RecruitProfileReportController extends Controller
                 'recruit.recruit_trade',
                 'course_report.status as course_report_status',
                 'trade.name as tradeName',
-                'recruit_batch.name as batch_name',
+                'batches.name as batch_name',
                 'center.name as center_name',
                 'arms_service.code as arms_name',
-                'recruit_batch.training_year_id'
+                'batches.training_year_id'
             )
                 ->orderBy('recruit.id', 'asc')->get();
         } //if debug true
@@ -618,7 +618,7 @@ class RecruitProfileReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

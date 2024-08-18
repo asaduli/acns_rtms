@@ -7,7 +7,7 @@ use App\Models\CenterToBatch;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\ArmsService;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Auth;
 use DB;
@@ -35,7 +35,7 @@ class ArmsSvcAnalysisController extends Controller {
         //get squad List before and after generate trendAnalysis
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
         if ($request->generate == 'true') {
 
@@ -81,7 +81,7 @@ class ArmsSvcAnalysisController extends Controller {
 
     public function getBatch(Request $request) {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
 

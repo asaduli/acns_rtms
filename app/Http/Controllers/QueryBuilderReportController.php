@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\PlCmdrToSquad;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
@@ -77,12 +77,12 @@ class QueryBuilderReportController extends Controller {
         //         return view('layouts.void', compact('void'));
         //     }
         //     //get assigned pl Cmdr wise batch
-        //     $batchArr = PlCmdrToSquad::join('recruit_batch', 'recruit_batch.id', '=', 'pl_cmdr_to_squad.batch_id')
-        //                     ->where('recruit_batch.training_year_id', $trainingYearInfo->id)
+        //     $batchArr = PlCmdrToSquad::join('batches', 'batches.id', '=', 'pl_cmdr_to_squad.batch_id')
+        //                     ->where('batches.training_year_id', $trainingYearInfo->id)
         //                     ->where('pl_cmdr_to_squad.center_id', Auth::user()->center_id)
         //                     ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
-        //                     ->orderBy('recruit_batch.id', 'desc')
-        //                     ->select('recruit_batch.name', 'recruit_batch.id')
+        //                     ->orderBy('batches.id', 'desc')
+        //                     ->select('batches.name', 'batches.id')
         //                     ->distinct()->get();
         //     $batchList = [];
         //     foreach ($batchArr as $batch) {
@@ -91,7 +91,7 @@ class QueryBuilderReportController extends Controller {
         //     $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + $batchList;
         // } else {
         // }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
         // profile array
 
@@ -128,7 +128,7 @@ class QueryBuilderReportController extends Controller {
                     ->leftJoin('rec_edu_level', 'rec_edu_level.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_fm_member', 'rec_fm_member.recruit_id', '=', 'recruit.id')
                     ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
-                    ->leftJoin('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+                    ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
                     ->leftJoin('center', 'center.id', '=', 'recruit.center_id')
                     ->when($request->batch_id, function($query) use($request){
                         $query->where('recruit.batch_id', '=', $request->batch_id);
@@ -342,7 +342,7 @@ class QueryBuilderReportController extends Controller {
     }
 
     public function getBatch(Request $request) {
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                                                                         ->whereNot('status', '0')->orderBy('id', 'desc')
                                                                         ->pluck('name', 'id')->toArray();
 

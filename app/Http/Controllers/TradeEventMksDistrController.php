@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Validator;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TradeEventMksDistr;
 use App\Models\EventWtDistr;
 use App\Models\ParticularWtDistr;
@@ -30,7 +30,7 @@ class TradeEventMksDistrController extends Controller {
     }
 
     public function getBatch(Request $request) {
-        $batchList = RecruitBatch::where('status', '!=', '0')
+        $batchList = Batch::where('status', '!=', '0')
                         ->where('training_year_id', $request->training_year_id)
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();

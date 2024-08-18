@@ -3,13 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Auth;
+use Illuminate\Support\Facades\Auth;
 
 class Recruit extends Model {
 
-    protected $primaryKey = 'id';
     protected $table = 'recruit';
-    public $timestamps = true;
 
     public static function boot() {
         parent::boot();
@@ -22,15 +20,21 @@ class Recruit extends Model {
             $post->updated_by = Auth::user()->id;
         });
     }
+
     public function govtJobExperience() {
         return $this->hasMany('App\Models\GovtJobExperience')->where('applicable_status', '=', '1');
     }
+
     public function politicalActivity() {
         return $this->hasMany('App\Models\PoliticalActivity');
     }
 
     public function SpecialSkill(){
         return $this->hasMany('App\Models\SpecialSkill', 'recruit_id', 'id');
+    }
+
+    public function punishments(){
+        return $this->belongsToMany(Punishment::class, RecruitToPunishment::class)->withPivot('date')->withTimestamps();
     }
 
 }

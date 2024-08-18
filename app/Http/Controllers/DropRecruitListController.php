@@ -6,7 +6,7 @@ use App\Models\ArmsService;
 use App\Models\DropStatus; //model class
 use App\Models\DropCategory; //model class
 use App\Models\Recruit; //model class
-use App\Models\RecruitBatch; //model class
+use App\Models\Batch; //model class
 use Auth; //model class
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -29,7 +29,7 @@ class DropRecruitListController extends Controller {
 
 
 
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::where('status', '!=', '0')
+        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::where('status', '!=', '0')
                                                                     ->orderBy('id', 'desc')
                                                                     ->pluck('name', 'id')->toArray();
 
@@ -52,10 +52,10 @@ class DropRecruitListController extends Controller {
 
 
 
-        // $targetArr = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+        // $targetArr = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
         //                     ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
         //                     ->leftJoin('drop_status', 'drop_status.id', '=', 'recruit.drop_sts_id')
-        //                     ->select('arms_service.code as arms_service_code', 'recruit_batch.name as batch_name'
+        //                     ->select('arms_service.code as arms_service_code', 'batches.name as batch_name'
         //                             , 'drop_status.name as drop_status_name'
         //                             , 'recruit.*')
         //                     ->where('recruit.drop_status', '1')
@@ -87,7 +87,7 @@ class DropRecruitListController extends Controller {
 
 
 
-        $targetArr = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+        $targetArr = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                             ->leftJoin('drop_status', 'drop_status.id', '=', 'recruit.drop_sts_id')
                             ->leftJoin('recruit_to_squad',function($join){
@@ -101,7 +101,7 @@ class DropRecruitListController extends Controller {
                             })
                             ->where('recruit.drop_status', '1')
                             ->distinct('recruit_to_squad.recruit_id')
-                            ->select('arms_service.code as arms_service_code','drop_status.name as drop_status_name', 'recruit_batch.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
+                            ->select('arms_service.code as arms_service_code','drop_status.name as drop_status_name', 'batches.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
                             ->orderBy('recruit.army_no', 'asc')
                             ->when($request->fil_search, function($query, $searchText ){
                                 return $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');

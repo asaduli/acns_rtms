@@ -6,7 +6,7 @@ use App\Models\CenterToBatch;
 use App\Models\Squad;
 use App\Models\PlCmdrToSquad;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TermToBatch;
@@ -32,12 +32,12 @@ class RecruitToSquadController extends Controller
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-            ->where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
+            ->where('batches.training_year_id', $activeTrainingYearInfo->id)
             ->where('center_to_batch.center_id', 1)
-            ->where('recruit_batch.status', '1')
-            ->orderBy('recruit_batch.id', 'desc')
-            ->pluck('recruit_batch.name', 'recruit_batch.id')
+            ->where('batches.status', '1')
+            ->orderBy('batches.id', 'desc')
+            ->pluck('batches.name', 'batches.id')
             ->toArray();
 
         $termList = ['0' => __('label.SELECT_TERM_OPT')] + TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
@@ -213,7 +213,7 @@ class RecruitToSquadController extends Controller
     {
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
-        $batchInfo = RecruitBatch::where('id', $request->batch_id)->first();
+        $batchInfo = Batch::where('id', $request->batch_id)->first();
         $termInfo = Term::where('id', $request->term_id)->first();
         $squadInfo = Squad::where('id', $request->squad_id)->first();
 

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CharacterAssmtWtDistr;
 use App\Models\ModuleWtDistr;
 use App\Models\MutualAssessmentMarkingLock;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +31,7 @@ class CharacterAssmtWtDistrController extends Controller
     }
 
     public function getBatch(Request $request) {
-        $batchList = RecruitBatch::where('status', '!=', '0')
+        $batchList = Batch::where('status', '!=', '0')
                         ->where('training_year_id', $request->training_year_id)
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -74,7 +74,7 @@ class CharacterAssmtWtDistrController extends Controller
         }
         // //End dependency check Mark input
 
-        $totalWt = RecruitBatch::select('total_wt')->where('id', $request->batch_id)->first();
+        $totalWt = Batch::select('total_wt')->where('id', $request->batch_id)->first();
         $previousData = CharacterAssmtWtDistr::join('character_assessment','character_assessment.id','character_assmt_wt_distr.character_assessment_id')
                                               ->select('character_assmt_wt_distr.character_assessment_id as id','character_assmt_wt_distr.weight','character_assessment.name')
                                               ->where('batch_id', $request->batch_id)->get();

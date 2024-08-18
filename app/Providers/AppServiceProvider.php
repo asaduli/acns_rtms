@@ -7,7 +7,7 @@ use App\Models\Branch;
 use Illuminate\Support\ServiceProvider;
 use App\Models\TrainingYear;
 use App\Models\Slider;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\PlCmdrToSquad;
 use App\Models\Recruit;
 use App\Models\RctState;
@@ -66,27 +66,27 @@ class AppServiceProvider extends ServiceProvider {
                 $recruitPlanned = 0;
                 if (!empty($activeTrainingYear)) {
                     //all batch recruit planned active training year wise
-                    $recruitPlanned = RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'recruit_batch.id');
+                    $recruitPlanned = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id');
                     if (!empty(Auth::user()->center_id)) {
                         $recruitPlanned = $recruitPlanned->where('center_to_batch.center_id', Auth::user()->center_id);
                     }
-                    $recruitPlanned = $recruitPlanned->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                    $recruitPlanned = $recruitPlanned->where('batches.training_year_id', $activeTrainingYear->id)
                             ->sum('planned_rect');
 
                     // Total Recruit Count
-                    $recruitJoint = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id');
+                    $recruitJoint = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id');
                     if (!empty(Auth::user()->center_id)) {
                         $recruitJoint = $recruitJoint->where('recruit.center_id', Auth::user()->center_id);
                     }
-                    $recruitJoint = $recruitJoint->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                    $recruitJoint = $recruitJoint->where('batches.training_year_id', $activeTrainingYear->id)
                             ->count();
 
 
-                    $recruitCurrent = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id');
+                    $recruitCurrent = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id');
                     if (!empty(Auth::user()->center_id)) {
                         $recruitCurrent = $recruitCurrent->where('recruit.center_id', Auth::user()->center_id);
                     }
-                    $recruitCurrent = $recruitCurrent->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                    $recruitCurrent = $recruitCurrent->where('batches.training_year_id', $activeTrainingYear->id)
                             ->where('recruit.drop_status', '0')
                             ->count();
                 }

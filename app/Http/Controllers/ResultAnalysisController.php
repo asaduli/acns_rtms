@@ -18,7 +18,7 @@ use App\Models\ObservationMarking;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularWtDistr;
 use App\Models\SquadToBatch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\TermToBatch;
@@ -64,7 +64,7 @@ class ResultAnalysisController extends Controller
         if ($request->generate == 'true') {
 
             //get batch list after generate report
-            $batchList =  RecruitBatch::where('training_year_id', $request->training_year_id)
+            $batchList =  Batch::where('training_year_id', $request->training_year_id)
                                         ->where('status', '!=', '0')
                                         ->orderBy('id', 'desc')
                                         ->pluck('name', 'id')->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')->toArray();
@@ -1129,7 +1129,7 @@ class ResultAnalysisController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

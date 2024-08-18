@@ -9,7 +9,7 @@
             </div>
             <div class="actions">
                 <a class="btn btn-default btn-sm create-new"
-                    href="{{ URL::to('recruitBatch/create'.Helper::queryPageStr($qpArr)) }}">
+                    href="{{ URL::to('batch/create'.Helper::queryPageStr($qpArr)) }}">
                     @lang('label.CREATE_NEW_RECRUIT_BATCH')
                     <i class="fa fa-plus create-new"></i>
                 </a>
@@ -18,7 +18,7 @@
         <div class="portlet-body">
             <div class="row">
                 <!-- Begin Filter-->
-                {!! Form::open(array('group' => 'form', 'url' => 'recruitBatch/filter','class' => 'form-horizontal'))
+                {!! Form::open(array('group' => 'form', 'url' => 'batch/filter','class' => 'form-horizontal'))
                 !!}
                 <div class="row">
                     <div class="col-md-4">
@@ -87,10 +87,10 @@
                             <td class="text-center vcenter">
                                 <div class="recruit-batch-action">
                                     @if ($target->status !='2' )
-                                    {{ Form::open(array('url' => 'recruitBatch/' . $target->id.'/'.Helper::queryPageStr($qpArr))) }}
+                                    {{ Form::open(array('url' => 'batch/' . $target->id.'/'.Helper::queryPageStr($qpArr))) }}
                                     {{ Form::hidden('_method', 'DELETE') }}
                                     <a class="btn btn-xs btn-primary tooltips" title="Edit"
-                                        href="{{ URL::to('recruitBatch/' . $target->id . '/edit'.Helper::queryPageStr($qpArr)) }}">
+                                        href="{{ URL::to('batch/' . $target->id . '/edit'.Helper::queryPageStr($qpArr)) }}">
                                         <i class="fa fa-edit"></i>
                                     </a>
                                     <button class="btn btn-xs btn-danger delete tooltips" title="Delete"
@@ -152,7 +152,7 @@
             }, function (isConfirm) {
                 if (isConfirm) {
                     $.ajax({
-                        url: "{{URL::to('recruitBatch/close')}}",
+                        url: "{{URL::to('batch/close')}}",
                         type: "POST",
                         datatype: 'json',
                         headers: {

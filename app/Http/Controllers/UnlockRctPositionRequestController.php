@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ModifyRctPositionLock;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
@@ -15,7 +15,7 @@ class UnlockRctPositionRequestController extends Controller
     public function index(Request $request)
     {
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
         $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->where('active', '1')->first();
         // -- Security Check ------ access only Admin
         // if (!in_array(Auth::user()->group_id, [6])) {
@@ -27,7 +27,7 @@ class UnlockRctPositionRequestController extends Controller
         $targetArr = ModifyRctPositionLock::leftjoin('users', 'users.id', '=', 'rct_modify_position_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
             ->join('term', 'term.id', 'rct_modify_position_lock.term_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'rct_modify_position_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'rct_modify_position_lock.batch_id')
             ->where('rct_modify_position_lock.term_id',    $activeTerm->term_id)
             ->where('rct_modify_position_lock.status', '2')
             ->where('rct_modify_position_lock.batch_id', $activeBatch->id)
@@ -37,16 +37,16 @@ class UnlockRctPositionRequestController extends Controller
                 'users.official_name',
                 'term.name as term_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch'
+                'batches.name as batch'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
 
         return view('unlockRctPositionReq.index')->with(compact('targetArr'));
     }
 
     public function unlock(Request $request)
-    {    
+    {
         // -- Security Check ------ access only Admin
         if (!in_array(Auth::user()->group_id, [6])) {
             return redirect('dashboard');

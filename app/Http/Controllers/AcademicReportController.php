@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CenterToBatch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\Recruit;
 use App\Models\AcademicLevel;
@@ -23,7 +23,7 @@ class AcademicReportController extends Controller {
     public function index(Request $request) {
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -157,7 +157,7 @@ class AcademicReportController extends Controller {
 
     public function getBatch(Request $request) {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -186,7 +186,7 @@ class AcademicReportController extends Controller {
 
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -240,7 +240,7 @@ class AcademicReportController extends Controller {
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();

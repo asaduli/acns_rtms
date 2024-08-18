@@ -6,7 +6,7 @@ use App\Exports\ExcelExport;
 use App\Models\Center;
 use App\Models\CenterToBatch;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToTrade;
 use App\Models\TrainingYear;
 use Auth;
@@ -23,7 +23,7 @@ class ReligionWiseSummaryReportController extends Controller
     {
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -57,9 +57,9 @@ class ReligionWiseSummaryReportController extends Controller
             ->select('religion_id', DB::raw('COUNT(id) as total_rect'))->get();
 
         //rect details religion wise
-       
+
             $centerId =1;
-        
+
 
         $religionRectInfo = '';
 
@@ -174,7 +174,7 @@ class ReligionWiseSummaryReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -213,7 +213,7 @@ class ReligionWiseSummaryReportController extends Controller
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -284,7 +284,7 @@ class ReligionWiseSummaryReportController extends Controller
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

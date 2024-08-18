@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CenterToBatch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\Recruit;
 use Auth;
@@ -21,7 +21,7 @@ class JobExperiencedListController extends Controller
     {
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -33,7 +33,7 @@ class JobExperiencedListController extends Controller
 
         $jobExpSummary = Recruit::join('rec_govt_job_experience', 'rec_govt_job_experience.recruit_id', '=', 'recruit.id')
             ->join('center', 'center.id', '=', 'recruit.center_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+            ->join('batches', 'batches.id', '=', 'recruit.batch_id')
             ->where('recruit.center_id', 1);
         if (!empty($request->batch_id)) {
             $jobExpSummary = $jobExpSummary->where('recruit.batch_id', $request->batch_id);
@@ -42,9 +42,9 @@ class JobExperiencedListController extends Controller
         if (!empty(1)) {
 
 
-            $jobExpSummary = $jobExpSummary->groupBy('recruit.id')->groupBy('recruit.batch_id', 'recruit_batch.name')
+            $jobExpSummary = $jobExpSummary->groupBy('recruit.id')->groupBy('recruit.batch_id', 'batches.name')
                 ->orderBy('recruit.batch_id', 'asc')
-                ->select('recruit_batch.name as batch_name', 'recruit.batch_id', 'recruit.id', DB::raw('COUNT(recruit.id) as total_rect'))->get();
+                ->select('batches.name as batch_name', 'recruit.batch_id', 'recruit.id', DB::raw('COUNT(recruit.id) as total_rect'))->get();
         } else {
             $jobExpSummary = $jobExpSummary->groupBy('recruit.id')->groupBy('recruit.center_id')
                 ->orderBy('recruit.center_id', 'asc')
@@ -181,7 +181,7 @@ class JobExperiencedListController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -218,7 +218,7 @@ class JobExperiencedListController extends Controller
 
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -272,7 +272,7 @@ class JobExperiencedListController extends Controller
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

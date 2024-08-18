@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InstructorGrade;
 use App\Models\InstructorGradeMks;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Helper;
 use Illuminate\Http\Request;
@@ -19,8 +19,8 @@ class instructorGradeAnalysisController extends Controller
 
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
+
         $gradeList = InstructorGrade::whereNot('status','0')->orderBy('order','desc')->pluck('name','id')->toArray();
 
          if ($request->generate == 'true') {
@@ -33,12 +33,12 @@ class instructorGradeAnalysisController extends Controller
             ->when($gradeIdArr,function($query,$gradeIdArr){
                $query->whereIn('id',$gradeIdArr);
               })
-            ->pluck('name', 'id')->toArray();      
+            ->pluck('name', 'id')->toArray();
 
            $instrGradeMksArr = InstructorGradeMks::where('batch_id',$request->batch_id)
                                ->groupBy('grade_id')
                                ->when($gradeIdArr,function($query,$gradeIdArr){
-                               
+
                                 $query->whereIn('grade_id',$gradeIdArr);
 
                                })->select(DB::raw('count(*) as noOfInstr,grade_id'))->get()->keyBy('grade_id');
@@ -50,13 +50,13 @@ class instructorGradeAnalysisController extends Controller
 
         }
         return view('trendAnalysis.instructorGradeAnalysis.index',compact('trainingYearList','batchList','gradeList','request'));
-     
+
     }
 
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -72,11 +72,11 @@ class instructorGradeAnalysisController extends Controller
         $rules = [
             'training_year_id' => 'required|not_in:0',
             'batch_id' => 'required|not_in:0',
-           
+
         ];
 
         $gradeId = Helper::arrayToString($request->grade_id);
-     
+
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             return redirect('instructor-grade-report?training_year_id='

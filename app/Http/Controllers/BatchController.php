@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Redirect;
-use Response;
-use Session;
-use Validator;
-use View;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
-class RecruitBatchController extends Controller
+class BatchController extends Controller
 {
 
     public function index(Request $request)
@@ -22,19 +20,20 @@ class RecruitBatchController extends Controller
 
         //passing param for custom function
         $qpArr = $request->all();
-        $targetArr = RecruitBatch::join('training_year', 'training_year.id', '=', 'recruit_batch.training_year_id')
+        $targetArr = Batch::join('training_year', 'training_year.id', '=', 'batches.training_year_id')
             ->select(
-                'recruit_batch.id',
-                'recruit_batch.name',
-                'recruit_batch.total_wt',
-                'recruit_batch.initial_date',
-                'recruit_batch.termination_date',
-                'recruit_batch.no_of_weeks',
-                'recruit_batch.short_info',
-                'recruit_batch.status',
+                'batches.id',
+                'batches.name',
+                'batches.total_wt',
+                'batches.daily_period',
+                'batches.initial_date',
+                'batches.termination_date',
+                'batches.no_of_weeks',
+                'batches.short_info',
+                'batches.status',
                 'training_year.name as tranining_year_name'
             )
-            ->orderBy('recruit_batch.id', 'asc');
+            ->orderBy('batches.id', 'asc');
 
         //begin filtering
         $searchText = $request->fil_search;
@@ -49,17 +48,17 @@ class RecruitBatchController extends Controller
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
-            return redirect('/recruitBatch?page=' . $page);
+            return redirect('/batch?page=' . $page);
         }
 
-        return view('recruitBatch.index')->with(compact('targetArr', 'qpArr'));
+        return view('batch.index')->with(compact('targetArr', 'qpArr'));
     }
 
     public function create(Request $request)
     { //passing param for custom function
         $qpArr = $request->all();
         $trainingYearList = array('0' => __('label.SELECT_TRAINING_YEAR_OPT')) + TrainingYear::orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        return view('recruitBatch.create')->with(compact('qpArr', 'trainingYearList'));
+        return view('batch.create')->with(compact('qpArr', 'trainingYearList'));
     }
 
     public function store(Request $request)
@@ -76,20 +75,22 @@ class RecruitBatchController extends Controller
             'name' => 'required',
             'initial_date' => 'required|date',
             'total_wt' => 'required|numeric',
+            'daily_period' => 'required|integer|min:1',
             'termination_date' => 'required|date|after_or_equal:initial_date',
             'no_of_weeks' => 'required',
         ], $messages);
 
         if ($validator->fails()) {
-            return redirect('recruitBatch/create' . $pageNumber)
+            return redirect('batch/create' . $pageNumber)
                 ->withInput()
                 ->withErrors($validator);
         }
 
-        $target = new RecruitBatch;
+        $target = new Batch;
         $target->training_year_id = $request->training_year_id;
         $target->name = $request->name;
         $target->total_wt = $request->total_wt;
+        $target->daily_period = $request->daily_period;
         $target->initial_date = $request->initial_date;
         $target->termination_date = $request->termination_date;
         $target->no_of_weeks = $request->no_of_weeks;
@@ -98,31 +99,31 @@ class RecruitBatchController extends Controller
 
         if ($target->save()) {
             Session::flash('success', __('label.RECRUIT_BATCH_CREATED_SUCCESSFULLY'));
-            return redirect('recruitBatch');
+            return redirect('batch');
         } else {
             Session::flash('error', __('label.RECRUIT_BATCH_COULD_NOT_BE_CREATED'));
-            return redirect('recruitBatch/create' . $pageNumber);
+            return redirect('batch/create' . $pageNumber);
         }
     }
 
     public function edit(Request $request, $id)
     {
-        $target = RecruitBatch::find($id);
+        $target = Batch::find($id);
 
         if (empty($target)) {
             Session::flash('error', trans('label.INVALID_DATA_ID'));
-            return redirect('recruitBatch');
+            return redirect('batch');
         }
 
         //passing param for custom function
         $qpArr = $request->all();
         $trainingYearList = array('0' => __('label.SELECT_TRAINING_YEAR_OPT')) + TrainingYear::orderBy('year', 'asc')->pluck('name', 'id')->toArray();
-        return view('recruitBatch.edit')->with(compact('target', 'trainingYearList', 'qpArr'));
+        return view('batch.edit')->with(compact('target', 'trainingYearList', 'qpArr'));
     }
 
     public function update(Request $request, $id)
     {
-        $target = RecruitBatch::find($id);
+        $target = Batch::find($id);
 
         //begin back same page after update
         $qpArr = $request->all();
@@ -137,12 +138,13 @@ class RecruitBatchController extends Controller
             'name' => 'required',
             'initial_date' => 'required|date',
             'total_wt' => 'required|numeric',
+            'daily_period' => 'required|integer|min:1',
             'termination_date' => 'required|date|after_or_equal:initial_date',
             'no_of_weeks' => 'required',
         ], $messages);
 
         if ($validator->fails()) {
-            return redirect('recruitBatch/' . $id . '/edit' . $pageNumber)
+            return redirect('batch/' . $id . '/edit' . $pageNumber)
                 ->withInput()
                 ->withErrors($validator);
         }
@@ -150,6 +152,7 @@ class RecruitBatchController extends Controller
         $target->training_year_id = $request->training_year_id;
         $target->name = $request->name;
         $target->total_wt = $request->total_wt;
+        $target->daily_period = $request->daily_period;
         $target->initial_date = $request->initial_date;
         $target->termination_date = $request->termination_date;
         $target->no_of_weeks = $request->no_of_weeks;
@@ -158,16 +161,16 @@ class RecruitBatchController extends Controller
 
         if ($target->save()) {
             Session::flash('success', __('label.RECRUIT_BATCH_UPDATED_SUCCESSFULLY'));
-            return redirect('recruitBatch' . $pageNumber);
+            return redirect('batch' . $pageNumber);
         } else {
             Session::flash('error', __('label.RECRUIT_BATCH_COULD_NOT_BE_UPDATED'));
-            return redirect('recruitBatch/' . $id . '/edit' . $pageNumber);
+            return redirect('batch/' . $id . '/edit' . $pageNumber);
         }
     }
 
     public function destroy(Request $request, $id)
     {
-        $target = RecruitBatch::find($id);
+        $target = Batch::find($id);
 
         //begin back same page after update
         $qpArr = $request->all();
@@ -196,7 +199,7 @@ class RecruitBatchController extends Controller
             $dependentData = $namespacedModel::where($key, $id)->first();
             if (!empty($dependentData)) {
                 Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
-                return redirect('recruitBatch' . $pageNumber);
+                return redirect('batch' . $pageNumber);
             }
         }
 
@@ -205,19 +208,19 @@ class RecruitBatchController extends Controller
         } else {
             Session::flash('error', __('label.RECRUIT_BATCH_COULD_NOT_BE_DELETED'));
         }
-        return redirect('recruitBatch' . $pageNumber);
+        return redirect('batch' . $pageNumber);
     }
 
     public function filter(Request $request)
     {
         $url = 'fil_search=' . $request->fil_search;
-        return Redirect::to('recruitBatch?' . $url);
+        return Redirect::to('batch?' . $url);
     }
 
     public function close(Request $request)
     {
 
-        $target = RecruitBatch::find($request->id);
+        $target = Batch::find($request->id);
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __('label.INVALID_DATA_ID')), 401);
         }

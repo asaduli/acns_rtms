@@ -106,7 +106,7 @@ use App\Http\Controllers\ProfessionController;
 use App\Http\Controllers\QueryBuilderReportController;
 use App\Http\Controllers\RankController;
 use App\Http\Controllers\RctStateController;
-use App\Http\Controllers\RecruitBatchController;
+use App\Http\Controllers\BatchController;
 use App\Http\Controllers\RecruitBioDataReportController;
 use App\Http\Controllers\RecruitController;
 use App\Http\Controllers\RecruitDetailsController;
@@ -142,6 +142,10 @@ use App\Http\Controllers\TotalBonusPenaltyCountController;
 use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeEventMksDistrController;
 use App\Http\Controllers\BranchController;
+use App\Http\Controllers\ParadeParameterConfigurationController;
+use App\Http\Controllers\ParadeStateParameterController;
+use App\Http\Controllers\PunishmentController;
+use App\Http\Controllers\RecruitPunishmentController;
 use App\Http\Controllers\TrainingYearController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UnlockDonationMarkController;
@@ -309,9 +313,9 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('majorEvent/filter/', [MajorEventController::class, 'filter']);
     Route::resource('majorEvent', MajorEventController::class);
 
-    Route::post('recruitBatch/close', [RecruitBatchController::class, 'close']);
-    Route::post('recruitBatch/filter', [RecruitBatchController::class, 'filter']);
-    Route::resource('recruitBatch', RecruitBatchController::class);
+    Route::post('batch/close', [BatchController::class, 'close']);
+    Route::post('batch/filter', [BatchController::class, 'filter']);
+    Route::resource('batch', BatchController::class);
 
     Route::post('dropCategory/filter/', [DropCategoryController::class, 'filter']);
     Route::resource('dropCategory', DropCategoryController::class);
@@ -697,8 +701,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('branch/filter/', [BranchController::class, 'filter']);
     Route::resource('branch', BranchController::class);
 
-    Route::post('paradeState/filter/', [ParadeStateController::class, 'filter']);
-    Route::resource('paradeState', ParadeStateController::class);
+    Route::post('paradeState/filter/', [ParadeStateParameterController::class, 'filter']);
+    Route::resource('paradeState', ParadeStateParameterController::class);
+
+    Route::get('paradeParameterConfiguration', [ParadeParameterConfigurationController::class, 'index']);
+    Route::get('paradeParameterConfiguration/getConfiguration', [ParadeParameterConfigurationController::class, 'getConfiguration']);
+    Route::post('paradeParameterConfiguration/saveConfiguration', [ParadeParameterConfigurationController::class, 'saveConfiguration']);
 
 
     Route::get('recruitToSquad', [RecruitToSquadController::class, 'index']);
@@ -843,13 +851,22 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
 
 
 // ***************** Center PL CMDR ***************
-Route::group(['middleware' => ['auth', 'canAny:cell_oic,branch_oic,trg_nco_clerk,cell_smi_clerk']], function () {
+Route::group(['middleware' => ['auth', 'canAny:cell_oic,branch_oic,trg_nco_clerk,cell_smi_clerk,super_admin']], function () {
 
     // ----------------- State  Management ----------------
     Route::get('rctState', [RctStateController::class, 'index']);
     Route::post('rctState/stateSave', [RctStateController::class, 'stateSave']);
     Route::post('rctState/getRecruitState', [RctStateController::class, 'getRecruitState']);
     Route::post('rctState/unlockRequest', [RctStateController::class, 'unlockRequest']);
+
+    Route::resource('punishments', PunishmentController::class);
+    Route::post('punishments/filter', [PunishmentController::class, 'filter']);
+    Route::get('recruitPunishment', [RecruitPunishmentController::class, 'index']);
+    Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
+
+    Route::post('recruitPunishment/getPunishmentModal', [RecruitPunishmentController::class, 'getPunishmentModal']);
+    // Route::post('dropRecruit/savevDropRecruit', [DropRecruitController::class, 'savevDropRecruit']);
+    // Route::get('dropRecruit', [DropRecruitController::class, 'index']);
     // -----------------End State  Management ----------------
 
 

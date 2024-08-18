@@ -9,7 +9,7 @@ use App\Models\PenaltyWtDistr;
 use App\Models\Squad;
 use App\Models\RctState;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TermToBatch;
@@ -42,7 +42,7 @@ class AbsentRecordController extends Controller
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
-        $activeBatchInfo = RecruitBatch::where('status', '1')
+        $activeBatchInfo = Batch::where('status', '1')
         ->where('training_year_id', $activeTrainingYear->id)->first();
 
     $activeTermInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
@@ -162,9 +162,9 @@ class AbsentRecordController extends Controller
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
-        $rctStateInfo = RctState::leftJoin('recruit_batch', 'recruit_batch.id', '=', 'rct_state.batch_id')
+        $rctStateInfo = RctState::leftJoin('batches', 'batches.id', '=', 'rct_state.batch_id')
                                 // ->leftJoin('term_to_batch', 'term_to_batch.batch_id', '=', 'rct_state.batch_id')
-                                ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                ->where('batches.training_year_id', $activeTrainingYear->id)
                                 ->where('rct_state.term_id', $termId)
                                 ->where('rct_state.batch_id', $batchId)
                                 ->where('rct_state.squad_id', $squadId)

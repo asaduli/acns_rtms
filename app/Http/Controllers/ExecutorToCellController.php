@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExecutorToBranch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\Branch;
 use App\Models\TrainingYear;
 use App\Models\User;
@@ -27,7 +27,7 @@ class ExecutorToBranchController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $activeBatchInfo = RecruitBatch::where('status', '1')
+        $activeBatchInfo = Batch::where('status', '1')
             ->where('training_year_id', $activeTrainingYearInfo->id)->first();
 
         $branchList = Branch::where('status', '1')->pluck('name', 'id')->toArray();

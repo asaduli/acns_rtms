@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BonusPenaltyWtDistr;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +23,7 @@ class BonusPenaltyWtDistrController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $activeBatchInfo = RecruitBatch::where('status', '1')
+        $activeBatchInfo = Batch::where('status', '1')
             ->where('training_year_id', $activeTrainingYearInfo->id)->first();
 
 

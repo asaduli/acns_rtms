@@ -13,7 +13,7 @@ use App\Models\CoyTrgCoordMarking;
 use App\Models\CoyTrgIncrgMarking;
 use App\Models\DyComdtObservationMarkingLock;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\NoOfParticular;
 use App\Models\ParticularMarkingLock;
 use App\Models\TermToBatch;
@@ -45,7 +45,7 @@ class RevisedNoOfParticularController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
                         ->where('training_year_id', $activeTrainingYearInfo->id)
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();

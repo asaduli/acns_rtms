@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 use Validator;
 use App\Models\ModuleWtDistr;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\EventMarkingLock;
 use App\Models\ParticularMarkingLock;
 use App\Models\Module;
@@ -24,7 +24,7 @@ class ModuleWtDistrController extends Controller
 
     public function getBatch(Request $request)
     {
-        $batchArr = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('status', '!=', '0')
+        $batchArr = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
             ->where('training_year_id', $request->training_year_id)
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -35,7 +35,7 @@ class ModuleWtDistrController extends Controller
 
     public function getModule(Request $request)
     {
-        $batchTotalWt = RecruitBatch::where('id', $request->batch_id)->first();
+        $batchTotalWt = Batch::where('id', $request->batch_id)->first();
 
         $targetArr = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
             ->where('batch_id', $request->batch_id)

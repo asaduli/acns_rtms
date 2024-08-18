@@ -24,7 +24,7 @@ use App\Models\PlPtInstrMarking;
 use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\Subject;
 use App\Models\Squad;
@@ -63,8 +63,8 @@ class CourseDetailsResultReportController extends Controller
             $sortByList = ['chest_no' => __('label.CHEST_NO'),'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
             //get batch list
-            $batchList =RecruitBatch::where('training_year_id', $request->training_year_id)
-                                            ->where('recruit_batch.status', '!=', '0')
+            $batchList =Batch::where('training_year_id', $request->training_year_id)
+                                            ->where('batches.status', '!=', '0')
                                             ->orderBy('id', 'desc')
                                             ->pluck('name', 'id')->prepend(__('label.SELECT_BATCH_OPT'),'0')->toArray();
 
@@ -803,7 +803,7 @@ class CourseDetailsResultReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

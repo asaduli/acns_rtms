@@ -10,7 +10,7 @@ use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
 use App\Models\Squad;
 use App\Models\PlCmdrToSquad;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\SubjectWtDistr;
 use App\Models\TermToBatch;
@@ -56,20 +56,20 @@ class AssignMksController extends Controller {
             return view('layouts.void', compact('void'));
         }
         //get assigned pl Cmdr wise batch
-        $batchArr = PlCmdrToSquad::join('recruit_batch', 'recruit_batch.id', '=', 'pl_cmdr_to_squad.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
+        $batchArr = PlCmdrToSquad::join('batches', 'batches.id', '=', 'pl_cmdr_to_squad.batch_id')
+                        ->where('batches.training_year_id', $activeTrainingYearInfo->id)
                         ->where('pl_cmdr_to_squad.center_id', 1 )
                         ->where('pl_cmdr_to_squad.pl_cmdr_id', Auth::user()->id)
-                        ->where('recruit_batch.status', '1')
-                        ->orderBy('recruit_batch.id', 'desc')
-                        ->select('recruit_batch.name', 'recruit_batch.id')
+                        ->where('batches.status', '1')
+                        ->orderBy('batches.id', 'desc')
+                        ->select('batches.name', 'batches.id')
                         ->distinct()->get();
 
         if (!$batchArr->isEmpty()) {
             if (count($batchArr) == 1) {
                 //if batch fixed than execute this operation
                 $batchId = $batchArr[0]->id;
-                $batchInfo = RecruitBatch::find($batchId);
+                $batchInfo = Batch::find($batchId);
 
                 // get batch and center wise termInfo. if no term, get an error message
                 $termInfo = $this->getTerm($batchInfo->id);

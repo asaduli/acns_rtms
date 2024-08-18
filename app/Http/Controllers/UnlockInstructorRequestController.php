@@ -13,7 +13,7 @@ use App\Models\MutualAssessment;
 use App\Models\MutualAssessmentMarkingLock;
 use App\Models\ObservationMarking;
 use App\Models\SquadInstObservationMarkingLock;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
@@ -28,7 +28,7 @@ class UnlockInstructorRequestController extends Controller
     {
 
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
         $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->first();
         // -- Security Check ------ access only Admin
         if (!in_array(Auth::user()->group_id, [6])) {
@@ -38,7 +38,7 @@ class UnlockInstructorRequestController extends Controller
 
         $targetArr = BatteryInstObservationMarkingLock::leftjoin('users', 'users.id', '=', 'battery_inst_obsn_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'battery_inst_obsn_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'battery_inst_obsn_marking_lock.batch_id')
             ->join('term','term.id','battery_inst_obsn_marking_lock.term_id')
             ->join('instructor_parameters','instructor_parameters.id','battery_inst_obsn_marking_lock.coy_role_id')
             ->join('battery','battery.id','battery_inst_obsn_marking_lock.battery_id')
@@ -50,12 +50,12 @@ class UnlockInstructorRequestController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch',
+                'batches.name as batch',
                 'term.name as term',
                 'battery.name as battery',
                 'instructor_parameters.name as instrRole'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
 
 
@@ -68,7 +68,7 @@ class UnlockInstructorRequestController extends Controller
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
 
         $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
@@ -128,7 +128,7 @@ class UnlockInstructorRequestController extends Controller
     {
 
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
         $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->first();
         // -- Security Check ------ access only Admin
         if (!in_array(Auth::user()->group_id, [6])) {
@@ -138,7 +138,7 @@ class UnlockInstructorRequestController extends Controller
 
         $targetArr = SquadInstObservationMarkingLock::leftjoin('users', 'users.id', '=', 'squad_inst_obsn_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'squad_inst_obsn_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'squad_inst_obsn_marking_lock.batch_id')
             ->join('term','term.id','squad_inst_obsn_marking_lock.term_id')
             ->join('instructor_parameters','instructor_parameters.id','squad_inst_obsn_marking_lock.pl_role_id')
             ->join('squad','squad.id','squad_inst_obsn_marking_lock.squad_id')
@@ -150,12 +150,12 @@ class UnlockInstructorRequestController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch',
+                'batches.name as batch',
                 'term.name as term',
                 'squad.name as squad',
                 'instructor_parameters.name as instrRole'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
         return view('unlockInstructorReq.squadLabelReq.index')->with(compact('targetArr'));
     }
@@ -165,7 +165,7 @@ class UnlockInstructorRequestController extends Controller
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
 
         $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
