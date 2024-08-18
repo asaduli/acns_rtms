@@ -93,7 +93,7 @@
             series: [{
                 name: "@lang('label.RECRUIT')",
                 data: [
-                    "{{ $rectPlanned }}",
+                    "{{ $recruitPlanned }}",
                     // "{{ $rectJoint }}",
                     "{{ $rectCurrent }}",
                     "{{ $rectOnParadeCount }}",

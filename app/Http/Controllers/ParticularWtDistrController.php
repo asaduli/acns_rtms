@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CenterToBatch;
 use App\Models\Event;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
@@ -10,6 +9,7 @@ use App\Models\ParticularWtDistr;
 use App\Models\Trade;
 use App\Models\TrainingYear;
 use App\Models\ParticularMarkingLock;
+use App\Models\Batch;
 use App\Models\TradeEventMksDistr;
 use Auth;
 use Helper;
@@ -27,11 +27,9 @@ class ParticularWtDistrController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
-                        ->where('batches.training_year_id', $activeTrainingYear->id)
-                        ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('batches.id', 'desc')
-                        ->pluck('batches.name', 'batches.id')->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                                                    ->orderBy('recruit_batch.id', 'desc')
+                                                                    ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];
         $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')];

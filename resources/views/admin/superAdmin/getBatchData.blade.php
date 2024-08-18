@@ -49,7 +49,7 @@ height: 350,
         name: "@lang('label.FORCASTED_BY_PA_DTE')",
                 data: [
 <?php
-if (!$centerArr->isEmpty()) {
+if (!empty($centerArr)) {
     foreach ($centerArr as $item) {
         ?>
                         "{{$targetArr[$item->center_id]['planned']}}",
@@ -66,7 +66,7 @@ if (!$centerArr->isEmpty()) {
                 data: [
 
 <?php
-if (!$centerArr->isEmpty()) {
+if (!empty($centerArr)) {
     foreach ($centerArr as $item) {
         ?>
                         "{{$targetArr[$item->center_id]['current']}}",
@@ -83,7 +83,7 @@ if (!$centerArr->isEmpty()) {
         },
                 categories: [
 <?php
-if (!$centerArr->isEmpty()) {
+if (!empty($centerArr)) {
     foreach ($centerArr as $item) {
         ?>
                         "{!!$targetArr[$item->center_id]['name']!!}",

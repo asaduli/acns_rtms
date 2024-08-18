@@ -34,20 +34,24 @@
                 </tr>
                 <tr>
                     <th class="vcenter">@lang('label.CHARACTER_ASSESSMENT_NAME')</th>
+                    <th class="vcenter text-center">@lang('label.MARKS')</th>
                     <th class="text-center vcenter">@lang('label.WT')</th>
                 </tr>
             </thead>
             <tbody>
 
-                @foreach ($previousData as $character )
+                @foreach ($CharacterAssessmentList as $roleId=>$character )
 
 
                 <tr>
 
-                    <td class="vcenter">{{$character->name  }}<span class="text-danger"> *</span></td>
+                    <td class="vcenter">{{$character }}<span class="text-danger"> *</span></td>
+                    <td class="vcenter">
+                        {!! Form::text('mark['.$roleId.']', isset($previousData[$roleId]['mark'])?$previousData[$roleId]['mark']:null, ['id'=> 'mark-'.$roleId, 'class' => 'form-control integer-decimal-only text-right mark',$disabled]) !!}
+                    </td>
 
                     <td class="vcenter">
-                        {!! Form::text('weight['.$character->id.']', !empty($character->weight)?$character->weight:null, ['id'=> 'wt-'.$character->id, 'class' => 'form-control integer-decimal-only text-right obsn-wt',$disabled]) !!}
+                        {!! Form::text('weight['.$roleId.']', isset($previousData[$roleId]['weight'])?$previousData[$roleId]['weight']:null, ['id'=> 'wt-'.$roleId, 'class' => 'form-control integer-decimal-only text-right weight',$disabled]) !!}
                     </td>
                 </tr>
                 @endforeach
@@ -59,8 +63,11 @@
                         <div class="col-md-12 text-right">
                             <input type="hidden" name="character_assessment_total_wt" id="obsnTotalWt" value="{!! $moduleInfo->weight !!}">
                             <input type="hidden" name="total_wt" id="total" value=""/>
-                            <strong><span id="divObsnTotalWt"></span></strong>
+                            <strong><span id="totalMark">{{ Helper::numberFormat( $previousData->sum('mark')) }}</span></strong>
                         </div>
+                    </td>
+                    <td class="vcenter text-right">
+                        <strong><span id="totalWeight">{{ Helper::numberFormatSpecial($previousData->sum('weight'),6) }}</span></strong>
                     </td>
                 </tr>
             </tbody>
@@ -85,25 +92,31 @@
 </div>
 @endif
 <script type="text/javascript">
-    // show default total weight
-    var sum = 0;
-    $.each($('.obsn-wt'), function () {
-        sum += +$(this).val();
+
+
+$('.mark').keyup(function (e) {
+        var sum = 0;
+        $('#totalMark').html('');
+        $.each($('.mark'), function () {
+            sum += +$(this).val();
+        
+        });
+        $('#totalMark').html(sum.toFixed(2));
+        
     });
-    $('#total').val(sum);
-    $('#divObsnTotalWt').html(sum.toFixed(6));
+
 
     // show onkeyup total weight
-    $('.obsn-wt').keyup(function (e) {
+    $('.weight').keyup(function (e) {
         var sum = 0;
         var obsnTotalWt = $('#obsnTotalWt').val();
 
-        $.each($('.obsn-wt'), function () {
+        $.each($('.weight'), function () {
             sum += +$(this).val();
         });
 
         $('#total').val(sum);
-        $('#divObsnTotalWt').html(sum.toFixed(6));
+        $('#totalWeight').html(sum.toFixed(6));
         if (obsnTotalWt < sum) {
             swal({
                 title: '',
@@ -111,7 +124,7 @@
             });
             $(this).val('');
             $('#total').val('');
-            $('#divObsnTotalWt').html('');
+            $('#totalWeight').html('');
             return false;
         }
     });

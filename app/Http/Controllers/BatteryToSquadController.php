@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use Validator;
-use App\Models\CenterToBatch;
+
 use App\Models\TrainingYear;
 use App\Batch;
 use App\Models\Battery;
 use App\Models\BatteryToSquad;
+use App\Models\RecruitBatch;
 use App\Squad;
 use App\Models\SquadToBatch;
 use App\TermToBatch;
@@ -21,15 +22,14 @@ class BatteryToSquadController extends Controller {
     public function index(Request $request) {
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYear)) {
-            $void['header'] = __('label.BATTERY_TO_PALTOON');
+            $void['header'] = __('label.BATTERY_TO_SQUAD');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
-                        ->where('batches.training_year_id', $activeTrainingYear->id)
-                        ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('batches.id', 'desc')->pluck('batches.name', 'batches.id')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batches.training_year_id', $activeTrainingYear->id)
+                        ->orderBy('batches.id', 'desc')
+                        ->pluck('batches.name', 'batches.id')
                         ->toArray();
 
         $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::where('status', '1')

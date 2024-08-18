@@ -57,6 +57,14 @@
                                 <span class="text-danger">{{ $errors->first('total_wt') }}</span>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-4" for="plannedRect">@lang('label.PLANNED_RECT') :<span
+                                    class="text-danger"> *</span></label>
+                            <div class="col-md-8">
+                                {!! Form::text('planned_rect', null, ['id'=> 'plannedRect', 'class' => 'form-control integer-only', 'maxlength'=> '4','autocomplete'=>'off']) !!}
+                                <span class="text-danger">{{ $errors->first('planned_rect') }}</span>
+                            </div>
+                        </div>
 
                         <div class="form-group">
                             <label class="control-label col-md-4" for="dailyPeriod">@lang('label.DAILY_PERIOD') :<span

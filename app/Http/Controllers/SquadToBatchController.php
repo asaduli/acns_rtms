@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SquadToBatch;
-use App\Models\CenterToBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\Squad;
 use Illuminate\Http\Request;
@@ -22,12 +22,10 @@ class SquadToBatchController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
-                                                                            ->where('batches.training_year_id', $activeTrainingYear->id)
-                                                                            ->where('center_to_batch.center_id', 1)
-                                                                            ->orderBy('batches.id', 'desc')
-                                                                            ->pluck('batches.name', 'batches.id')
-                                                                            ->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                                                ->orderBy('recruit_batch.id', 'desc')
+                                                                ->pluck('recruit_batch.name', 'recruit_batch.id')
+                                                                ->toArray();
 
         return view('squadToBatch.index')->with(compact('activeTrainingYear', 'batchList'));
     }

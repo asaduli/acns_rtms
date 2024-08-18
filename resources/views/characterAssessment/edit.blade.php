@@ -21,6 +21,18 @@
                                 <span class="text-danger">{{ $errors->first('name') }}</span>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-4" for="ModuleWiseObsn">@lang('label.MODULE_WISE_OBSN_TYPE') :</label>
+                            <div class="col-md-8 checkbox-center md-checkbox has-success">
+                                {!! Form::checkbox('module_wise_obsn',1,null, ['id' => 'ModuleWiseObsn', 'class'=> 'md-check']) !!}
+                                <label for="ModuleWiseObsn">
+                                    <span class="inc"></span>
+                                    <span class="check mark-caheck"></span>
+                                    <span class="box mark-caheck"></span>
+                                </label>
+                                <span class="text-success">@lang('label.PUT_TICK_TO_MARK_AS_INTERVIEW_IS_TAKEN')</span>
+                            </div>
+                        </div>
 
                         <div class="form-group">
                             <label class="control-label col-md-4" for="order">@lang('label.ORDER') :<span class="text-danger"> *</span></label>

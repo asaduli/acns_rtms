@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
+use View;
 
 class BatchController extends Controller
 {
@@ -63,6 +64,7 @@ class BatchController extends Controller
 
     public function store(Request $request)
     {
+
         //begin back same page after update
         $qpArr = $request->all();
         $pageNumber = !empty($qpArr['page']) ? '?page=' . $qpArr['page'] : '';
@@ -75,6 +77,7 @@ class BatchController extends Controller
             'name' => 'required',
             'initial_date' => 'required|date',
             'total_wt' => 'required|numeric',
+            'planned_rect' => 'required|numeric',
             'daily_period' => 'required|integer|min:1',
             'termination_date' => 'required|date|after_or_equal:initial_date',
             'no_of_weeks' => 'required',
@@ -90,6 +93,7 @@ class BatchController extends Controller
         $target->training_year_id = $request->training_year_id;
         $target->name = $request->name;
         $target->total_wt = $request->total_wt;
+        $target->planned_rect = $request->planned_rect;
         $target->daily_period = $request->daily_period;
         $target->initial_date = $request->initial_date;
         $target->termination_date = $request->termination_date;
@@ -138,6 +142,7 @@ class BatchController extends Controller
             'name' => 'required',
             'initial_date' => 'required|date',
             'total_wt' => 'required|numeric',
+            'planned_rect' => 'required|numeric',
             'daily_period' => 'required|integer|min:1',
             'termination_date' => 'required|date|after_or_equal:initial_date',
             'no_of_weeks' => 'required',
@@ -152,6 +157,7 @@ class BatchController extends Controller
         $target->training_year_id = $request->training_year_id;
         $target->name = $request->name;
         $target->total_wt = $request->total_wt;
+        $target->planned_rect = $request->planned_rect;
         $target->daily_period = $request->daily_period;
         $target->initial_date = $request->initial_date;
         $target->termination_date = $request->termination_date;
@@ -183,7 +189,7 @@ class BatchController extends Controller
 
         //Check Dependency before deletion
         $dependencyArr = [
-             'CenterToBatch' => 'batch_id', 'CourseReport' => 'batch_id'
+              'CourseReport' => 'batch_id'
             , 'EventMarkingLock' => 'batch_id', 'EventWtDistr' => 'batch_id'
             , 'Marking' => 'batch_id', 'ObservationMarking' => 'batch_id', 'ObservationWtDistr' => 'batch_id'
             , 'ParticularMarkingLock' => 'batch_id', 'ParticularWtDistr' => 'batch_id'

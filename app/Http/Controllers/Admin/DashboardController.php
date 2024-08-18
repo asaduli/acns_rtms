@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Auth;
 use App\Models\MajorEvent;
-use App\Models\CenterToBatch;
 use App\Models\Recruit;
 use App\Models\Batch;
 use App\Models\TrainingYear;
@@ -62,21 +61,13 @@ class DashboardController extends Controller {
             return view('layouts.void', compact('void'));
         }
         //all batch recruit planned active training year wise
-        $recruitPlanned = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id');
-
-            $recruitPlanned = $recruitPlanned->where('center_to_batch.center_id', 1);
-
-
-        $recruitPlanned = $recruitPlanned->where('batches.training_year_id', $activeTrainingYear->id)
-                ->sum('planned_rect');
+        $recruitPlanned = Batch::where('training_year_id', $activeTrainingYear->id)->sum('planned_rect');
 
         // Total Recruit Count
-        $recruitJoint = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id');
-
-            $recruitJoint = $recruitJoint->where('recruit.center_id', 1);
-
-        $recruitJoint = $recruitJoint->where('batches.training_year_id', $activeTrainingYear->id)
-                ->count();
+        $recruitJoint = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+                                       ->where('recruit.center_id', 1)
+                                       ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                       ->count();
 
 
         $recruitCurrent = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id');
@@ -136,8 +127,7 @@ class DashboardController extends Controller {
         //****** active training year wise batch wise all center *******
         // On parade & Absent end
 
-        $activeYearRecruitPlain = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-                        ->where('batches.training_year_id', $activeTrainingYear->id)->get()->toArray();
+        $activeYearRecruitPlain = Batch::where('training_year_id', $activeTrainingYear->id)->get()->toArray();
 
         $recruitDropStatus = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                 ->join('center', 'center.id', '=', 'recruit.center_id')
@@ -186,33 +176,22 @@ class DashboardController extends Controller {
 
         //active year  drop status end
         // active year :: current batch ::center :: event :: joined recruit :: PL CMDR count
-        $countCurrentBatch = Batch::where('training_year_id', $activeTrainingYear->id);
-
-            $countCurrentBatch = $countCurrentBatch->join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-                    ->where('center_to_batch.center_id', 1)
-                    ->where('batches.status', '1')
-                    ;
-
-        $countCurrentBatch = $countCurrentBatch->count();
+        $countCurrentBatch = Batch::where('training_year_id', $activeTrainingYear->id)->where('status', '1')->count();
 
         // dd($countCurrentBatch);
 
-        $countCenter = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-                        ->groupBy('center_to_batch.center_id')
-                        ->select('center_to_batch.center_id')
-                        ->where('batches.training_year_id', $activeTrainingYear->id)->get();
+        // $countCenter = RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'recruit_batch.id')
+        //                 ->groupBy('center_to_batch.center_id')
+        //                 ->select('center_to_batch.center_id')
+        //                 ->where('recruit_batch.training_year_id', $activeTrainingYear->id)->get();
 
-        $countTotalEvent = Batch::join('event_wt_distr', 'event_wt_distr.batch_id', '=', 'batches.id');
-
-            $countTotalEvent = $countTotalEvent->join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-                    ->where('center_to_batch.center_id', 1);
-
-        $countTotalEvent = $countTotalEvent->groupBy('event_wt_distr.event_id')
-                        ->select('event_wt_distr.event_id')
-                        ->where('batches.training_year_id', $activeTrainingYear->id)->get();
+        $countTotalEvent = Batch::join('event_wt_distr', 'event_wt_distr.batch_id', '=', 'batches.id')
+                                ->groupBy('event_wt_distr.event_id')
+                                ->select('event_wt_distr.event_id')
+                                ->where('batches.training_year_id', $activeTrainingYear->id)->get();
 
 
-        if (in_array(Auth::user()->group_id, [ 3])) {
+        if (in_array(Auth::user()->group_id, [ 2])) {
             // superAdmin=3;
             $batchList = Batch::where('training_year_id', $activeTrainingYear->id)
                             ->where('status', '1')
@@ -222,23 +201,21 @@ class DashboardController extends Controller {
 
             return view('admin.superAdmin.dashboard')->with(compact('majorEvent', 'recruitPlanned', 'recruitJoint', 'recruitCurrent','recruitAbsent'
                                     , 'recruitDrop', 'recruitDropStatus', 'totalDropArr', 'countCurrentBatch'
-                                    , 'countCenter', 'countRecruitJoined', 'countTotalEvent'
+                                    , 'countRecruitJoined', 'countTotalEvent'
                                     , 'batchList', 'activeYearRecruitPlain', 'onParadeCount','ppgfCount', 'absentcount'
                                     , 'otherAbsentArr', 'userDashboard', 'dashboardLayout'));
         }
 
         // center observer and admin
-        if (in_array(Auth::user()->group_id, [6,7,1,12])) {
-
-
-
+        if (in_array(Auth::user()->group_id, [7,1,12])) {
+        
+            
+          
             //active training year wise start
-            $batchList = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-                            ->where('center_to_batch.center_id', 1)
-                            ->where('training_year_id', $activeTrainingYear->id)
-                            ->where('batches.status', '1')
-                            ->orderBy('batches.id', 'desc')
-                            ->pluck('batches.name', 'batches.id')->toArray();
+            $batchList = Batch::where('training_year_id', $activeTrainingYear->id)
+                                ->where('batches.status', '1')
+                                ->orderBy('batches.id', 'desc')
+                                ->pluck('batches.name', 'batches.id')->toArray();
             //end
             //current to last five year drop status
             $lastFiveYearArr = [date("Y"), date("Y") - 1, date("Y") - 2, date("Y") - 3, date("Y") - 4];
@@ -304,7 +281,7 @@ class DashboardController extends Controller {
         // , 'otherAbsentArr', 'userDashboard', 'dashboardLayout'));
 
         // center pl cmdr
-        if (in_array(Auth::user()->group_id, [4, 10])) {
+        if (in_array(Auth::user()->group_id, [6])) {
 
             $batchList=null;
             $lastFiveYearArr=null;
@@ -364,24 +341,22 @@ class DashboardController extends Controller {
     public function getRecruitData(Request $request) {
         // Admin Control
         //all batch recruit data center wise :: active training year wise
-        $rectPlanned = CenterToBatch::where('center_id', 1);
-        if (!empty($request->batch_id)) {
-            $rectPlanned = $rectPlanned->where('batch_id', $request->batch_id);
-        }
-        $rectPlanned = $rectPlanned->sum('planned_rect');
+
+        $recruitPlanned = RecruitBatch::when($request->batch_id,function($query,$batchId){
+                                        return $query->where('recruit_batch.id', $batchId);
+                                        })->sum('planned_rect');
+                                        
+    
+        $rectJoint = Recruit::where('center_id', 1)
+                            ->when($request->batch_id,function($query,$batchId){
+                            return $query->where('batch_id', $batchId);
+                            })->count();
 
 
-        $rectJoint = Recruit::where('center_id', 1);
-        if (!empty($request->batch_id)) {
-            $rectJoint = $rectJoint->where('batch_id', $request->batch_id);
-        }
-        $rectJoint = $rectJoint->count();
-
-        $rectCurrent = Recruit::where('center_id', 1);
-        if (!empty($request->batch_id)) {
-            $rectCurrent = $rectCurrent->where('batch_id', $request->batch_id);
-        }
-        $rectCurrent = $rectCurrent->where('recruit.drop_status', '0')->count();
+        $rectCurrent = Recruit::where('center_id', 1)
+                                ->when($request->batch_id,function($query,$batchId){
+                                    return $query->where('batch_id', $batchId);
+                                })->where('recruit.drop_status', '0')->count();
 
 
         // all center & all batches on-parade & absent :: Today Date
@@ -444,7 +419,7 @@ class DashboardController extends Controller {
         //****** active training year wise batch wise all center *******
         // On parade & Absent end
 
-        $view = view('admin.admin.getRecruitData', compact('rectPlanned', 'rectJoint','rectCurrent', 'rectOnParadeCount'
+        $view = view('admin.admin.getRecruitData', compact('recruitPlanned', 'rectJoint','rectCurrent', 'rectOnParadeCount'
                         , 'rectAbsentcount'))->render();
         return response()->json(['html' => $view]);
     }
@@ -454,14 +429,16 @@ class DashboardController extends Controller {
 
         $activeTrainingYear = TrainingYear::where('status', '1')
                         ->select('id')->first();
+          
+                        $centerArr=[];
 
-        $centerArr = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-                ->join('center', 'center.id', '=', 'center_to_batch.center_id')
-                ->where('center_to_batch.batch_id', $request->batch_id)
-                ->where('batches.training_year_id', $activeTrainingYear->id)
-                ->select('center.id as center_id', 'center.name as center_name', 'center_to_batch.planned_rect')
-                ->orderBy('center.id', 'asc')
-                ->get();
+        // $centerArr = RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'recruit_batch.id')
+        //         ->join('center', 'center.id', '=', 'center_to_batch.center_id')
+        //         ->where('center_to_batch.batch_id', $request->batch_id)
+        //         ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+        //         ->select('center.id as center_id', 'center.name as center_name', 'center_to_batch.planned_rect')
+        //         ->orderBy('center.id', 'asc')
+        //         ->get();
 
 
         $joinedArr = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
@@ -485,20 +462,20 @@ class DashboardController extends Controller {
 
 
         $targetArr = [];
-        if (!$centerArr->isEmpty()) {
-            foreach ($centerArr as $item) {
-                $targetArr[$item->center_id]['name'] = $item->center_name;
-                if (empty($item->planned_rect)) {
-                    $targetArr[$item->center_id]['planned'] = 0;
-                    $targetArr[$item->center_id]['joined'] = 0;
-                    $targetArr[$item->center_id]['current'] = 0;
-                } else {
-                    $targetArr[$item->center_id]['planned'] = $item->planned_rect;
-                    $targetArr[$item->center_id]['joined'] = !empty($joinedArr[$item->center_id]) ? $joinedArr[$item->center_id] : 0;
-                    $targetArr[$item->center_id]['current'] = !empty($currentArr[$item->center_id]) ? $currentArr[$item->center_id] : 0;
-                }
-            }
-        }
+        // if (!$centerArr->isEmpty()) {
+        //     foreach ($centerArr as $item) {
+        //         $targetArr[$item->center_id]['name'] = $item->center_name;
+        //         if (empty($item->planned_rect)) {
+        //             $targetArr[$item->center_id]['planned'] = 0;
+        //             $targetArr[$item->center_id]['joined'] = 0;
+        //             $targetArr[$item->center_id]['current'] = 0;
+        //         } else {
+        //             $targetArr[$item->center_id]['planned'] = $item->planned_rect;
+        //             $targetArr[$item->center_id]['joined'] = !empty($joinedArr[$item->center_id]) ? $joinedArr[$item->center_id] : 0;
+        //             $targetArr[$item->center_id]['current'] = !empty($currentArr[$item->center_id]) ? $currentArr[$item->center_id] : 0;
+        //         }
+        //     }
+        // }
 
         $view = view('admin.superAdmin.getBatchData', compact('centerArr', 'targetArr'))->render();
         return response()->json(['html' => $view]);

@@ -45,7 +45,7 @@
                 <div class="col-md-12">
 
                     <div class="form-group">
-                        @if (Auth::user()->group_id == '4' || Auth::user()->group_id == '10')
+                        @if (Auth::user()->group_id == '6')
                         <label class="control-label col-md-4" for="subjectId">@lang('label.SUBJECT') :<span
                                 class="text-danger"> *</span></label>
                         <div class="col-md-4">
@@ -54,7 +54,7 @@
                             'id' => 'subjectId',
                             ]) !!}
                         </div>
-                        @elseif(Auth::user()->group_id == '8' || Auth::user()->group_id == '11')
+                        @elseif(Auth::user()->group_id == '7')
                         {!! Form::hidden('subject_id', $subjectInfo->id, ['id' => 'subjectId']) !!}
                         <label class="control-label col-md-4" for="">@lang('label.SUBJECT') :</label>
                         <div class="col-md-8">

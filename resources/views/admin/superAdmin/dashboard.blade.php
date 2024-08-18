@@ -227,14 +227,7 @@
                                 <span class="bold">@lang('label.CURRENT_BATCHES')</span>
                             </div>
                         </div>
-                        <div class="col-md-3">
-                            <div style="text-align:center">
-                                <div class="dot bg-white rounded  dot-border2 margin-bottom-10">
-                                    <span class="bold text-center">{{ count($countCenter) }}</span>
-                                </div><br />
-                                <span class="bold">@lang('label.TOTAL_CENTER')</span>
-                            </div>
-                        </div>
+                 
                         <div class="col-md-3">
                             <div style="text-align:center">
                                 <div class="dot bg-white rounded dot-border3 margin-bottom-10">

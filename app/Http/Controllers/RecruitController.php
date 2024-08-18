@@ -154,10 +154,8 @@ class RecruitController extends Controller {
 //                        ->where('status', '1')
 //                        ->pluck('name', 'id')->toArray();
 
-        $batchList = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-                        ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('batches.id', 'desc')
-                        ->pluck('batches.name', 'batches.id')->toArray();
+        $batchList = Batch::orderBy('recruit_batch.id', 'desc')
+                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
 
 
         if (empty($batchList)) {
@@ -182,17 +180,8 @@ class RecruitController extends Controller {
 
         $bloodGroupList = array('0'=>__('label.SELECT_BLOOD_GROUP_OPT')) + Helper::bloodGroup();
 
-        $covidVaccineDoseList = array('0'=>__('label.SELECT_VACCINE_DOSE_OPT')) + CovidVaccineDose::orderBy('order', 'asc')->where('status', '1') ->pluck('name', 'id')->toArray();
 
-        $bruList = array('0'=>__('label.SELECT_BRU_OPT')) + BRU::orderBy('order', 'asc')->where('status', '1') ->pluck('name', 'id')->toArray();
-
-        $battalionAppointmentList = array('0'=>__('label.SELECT_APPOINTMENT_OPT')) + BattalionAppointment::orderBy('order', 'asc')->where('status', '1') ->pluck('name', 'id')->toArray();
-
-
-
-
-
-        return view('recruit.create')->with(compact('qpArr', 'batchList', 'armsServiceList', 'religionList', 'tradeArr','bloodGroupList','covidVaccineDoseList','bruList','battalionAppointmentList'));
+        return view('recruit.create')->with(compact('qpArr', 'batchList', 'armsServiceList', 'religionList', 'tradeArr','bloodGroupList'));
     }
 
     public function store(Request $request) {

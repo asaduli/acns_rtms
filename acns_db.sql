@@ -91,6 +91,7 @@ CREATE TABLE `batches` (
   `training_year_id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
   `total_wt` decimal(10,2) NOT NULL,
+  `planned_rect` int(11) NOT NULL,
   `daily_period` int(11) unsigned NOT NULL,
   `initial_date` date NOT NULL,
   `termination_date` date NOT NULL,
@@ -112,7 +113,7 @@ CREATE TABLE `batches` (
 
 LOCK TABLES `batches` WRITE;
 /*!40000 ALTER TABLE `batches` DISABLE KEYS */;
-INSERT INTO `batches` VALUES (1,1,'2024',100.00,10,'2024-03-01','2024-12-31',44,NULL,'1','2024-03-05 18:12:30',1,'2024-03-05 18:12:30',1);
+INSERT INTO `batches` VALUES (1,1,'2024',100.00,0,10,'2024-03-01','2024-12-31',44,NULL,'1','2024-03-05 18:12:30',1,'2024-03-05 18:12:30',1);
 /*!40000 ALTER TABLE `batches` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -228,8 +229,39 @@ CREATE TABLE `branch` (
 
 LOCK TABLES `branch` WRITE;
 /*!40000 ALTER TABLE `branch` DISABLE KEYS */;
-INSERT INTO `branch` VALUES (1,'PT Cell','PT Cell',1,'1','2023-10-30 06:09:42',1,'2023-12-23 12:44:38',1),(2,'BMR Cell','BMR Cell',6,'1','2023-10-30 06:10:01',1,'2023-12-23 12:47:16',1),(3,'Firing Cell','FC',3,'1','2023-10-30 06:10:29',1,'2024-03-06 17:38:21',1),(4,'Drill Cell','Drill Cell',2,'1','2023-10-30 06:10:49',1,'2023-12-23 12:46:29',1),(5,'Wpn Trg Cell','Wpn Trg Cell',4,'1','2023-12-23 12:45:34',1,'2023-12-23 12:47:16',1),(6,'Tac Cell','T5',5,'1','2023-12-23 12:45:48',1,'2024-03-06 15:41:44',1),(7,'Comm Skill Cell','Comm Skill Cell',8,'1','2023-12-23 12:46:19',1,'2024-03-06 17:40:28',1),(8,'Boxing Cell','BC',9,'1','2024-03-06 17:35:03',1,'2024-03-06 17:40:28',1),(9,'Gmt Cell','GC',7,'1','2024-03-06 17:36:17',1,'2024-03-06 17:40:28',1);
+INSERT INTO `branch` VALUES (1,'PT Branch','PT Br',1,'1','2023-10-30 06:09:42',1,'2024-07-30 10:49:57',1),(2,'BMR Branch','BMR Branch',6,'1','2023-10-30 06:10:01',1,'2024-08-01 14:00:38',1),(3,'Firing Branch','Firing Br',3,'1','2023-10-30 06:10:29',1,'2024-07-30 10:51:27',1),(4,'Drill Branch','Drill Br',2,'1','2023-10-30 06:10:49',1,'2024-07-30 10:50:19',1),(5,'Wpn Trg Branch','Wpn Trg Br',4,'1','2023-12-23 12:45:34',1,'2024-07-30 10:51:45',1),(6,'Tac Branch','Tac Br',5,'1','2023-12-23 12:45:48',1,'2024-07-30 10:57:13',1),(7,'Education Branch','Education Br',8,'1','2023-12-23 12:46:19',1,'2024-07-30 10:58:11',1),(9,'GMT Branch','GMT Br',7,'1','2024-03-06 17:36:17',1,'2024-07-30 10:57:39',1);
 /*!40000 ALTER TABLE `branch` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `branch_to_batch`
+--
+
+DROP TABLE IF EXISTS `branch_to_batch`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `branch_to_batch` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `branch_id` int(11) NOT NULL,
+  `branch_oic_id` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `cell_id` (`branch_id`) USING BTREE,
+  KEY `cell_oic_id` (`branch_oic_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `branch_to_batch`
+--
+
+LOCK TABLES `branch_to_batch` WRITE;
+/*!40000 ALTER TABLE `branch_to_batch` DISABLE KEYS */;
+INSERT INTO `branch_to_batch` VALUES (44,2,1,3,'2024-08-01 16:53:20',1),(45,2,4,5,'2024-08-01 16:53:20',1),(46,2,3,6,'2024-08-01 16:53:20',1),(47,2,5,7,'2024-08-01 16:53:20',1),(48,2,6,8,'2024-08-01 16:53:20',1),(49,2,2,9,'2024-08-01 16:53:20',1);
+/*!40000 ALTER TABLE `branch_to_batch` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -250,7 +282,7 @@ CREATE TABLE `branch_to_subject` (
   KEY `batch_id` (`batch_id`),
   KEY `subject_id` (`subject_id`),
   KEY `cell_id` (`branch_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -259,7 +291,7 @@ CREATE TABLE `branch_to_subject` (
 
 LOCK TABLES `branch_to_subject` WRITE;
 /*!40000 ALTER TABLE `branch_to_subject` DISABLE KEYS */;
-INSERT INTO `branch_to_subject` VALUES (2,1,1,1,'2024-03-07 18:41:21',1),(3,1,2,6,'2024-03-07 18:41:21',1),(4,1,3,3,'2024-03-07 18:41:21',1),(5,1,4,2,'2024-03-07 18:41:21',1),(6,1,5,4,'2024-03-07 18:41:21',1),(7,1,6,5,'2024-03-07 18:41:21',1),(8,1,7,7,'2024-03-07 18:41:21',1),(9,1,8,9,'2024-03-07 18:41:21',1),(10,1,9,8,'2024-03-07 18:41:21',1);
+INSERT INTO `branch_to_subject` VALUES (2,1,1,1,'2024-03-07 18:41:21',1),(3,1,2,6,'2024-03-07 18:41:21',1),(4,1,3,3,'2024-03-07 18:41:21',1),(5,1,4,2,'2024-03-07 18:41:21',1),(6,1,5,4,'2024-03-07 18:41:21',1),(7,1,6,5,'2024-03-07 18:41:21',1),(8,1,7,7,'2024-03-07 18:41:21',1),(9,1,8,9,'2024-03-07 18:41:21',1),(10,1,9,8,'2024-03-07 18:41:21',1),(12,2,1,1,'2024-08-06 17:00:42',1),(13,2,4,2,'2024-08-06 17:00:42',1),(14,2,3,3,'2024-08-06 17:00:42',1);
 /*!40000 ALTER TABLE `branch_to_subject` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -297,36 +329,6 @@ INSERT INTO `center` VALUES (1,'EBRC','Chattogram Cantt',NULL,NULL,1,'1','2019-0
 UNLOCK TABLES;
 
 --
--- Table structure for table `center_to_batch`
---
-
-DROP TABLE IF EXISTS `center_to_batch`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `center_to_batch` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `planned_rect` int(11) NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `center_to_batch`
---
-
-LOCK TABLES `center_to_batch` WRITE;
-/*!40000 ALTER TABLE `center_to_batch` DISABLE KEYS */;
-INSERT INTO `center_to_batch` VALUES (2,1,1,1472,1,'2024-05-02 09:33:37');
-/*!40000 ALTER TABLE `center_to_batch` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `character_assessment`
 --
 
@@ -337,13 +339,14 @@ CREATE TABLE `character_assessment` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   `order` int(11) NOT NULL,
+  `module_wise_obsn` enum('0','1') NOT NULL COMMENT '''1''=>No, ''2''=>''Yes''',
   `status` enum('1','2') NOT NULL COMMENT '''1''=>''Active'', ''2''=>''Inactive''',
   `created_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -352,8 +355,39 @@ CREATE TABLE `character_assessment` (
 
 LOCK TABLES `character_assessment` WRITE;
 /*!40000 ALTER TABLE `character_assessment` DISABLE KEYS */;
-INSERT INTO `character_assessment` VALUES (1,'Instructor Assessment',1,'1','2023-11-12 06:00:38',1,'2023-11-12 06:03:43',1),(4,'Mutual Assessment',2,'1','2023-11-12 06:12:40',1,'2023-11-12 06:12:40',1);
+INSERT INTO `character_assessment` VALUES (4,'Mutual Assessment',9,'0','1','2023-11-12 06:12:40',1,'2024-07-30 10:03:09',1),(5,'Squad PT Instructor',4,'1','1','2024-07-29 15:25:09',1,'2024-07-30 09:57:24',1),(6,'Bty Comd',1,'0','1','2024-07-30 09:55:32',1,'2024-08-08 11:56:53',1),(7,'Bty Instructor JCO',2,'0','1','2024-07-30 09:56:34',1,'2024-08-08 11:57:00',1),(8,'Squad Comd',3,'0','1','2024-07-30 09:57:12',1,'2024-08-08 11:57:08',1),(9,'Squad Drill Instructor',5,'1','1','2024-07-30 10:00:57',1,'2024-07-30 10:00:57',1),(10,'Squad BMR Instructor',6,'1','1','2024-07-30 10:01:29',1,'2024-07-30 10:01:29',1),(11,'Squad Wpn Instructor',7,'1','1','2024-07-30 10:02:16',1,'2024-07-30 10:02:17',1),(12,'Squad TAC Instructor',8,'1','1','2024-07-30 10:02:59',1,'2024-07-30 10:03:09',1),(13,'Boxing',10,'0','1','2024-07-30 10:07:02',1,'2024-07-30 10:07:02',1);
 /*!40000 ALTER TABLE `character_assessment` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `character_assessment_to_br_oic`
+--
+
+DROP TABLE IF EXISTS `character_assessment_to_br_oic`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `character_assessment_to_br_oic` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `instr_role_id` int(11) NOT NULL,
+  `branch_oic_id` int(11) NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `instr_role_id` (`instr_role_id`),
+  KEY `br_oic_id` (`branch_oic_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `character_assessment_to_br_oic`
+--
+
+LOCK TABLES `character_assessment_to_br_oic` WRITE;
+/*!40000 ALTER TABLE `character_assessment_to_br_oic` DISABLE KEYS */;
+INSERT INTO `character_assessment_to_br_oic` VALUES (3,2,11,7,'2024-08-08 17:49:05',1),(4,2,12,8,'2024-08-08 17:49:05',1);
+/*!40000 ALTER TABLE `character_assessment_to_br_oic` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -368,6 +402,7 @@ CREATE TABLE `character_assmt_wt_distr` (
   `batch_id` int(11) NOT NULL,
   `module_id` int(11) NOT NULL,
   `character_assessment_id` int(11) NOT NULL,
+  `mark` decimal(10,2) DEFAULT NULL,
   `weight` decimal(10,6) DEFAULT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
@@ -375,7 +410,7 @@ CREATE TABLE `character_assmt_wt_distr` (
   KEY `batch_id` (`batch_id`),
   KEY `character_assessment_d` (`character_assessment_id`),
   KEY `module_id` (`module_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -384,7 +419,7 @@ CREATE TABLE `character_assmt_wt_distr` (
 
 LOCK TABLES `character_assmt_wt_distr` WRITE;
 /*!40000 ALTER TABLE `character_assmt_wt_distr` DISABLE KEYS */;
-INSERT INTO `character_assmt_wt_distr` VALUES (1,1,14,1,8.000000,'2024-03-12 15:52:08',1),(2,1,14,4,2.000000,'2024-03-12 15:52:08',1);
+INSERT INTO `character_assmt_wt_distr` VALUES (1,1,14,1,NULL,8.000000,'2024-03-12 15:52:08',1),(2,1,14,4,NULL,2.000000,'2024-03-12 15:52:08',1),(3,2,14,6,100.00,1.000000,'2024-08-13 11:03:06',1),(4,2,14,7,100.00,1.000000,'2024-08-13 11:03:06',1),(5,2,14,8,100.00,1.000000,'2024-08-13 11:03:06',1),(6,2,14,5,100.00,1.000000,'2024-08-13 11:03:06',1),(7,2,14,9,100.00,1.000000,'2024-08-13 11:03:06',1),(8,2,14,10,100.00,1.000000,'2024-08-13 11:03:06',1),(9,2,14,11,100.00,1.000000,'2024-08-13 11:03:06',1),(10,2,14,12,100.00,1.000000,'2024-08-13 11:03:06',1),(11,2,14,4,100.00,2.000000,'2024-08-13 11:03:06',1),(12,2,14,13,100.00,5.000000,'2024-08-13 11:03:06',1);
 /*!40000 ALTER TABLE `character_assmt_wt_distr` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -416,36 +451,6 @@ CREATE TABLE `ci_observation_marking_lock` (
 LOCK TABLES `ci_observation_marking_lock` WRITE;
 /*!40000 ALTER TABLE `ci_observation_marking_lock` DISABLE KEYS */;
 /*!40000 ALTER TABLE `ci_observation_marking_lock` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `ci_to_batch`
---
-
-DROP TABLE IF EXISTS `ci_to_batch`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `ci_to_batch` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `ci_id` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`),
-  KEY `ci_id` (`ci_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `ci_to_batch`
---
-
-LOCK TABLES `ci_to_batch` WRITE;
-/*!40000 ALTER TABLE `ci_to_batch` DISABLE KEYS */;
-/*!40000 ALTER TABLE `ci_to_batch` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -846,39 +851,6 @@ INSERT INTO `event_wt_distr` VALUES (9,1,10,8,8,15.00,0.500000,'0','2024-03-12 0
 UNLOCK TABLES;
 
 --
--- Table structure for table `executor_to_branch`
---
-
-DROP TABLE IF EXISTS `executor_to_branch`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `executor_to_branch` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `branch_id` int(11) NOT NULL,
-  `branch_oic_id` int(11) NOT NULL,
-  `branch_clk_id` int(11) NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `cell_id` (`branch_id`) USING BTREE,
-  KEY `cell_oic_id` (`branch_oic_id`) USING BTREE,
-  KEY `cell_clk_id` (`branch_clk_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `executor_to_branch`
---
-
-LOCK TABLES `executor_to_branch` WRITE;
-/*!40000 ALTER TABLE `executor_to_branch` DISABLE KEYS */;
-INSERT INTO `executor_to_branch` VALUES (1,1,6,58,52,'2024-03-06 16:03:00',1),(2,1,1,22,73,'2024-03-07 18:44:03',1),(3,1,2,62,77,'2024-03-07 18:44:03',1),(4,1,3,59,75,'2024-03-07 18:44:03',1),(5,1,4,42,74,'2024-03-07 18:44:03',1),(6,1,5,60,76,'2024-03-07 18:44:03',1),(7,1,6,18,72,'2024-03-07 18:44:03',1),(8,1,7,64,79,'2024-03-07 18:44:03',1),(9,1,8,65,80,'2024-03-07 18:44:03',1),(10,1,9,63,78,'2024-03-07 18:44:03',1),(11,1,1,22,73,'2024-03-10 16:01:50',1),(12,1,2,62,77,'2024-03-10 16:01:50',1),(13,1,3,59,75,'2024-03-10 16:01:50',1),(14,1,4,42,74,'2024-03-10 16:01:50',1),(15,1,5,60,76,'2024-03-10 16:01:50',1),(16,1,6,18,72,'2024-03-10 16:01:50',1),(17,1,7,64,79,'2024-03-10 16:01:50',1),(18,1,8,65,80,'2024-03-10 16:01:50',1),(19,1,9,63,78,'2024-03-10 16:01:50',1);
-/*!40000 ALTER TABLE `executor_to_branch` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `gallery`
 --
 
@@ -909,70 +881,6 @@ CREATE TABLE `gallery` (
 LOCK TABLES `gallery` WRITE;
 /*!40000 ALTER TABLE `gallery` DISABLE KEYS */;
 /*!40000 ALTER TABLE `gallery` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `inst_obsn_marking`
---
-
-DROP TABLE IF EXISTS `inst_obsn_marking`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `inst_obsn_marking` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `recruit_id` int(11) NOT NULL,
-  `battery_id` int(11) DEFAULT NULL,
-  `squad_id` int(11) DEFAULT NULL,
-  `coy_role_id` int(11) DEFAULT NULL,
-  `inst_id` int(11) NOT NULL,
-  `battery_tier_id` int(11) DEFAULT NULL,
-  `squad_tier_id` int(11) DEFAULT NULL,
-  `achieved_mark` decimal(10,6) DEFAULT NULL,
-  `achieved_wt` decimal(10,6) DEFAULT NULL,
-  `coy_comd_weight` decimal(10,6) DEFAULT NULL,
-  `coy_comd_total_weight` decimal(10,6) DEFAULT NULL,
-  `coy_admin_jco_weight` decimal(10,6) DEFAULT NULL,
-  `coy_admin_jco_total_weight` decimal(10,6) DEFAULT NULL,
-  `coy_trg_incg_weight` decimal(10,6) DEFAULT NULL,
-  `coy_trg_incg_total_weight` decimal(10,6) DEFAULT NULL,
-  `coy_trg_cord_weight` decimal(10,6) DEFAULT NULL,
-  `coy_trg_cord_total_weight` decimal(10,6) DEFAULT NULL,
-  `pl_pt_instr_weight` decimal(10,6) DEFAULT NULL,
-  `pl_pt_instr_total_weight` decimal(10,6) DEFAULT NULL,
-  `pl_drill_instr_weight` decimal(10,6) DEFAULT NULL,
-  `pl_drill_instr_total_weight` decimal(10,6) DEFAULT NULL,
-  `pl_bmr_instr_weight` decimal(10,6) DEFAULT NULL,
-  `pl_bmr_instr_total_weight` decimal(10,2) DEFAULT NULL,
-  `pl_wpn_instr_weight` decimal(10,2) DEFAULT NULL,
-  `pl_wpn_instr_total_weight` decimal(10,2) DEFAULT NULL,
-  `pl_tac_instr_weight` decimal(10,2) DEFAULT NULL,
-  `pl_tac_instr_total_weight` decimal(10,2) DEFAULT NULL,
-  `total_mark` decimal(10,2) DEFAULT NULL,
-  `total_weight` decimal(10,2) DEFAULT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  KEY `batch_id` (`batch_id`) USING BTREE,
-  KEY `center_id` (`center_id`) USING BTREE,
-  KEY `recruit_id` (`recruit_id`) USING BTREE,
-  KEY `term_id` (`term_id`),
-  KEY `coy_role_id` (`coy_role_id`),
-  KEY `inst_type_id` (`inst_id`) USING BTREE,
-  KEY `company_tier_id` (`battery_tier_id`) USING BTREE,
-  KEY `platoon_tier_id` (`squad_tier_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `inst_obsn_marking`
---
-
-LOCK TABLES `inst_obsn_marking` WRITE;
-/*!40000 ALTER TABLE `inst_obsn_marking` DISABLE KEYS */;
-/*!40000 ALTER TABLE `inst_obsn_marking` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1221,107 +1129,6 @@ INSERT INTO `module_wt_distr` VALUES (1,1,10,86.000000,1,'2024-03-12 03:45:28'),
 UNLOCK TABLES;
 
 --
--- Table structure for table `mutual_assessment_marking`
---
-
-DROP TABLE IF EXISTS `mutual_assessment_marking`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `mutual_assessment_marking` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
-  `recruit_id` int(11) NOT NULL,
-  `achieved_mark` decimal(10,6) DEFAULT NULL,
-  `achieved_wt` decimal(10,6) DEFAULT NULL,
-  `weight` decimal(10,6) DEFAULT NULL,
-  `total_weight` decimal(10,6) DEFAULT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`),
-  KEY `recruit_id` (`recruit_id`),
-  KEY `term_id` (`term_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `mutual_assessment_marking`
---
-
-LOCK TABLES `mutual_assessment_marking` WRITE;
-/*!40000 ALTER TABLE `mutual_assessment_marking` DISABLE KEYS */;
-/*!40000 ALTER TABLE `mutual_assessment_marking` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `mutual_assessment_marking_lock`
---
-
-DROP TABLE IF EXISTS `mutual_assessment_marking_lock`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `mutual_assessment_marking_lock` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
-  `status` enum('1','2') DEFAULT '1' COMMENT '"1"=>''lock'', "2"=>"Unlock request"',
-  `unlock_message` text DEFAULT NULL,
-  `locked_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `locked_by` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`),
-  KEY `term_id` (`term_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `mutual_assessment_marking_lock`
---
-
-LOCK TABLES `mutual_assessment_marking_lock` WRITE;
-/*!40000 ALTER TABLE `mutual_assessment_marking_lock` DISABLE KEYS */;
-/*!40000 ALTER TABLE `mutual_assessment_marking_lock` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `mutual_assmt_wt_distr`
---
-
-DROP TABLE IF EXISTS `mutual_assmt_wt_distr`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `mutual_assmt_wt_distr` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `module_id` int(11) NOT NULL,
-  `character_assessment_id` int(11) NOT NULL,
-  `term1_weight` decimal(10,6) DEFAULT NULL,
-  `term2_weight` decimal(10,6) DEFAULT NULL,
-  `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `module_id` (`module_id`),
-  KEY `character_assessment_id` (`character_assessment_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `mutual_assmt_wt_distr`
---
-
-LOCK TABLES `mutual_assmt_wt_distr` WRITE;
-/*!40000 ALTER TABLE `mutual_assmt_wt_distr` DISABLE KEYS */;
-INSERT INTO `mutual_assmt_wt_distr` VALUES (1,1,14,4,1.000000,1.000000,'2024-03-12 15:53:49',1);
-/*!40000 ALTER TABLE `mutual_assmt_wt_distr` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `no_of_particular`
 --
 
@@ -1451,18 +1258,15 @@ CREATE TABLE `observation_wt_distr` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
   `module_id` int(11) NOT NULL,
-  `comdt_term1_weight` decimal(10,6) DEFAULT NULL,
-  `comdt_term2_weight` decimal(10,6) DEFAULT NULL,
-  `dy_comdt_term1_weight` decimal(10,6) DEFAULT NULL,
-  `dy_comdt_term2_weight` decimal(10,6) DEFAULT NULL,
-  `bn_comd_term1_weight` decimal(10,6) DEFAULT NULL,
-  `bn_comd_term2_weight` decimal(10,6) DEFAULT NULL,
+  `observer_id` int(11) NOT NULL,
+  `mark` decimal(10,6) DEFAULT NULL,
+  `weight` decimal(10,6) DEFAULT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `module_id` (`module_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1471,8 +1275,36 @@ CREATE TABLE `observation_wt_distr` (
 
 LOCK TABLES `observation_wt_distr` WRITE;
 /*!40000 ALTER TABLE `observation_wt_distr` DISABLE KEYS */;
-INSERT INTO `observation_wt_distr` VALUES (1,1,16,0.500000,0.500000,0.500000,0.500000,1.000000,1.000000,'2024-03-12 15:51:50',1);
+INSERT INTO `observation_wt_distr` VALUES (1,2,16,1,100.000000,1.000000,'2024-08-11 11:31:48',1),(2,2,16,2,100.000000,1.000000,'2024-08-11 11:31:48',1),(3,2,16,3,100.000000,1.000000,'2024-08-11 11:31:48',1);
 /*!40000 ALTER TABLE `observation_wt_distr` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `observer`
+--
+
+DROP TABLE IF EXISTS `observer`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `observer` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(15) NOT NULL,
+  `order` int(11) NOT NULL,
+  `status` enum('0','1') NOT NULL COMMENT '''0''=>''Inactive'', ''1''=>''Active'',',
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `observer`
+--
+
+LOCK TABLES `observer` WRITE;
+/*!40000 ALTER TABLE `observer` DISABLE KEYS */;
+INSERT INTO `observer` VALUES (1,'Rect Oic ',1,'1','2024-08-10 11:32:46',1),(2,'SI ',2,'1','2024-08-10 11:33:08',1),(3,'CI ',3,'1','2024-08-10 11:33:22',1);
+/*!40000 ALTER TABLE `observer` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -2960,6 +2792,35 @@ LOCK TABLES `recruit_to_unit` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `rect_oic_to_batch`
+--
+
+DROP TABLE IF EXISTS `rect_oic_to_batch`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `rect_oic_to_batch` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `rect_oic_id` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `ci_id` (`rect_oic_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `rect_oic_to_batch`
+--
+
+LOCK TABLES `rect_oic_to_batch` WRITE;
+/*!40000 ALTER TABLE `rect_oic_to_batch` DISABLE KEYS */;
+INSERT INTO `rect_oic_to_batch` VALUES (1,2,4,'2024-07-30 15:44:08',1);
+/*!40000 ALTER TABLE `rect_oic_to_batch` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `slider`
 --
 
@@ -3492,7 +3353,7 @@ CREATE TABLE `users` (
   KEY `center_id` (`center_id`),
   KEY `rank_id` (`rank_id`),
   KEY `appointment_id` (`appointment_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=91 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3501,7 +3362,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,3,1,8,34,'8760','Shafiur Rahman','Maj Shafiur','superadmin','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243448','65e76c8ce3ae0_1.jpeg','1','NSs2zRgEx5QyLfdzbG4bf3kIxske2ACgWIudiLM3Nn4Qh3iXeRLr6441a9ql','2018-03-29 05:44:05',3,'2024-04-17 12:16:02',1),(8,6,1,6,11,'BA-5506','Col Munsi Mohammad Anik Bin Ashraf, afwc, psc','Col Anik','bncomd','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243442','648c80aa3fd85_3.png','1','ljpj9Q94vj4u3am9SWOW1PtALGxQ7nCr6DEhgTwRXgeGH3nidSXPkv5TUGPT','2019-04-02 09:33:17',1,'2024-04-17 10:33:03',8),(18,8,1,8,34,'98765','Tac Cell Comd','Tac Cell','taccell','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'65939d650716d_1.png','1','gDyu8tpdYxgdXvP4VJ0oRJQOpADB44qSwLAgMOkcSFttGzGbKmpf8palZsR4','2019-05-12 11:35:59',1,'2024-05-05 11:30:45',18),(22,8,1,8,34,'8735','Maj SM Nazmul Islam','Pt Cell','PtCell','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243460','6587d31e31857_1.png','1','m3kGgSXpDewXkgnWGSXZ3peO4rfFWtxkc4Nflrlme6BcARqSfI753cix3EMR','2019-08-24 09:34:58',3,'2024-04-17 11:48:50',22),(26,2,NULL,2,1,'3243','Ahmed Tabrej Shams Chowdhury','Shams','Gocartdoc','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'','2','O8wh9fNQM039QWZZZrknJWqAksU2lLHMjza5b7JNJTflOTeO6A8eCNEudMtW','2019-08-26 05:32:40',1,'2023-02-27 20:19:56',1),(31,4,1,8,21,'BA-9168','Maj Md Shahed Shahriar','Maj Shahed','TrgcellOIC','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769241155','6587d225a6dc0_1.png','1','wt6zP7um0BSXfGgQiwyXzXOIQEl6cURs7Wy6EC5knLCknyIDU8OFZwqNiBW9','2019-09-11 00:46:44',1,'2024-04-17 12:12:14',31),(36,7,1,8,35,'6789','Md Shariful Islam','Sharif','oicebrc','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'65939d1cb1ce9_1.png','1','hZb9kDyTUwzpLXgq5FKuElQeggmxKcC6xZ7E2zgvAOLYHqSopyyREh1OjlJs','2021-02-02 02:47:35',1,'2024-01-02 05:20:28',36),(42,8,1,9,23,'56789','drollcell','EBRC Adjt','drillcell','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'65939e867903b_1.png','1','Z463pKrQPivjWZ3GgwQWweBbeZ3JaFcA65OBUPC8CtwEgZ14RbxMuFOlxscT','2022-05-29 18:49:15',1,'2024-04-29 12:29:59',1),(46,2,NULL,5,29,'653256','Md. Ibrahim','Md. Ibrahim','ibrahim','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m','ibrahim@gmail.com','6565456455','651e9efaa234a_1.png','1',NULL,'2023-10-05 11:33:14',1,'2023-10-05 11:33:14',1),(47,9,5,11,32,'BA-52457','Md. Atiqul Islam','Atiq','atiq','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m','atiq@gmail.com','02146567','652cc98f56e24_1.png','1',NULL,'2023-10-16 05:26:39',1,'2023-10-16 05:26:39',1),(51,1,1,3,7,'4271','Maj Gen Abdul Motaleb Sazzad Mahmud, SGP , ndu , afwc , psc','Maj Gen Sazzad','comdt','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243400','65939c2c31c94_1.jpeg','1',NULL,'2023-11-15 11:54:56',1,'2024-04-18 11:02:43',1),(57,12,1,5,11,'0185644656','Dy Comdt','Dy Comdt','dycomdt','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'','1',NULL,'2024-02-01 12:03:05',1,'2024-05-05 13:43:28',1),(59,8,1,8,34,'1516','Firing Cell OIC','Firing Cell','FiringCell','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'','1',NULL,'2024-03-06 18:08:04',1,'2024-04-17 11:13:18',1),(60,8,1,8,34,'4512','Wpn Trg Cell Comd','Wpn Trg Cell','WpnTrgCell','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'','1',NULL,'2024-03-06 18:11:41',1,'2024-04-17 11:14:11',1),(62,8,1,8,34,'6809','Maj Md Ismail Kabir','Maj Ismail','bmrcell','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243414','','1',NULL,'2024-03-06 18:17:17',1,'2024-05-09 08:50:57',1),(63,8,1,8,34,'4561','Gmt Cell Comd','Gmt Cell','gmtcell','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'','1',NULL,'2024-03-06 18:20:52',1,'2024-05-05 11:36:43',1),(64,8,1,8,34,'4142','Comm Skill Cell Comd','Comm Skill Cell','CommSkillCellComd','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'','1',NULL,'2024-03-06 18:23:40',1,'2024-03-07 16:33:06',1),(65,8,1,8,34,'1623','Boxing Cell Comd','Boxing Cell','BoxingCellComd','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,NULL,'','1',NULL,'2024-03-06 18:26:17',1,'2024-03-07 16:36:46',1),(82,7,1,7,15,'7163','SI EBRC','Lt Col Abid','siebrc','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243412','','1',NULL,'2024-04-18 11:02:17',1,'2024-05-07 10:26:39',1),(83,3,1,6,8,'5506','Col Munsi Mohammad Anik Bin Ashraf, afwc, psc','Col Anik','bncomdadmin','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243442','','1',NULL,'2024-04-18 11:10:56',1,'2024-04-18 11:10:56',1),(84,7,1,8,34,'8760','Maj Shafiur Rahman','Maj Shafiur','Hamidcoycomd','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243448','','1',NULL,'2024-04-24 10:50:20',1,'2024-04-24 10:50:20',1),(85,7,1,8,34,'9045','Maj Thamid Nayeem Ifty','Maj Tahmid','osmanicoy','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243454','','1',NULL,'2024-04-25 08:36:25',1,'2024-04-25 08:36:25',1),(86,7,1,8,34,'8735','Maj SM Nazmul Islam','Maj Nazmul','monircoy','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243460','','1',NULL,'2024-04-25 08:38:03',1,'2024-04-25 08:38:03',1),(87,7,1,8,34,'9030','Maj S.M. Shafiq Ahmed Samrat','Maj Shafiq','mostofacoy','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243456','','1',NULL,'2024-04-25 08:41:25',1,'2024-04-25 08:41:25',1),(88,7,1,8,34,'9092','Maj Md Eleas Ferdous','Maj Ferdous','gonicoy','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243450','','1',NULL,'2024-04-25 08:43:30',1,'2024-04-25 08:43:30',1),(89,7,1,8,34,'9168','Maj Shaheed Shahriar','Maj Shahed','belayetcoy','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243458','','1',NULL,'2024-04-25 08:47:07',1,'2024-07-08 11:31:53',1),(90,7,1,9,36,'102425','Capt Md. Rubel Munshi','Capt Rubel','rmo','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243408','','1',NULL,'2024-04-29 10:21:11',1,'2024-04-29 10:21:11',1);
+INSERT INTO `users` VALUES (1,2,1,8,34,'8760','Shafiur Rahman','Maj Shafiur','superadmin','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243448','65e76c8ce3ae0_1.jpeg','1','vWUwthz91LeJ4l7zVDpYSwQCHGUjEoq0YcL4DCIzYfn3qR9RAF0w5qDN4mgw','2018-03-29 05:44:05',3,'2024-04-17 12:16:02',1),(2,1,1,5,7,'12315','Acns Observer','Observer','observer','$2y$10$JjMGHrdShfHCKL5wtH7JV.mmIT7MywJhRdEMtdY7lvcaNn6DmarhS',NULL,NULL,'','1',NULL,'2024-07-28 15:57:56',1,'2024-07-28 15:57:56',1),(3,7,1,10,21,'2154564','PT Branch OIC','PT OIC','ptbroic','$2y$10$etuTR7gsHkwW7i28b4L5VO3OWzYD60kEWTZ2nPX/6.21azxxMbceG',NULL,NULL,'','1',NULL,'2024-07-30 13:44:01',1,'2024-07-30 13:44:01',1),(4,6,1,8,21,'54253453','Rect OIC','Rect OIC','rectoic','$2y$10$ZIq7c4OV423BqcPESKXXaOyCIwEj/oYUIwJz7YITy.nI.ICAlg6f2',NULL,NULL,'','1',NULL,'2024-07-30 13:53:24',1,'2024-07-30 13:53:24',1),(5,7,1,11,21,'32121521','Drill Branch OIC','Drill Oic','drilloic','$2y$10$kuGtK0/seM5pG76yz6YanOGr0jvvCAaydvfwaMNrE00yqh6tax6Cq',NULL,NULL,'','1',NULL,'2024-07-31 13:58:33',1,'2024-07-31 13:58:33',1),(6,7,1,11,21,'5444455','Firing Branch Oic','Frining Oic','firingoic','$2y$10$egRxs2hkRXaXWaSsldcj6u8WNiwSSB9UCd9vnPh8xScSo5HwUGntm',NULL,NULL,'','1',NULL,'2024-07-31 14:07:52',1,'2024-07-31 14:07:52',1),(7,7,1,10,21,'565544584','Wpn Trg Branch Oic','Wpn Oic','wpntrgoic','$2y$10$Basyo3pOhyFKzMcaOP4TeOzIpD8zjaLnLxwAJVNoFfxhTOyFapuh2',NULL,NULL,'','1',NULL,'2024-07-31 14:11:20',1,'2024-07-31 14:11:20',1),(8,7,1,11,28,'564564564','TAC Branch Oic','Tac Oic','tacoic','$2y$10$QS0MbRrOZTn/M/haIQ6GruzdkP60s/5uqbR93pxuSgWKtN99Dvgq.',NULL,NULL,'','1',NULL,'2024-07-31 14:12:38',1,'2024-07-31 14:12:38',1),(9,7,1,11,21,'6455','GMT Branch Oic','GMT Oic','gmtoic','$2y$10$njtOMMj9vA.o1OVVJoskVOpDsEkc5xFuvFcWX07hIjbFyJvH1HfCS',NULL,NULL,'','1',NULL,'2024-07-31 14:29:00',1,'2024-07-31 14:29:00',1),(10,7,1,11,28,'251251','Education Branch Oic','Education Oic','educationoic','$2y$10$4dltRbQL4lrtTK.AgNOnq.5InQLC5ZamA0MvNn6eaIEqshj6v/edC',NULL,NULL,'','1',NULL,'2024-07-31 14:35:54',1,'2024-07-31 14:35:54',1);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -3514,4 +3375,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-08-18 11:29:42
+-- Dump completed on 2024-08-18 12:36:29
