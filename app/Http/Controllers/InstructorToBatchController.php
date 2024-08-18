@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Instructor;
 use App\Models\InstructorToBatch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +24,7 @@ class InstructorToBatchController extends Controller
 
     public function getBatch(Request $request)
     {
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
             ->where('training_year_id', $request->training_year_id)
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -79,7 +79,7 @@ class InstructorToBatchController extends Controller
                     $data[$key]['updated_at'] = date('Y-m-d H:i:s');
                 }
             }
-        
+
         }
           //update the data if exits otherwise insert data
         if (InstructorToBatch::upsert($data,['batch_id','instructor_id'],['updated_by','updated_at'])) {

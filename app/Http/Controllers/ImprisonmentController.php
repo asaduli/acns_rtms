@@ -8,7 +8,7 @@ use Validator;
 use App\Models\Imprisonment;
 use App\Models\PenaltyWtDistr;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TrainingYear;
@@ -97,7 +97,7 @@ class ImprisonmentController extends Controller
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
-        $activeBatch = RecruitBatch:: where('training_year_id',$activeTrainingYear->id)->where('status', '1')->first();
+        $activeBatch = Batch:: where('training_year_id',$activeTrainingYear->id)->where('status', '1')->first();
 
         $activeTerm =  TermToBatch::join('term','term.id','term_to_batch.term_id')
         ->where('term_to_batch.batch_id',$activeBatch->id)
@@ -243,7 +243,7 @@ class ImprisonmentController extends Controller
     {
         $target = Imprisonment::find($id);
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
 
 
         // dd($id);
@@ -271,10 +271,10 @@ class ImprisonmentController extends Controller
 
         $recruitProfile = Recruit::select(
             'recruit.*',
-            'recruit_batch.name as batch_name',
+            'batches.name as batch_name',
             'recruit_to_trade.trade_id'
         )
-            ->leftJoin('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+            ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
             ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
             ->where('recruit.id', $target->rect_id)
             ->first();

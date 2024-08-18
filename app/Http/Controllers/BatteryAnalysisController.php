@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Battery;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
@@ -60,7 +60,7 @@ class BatteryAnalysisController extends Controller
 //get squad List before and after generate trendAnalysis
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)->where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
         if ($request->generate == 'true') {
 
@@ -135,7 +135,7 @@ class BatteryAnalysisController extends Controller
 
     public function getBatch(Request $request) {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
 

@@ -12,7 +12,7 @@ use App\Models\PlDrillInstrMarking;
 use App\Models\PlPtInstrMarking;
 use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use App\Models\Recruit;
@@ -53,7 +53,7 @@ class DynamicSearchController extends Controller
 
         //filter
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_OPT_2')] + RecruitBatch::where('status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_OPT_2')] + Batch::where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
 
@@ -211,8 +211,8 @@ class DynamicSearchController extends Controller
                     ->leftJoin('rec_fm_earning_info', 'rec_fm_earning_info.recruit_id', '=', 'recruit.id')
                     ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_verificaion_info', 'rec_verificaion_info.recruit_id', '=', 'recruit.id')
-                    ->leftJoin('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
-                    ->leftJoin('training_year', 'training_year.id', '=', 'recruit_batch.training_year_id')
+                    ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
+                    ->leftJoin('training_year', 'training_year.id', '=', 'batches.training_year_id')
                     ->leftJoin('center', 'center.id', '=', 'recruit.center_id')
                     ->leftJoin('recruit_to_unit','recruit_to_unit.recruit_id','recruit.id')
                     ->groupBy('recruit.id')
@@ -221,7 +221,7 @@ class DynamicSearchController extends Controller
                         'recruit.recruit_no',
                         'recruit.batch_id',
                         'recruit.center_id',
-                        'recruit_batch.training_year_id',
+                        'batches.training_year_id',
                         'recruit.full_name',
                         'recruit.photo',
                         'recruit.date_of_birth',
@@ -230,7 +230,7 @@ class DynamicSearchController extends Controller
                         'recruit_to_trade.trade_id',
                         'recruit_to_unit.unit_id',
                         'center.name as center_name',
-                        'recruit_batch.name as batch_name',
+                        'batches.name as batch_name',
                         'rec_edu_level.academic_level_id',
                         'rec_edu_level.grade_id',
                         'rec_edu_level.result',
@@ -486,7 +486,7 @@ class DynamicSearchController extends Controller
                     }
                 }
 
-                $batchTotalWtList = RecruitBatch::pluck('total_wt', 'id')->toArray();
+                $batchTotalWtList = Batch::pluck('total_wt', 'id')->toArray();
             }
             //ENDOF RECRUIT ACHIVE WT
 

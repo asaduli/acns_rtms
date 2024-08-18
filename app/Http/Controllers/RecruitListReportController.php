@@ -26,7 +26,7 @@ use App\Models\PlDrillInstrMarking;
 use App\Models\PlPtInstrMarking;
 use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\RecruitToUnit;
@@ -80,7 +80,7 @@ class RecruitListReportController extends Controller
             $batchId=$request->batch_id;
 
         //get batch list after generate report
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                                                             ->where('status', '!=', '0')
                                                             ->orderBy('id', 'desc')
                                                             ->pluck('name', 'id')->toArray();
@@ -126,7 +126,7 @@ class RecruitListReportController extends Controller
         $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
 
         //get total batch weight
-        $batchTotalWtList = RecruitBatch::where('training_year_id', $request->training_year_id)->pluck('total_wt', 'id')->toArray();
+        $batchTotalWtList = Batch::where('training_year_id', $request->training_year_id)->pluck('total_wt', 'id')->toArray();
 
         //get recruit unit
 
@@ -587,7 +587,7 @@ class RecruitListReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

@@ -8,13 +8,14 @@
                 <th rowspan="2" class="vcenter text-center">@lang('label.RECRUIT_NO')</th>
                 <th rowspan="2" class="vcenter">@lang('label.NAME')</th>
                 <th rowspan="2" class="vcenter text-center">@lang('label.PHOTO')</th>
-                <th class="vcenter text-center" colspan="2">@lang('label.PRESENT')</th>
-                <th class="vcenter text-center" colspan="7">@lang('label.ABSENT')</th>
+                <th class="vcenter text-center" colspan="{{ $batch->paradeStateParameters->where('type', '1')->count() }}">@lang('label.PRESENT')</th>
+                <th class="vcenter text-center" colspan="{{ $batch->paradeStateParameters->where('type', '2')->count() }}">@lang('label.ABSENT')</th>
+                <th rowspan="2" class="vcenter text-center">@lang('label.ABSENT_PERIOD_COUNT')</th>
                 <th rowspan="2" class="vcenter text-center">@lang('label.REMARKS')</th>
             </tr>
             <tr>
-                @foreach ($rctStateArr as $key => $name)
-                    <th class="vcenter text-center">{!! $name !!}</th>
+                @foreach ($batch->paradeStateParameters as $paradeStateParameter)
+                    <th class="vcenter text-center">{{ $paradeStateParameter->name }}</th>
                 @endforeach
             </tr>
         </thead>
@@ -26,34 +27,30 @@
                     <td class="text-center vcenter">{{ $student->recruit_no }}</td>
                     <td class="vcenter">{{ $student->full_name }}</td>
                     <td class="text-center vcenter">
-
-                    @if (!empty($student->photo))
-                        <img width="50" height="60"
-                            src="{!! URL::to('/') !!}/public/uploads/recruit/{!! $student->photo !!}"
-                            alt="{!! $student->full_name !!}" />
-                    @else
-                        <img width="50" height="60"
-                            src="{!! URL::to('/') !!}/public/img/unknown.png"
-                            alt="{!! $student->full_name !!}" />
-                    @endif
-                        {{-- <img src='{{ asset( $student->photo ? "/public/uploads/recruit/$student->photo" : "/public/uploads/recruit/unknown.png") }}'
-                        alt="{{ $student->full_name }}" width="60"> --}}
+                        <img src='{{ asset( $student->photo ? "public/uploads/recruit/$student->photo" : "public/img/unknown.png") }}'
+                        alt="{{ $student->full_name }}" width="60">
                     </td>
-                    @foreach ($rctStateArr as $key => $name)
+                    @foreach ($batch->paradeStateParameters as $paradeStateParameter)
                         <td class="text-center vcenter">
                             <div class="col-md-offset-4 col-md-5">
                                 <label class="radio-container">
-                                    {!! Form::radio("rct_state[$student->id][parade_state]", $key, $key == $student->rct_state->state ? true : false, [
-                                        'class' => 'check-state initial-check-count-1',
+                                    {!! Form::radio("rct_state[$student->id][parade_state]", $paradeStateParameter->id, $paradeStateParameter->id == $student->rct_state->state ? true : false, [
+                                        'class' => 'check-state form-control',
                                         in_array($prevDataInfo->status,['1','2']) ? 'disabled' : null,
                                     ]) !!}
                                 </label>
                             </div>
                         </td>
                     @endforeach
-                    <td>
+                    <td class="vcenter">
+                        {!! Form::text("rct_state[$student->id][absent_period_count]", $student->rct_state->remarks, [
+                            'class' =>  'form-control absent-period-count',
+                            'readonly',
+                        ]) !!}
+                    </td>
+                    <td class="vcenter">
                         {!! Form::text("rct_state[$student->id][remarks]", $student->rct_state->remarks, [
-                            'class' =>  'form-control ',
+                            'class' =>  'form-control',
                             in_array($prevDataInfo->status,['1','2']) ? 'disabled' : null,
                         ]) !!}
                     </td>
@@ -130,7 +127,11 @@
 
 </div>
 <script type="text/javascript">
+
+    var mappedAbsentPeriodCount = {{ Js::from($batch->paradeStateParameters->pluck('pivot')->keyBy('parade_state_parameter_id')) }}
+
     $(function() {
+
         $('#dataTable').dataTable({
             "paging": false,
             "info": false,
@@ -153,120 +154,11 @@
             // }
         });
 
-        // data count now search key
-            // $("#dataTable_filter").on('click', function () {
-            //     var onParade = $('#onParade').val();
-            //     var hosp = $('#hosp').val();
-            //     var ppgf = $('#ppgf').val();
-            //     var awol = $('#awol').val();
-            //     var osl = $('#osl').val();
 
-            //     $(".check-count-1").each(function () {
-            //         if ($(this).is(':checked')) {
-            //             onParade++;
-            //         }
-            //     });
-            //     //for HOSP
-            //     $(".check-count-2").each(function () {
-            //         if ($(this).is(':checked')) {
-            //             hosp++;
-            //         }
-            //     });
-            //     //for PPGF
-            //     $(".check-count-3").each(function () {
-            //         if ($(this).is(':checked')) {
-            //             ppgf++;
-            //         }
-            //     });
-            //     //for AWOL
-            //     $(".check-count-4").each(function () {
-            //         if ($(this).is(':checked')) {
-            //             awol++;
-            //         }
-            //     });
-            //     //for OSL
-            //     $(".check-count-5").each(function () {
-            //         if ($(this).is(':checked')) {
-            //             osl++;
-            //         }
-            //     });
+        $('.check-state').change(function(){
+            $(this).parents('tr').find('td input.absent-period-count').val(mappedAbsentPeriodCount[this.value].absent_period_count)
+        });
 
-
-            //     alert(onParade);
-            //     return false;
-            // });
-        // data count now search key
-
-        //show total for initial only onParade state
-            // var onParade = 0;
-            // var hosp = 0;
-            // var ppgf = 0;
-            // var awol = 0;
-            // var osl = 0;
-
-
-        /* <?php
-            if (empty($prevDataInfo)) {
-                ?>
-            $(".initial-check-count-1").each(function() {
-                if ($(this).is(':checked')) {
-                    onParade++;
-                }
-            });
-            $('#onParade').text(onParade);
-        <?php } ?> */
-
-        //show total for radio onclick
-        // $('.check-state').on('change', function() {
-
-        //     var onParade = 0;
-        //     var hosp = 0;
-        //     var ppgf = 0;
-        //     var awol = 0;
-        //     var osl = 0;
-
-        //     var rectId = $(this).attr('data-rct-id');
-        //     var stateId = $(this).val();
-
-        //     $('#rctState_' + stateId + '_' + rectId).attr('checked', 'checked');
-
-        //     //for onParade
-        //     $(".check-count-1").each(function() {
-        //         if ($(this).is(':checked')) {
-        //             onParade++;
-        //         }
-        //     });
-        //     //for HOSP
-        //     $(".check-count-2").each(function() {
-        //         if ($(this).is(':checked')) {
-        //             hosp++;
-        //         }
-        //     });
-        //     //for PPGF
-        //     $(".check-count-3").each(function() {
-        //         if ($(this).is(':checked')) {
-        //             ppgf++;
-        //         }
-        //     });
-        //     //for AWOL
-        //     $(".check-count-4").each(function() {
-        //         if ($(this).is(':checked')) {
-        //             awol++;
-        //         }
-        //     });
-        //     //for OSL
-        //     $(".check-count-5").each(function() {
-        //         if ($(this).is(':checked')) {
-        //             osl++;
-        //         }
-        //     });
-        //     //show state wise total values
-        //     $('#onParade').text(onParade);
-        //     $('#hosp').text(hosp);
-        //     $('#ppgf').text(ppgf);
-        //     $('#awol').text(awol);
-        //     $('#osl').text(osl);
-        // });
 
     });
 </script>

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToEvent;
 
 use App\Models\Event;
@@ -22,7 +22,7 @@ class RecruitPerformanceController extends Controller {
 
     public function index(Request $request) {
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('recruit_batch.status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batchess', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
 
@@ -145,7 +145,7 @@ class RecruitPerformanceController extends Controller {
 
 
 
-        $batchName = RecruitBatch::where('id', $request->batch_id)->select('name')->first();
+        $batchName = Batch::where('id', $request->batch_id)->select('name')->first();
 
         $recruitIdArr = Recruit::whereIn('army_no', $chestNo)
                         ->where('batch_id', $request->batch_id)
@@ -165,7 +165,7 @@ class RecruitPerformanceController extends Controller {
             }
         }
 
-    
+
 
         $subjectList = EventWtDistr::join('subject', 'subject.id', '=', 'event_wt_distr.subject_id')
                         ->where('event_wt_distr.batch_id', $request->batch_id)

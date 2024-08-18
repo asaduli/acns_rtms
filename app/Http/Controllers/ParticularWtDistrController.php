@@ -27,11 +27,11 @@ class ParticularWtDistrController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
+                        ->where('batches.training_year_id', $activeTrainingYear->id)
                         ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('recruit_batch.id', 'desc')
-                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+                        ->orderBy('batches.id', 'desc')
+                        ->pluck('batches.name', 'batches.id')->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];
         $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')];
@@ -104,8 +104,8 @@ class ParticularWtDistrController extends Controller {
 
             $particularMarkingLock = ParticularMarkingLock::where('batch_id', $request->batch_id)
                             ->where('center_id', 1 )
-                            ->whereIn('particular_id', $particularId)->first();           
-                
+                            ->whereIn('particular_id', $particularId)->first();
+
             $msg = '';
             $disabled = '';
             if (!empty($particularMarkingLock) || $markingData->isNotEmpty()) {

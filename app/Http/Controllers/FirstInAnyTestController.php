@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 use App\Models\BonusWtDistr;
 use App\Models\FirstInAnyTest;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
@@ -76,7 +76,7 @@ class FirstInAnyTestController extends Controller
         //passing param for custom function
         $qpArr = $request->all();
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
@@ -159,7 +159,7 @@ class FirstInAnyTestController extends Controller
     {
         $target = FirstInAnyTest::find($id);
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
         // dd($id);
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
@@ -191,10 +191,10 @@ class FirstInAnyTestController extends Controller
 
         $recruitProfile = Recruit::select(
             'recruit.*',
-            'recruit_batch.name as batch_name',
+            'batches.name as batch_name',
             'recruit_to_trade.trade_id'
         )
-            ->leftJoin('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+            ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
             ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
             ->where('recruit.id', $target->rect_id)
             ->first();

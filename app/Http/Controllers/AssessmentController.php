@@ -18,7 +18,7 @@ use App\Models\Squad;
 use App\Models\SquadInstObservationMarkingLock;
 use App\Models\SquadToBatch;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Subject;
@@ -63,7 +63,7 @@ class AssessmentController extends Controller
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $activeBatchInfo = RecruitBatch::where('status', '1')
+        $activeBatchInfo = Batch::where('status', '1')
             ->where('training_year_id', $activeTrainingYearInfo->id)->first();
 
         $activeTermInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')

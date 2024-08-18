@@ -21,7 +21,7 @@ use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
 use App\Models\Squad;
 use App\Models\SquadToBatch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\TermToBatch;
@@ -51,7 +51,7 @@ class DyComdtObservationMksController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
         if (!empty($batchInfo)) {
             //get batteryList
@@ -494,7 +494,7 @@ class DyComdtObservationMksController extends Controller
     {
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
-        $batchInfo = RecruitBatch::find($batchId);
+        $batchInfo = Batch::find($batchId);
         $termInfo = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
             ->where('term_to_batch.center_id', 1)
             ->where('term_to_batch.term_id', $termId)

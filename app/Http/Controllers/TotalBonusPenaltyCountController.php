@@ -10,7 +10,7 @@ use App\Models\ExtraDrill;
 use App\Models\Imprisonment;
 use App\Models\ParticipationInCompetition;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TermToBatch;
@@ -38,7 +38,7 @@ class TotalBonusPenaltyCountController extends Controller
     {
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
-        $batchId = RecruitBatch::where('training_year_id', $activeTrainingYear->id)->where('status', '1')->first();
+        $batchId = Batch::where('training_year_id', $activeTrainingYear->id)->where('status', '1')->first();
 
         $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
             ->where('term_to_batch.batch_id', $batchId->id)
@@ -303,7 +303,7 @@ class TotalBonusPenaltyCountController extends Controller
             ->first();
         // dd($target);
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
 
         $bonusPenaltyWt = BonusPenaltyWtDistr::where('batch_id', 17)->select('extra_drill_penalty')->first();
 

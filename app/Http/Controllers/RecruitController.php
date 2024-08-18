@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Validator;
 use App\Models\Recruit; //model class
-use App\Models\RecruitBatch; //model class
+use App\Models\Batch; //model class
 use App\Models\ArmsService; //model class
 use App\Models\Address; //model class
 use App\Models\EduLevel; //model class
@@ -53,7 +53,7 @@ class RecruitController extends Controller {
         }
 
 
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::orderBy('id', 'asc')
+        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::orderBy('id', 'asc')
                         ->where('status', '1')
                         ->pluck('name', 'id')->toArray();
          $batteryList =  array('0' => __('label.SELECT_BATTERY_OPT')) + Battery::where('battery.center_id', '1') ->pluck('battery.name', 'battery.id')->toArray();
@@ -61,7 +61,7 @@ class RecruitController extends Controller {
                         ->where('status', '1')
                         ->pluck('code', 'id')->toArray();
 
-        $targetArr = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+        $targetArr = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                 ->leftJoin('recruit_to_squad',function($join){
                     $join->on('recruit_to_squad.recruit_id','recruit.id')
@@ -74,7 +74,7 @@ class RecruitController extends Controller {
                 })
                 ->distinct('recruit.id')
                 // ->leftJoin('recruit_to_squad', 'recruit_to_squad.squad_id', 'recruit_to_squad.squad_id')
-                ->select('arms_service.code as arms_service_code', 'recruit_batch.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
+                ->select('arms_service.code as arms_service_code', 'batches.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
                 // ->where('recruit.center_id', 1 )
                 ->orderBy('recruit.army_no', 'asc');
 
@@ -150,14 +150,14 @@ class RecruitController extends Controller {
 
         //passing param for custom function
         $qpArr = $request->all();
-//        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::orderBy('id', 'asc')
+//        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::orderBy('id', 'asc')
 //                        ->where('status', '1')
 //                        ->pluck('name', 'id')->toArray();
 
-        $batchList = RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'recruit_batch.id')
+        $batchList = Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
                         ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('recruit_batch.id', 'desc')
-                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+                        ->orderBy('batches.id', 'desc')
+                        ->pluck('batches.name', 'batches.id')->toArray();
 
 
         if (empty($batchList)) {
@@ -315,13 +315,13 @@ class RecruitController extends Controller {
             return redirect('recruit');
         }
 
-//        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::orderBy('id', 'asc')
+//        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::orderBy('id', 'asc')
 //                        ->where('status', '1')
 //                        ->pluck('name', 'id')->toArray();
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'recruit_batch.id')
+        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
                         ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('recruit_batch.id', 'desc')
-                        ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+                        ->orderBy('batches.id', 'desc')
+                        ->pluck('batches.name', 'batches.id')->toArray();
         $armsServiceList = array('0' => __('label.SELECT_ARMS_AND_SVC')) + ArmsService::orderBy('order', 'asc')
                         ->where('status', '1')
                         ->pluck('code', 'id')->toArray();

@@ -9,7 +9,7 @@ use App\Models\InstructorParameters;
 use App\Models\InstructorWtDistr;
 use App\Models\ModuleWtDistr;
 use App\Models\SquadInstObservationMarkingLock;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,7 +38,7 @@ class InstructorWtDistrController extends Controller
     }
     public function getBatch(Request $request)
     {
-        $batchList = RecruitBatch::where('status', '!=', '0')
+        $batchList = Batch::where('status', '!=', '0')
             ->where('training_year_id', $request->training_year_id)
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -87,7 +87,7 @@ class InstructorWtDistrController extends Controller
         }
         // //End dependency check Mark input
 
-        $totalWt = RecruitBatch::select('total_wt')->where('id', $batchId)->first();
+        $totalWt = Batch::select('total_wt')->where('id', $batchId)->first();
         $previousData = InstructorWtDistr::join('instructor_parameters', 'instructor_parameters.id', 'instructor_wt_distr.instructor_id')
             ->select('instructor_wt_distr.instructor_id as id', 'instructor_wt_distr.term1_weight', 'instructor_wt_distr.term2_weight', 'instructor_parameters.name')
             ->where('instructor_wt_distr.batch_id', $batchId)->get();

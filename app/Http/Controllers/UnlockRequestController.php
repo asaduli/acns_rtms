@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BnComdObservationMarkingLock;
 use App\Models\BatteryInstObservationMarkingLock;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToBatch;
 use Validator;
 use App\Models\EventMarkingLock;
@@ -27,13 +27,13 @@ class UnlockRequestController extends Controller
     public function index(Request $request)
     {
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
         $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->where('status', '1')
             ->where('active', '1')->first();
         $eventLockArr = EventMarkingLock::join('ci_to_batch', 'ci_to_batch.batch_id', '=', 'event_marking_lock.batch_id')
             ->leftjoin('users', 'users.id', '=', 'event_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'event_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'event_marking_lock.batch_id')
             ->join('module', 'module.id', '=', 'event_marking_lock.module_id')
             ->join('subject', 'subject.id', '=', 'event_marking_lock.subject_id')
             ->join('event', 'event.id', '=', 'event_marking_lock.event_id')
@@ -47,12 +47,12 @@ class UnlockRequestController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch',
+                'batches.name as batch',
                 'module.code as module',
                 'subject.name as subject',
                 'event.name as event'
             )
-            ->orderBy('recruit_batch.id', 'asc')->orderBy('module.order', 'asc')->orderBy('subject.order', 'asc')
+            ->orderBy('batches.id', 'asc')->orderBy('module.order', 'asc')->orderBy('subject.order', 'asc')
             ->orderBy('event.order', 'asc')
             ->get()->toArray();
 
@@ -61,7 +61,7 @@ class UnlockRequestController extends Controller
         $particularLockArr = ParticularMarkingLock::join('ci_to_batch', 'ci_to_batch.batch_id', '=', 'particular_marking_lock.batch_id')
             ->leftjoin('users', 'users.id', '=', 'particular_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'particular_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'particular_marking_lock.batch_id')
             ->join('module', 'module.id', '=', 'particular_marking_lock.module_id')
             ->join('subject', 'subject.id', '=', 'particular_marking_lock.subject_id')
             ->join('event', 'event.id', '=', 'particular_marking_lock.event_id')
@@ -76,13 +76,13 @@ class UnlockRequestController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch',
+                'batches.name as batch',
                 'module.code as module',
                 'subject.name as subject',
                 'event.name as event',
                 'particular.name as particular'
             )
-            ->orderBy('recruit_batch.id', 'asc')->orderBy('module.order', 'asc')
+            ->orderBy('batches.id', 'asc')->orderBy('module.order', 'asc')
             ->orderBy('subject.order', 'asc')->orderBy('event.order', 'asc')->orderBy('particular.order', 'asc')
             ->get()->toArray();
 
@@ -94,7 +94,7 @@ class UnlockRequestController extends Controller
     public function unlock(Request $request)
     {
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
         $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->first();
 
 

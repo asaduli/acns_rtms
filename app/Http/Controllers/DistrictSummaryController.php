@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\ExcelExport;
 use App\Models\CenterToBatch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\Recruit;
 use App\Models\Division;
@@ -21,7 +21,7 @@ class DistrictSummaryController extends Controller {
 
     public function index(Request $request) {
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -35,7 +35,7 @@ class DistrictSummaryController extends Controller {
         $districtArr = District::pluck('name', 'id')->toArray();
 
         //**** Summary ** data *****
-        $batchId = RecruitBatch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
+        $batchId = Batch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
 
         $zonalStateSummary = Recruit::join('rec_address', 'rec_address.recruit_id', '=', 'recruit.id')
                 ->join('divisions', 'divisions.id', '=', 'rec_address.permanent_division_id')
@@ -123,7 +123,7 @@ class DistrictSummaryController extends Controller {
     public function getBatch(Request $request) {
         $html = '';
 
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
@@ -193,7 +193,7 @@ class DistrictSummaryController extends Controller {
         //district name
         $districtInfo = District::where('id', $request->dist_id)->first();
         $trainingYearList = TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
                         ->where('status', '!=', '0')
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();

@@ -1,16 +1,29 @@
 @extends('layouts.default.master')
 
+
+
+
+
+
+
+
+
+
+
+
+
 @section('data_count')
 <div class="col-md-12">
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-calendar"></i>@lang('label.CREATE_RECRUIT_BATCH')
+                <i class="fa fa-calendar"></i>@lang('label.EDIT_RECRUIT_BATCH')
             </div>
         </div>
         <div class="portlet-body form">
-            {!! Form::open(array('group' => 'form', 'url' => 'recruitBatch', 'class' => 'form-horizontal')) !!}
-            {!! Form::hidden('page', Helper::queryPageStr($qpArr)) !!}
+            {!! Form::model($target, ['route' => array('batch.update', $target->id), 'method' => 'PATCH', 'class'
+            => 'form-horizontal'] ) !!}
+            {!! Form::hidden('filter', Helper::queryPageStr($qpArr)) !!}
             {{csrf_field()}}
             <div class="form-body">
                 <div class="row">
@@ -42,6 +55,19 @@
                                 {!! Form::text('total_wt', null, ['id'=> 'totalWt', 'class' => 'form-control
                                 integer-only', 'maxlength'=> '4','autocomplete'=>'off']) !!}
                                 <span class="text-danger">{{ $errors->first('total_wt') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="control-label col-md-4" for="dailyPeriod">@lang('label.DAILY_PERIOD') :<span
+                                    class="text-danger"> *</span></label>
+                            <div class="col-md-8">
+                                {!! Form::text('daily_period', null, ['id'=> 'dailyPeriod', 'class' => 'form-control
+                                integer-only', 'autocomplete'=>'off']) !!}
+                                <span class="text-danger">{{ $errors->first('daily_period') }}</span>
+                                <div class="clearfix margin-top-10">
+                                    <span class="label label-info">Note!</span> This value will be used in parade state entry.
+                                </div>
                             </div>
                         </div>
 
@@ -114,11 +140,10 @@
                             <label class="control-label col-md-4" for="status">@lang('label.STATUS') :</label>
                             <div class="col-md-8">
                                 {!! Form::select('status', ['1' => __('label.ACTIVE'), '0' => __('label.INACTIVE')],
-                                '1', ['class' => 'form-control', 'id' => 'status']) !!}
+                                null, ['class' => 'form-control', 'id' => 'status']) !!}
                                 <span class="text-danger">{{ $errors->first('status') }}</span>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -128,7 +153,7 @@
                         <button class="btn btn-circle green" type="submit">
                             <i class="fa fa-check"></i> @lang('label.SUBMIT')
                         </button>
-                        <a href="{{ URL::to('/recruitBatch'.Helper::queryPageStr($qpArr)) }}"
+                        <a href="{{ URL::to('/batch'.Helper::queryPageStr($qpArr)) }}"
                             class="btn btn-circle btn-outline grey-salsa">@lang('label.CANCEL')</a>
                     </div>
                 </div>
@@ -162,5 +187,17 @@
 
     });
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
 
 @stop

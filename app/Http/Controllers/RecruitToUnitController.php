@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Validator;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\CenterToBatch;
 use App\Models\User;
 use App\Models\Recruit;
@@ -31,11 +31,11 @@ class RecruitToUnitController extends Controller
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-            ->where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
+            ->where('batches.training_year_id', $activeTrainingYearInfo->id)
             // ->where('center_to_batch.center_id', Auth::user()->center_id)
-            ->orderBy('recruit_batch.id', 'desc')
-            ->pluck('recruit_batch.name', 'recruit_batch.id')
+            ->orderBy('batches.id', 'desc')
+            ->pluck('batches.name', 'batches.id')
             ->toArray();
         $unitList = ['0' => __('label.SELECT_UNIT_OPT')] + Unit::orderBy('order', 'asc')
             ->where('status', '1')
@@ -194,7 +194,7 @@ class RecruitToUnitController extends Controller
     {
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
-        $batchInfo = RecruitBatch::where('id', $request->batch_id)->first();
+        $batchInfo = Batch::where('id', $request->batch_id)->first();
         $unitInfo = Unit::where('id', $request->unit_id)->first();
 
         $targetArr = RecruitToUnit::join('recruit', 'recruit.id', '=', 'recruit_to_unit.recruit_id')

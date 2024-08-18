@@ -8,7 +8,7 @@ use App\Models\CoyAdminJcoMarking;
 use App\Models\CoyComdMarking;
 use App\Models\CoyTrgCoordMarking;
 use App\Models\CoyTrgIncrgMarking;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\Marking;
 use App\Models\ObservationMarking;
@@ -29,7 +29,7 @@ class SscHscComReportController extends Controller {
     public function index(Request $request) {
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::whereNot('status', '0')->orderBy('id', 'asc')->pluck('name', 'id')->toArray();
 
-        $batchIdArr = RecruitBatch::whereBetween('training_year_id', [$request->from_id, $request->to_id])->pluck('id')->toArray();
+        $batchIdArr = Batch::whereBetween('training_year_id', [$request->from_id, $request->to_id])->pluck('id')->toArray();
 
         if ($request->generate == 'true') {
 
@@ -126,8 +126,8 @@ class SscHscComReportController extends Controller {
                     )
                     ->join('rec_edu_level', 'rec_edu_level.recruit_id', 'subquery.recruit_id')
                     ->join('rec_academic_level', 'rec_academic_level.id', 'rec_edu_level.academic_level_id')
-                    ->join('recruit_batch', 'recruit_batch.id', 'subquery.batch_id')
-                    ->selectRaw('subquery.batch_id, recruit_batch.name as batch_name, rec_academic_level.id as academic_level, rec_academic_level.name as academic_name, avg(total_weight) as mark')
+                    ->join('batches', 'batches.id', 'subquery.batch_id')
+                    ->selectRaw('subquery.batch_id, batches.name as batch_name, rec_academic_level.id as academic_level, rec_academic_level.name as academic_name, avg(total_weight) as mark')
                     ->groupBy('academic_level', 'batch_id')
                     ->get()
                     ->groupBy('batch_id')
@@ -196,7 +196,7 @@ class SscHscComReportController extends Controller {
     }
 
     public function getCenter(Request $request) {
-        $batchIdArr = RecruitBatch::whereBetween('training_year_id', [$request->fromTrYear_id, $request->toTrYear_id])
+        $batchIdArr = Batch::whereBetween('training_year_id', [$request->fromTrYear_id, $request->toTrYear_id])
                         ->pluck('id')->toArray();
 
         $center = '';

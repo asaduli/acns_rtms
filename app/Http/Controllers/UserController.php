@@ -43,9 +43,9 @@ class UserController extends Controller {
 
     public function index(Request $request) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id !=3) {
-            return redirect('dashboard');
-        }
+        // if (Auth::user()->group_id !=3) {
+        //     return redirect('dashboard');
+        // }
         // End Security Check
 
         $nameArr = User::select('full_name')->where('status', '1')->orderBy('group_id', 'asc')->get();
@@ -122,9 +122,9 @@ class UserController extends Controller {
 
     public function create(Request $request) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id != 3) {
-            return redirect('dashboard');
-        }
+        // if (Auth::user()->group_id != 3) {
+        //     return redirect('dashboard');
+        // }
         // End Security Check
         //passing param for custom function
         $qpArr = $request->all();
@@ -421,7 +421,7 @@ class UserController extends Controller {
             'ParticularWtDistr' => ['1' => 'updated_by'],
             'SquadToBatch' => ['1' => 'updated_by'],
             'RctState' => ['1' => 'created_by', '2' => 'unlock_request_by'],
-            'RecruitBatch' => ['1' => 'created_by', '2' => 'updated_by'],
+            'Batch' => ['1' => 'created_by', '2' => 'updated_by'],
             'RecruitToSquad' => ['1' => 'updated_by'],
             'RecruitToTrade' => ['1' => 'updated_by'],
             'SubjectWtDistr' => ['1' => 'updated_by'],

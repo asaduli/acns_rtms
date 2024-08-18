@@ -8,7 +8,7 @@ use Validator;
 use App\Models\CharacterWarning;
 use App\Models\PenaltyWtDistr;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\Term;
 use App\Models\TrainingYear;
@@ -92,7 +92,7 @@ class CharacterWarningController extends Controller
 
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
-        $activeBatch = RecruitBatch:: where('training_year_id',$activeTrainingYear->id)->where('status', '1')->first();
+        $activeBatch = Batch:: where('training_year_id',$activeTrainingYear->id)->where('status', '1')->first();
 
         $activeTerm =  TermToBatch::join('term','term.id','term_to_batch.term_id')
         ->where('term_to_batch.batch_id',$activeBatch->id)
@@ -230,7 +230,7 @@ class CharacterWarningController extends Controller
         $target = CharacterWarning::find($id);
 
         $activeTrainingYear = TrainingYear::where('status', '1')->where('id', $target->training_year_id)->first();
-        $activeBatch = RecruitBatch:: where('training_year_id',$activeTrainingYear->id)->where('status', '1')->first();
+        $activeBatch = Batch:: where('training_year_id',$activeTrainingYear->id)->where('status', '1')->first();
         $activeTerm =  TermToBatch::join('term','term.id','term_to_batch.term_id')
         ->where('term_to_batch.batch_id',$activeBatch->id)
         ->where('term_to_batch.active','1')

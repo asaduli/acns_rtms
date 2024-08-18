@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BranchToSubject;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\Subject;
 use App\Models\Branch;
 use App\Models\TrainingYear;
@@ -27,7 +27,7 @@ class BranchToSubjectController extends Controller
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $activeBatchInfo = RecruitBatch::where('status', '1')
+        $activeBatchInfo = Batch::where('status', '1')
             ->where('training_year_id', $activeTrainingYearInfo->id)->first();
         $branchListArr = Branch::where('status', '1')->pluck('name', 'id')->toArray();
         $subjectListArr = ['0' => __('label.SELECT_SUBJECT_OPT')] + Subject::where('status', '1')->pluck('name', 'id')->toArray();

@@ -6,7 +6,7 @@ use Validator;
 use App\Models\CenterToBatch;
 use App\Models\ModuleWtDistr;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\Module;
 use App\Models\Subject;
 use App\Models\SubjectWtDistr;
@@ -31,10 +31,10 @@ class RevisedParticularToEventController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('recruit_batch', 'recruit_batch.id', '=', 'center_to_batch.batch_id')
-                        ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
+                        ->where('batches.training_year_id', $activeTrainingYear->id)
                         ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('recruit_batch.id', 'desc')->pluck('recruit_batch.name', 'recruit_batch.id')
+                        ->orderBy('batches.id', 'desc')->pluck('batches.name', 'batches.id')
                         ->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];

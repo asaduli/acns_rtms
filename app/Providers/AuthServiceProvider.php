@@ -44,15 +44,19 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('si', function (User $user) {
             return $user->group_id == 4;
         });
+
         Gate::define('bty_comd', function (User $user) {
             return $user->group_id == 5;
         });
+
         Gate::define('rect_oic', function (User $user) {
             return $user->group_id == 6;
         });
+
         Gate::define('br_oic', function (User $user) {
             return $user->group_id == 7;
         });
+
         Gate::define('batch_nco', function (User $user) {
             return $user->group_id == 8;
         });

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Validator;
 use App\Models\CenterToBatch;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\Center;
 use App\Models\EventWtDistr;
 use App\Models\Subject;
@@ -31,7 +31,7 @@ class ConfigurationController extends Controller {
     }
 
     public function getBatch(Request $request) {
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
                         ->where('training_year_id', $request->training_year_id)
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();

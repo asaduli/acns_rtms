@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\AbsentRecord;
-use App\Models\BonusPenaltyWtDistr;
 use App\Models\PenaltyWtDistr;
 use App\Models\TrainingYear;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\RecruitToSquad;
 use App\Models\RctState;
@@ -32,7 +31,7 @@ class RctStateController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $activeBatch = RecruitBatch::where('status', '1')
+        $activeBatch = Batch::where('status', '1')
                                         ->where('training_year_id', $activeTrainingYear->id)->first();
 
         $activeTerm = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
@@ -46,111 +45,36 @@ class RctStateController extends Controller {
                                     ->where('squad_to_batch.center_id', 1)
                                     ->where('squad_to_batch.batch_id', $activeBatch->id)
                                     ->where('squad.status', '1')
-                                    ->get()
+                                    ->pluck('name', 'squad.id')
                                     ->toArray();
 
-        if (!empty($squadArr)) {
-            foreach ($squadArr as $squad) {
-                $squadListArr[$squad['id']] = $squad['name'];
-            }
-        }
-
-        $squadListArr = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadListArr;
+        $squadListArr = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadArr;
         return view('rctState.index')->with(compact('activeTrainingYear', 'activeBatch', 'activeTerm', 'squadListArr'));
-    }
-
-    public function stateSave(Request $request) {
-
-        // dd($request->all());
-        $request->validate([
-            'state_date' => ['required', 'date'],
-        ]);
-
-        $request->merge([
-            'center_id' => 1,
-            'status' => $request->save_as_draft ? '0' : '1',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            RctState::updateOrCreate($request->only(['batch_id', 'term_id', 'center_id', 'squad_id', 'state_date']),
-                                    ['info' => json_encode($request->rct_state),'status' => $request->status]);
-
-            $absentPenalty = PenaltyWtDistr::where('batch_id',$request->batch_id)
-                                            ->where('category_id',1); //for absent penalty
-
-            if($request->term_id==1){
-                $absentPenalty = $absentPenalty->value('term1_wt');
-            }
-            else if($request->term_id ==2){
-                $absentPenalty = $absentPenalty->value('term2_wt');
-            }
-
-            $recStateInfoCollection = RctState::whereBatchId($request->batch_id)
-                                                ->whereTermId($request->term_id)
-                                                ->whereSquadId($request->squad_id)
-                                                ->get(['info'])
-                                                ->transform(function($value, $index){
-                                                    $appended = Arr::map(json_decode($value->info, true), function($value, $index){
-                                                        $value['rect_id'] = $index;
-                                                        return $value;
-                                                    });
-                                                    return $appended;
-                                                })
-                                                ->flatten(1) /* [['rect_id'=>'xxx', 'parade_state'=>'x', 'remarks'=>'x'],[]] */
-                                                ->groupBy('rect_id')
-                                                ->map(function($value, $index) use($absentPenalty, $request){
-                                                    return [
-                                                        'batch_id' => $request->batch_id,
-                                                        'term_id' => $request->term_id,
-                                                        'squad_id' => $request->squad_id,
-                                                        'rect_id' => $index,
-                                                        'total_absent_days' => $value->whereNotIn('parade_state', array_keys(Helper::paradeStates('present')) )->count(),
-                                                        'total_weight' => $value->whereNotIn('parade_state', array_keys(Helper::paradeStates('present')) )->count()*$absentPenalty,
-
-                                                        'created_at' => date('Y-m-d H:i:s'),
-                                                        'created_by' => $request->user()->id,
-                                                        'updated_at' => date('Y-m-d H:i:s'),
-                                                        'updated_by' => $request->user()->id,
-                                                    ];
-                                                })
-                                                ->values()->all();
-
-            // dd($recStateInfoCollection);
-
-            AbsentRecord::upsert($recStateInfoCollection, ['term_id', 'rect_id'], ['total_absent_days', 'total_weight', 'created_at', 'created_by', 'updated_at', 'updated_by']);
-            DB::commit();
-        } catch (\Exception $e) {
-            DB::rollback();
-            return Response::json(['success' => false, 'message' => __('label.SOMETHING_WENT_WRONG') ], 400);
-        }
-
-        return Response::json(['success' => true, 'message' => $request->save_as_draft ? 'Successfully saved as Draft' : 'Successfully locked' ], 200);
     }
 
     public function getRecruitState(Request $request) {
         // dd($request->all());
         $activeTerm = TermToBatch::join('term','term.id','term_to_batch.term_id')
-                                        ->where('term_to_batch.batch_id', RecruitBatch::where('status', '1')->value('id'))
+                                        ->where('term_to_batch.batch_id', Batch::where('status', '1')->value('id'))
                                         ->where('term_to_batch.active','1')
                                         ->select('term.name','term.id')->first();
 
         $prevDataInfo = RctState::leftJoin('users', 'users.id', 'rct_state.unlock_request_by')
                                 ->leftJoin('rank', 'rank.id', 'users.rank_id')
-                                ->where('rct_state.batch_id', $request->batch_id)
-                                ->where('rct_state.term_id', $activeTerm->id)
-                                ->where('rct_state.center_id', 1)
-                                ->where('rct_state.squad_id', $request->squad_id)
-                                ->where('rct_state.state_date', $request->state_date)
+                                ->where([['rct_state.batch_id', $request->batch_id], ['rct_state.term_id', $activeTerm->id]])
+                                // ->where()
+                                // ->where('rct_state.center_id', 1)
+                                // ->where()
+                                ->where([['rct_state.state_date', $request->state_date], ['rct_state.squad_id', $request->squad_id]])
                                 ->firstOr(['rct_state.*', 'users.full_name', 'users.official_name', 'rank.code as rank'], function(){
                                     return (object) array_fill_keys(Schema::getColumnListing('rct_state'), null);
                                 });
         // dd($prevDataInfo);
         $prevDataInfo->info = RecruitToSquad::join('recruit', 'recruit.id', 'recruit_to_squad.recruit_id')
                                     ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
-                                    ->where('recruit_to_squad.batch_id', $request->batch_id)
-                                    ->where('recruit_to_squad.center_id', 1)
-                                    ->where('recruit_to_squad.term_id', $activeTerm->id)
+                                    ->where([['recruit_to_squad.batch_id', $request->batch_id], ['recruit_to_squad.term_id', $activeTerm->id]])
+                                    // ->where('recruit_to_squad.center_id', 1)
+                                    // ->where()
                                     ->where('recruit_to_squad.squad_id', $request->squad_id)
                                     ->where('recruit.status', '1')
                                     ->where('recruit.drop_status', '0')
@@ -166,14 +90,86 @@ class RctStateController extends Controller {
                                     ->keyBy('id');
 
 
-        $rctStateArr = Helper::paradeStates('flatten');
+        // $rctStateArr = Helper::paradeStates('flatten');
+        $batch = Batch::with('paradeStateParameters')->find($request->batch_id);
+        // dd($batch->paradeStateParameters->pluck('pivot')->keyBy('parade_state_parameter_id')->toArray());
 
         // dd($prevDataInfo);
-        $html = view('rctState.showRecruit', compact('prevDataInfo', 'rctStateArr'))->render();
+        $html = view('rctState.showRecruit', compact('prevDataInfo', 'batch'))->render();
         return response()->json(['html' => $html]);
     }
 
+    public function stateSave(Request $request) {
 
+        // dd($request->all());
+        $request->validate([
+            'batch_id' => 'required',
+            'state_date' => ['required', 'date'],
+            'squad_id' => 'required',
+            'rct_state' => 'required|array'
+        ]);
+
+        $request->merge([
+            'center_id' => 1,
+            'status' => $request->save_as_draft ? '0' : '1',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            RctState::updateOrCreate($request->only(['batch_id', 'term_id', 'center_id', 'squad_id', 'state_date']),
+                                    ['info' => json_encode($request->rct_state),'status' => $request->status]);
+
+            // $absentPenalty = PenaltyWtDistr::where('batch_id',$request->batch_id)
+            //                                 ->where('category_id',1); //for absent penalty
+
+            // if($request->term_id==1){
+            //     $absentPenalty = $absentPenalty->value('term1_wt');
+            // }
+            // else if($request->term_id ==2){
+            //     $absentPenalty = $absentPenalty->value('term2_wt');
+            // }
+
+            // $recStateInfoCollection = RctState::whereBatchId($request->batch_id)
+            //                                     ->whereTermId($request->term_id)
+            //                                     ->whereSquadId($request->squad_id)
+            //                                     ->get(['info'])
+            //                                     ->transform(function($value, $index){
+            //                                         $appended = Arr::map(json_decode($value->info, true), function($value, $index){
+            //                                             $value['rect_id'] = $index;
+            //                                             return $value;
+            //                                         });
+            //                                         return $appended;
+            //                                     })
+            //                                     ->flatten(1) /* [['rect_id'=>'xxx', 'parade_state'=>'x', 'remarks'=>'x'],[]] */
+            //                                     ->groupBy('rect_id')
+            //                                     ->map(function($value, $index) use($absentPenalty, $request){
+            //                                         return [
+            //                                             'batch_id' => $request->batch_id,
+            //                                             'term_id' => $request->term_id,
+            //                                             'squad_id' => $request->squad_id,
+            //                                             'rect_id' => $index,
+            //                                             'total_absent_days' => $value->whereNotIn('parade_state', array_keys(Helper::paradeStates('present')) )->count(),
+            //                                             'total_weight' => $value->whereNotIn('parade_state', array_keys(Helper::paradeStates('present')) )->count()*$absentPenalty,
+
+            //                                             'created_at' => date('Y-m-d H:i:s'),
+            //                                             'created_by' => $request->user()->id,
+            //                                             'updated_at' => date('Y-m-d H:i:s'),
+            //                                             'updated_by' => $request->user()->id,
+            //                                         ];
+            //                                     })
+            //                                     ->values()->all();
+
+            // dd($recStateInfoCollection);
+
+            // AbsentRecord::upsert($recStateInfoCollection, ['term_id', 'rect_id'], ['total_absent_days', 'total_weight', 'created_at', 'created_by', 'updated_at', 'updated_by']);
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            return Response::json(['success' => false, 'message' => __('label.SOMETHING_WENT_WRONG') ], 400);
+        }
+
+        return Response::json(['success' => true, 'message' => $request->save_as_draft ? __('label.SAVED_AS_DRAFT') : __('label.LOCKED') ], 200);
+    }
 
     public function unlockRequest(Request $request) {
 
@@ -225,12 +221,12 @@ class RctStateController extends Controller {
 
         $targetArr = RctState::leftjoin('users', 'users.id', '=', 'rct_state.unlock_request_by')
                 ->leftjoin('rank', 'rank.id', '=', 'users.rank_id')
-                ->join('recruit_batch', 'recruit_batch.id', '=', 'rct_state.batch_id')
+                ->join('batches', 'batches.id', '=', 'rct_state.batch_id')
                 ->join('squad', 'squad.id', '=', 'rct_state.squad_id')
                 // ->where('rct_state.center_id', 1)
                 ->where('rct_state.status', '2')
                 ->select('rct_state.*', 'users.full_name', 'users.official_name'
-                        , 'rank.code as rank', 'recruit_batch.name as batch'
+                        , 'rank.code as rank', 'batches.name as batch'
                         , 'squad.name as squad')
                 ->get()
                 ->toArray();
@@ -265,49 +261,47 @@ class RctStateController extends Controller {
     }
 
     // this function reuse with this controller
-    private function getRecruit($batchId = null, $termId = null, $squadId = null, $dateOfState = null) {
-        $previousDataArr = $prevDataInfo = '';
-        $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_squad.batch_id', $batchId)
-                ->where('recruit_to_squad.center_id', 1)
-                ->where('recruit_to_squad.term_id', $termId)
-                ->where('recruit_to_squad.squad_id', $squadId)
-                ->where('recruit.status', '1')
-                ->where('recruit.drop_status', '0')
-                ->select('recruit.*', 'arms_service.code as arms_service')
-                ->get();
+    // private function getRecruit($batchId = null, $termId = null, $squadId = null, $dateOfState = null) {
+    //     $previousDataArr = $prevDataInfo = '';
+    //     $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+    //             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+    //             ->where('recruit_to_squad.batch_id', $batchId)
+    //             ->where('recruit_to_squad.center_id', 1)
+    //             ->where('recruit_to_squad.term_id', $termId)
+    //             ->where('recruit_to_squad.squad_id', $squadId)
+    //             ->where('recruit.status', '1')
+    //             ->where('recruit.drop_status', '0')
+    //             ->select('recruit.*', 'arms_service.code as arms_service')
+    //             ->get();
 
-        // get previous data
-        $prevDataInfo = RctState::leftjoin('users', 'users.id', '=', 'rct_state.unlock_request_by')
-                ->leftjoin('rank', 'rank.id', '=', 'users.rank_id')
-                ->where('rct_state.batch_id', $batchId)
-                ->where('rct_state.center_id', 1)
-                ->where('rct_state.squad_id', $squadId)
-                ->where('rct_state.state_date', $dateOfState)
-                ->select('rct_state.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
-                ->first();
-        //echo '<pre>';        print_r($prevDataInfo->toArray());exit;
-        if (!empty($prevDataInfo)) {
-            $previousDataArr = json_decode($prevDataInfo->info,true);
-        }
-        return $targetArr = ['recruit' => $recruitArr, 'previousDataArr' => $previousDataArr, 'prevDataInfo' => $prevDataInfo];
-    }
+    //     // get previous data
+    //     $prevDataInfo = RctState::leftjoin('users', 'users.id', '=', 'rct_state.unlock_request_by')
+    //             ->leftjoin('rank', 'rank.id', '=', 'users.rank_id')
+    //             ->where('rct_state.batch_id', $batchId)
+    //             ->where('rct_state.center_id', 1)
+    //             ->where('rct_state.squad_id', $squadId)
+    //             ->where('rct_state.state_date', $dateOfState)
+    //             ->select('rct_state.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
+    //             ->first();
+    //     //echo '<pre>';        print_r($prevDataInfo->toArray());exit;
+    //     if (!empty($prevDataInfo)) {
+    //         $previousDataArr = json_decode($prevDataInfo->info,true);
+    //     }
+    //     return $targetArr = ['recruit' => $recruitArr, 'previousDataArr' => $previousDataArr, 'prevDataInfo' => $prevDataInfo];
+    // }
 
     // this function reuse with this controller for getting squad
+    // private function getSquad($batchId = null, $termId = null) {
 
+    //     // get squad list, thats Pl Cmdr allready assigned
+    //     $squadInfo = RecruitToSquad::join('squad', 'squad.id', '=', 'recruit_to_squad.squad_id')
+    //             ->where('recruit_to_squad.batch_id', $batchId)
+    //             ->where('recruit_to_squad.center_id', 1)
+    //             ->where('recruit_to_squad.term_id', $termId)
+    //             ->first();
 
-    private function getSquad($batchId = null, $termId = null) {
-
-        // get squad list, thats Pl Cmdr allready assigned
-        $squadInfo = RecruitToSquad::join('squad', 'squad.id', '=', 'recruit_to_squad.squad_id')
-                ->where('recruit_to_squad.batch_id', $batchId)
-                ->where('recruit_to_squad.center_id', 1)
-                ->where('recruit_to_squad.term_id', $termId)
-                ->first();
-
-        return $squadInfo;
-    }
+    //     return $squadInfo;
+    // }
 
 
 

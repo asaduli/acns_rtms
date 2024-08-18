@@ -24,7 +24,7 @@ use App\Models\PlPtInstrMarking;
 use App\Models\PlTacInstrMarking;
 use App\Models\PlWpnInstrMarking;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\RecruitToUnit;
@@ -68,7 +68,7 @@ class NominalRollReportController extends Controller
 
 
         //get batch total weight
-        $batchTotalWtList = RecruitBatch::where('training_year_id', $request->training_year_id)->pluck('total_wt', 'id')->toArray();
+        $batchTotalWtList = Batch::where('training_year_id', $request->training_year_id)->pluck('total_wt', 'id')->toArray();
 
 
         if ($request->generate == 'true') {
@@ -76,7 +76,7 @@ class NominalRollReportController extends Controller
 
             //get batch list
 
-            $batchList =  RecruitBatch::where('training_year_id', $request->training_year_id)
+            $batchList =  Batch::where('training_year_id', $request->training_year_id)
                                                             ->where('status', '!=', '0')
                                                             ->orderBy('id', 'desc')
                                                             ->pluck('name', 'id')
@@ -589,7 +589,7 @@ class NominalRollReportController extends Controller
     public function getBatch(Request $request)
     {
         $html = '';
-        $batchList = RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();

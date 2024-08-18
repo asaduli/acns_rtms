@@ -34,7 +34,7 @@ use App\Models\ParticularWtDistr;
 use App\Models\Squad;
 use App\Models\SquadToBatch;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Term;
@@ -62,7 +62,7 @@ class ModifyRctPositionController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
                                   ->where('status', '1')->first();
 
         $termList = Term::where('status', '1')->pluck('name', 'id')->prepend(__('label.SELECT_TERM_OPT'), '0')->toArray();
@@ -675,7 +675,7 @@ class ModifyRctPositionController extends Controller
     {
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
-        $batchInfo = RecruitBatch::find($batchId);
+        $batchInfo = Batch::find($batchId);
         $termInfo = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
             ->where([
                 ['term_to_batch.term_id', $termId],

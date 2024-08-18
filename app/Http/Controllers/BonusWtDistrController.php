@@ -6,7 +6,7 @@ use App\Models\BonusCategory;
 use App\Models\BonusPenaltyMksLock;
 use App\Models\BonusPenaltyWtDistr;
 use App\Models\BonusWtDistr;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Exception;
 use Illuminate\Http\Request;
@@ -27,17 +27,17 @@ class BonusWtDistrController extends Controller
                   $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
                   return view('layouts.void', compact('void'));
               }
-      
-              $activeBatchInfo = RecruitBatch::where('status', '1')
+
+              $activeBatchInfo = Batch::where('status', '1')
                   ->where('training_year_id', $activeTrainingYearInfo->id)->first();
-      
-      
+
+
              $prevDataArr = BonusWtDistr::where('batch_id', $activeBatchInfo->id)->select('category_id','term1_wt','term2_wt')->get()->keyBy('category_id');
 
-            
+
 
             $bonusCategoryList = BonusCategory::pluck('name','id')->toArray();
-      
+
            //dependency check Mark input
         $bonusPenaltyMarkingLock = BonusPenaltyMksLock::where('batch_id', $activeBatchInfo->id)->first();
         $msg = '';
@@ -60,9 +60,9 @@ class BonusWtDistrController extends Controller
 
      try {
         if(!empty($bonusCategoryArray)){
-            foreach ($bonusCategoryArray as  $catId) {                
+            foreach ($bonusCategoryArray as  $catId) {
                 BonusWtDistr::updateOrInsert(['batch_id'=>$request->batch_id,'category_id'=>$catId],
-                ['term1_wt'=>(!empty($term1WtArray[$catId]) ? $term1WtArray[$catId]:null),'term2_wt'=>(!empty($term2WtArray[$catId]) ? $term2WtArray[$catId]:null),'updated_at' =>date('Y-m-d H:i:s'),'updated_by' => Auth::user()->id]);  
+                ['term1_wt'=>(!empty($term1WtArray[$catId]) ? $term1WtArray[$catId]:null),'term2_wt'=>(!empty($term2WtArray[$catId]) ? $term2WtArray[$catId]:null),'updated_at' =>date('Y-m-d H:i:s'),'updated_by' => Auth::user()->id]);
             }
             return Response::json(['success' => true], 200);
          }

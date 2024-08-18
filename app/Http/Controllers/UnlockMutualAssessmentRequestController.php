@@ -9,7 +9,7 @@ use App\Models\ComdtObservationMarkingLock;
 use App\Models\DyComdtObservationMarkingLock;
 use App\Models\MutualAssessmentMarkingLock;
 use App\Models\ObservationMarking;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ class UnlockMutualAssessmentRequestController extends Controller
     public function index(Request $request)
     {
 
-        $activeBatch = RecruitBatch::where('status', '1')->first();
+        $activeBatch = Batch::where('status', '1')->first();
         $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->where('active', '1')->first();
         // -- Security Check ------ access only Admin
         if (!in_array(Auth::user()->group_id, [6])) {
@@ -33,7 +33,7 @@ class UnlockMutualAssessmentRequestController extends Controller
         $targetArr = MutualAssessmentMarkingLock::leftjoin('users', 'users.id', '=', 'mutual_assessment_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
             ->join('term', 'term.id', 'mutual_assessment_marking_lock.term_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'mutual_assessment_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'mutual_assessment_marking_lock.batch_id')
             ->where('mutual_assessment_marking_lock.term_id',    $activeTerm->term_id)
             ->where('mutual_assessment_marking_lock.status', '2')
             ->where('mutual_assessment_marking_lock.batch_id', $activeBatch->id)
@@ -43,9 +43,9 @@ class UnlockMutualAssessmentRequestController extends Controller
                 'users.official_name',
                 'term.name as term_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch'
+                'batches.name as batch'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
 
 
@@ -56,7 +56,7 @@ class UnlockMutualAssessmentRequestController extends Controller
     {
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
 
         $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')

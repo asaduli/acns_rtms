@@ -8,7 +8,7 @@ use App\Models\BonusPenaltyMksLock;
 use App\Models\ComdtObservationMarkingLock;
 use App\Models\DyComdtObservationMarkingLock;
 use App\Models\ObservationMarking;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
@@ -31,7 +31,7 @@ class UnlockObsnMarkController extends Controller
 
 
 
-        $batchList = RecruitBatch::where('status', '1')
+        $batchList = Batch::where('status', '1')
             ->pluck('name', 'id')
             ->toArray();
 
@@ -53,7 +53,7 @@ class UnlockObsnMarkController extends Controller
 
         $targetArr = BonusPenaltyMksLock::leftjoin('users', 'users.id', '=', 'bonus_penalty_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'bonus_penalty_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'bonus_penalty_marking_lock.batch_id')
             ->where('bonus_penalty_marking_lock.status', '2')
             ->where('bonus_penalty_marking_lock.batch_id', $request->batch_id)
             ->select(
@@ -61,9 +61,9 @@ class UnlockObsnMarkController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch'
+                'batches.name as batch'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
         $html = view('unlockObsnMark.unlockBonusPenaltyMark.showBonusPenaltyUnlockReq', compact('targetArr'))->render();
         return response()->json(['html' => $html]);
@@ -113,7 +113,7 @@ class UnlockObsnMarkController extends Controller
         // --End Security Check ------ access only Admin
 
 
-        $batchList = RecruitBatch::where('status', '1')
+        $batchList = Batch::where('status', '1')
             ->pluck('name', 'id')
             ->toArray();
 
@@ -135,7 +135,7 @@ class UnlockObsnMarkController extends Controller
 
         $targetArr = ComdtObservationMarkingLock::leftjoin('users', 'users.id', '=', 'comdt_observation_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'comdt_observation_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'comdt_observation_marking_lock.batch_id')
             ->where('comdt_observation_marking_lock.status', '2')
             ->where('comdt_observation_marking_lock.batch_id', $request->batch_id)
             ->select(
@@ -143,9 +143,9 @@ class UnlockObsnMarkController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch'
+                'batches.name as batch'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
         $html = view('unlockObsnMark.unlockComdtObsnMark.showComdtUnlockReq', compact('targetArr'))->render();
         return response()->json(['html' => $html]);
@@ -157,7 +157,7 @@ class UnlockObsnMarkController extends Controller
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
 
         $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
@@ -218,7 +218,7 @@ class UnlockObsnMarkController extends Controller
         // --End Security Check ------ access only Admin
 
 
-        $batchList = RecruitBatch::where('status', '1')
+        $batchList = Batch::where('status', '1')
             ->pluck('name', 'id')
             ->toArray();
 
@@ -240,7 +240,7 @@ class UnlockObsnMarkController extends Controller
 
         $targetArr = DyComdtObservationMarkingLock::leftjoin('users', 'users.id', '=', 'dy_comdt_observation_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'dy_comdt_observation_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'dy_comdt_observation_marking_lock.batch_id')
             ->where('dy_comdt_observation_marking_lock.status', '2')
             ->where('dy_comdt_observation_marking_lock.batch_id', $request->batch_id)
             ->select(
@@ -248,9 +248,9 @@ class UnlockObsnMarkController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch'
+                'batches.name as batch'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
         $html = view('unlockObsnMark.unlockDyComdtObsnMark.showDyComdtUnlockReq', compact('targetArr'))->render();
         return response()->json(['html' => $html]);
@@ -260,7 +260,7 @@ class UnlockObsnMarkController extends Controller
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
 
         $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
@@ -331,7 +331,7 @@ class UnlockObsnMarkController extends Controller
         // --End Security Check ------ access only Admin
 
 
-        $batchList = RecruitBatch::where('status', '1')
+        $batchList = Batch::where('status', '1')
             ->pluck('name', 'id')
             ->toArray();
 
@@ -353,7 +353,7 @@ class UnlockObsnMarkController extends Controller
 
         $targetArr = BnComdObservationMarkingLock::leftjoin('users', 'users.id', '=', 'bn_comd_observation_marking_lock.locked_by')
             ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->join('recruit_batch', 'recruit_batch.id', '=', 'bn_comd_observation_marking_lock.batch_id')
+            ->join('batches', 'batches.id', '=', 'bn_comd_observation_marking_lock.batch_id')
             ->where('bn_comd_observation_marking_lock.status', '2')
             ->where('bn_comd_observation_marking_lock.batch_id', $request->batch_id)
             ->select(
@@ -361,9 +361,9 @@ class UnlockObsnMarkController extends Controller
                 'users.full_name',
                 'users.official_name',
                 'rank.code as rank',
-                'recruit_batch.name as batch'
+                'batches.name as batch'
             )
-            ->orderBy('recruit_batch.id', 'asc')
+            ->orderBy('batches.id', 'asc')
             ->get()->toArray();
         $html = view('unlockObsnMark.unlockBnComdObsnMark.showBnComdUnlockReq', compact('targetArr'))->render();
         return response()->json(['html' => $html]);
@@ -373,7 +373,7 @@ class UnlockObsnMarkController extends Controller
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        $batchInfo = RecruitBatch::where('training_year_id', $activeTrainingYearInfo->id)
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
             ->where('status', '1')->first();
 
         $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')

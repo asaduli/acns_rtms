@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\RecHealthProfile;
 use App\Models\Recruit;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Session;
@@ -15,7 +15,7 @@ class RecruitHealthProfileReportController extends Controller
     public function index(Request $request)
     {
 
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + RecruitBatch::where('status', '!=', '0')
+        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::where('status', '!=', '0')
         ->orderBy('id', 'desc')
         ->pluck('name', 'id')->toArray();
         if($request->generate){
@@ -29,10 +29,10 @@ class RecruitHealthProfileReportController extends Controller
                             ->when($request->recruitNoArr, fn($query, $value) => $query->whereIn('recruit_no', $value))
                             ->when($request->name, fn($query, $value) => $query->where('full_name', 'like', "%$value%"))
                             ->when($request->batch_id, fn($query, $value) => $query->where('batch_id', $value))
-                            ->join('recruit_batch', 'recruit_batch.id', 'recruit.batch_id')
-                            ->join('training_year', 'training_year.id', 'recruit_batch.training_year_id')
+                            ->join('batches', 'batches.id', 'recruit.batch_id')
+                            ->join('training_year', 'training_year.id', 'batches.training_year_id')
                             ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
-                            ->select(['recruit.*', 'arms_service.code as arms_service', 'training_year.name as training_year', 'recruit_batch.name as batch'])
+                            ->select(['recruit.*', 'arms_service.code as arms_service', 'training_year.name as training_year', 'batches.name as batch'])
                             ->orderBy('recruit.army_no')
                             ->paginate(Session::get('paginatorCount'));
 

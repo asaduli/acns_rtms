@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InstructorTrait;
 use App\Models\InstructorTraitMks;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,7 +17,7 @@ class InstructorTraitReportController extends Controller
         $trainingYearList = TrainingYear::where('status', '1')->pluck('name','id')->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0');
 
         $batchList = $request->whenHas('training_year_id', function($input){
-            return ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $input)
+            return ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $input)
                                                         ->whereNot('status', '0')->orderBy('id', 'desc')
                                                         ->pluck('name', 'id')->toArray();
         }, fn() => ['0' => __('label.SELECT_BATCH_OPT')]);
@@ -57,7 +57,7 @@ class InstructorTraitReportController extends Controller
     }
 
     public function getBatch(Request $request) {
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('training_year_id', $request->training_year_id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
                                                                         ->whereNot('status', '0')->orderBy('id', 'desc')
                                                                         ->pluck('name', 'id')->toArray();
 
