@@ -839,7 +839,7 @@ class Helper
 
 
 
-    
+
     public static function paradeStates($category = null)
     {
         $rctState = collect([
@@ -890,5 +890,10 @@ class Helper
     public static function remarksArray(){
         $remarksList = ['1' => __('label.PASS'), '2' => __('label.FAIL'), '3' => __('label.ABSENT'), '4' => __('label.HOSPITALIZED'), '5' => __('label.NOT_ATTEND'),'6'=>__('label.TMC'),'7'=>__('label.ATTN_C'),'8'=>__('label.ATTN_B'),'9'=>__('label.PPGF'),'10'=>__('label.OSL_AWOL'),'11'=>__('label.COMD'),'12'=>__('label.LEAVE')];
         return $remarksList;
+    }
+
+    public static function dateTimeFormat($dateTime = '0000-00-00 00:00:00')
+    {
+        return date('j F Y h:i A', strtotime($dateTime));
     }
 }

@@ -64,9 +64,9 @@ class DashboardController extends Controller {
         $recruitPlanned = Batch::where('training_year_id', $activeTrainingYear->id)->sum('planned_rect');
 
         // Total Recruit Count
-        $recruitJoint = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+        $recruitJoint = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                                        ->where('recruit.center_id', 1)
-                                       ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                       ->where('batches.training_year_id', $activeTrainingYear->id)
                                        ->count();
 
 
@@ -208,9 +208,9 @@ class DashboardController extends Controller {
 
         // center observer and admin
         if (in_array(Auth::user()->group_id, [7,1,12])) {
-        
-            
-          
+
+
+
             //active training year wise start
             $batchList = Batch::where('training_year_id', $activeTrainingYear->id)
                                 ->where('batches.status', '1')
@@ -345,8 +345,8 @@ class DashboardController extends Controller {
         $recruitPlanned = RecruitBatch::when($request->batch_id,function($query,$batchId){
                                         return $query->where('recruit_batch.id', $batchId);
                                         })->sum('planned_rect');
-                                        
-    
+
+
         $rectJoint = Recruit::where('center_id', 1)
                             ->when($request->batch_id,function($query,$batchId){
                             return $query->where('batch_id', $batchId);
@@ -429,7 +429,7 @@ class DashboardController extends Controller {
 
         $activeTrainingYear = TrainingYear::where('status', '1')
                         ->select('id')->first();
-          
+
                         $centerArr=[];
 
         // $centerArr = RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'recruit_batch.id')

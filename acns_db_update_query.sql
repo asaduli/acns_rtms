@@ -666,3 +666,62 @@ INSERT INTO `recruit_to_punishment` (`id`, `recruit_id`, `date`, `punishment_id`
 	(1, 1, '2024-08-15', 1, 'ok', 0, '0000-00-00 00:00:00', 0, '0000-00-00 00:00:00'),
 	(2, 3, '2024-08-15', 1, 'ok', 0, '0000-00-00 00:00:00', 0, '0000-00-00 00:00:00'),
 	(3, 3, '2024-08-14', 1, 'ok', 0, '0000-00-00 00:00:00', 0, '0000-00-00 00:00:00');
+
+
+-- --------------------------------------------------------
+-- Host:
+-- Server version:               10.4.28-MariaDB - mariadb.org binary distribution
+-- Server OS:                    Win64
+-- HeidiSQL Version:             12.5.0.6677
+-- --------------------------------------------------------
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET NAMES utf8 */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+-- Dumping structure for table observation_marking
+DROP TABLE IF EXISTS `observation_marking`;
+CREATE TABLE IF NOT EXISTS `observation_marking` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `recruit_id` int(11) NOT NULL,
+  `observer_id` int(11) NOT NULL,
+  `mark` decimal(10,6) DEFAULT NULL,
+  `weight` decimal(10,6) DEFAULT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `recruit_id` (`recruit_id`),
+  KEY `observer_id` (`observer_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4369 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table observation_marking_lock
+DROP TABLE IF EXISTS `observation_marking_lock`;
+CREATE TABLE IF NOT EXISTS `observation_marking_lock` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `observer_id` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
+  `unlock_message` text DEFAULT NULL,
+  `locked_at` datetime NOT NULL,
+  `locked_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `batch_id` (`batch_id`) USING BTREE,
+  KEY `platoon_id` (`observer_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci ROW_FORMAT=COMPACT;
+
+-- Data exporting was unselected.
+
+/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
+/*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
+/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;

@@ -1270,3 +1270,22 @@ div.rct-state table.dataTable.no-footer {
 .show-rct-modify-position i.fa.fa-eye {
     color: #0B4879;
 }
+
+.percent-box.input-group {
+    margin-right: 15px;
+}
+
+.percent-box .input-append {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none; /* Prevent clicking on the appended text */
+    color: #000; /* Optional: change the color */
+    background: #ccc;
+    padding: 7px;
+    font-weight: 700;
+}
+
+.obsnMks, .obsnWt {
+    width: 65px !important;
+}
