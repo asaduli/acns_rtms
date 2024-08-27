@@ -1255,24 +1255,16 @@ DROP TABLE IF EXISTS `observation_marking`;
 CREATE TABLE `observation_marking` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
   `recruit_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
-  `achieved_weight` decimal(10,6) DEFAULT NULL,
-  `bn_comd_weight` decimal(10,6) DEFAULT NULL,
-  `bn_comd_total_weight` decimal(10,6) DEFAULT NULL,
-  `dy_comdt_weight` decimal(10,6) DEFAULT NULL,
-  `dy_comdt_total_weight` decimal(10,6) DEFAULT NULL,
-  `comdt_weight` decimal(10,6) DEFAULT NULL,
-  `comdt_total_weight` decimal(10,6) DEFAULT NULL,
-  `total_weight` decimal(10,6) DEFAULT NULL,
+  `observer_id` int(11) NOT NULL,
+  `mark` decimal(10,6) DEFAULT NULL,
+  `weight` decimal(10,6) DEFAULT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`),
   KEY `recruit_id` (`recruit_id`),
-  KEY `term_id` (`term_id`)
+  KEY `observer_id` (`observer_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1283,6 +1275,36 @@ CREATE TABLE `observation_marking` (
 LOCK TABLES `observation_marking` WRITE;
 /*!40000 ALTER TABLE `observation_marking` DISABLE KEYS */;
 /*!40000 ALTER TABLE `observation_marking` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `observation_marking_lock`
+--
+
+DROP TABLE IF EXISTS `observation_marking_lock`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `observation_marking_lock` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `observer_id` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
+  `unlock_message` text DEFAULT NULL,
+  `locked_at` datetime NOT NULL,
+  `locked_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `batch_id` (`batch_id`) USING BTREE,
+  KEY `platoon_id` (`observer_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `observation_marking_lock`
+--
+
+LOCK TABLES `observation_marking_lock` WRITE;
+/*!40000 ALTER TABLE `observation_marking_lock` DISABLE KEYS */;
+/*!40000 ALTER TABLE `observation_marking_lock` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -3459,4 +3481,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-08-27 11:03:08
+-- Dump completed on 2024-08-27 11:11:11

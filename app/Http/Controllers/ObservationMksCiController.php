@@ -1,0 +1,516 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Batch;
+use App\Models\Battery;
+use App\Models\BatteryToSquad;
+use App\Models\BranchToSubject;
+use App\Models\Event;
+use App\Models\EventMarkingLock;
+use App\Models\EventWtDistr;
+use App\Models\Marking;
+use App\Models\ObservationMarking;
+use App\Models\ObservationMarkingLock;
+use App\Models\ObservationWtDistr;
+use App\Models\ParticularMarkingLock;
+use App\Models\ParticularWtDistr;
+use App\Models\RecruitToSquad;
+use App\Models\RecruitToTrade;
+use App\Models\Squad;
+use App\Models\SquadToBatch;
+use App\Models\TermToBatch;
+use App\Models\TermToEvent;
+use App\Models\TermToParticular;
+use App\Models\TrainingYear;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Validator;
+
+class ObservationMksCiController extends Controller
+{
+    //
+
+    public function index(Request $request)
+    {
+        //get only active training year
+        $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
+        $batchList = $squadList = [];
+        $msg = '';
+        if (empty($activeTrainingYearInfo)) {
+            $void['header'] = __('label.OBSERVATION_MARKS');
+            $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
+            return view('layouts.void', compact('void'));
+        }
+
+        $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
+            ->where('status', '1')->first();
+        if (!empty($batchInfo)) {
+            //get batteryList
+            $batteryList = $this->getBattery($batchInfo->id);
+            //get fixed batch wise squad list
+            $squadList = $this->getSquad($batchInfo->id);
+            $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+                ->where('term_to_batch.batch_id', $batchInfo->id)
+                ->where('term_to_batch.active', '1')
+                ->select('term.name', 'term.id')->first();
+        } else {
+            $msg = __('label.NO_RECRUIT_BATCH_FOUND');
+        }
+        return view('observationMksCi.index')->with(compact('activeTrainingYearInfo', 'batchInfo', 'termInfo', 'batchList', 'msg', 'squadList', 'batteryList'));
+    }
+    private function getSquad($batchId = null)
+    {
+        $squadArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+            ->where('squad_to_batch.center_id', 1)
+            ->where('squad_to_batch.batch_id', $batchId)
+            ->where('squad.status', '1')
+            ->get()->toArray();
+        if (!empty($squadArr)) {
+            foreach ($squadArr as $squad) {
+                $squadList[$squad['id']] = $squad['name'];
+            }
+            $squadList = ['0' => __('label.ALL_SQUAD')] + $squadList;
+            return $squadList;
+        }
+    }
+
+    public function getBattery($batchId = null)
+    {
+        $batteryList = [];
+
+        if ($batchId != null) {
+            $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->where('battery_to_squad.batch_id', $batchId)
+                ->where('battery_to_squad.center_id', 1)
+                ->pluck('battery.name', 'battery.id')->toArray();
+        }
+        return $batteryList;
+
+    }
+
+    public function getRecruit(Request $request)
+    {
+        $termId = $request->term_id;
+        $batchId = $request->batch_id;
+        $html = $errorMsg = '';
+        $recruitArr = $termArr = [];
+        $totalMark = [];
+        $squadCountList = RecruitToSquad::join('squad', 'recruit_to_squad.squad_id', 'squad.id')
+            ->where('recruit_to_squad.center_id', 1)
+            ->where('recruit_to_squad.batch_id', $batchId)
+            ->where('squad.status', '1')
+            ->distinct()->get('squad.id')->toArray();
+
+        $squadList = Squad::pluck('name', 'id')->toArray();
+
+        $batteryList = Battery::pluck('name', 'id')->toArray();
+
+        $eventList = Event::pluck('name', 'id')->toArray();
+
+        // $termArr = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
+        //     ->where('term_to_batch.center_id', 1)
+        //     ->where('term_to_batch.batch_id', $batchId)
+        //     ->select('term.name', 'term.id')->get();
+
+        $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
+            ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+
+        //get recruit data
+        $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+            ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+            ->where('recruit_to_squad.batch_id', $batchId)
+            ->where('recruit_to_squad.center_id', 1)
+            ->where('recruit.drop_status', '0')
+        // ->where('recruit_to_squad.term_id', $activeTermermInfo->term_id)
+            ->distinct('recruit_to_squad.recruit_id')
+            ->when($request->battery_id, function ($collection, $batteryId) {
+                $collection->where('battery_to_squad.battery_id', $batteryId);
+            })
+            ->when($request->squad_id, function ($collection, $squadId) {
+                $collection->where('recruit_to_squad.squad_id', $squadId);
+            })
+            ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+            ->orderBy('recruit_to_squad.squad_id', 'asc')
+            ->orderBy('recruit.army_no', 'asc')
+            ->get();
+
+        //get event and particular mark / wt
+        $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
+            ->join('term_to_event', 'term_to_event.event_id', 'event.id')
+            ->where('term_to_event.batch_id', $batchId)
+            ->where('event_wt_distr.batch_id', $batchId)
+        // ->where('term_to_event.term_id',$termId)
+            ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
+            ->orderBy('order', 'asc')
+            ->get();
+        $eventData = [];
+        if (!empty($eventArr)) {
+            foreach ($eventArr as $event) {
+                $eventData[$event->id]['mark'] = $event->mark;
+                $eventData[$event->id]['weight'] = $event->weight;
+            }
+        }
+
+        //details event
+        $particularArr = ParticularWtDistr::join('term_to_particular', 'term_to_particular.particular_id', 'particular_wt_distr.particular_id')
+            ->where('term_to_particular.batch_id', $batchId)
+            ->where('particular_wt_distr.batch_id', $batchId)
+        // ->where('term_to_particular.term_id',$termId)
+            ->where('particular_wt_distr.center_id', 1)
+            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
+            ->groupBy('particular_wt_distr.event_id')
+            ->get();
+
+        $particularData = [];
+        if (!empty($particularArr)) {
+            foreach ($particularArr as $particular) {
+                $particularData[$particular->event_id]['mark'] = $particular->mark;
+                $particularData[$particular->event_id]['weight'] = $particular->weight;
+            }
+        }
+
+        $eventMksWtArr = [];
+        if (!empty($eventData)) {
+            foreach ($eventData as $eventId => $item) {
+                $eventMksWtArr[$eventId]['mark'] = !empty($particularData[$eventId]['mark']) ? $particularData[$eventId]['mark'] : $item['mark'];
+                $eventMksWtArr[$eventId]['weight'] = !empty($particularData[$eventId]['weight']) ? $particularData[$eventId]['weight'] : $item['weight'];
+            }
+        }
+
+        $headerMksWtTotalArr = [];
+        if (!empty($eventData)) {
+            foreach ($eventMksWtArr as $item) {
+                $headerMksWtTotalArr['total_mark'] = !empty($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0;
+                $headerMksWtTotalArr['total_mark'] += $item['mark'];
+
+                $headerMksWtTotalArr['total_weight'] = !empty($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0;
+                $headerMksWtTotalArr['total_weight'] += $item['weight'];
+            }
+        }
+        //end get event and particular mark / wt
+
+        //get assigned mark data
+        $markArr = Marking::where('batch_id', $batchId)
+        //  ->where('term_id',$termId)
+            ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get();
+
+        $markData = [];
+        if (!empty($markArr)) {
+            foreach ($markArr as $mark) {
+                $markData[$mark->recruit_id][$mark->event_id]['mark'] = !empty($markData[$mark->recruit_id][$mark->event_id]['mark']) ? $markData[$mark->recruit_id][$mark->event_id]['mark'] : 0;
+                $markData[$mark->recruit_id][$mark->event_id]['mark'] += $mark->mark;
+
+                $markData[$mark->recruit_id][$mark->event_id]['weight'] = !empty($markData[$mark->recruit_id][$mark->event_id]['weight']) ? $markData[$mark->recruit_id][$mark->event_id]['weight'] : 0;
+                $markData[$mark->recruit_id][$mark->event_id]['weight'] += $mark->weight;
+
+                $totalMark[$mark->recruit_id]['event_total_mark'] = !empty($totalMark[$mark->recruit_id]['event_total_mark']) ? $totalMark[$mark->recruit_id]['event_total_mark'] : 0;
+                $totalMark[$mark->recruit_id]['event_total_mark'] += $mark->mark;
+
+                $totalMark[$mark->recruit_id]['event_total_weight'] = !empty($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$mark->recruit_id]['event_total_weight'] : 0;
+                $totalMark[$mark->recruit_id]['event_total_weight'] += $mark->weight;
+
+                $totalMark['total_mark'] = !empty($totalMark['total_mark']) ? $totalMark['total_mark'] : 0;
+                $totalMark['total_mark'] += $mark->mark;
+
+                $totalMark['total_weight'] = !empty($totalMark['total_weight']) ? $totalMark['total_weight'] : 0;
+                $totalMark['total_weight'] += $mark->weight;
+            }
+        }
+
+        $characterAssmtAchievedWtArr = [];
+
+        // if (!empty($muaDataArr) || !empty($allInstrMksArr)) {
+        //     foreach ($recruitArr as $recruit) {
+        //         $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id] = (isset($totalMark[$recruit->id]['event_total_weight']) ? $totalMark[$recruit->id]['event_total_weight'] : 0)
+        //              + (isset($muaDataArr['term_weight'][$recruit->id]) ? $muaDataArr['term_weight'][$recruit->id] : 0)
+        //              + (isset($allInstrMksArr['total_instr_weight'][$recruit->id]) ? $allInstrMksArr['total_instr_weight'][$recruit->id] : 0);
+        //         //converting number to string for rsort
+        //         $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id] = (string) $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id];
+        //     }
+
+        // }
+
+        //get observation mark and wt
+        $observationWtDisArr = ObservationWtDistr::where('batch_id', $request->batch_id)
+            ->whereIn('observer_id', [1, 2, 3])
+            ->select('observer_id', 'weight', 'mark')
+            ->get();
+
+        // Initialize arrays
+        $rectOicObservationWtDisInfo = [];
+        $siObservationWtDisInfo = [];
+        $observationWtDisInfo = [];
+
+        // Populate arrays based on observer_id
+        if (!empty($observationWtDisArr)) {
+            foreach ($observationWtDisArr as $item) {
+                if ($item->observer_id == 1) {
+                    $rectOicObservationWtDisInfo['mark'] = $item->mark ?? null;
+                    $rectOicObservationWtDisInfo['weight'] = $item->weight ?? null;
+                } elseif ($item->observer_id == 2) {
+                    $siObservationWtDisInfo['mark'] = $item->mark ?? null;
+                    $siObservationWtDisInfo['weight'] = $item->weight ?? null;
+                } elseif ($item->observer_id == 3) {
+                    $observationWtDisInfo['mark'] = $item->mark ?? null;
+                    $observationWtDisInfo['weight'] = $item->weight ?? null;
+                }
+            }
+        }
+
+        // Fetch observation data for both observer 1 (RectOic), observer 2 (Si), observer 3 (Ci)
+        $observationData = ObservationMarking::where('batch_id', $request->batch_id)
+            ->whereIn('observer_id', [1, 2, 3])
+            ->select('recruit_id', 'observer_id', 'weight', 'mark')
+            ->get();
+
+        // Initialize arrays
+        $rectOicObsnDataArr = [];
+        $siObsnDataArr = [];
+        $obsnDataArr = [];
+
+        // Populate arrays based on observer_id
+        if (!empty($observationData)) {
+            foreach ($observationData as $item) {
+                if ($item->observer_id == 1) {
+                    $rectOicObsnDataArr['mark'][$item->recruit_id] = $item->mark ?? null;
+                    $rectOicObsnDataArr['weight'][$item->recruit_id] = $item->weight ?? null;
+                } elseif ($item->observer_id == 2) {
+                    $siObsnDataArr['mark'][$item->recruit_id] = $item->mark ?? null;
+                    $siObsnDataArr['weight'][$item->recruit_id] = $item->weight ?? null;
+                } elseif ($item->observer_id == 3) {
+                    $obsnDataArr['mark'][$item->recruit_id] = $item->mark ?? null;
+                    $obsnDataArr['weight'][$item->recruit_id] = $item->weight ?? null;
+                }
+            }
+        }
+
+        //total weight calculate for position
+        $totalWeightArrForPosition = [];
+        $totalWeightArrForPosition['total_weight'] = [];
+        if (!empty($recruitArr)) {
+            foreach ($recruitArr as $data) {
+                $totalWeightArrForPosition['total_weight'][$data->id] = (isset($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$data->id]['event_total_weight'] : 0)
+                     + (isset($rectOicObsnDataArr['weight'][$data->id]) ? $rectOicObsnDataArr['weight'][$data->id] : 0)
+                     + (isset($siObsnDataArr['weight'][$data->id]) ? $siObsnDataArr['weight'][$data->id] : 0)
+                     + (isset($obsnDataArr['weight'][$data->id]) ? $obsnDataArr['weight'][$data->id] : 0);
+            }
+        }
+
+        //position calculation
+        // Step 1: Sort the array by marks in descending order
+        arsort($totalWeightArrForPosition['total_weight']);
+
+        // Step 2: Assign positions
+        $positionArr = [];
+        $current_position = 1;
+        $previous_mark = null;
+
+        foreach ($totalWeightArrForPosition['total_weight'] as $id => $mark) {
+            if ($mark !== $previous_mark) {
+                $positionArr[$id] = $current_position;
+            } else {
+                // Same mark as the previous one, so same position
+                $positionArr[$id] = $positionArr[$previous_id];
+            }
+            $previous_mark = $mark;
+            $previous_id = $id;
+            $current_position++;
+        }
+
+        //get lock info for CI
+        $lockInfo = ObservationMarkingLock::join('users', 'observation_marking_lock.locked_by', 'users.id')
+            ->join('rank', 'users.rank_id', 'rank.id')
+            ->where('observation_marking_lock.batch_id', $batchId)->where('observation_marking_lock.observer_id', 3)
+            ->select('users.full_name as full_name', 'users.official_name as official_name'
+                , 'rank.name as rank', 'observation_marking_lock.id as id', 'observation_marking_lock.status as status', 'observation_marking_lock.locked_at as locked_at')->first();
+
+        //rectOic and SI lock info here
+        $lockInfoForReactOic = $lockInfoForSi = [];
+        $prevObsnLockInfo = ObservationMarkingLock::where('batch_id', $batchId)
+            ->whereIn('observer_id', [1, 2])
+            ->get()
+            ->keyBy('observer_id');
+
+        $lockInfoForReactOic = $prevObsnLockInfo->get(1);
+        $lockInfoForSi = $prevObsnLockInfo->get(2);
+
+        $html = view('observationMksCi.showRecruit', compact(
+            'recruitArr',
+            'eventMksWtArr',
+            'squadList',
+            'tradeList',
+            'eventList',
+            'headerMksWtTotalArr',
+            'markData',
+            'totalMark',
+            'request',
+            'rectOicObservationWtDisInfo',
+            'siObservationWtDisInfo',
+            'observationWtDisInfo',
+            'lockInfo',
+            'lockInfoForReactOic',
+            'lockInfoForSi',
+            'characterAssmtAchievedWtArr',
+            'positionArr',
+            'termArr',
+            'obsnDataArr',
+            'rectOicObsnDataArr',
+            'siObsnDataArr',
+        ))->render();
+        return response()->json(['html' => $html, 'errorMsg' => $errorMsg]);
+    }
+
+    public function save(Request $request)
+    {
+        // dd($request->all());
+        $recruitNoArr = $request->recruit_number;
+        $achievedEvenMarkArr = $request->achieved_event_mark;
+        $achievedEventWeightArr = $request->achieved_event_wt;
+        $obsnMksArr = $request->obs_mks;
+        $obsnWtArr = $request->obs_wt;
+
+        //get observation mark and wt dist data
+        $observationWtDisInfo = ObservationWtDistr::where('batch_id', $request->batch_id)->where('observer_id', 3)->first();
+
+        if (empty($observationWtDisInfo)) {
+            return Response::json(['success' => false, 'heading' => 'Validation Error', 'message' => __("label.MARK_AND_WEIGHT_DIST_NOT_SET")], 400);
+        }
+
+        // Validation when Observation Mark is submitted and locked
+        $rules = $messages = [];
+        foreach ($recruitNoArr as $recruitId => $recruitNumber) {
+
+            //weight validation
+            if (isset($request->lock_and_forward)) {
+                $rules['obs_wt.' . $recruitId] = 'required|numeric|lt:' . $observationWtDisInfo->weight;
+                $messages['obs_wt.' . $recruitId . '.required'] = 'Recruit No ' . $recruitNoArr[$recruitId] . ' ' . __("label.WT_NOT_PUT");
+                $messages['obs_wt.' . $recruitId . '.lt'] = 'Recruit No ' . $recruitNoArr[$recruitId] . ' ' . __("label.WT_MUST_BE_LESS_THAN") . $observationWtDisInfo->weight;
+            }
+            if ($request->save_as_draft == 1) {
+                if (!empty($obsnWtArr[$recruitId])) {
+                    $rules['obs_wt.' . $recruitId] = 'lt:' . $observationWtDisInfo->weight;
+                    $messages['obs_wt.' . $recruitId . '.lt'] = 'Recruit No ' . $recruitNoArr[$recruitId] . ' ' . __("label.WT_MUST_BE_LESS_THAN") . $observationWtDisInfo->weight;
+                }
+            }
+
+            //marks validation
+            if (isset($request->lock_and_forward)) {
+                $rules['obs_mks.' . $recruitId] = 'required|numeric|lt:' . $observationWtDisInfo->mark;
+                $messages['obs_mks.' . $recruitId . '.required'] = 'Recruit No ' . $recruitNoArr[$recruitId] . ' ' . __("label.MKS_NOT_PUT");
+                $messages['obs_mks.' . $recruitId . '.lt'] = 'Recruit No ' . $recruitNoArr[$recruitId] . ' ' . __("label.MKS_MUST_BE_LESS_THAN") . $observationWtDisInfo->mark;
+            }
+            if ($request->save_as_draft == 1) {
+                if (!empty($obsnMksArr[$recruitId])) {
+                    $rules['obs_mks.' . $recruitId] = 'lt:' . $observationWtDisInfo->mark;
+                    $messages['obs_mks.' . $recruitId . '.lt'] = 'Recruit No ' . $recruitNoArr[$recruitId] . ' ' . __("label.MKS_MUST_BE_LESS_THAN") . $observationWtDisInfo->mark;
+                }
+            }
+        }
+
+        $validator = Validator::make($request->all(), $rules, $messages);
+        if ($validator->fails()) {
+            return Response::json(['success' => false, 'heading' => 'Validation Error', 'message' => $validator->errors()], 400);
+        }
+
+        try {
+            DB::beginTransaction();
+            $insertedOrUpdated = false;
+
+            //obsn mark and wt save here
+            if (!empty($obsnWtArr)) {
+                foreach ($obsnWtArr as $recruitId => $value) {
+                    $data = [
+                        'batch_id' => $request->batch_id,
+                        'recruit_id' => $recruitId,
+                        'observer_id' => 3, // for CI
+                        'mark' => isset($obsnMksArr[$recruitId]) ? $obsnMksArr[$recruitId] : null,
+                        'weight' => isset($obsnWtArr[$recruitId]) ? $obsnWtArr[$recruitId] : null,
+                        'updated_at' => now(),
+                        'updated_by' => Auth::user()->id,
+                    ];
+
+                    $prevData = ObservationMarking::where('batch_id', $request->batch_id)
+                        ->where('observer_id', 3)
+                        ->where('recruit_id', $recruitId)
+                        ->first();
+
+                    if ($prevData) {
+                        $update = $prevData->update($data);
+                        $insertedOrUpdated = $insertedOrUpdated || $update;
+                    } else {
+                        $insert = ObservationMarking::create($data);
+                        $insertedOrUpdated = $insertedOrUpdated || $insert;
+                    }
+                }
+            }
+
+            //obsn marking lock data save here
+            if ($insertedOrUpdated) {
+                if (isset($request->lock_and_forward)) {
+
+                    $attributes = [
+                        'batch_id' => $request->batch_id,
+                        'observer_id' => 3,
+                    ];
+
+                    $values = [
+                        'status' => '1',
+                        'locked_at' => now(),
+                        'locked_by' => Auth::user()->id,
+                    ];
+
+                    ObservationMarkingLock::updateOrCreate($attributes, $values);
+
+                    DB::commit();
+                    return Response::json(['success' => true, 'message' => __('label.OBSERVATION_MARK_HAS_BEEN_LOCKED')], 200);
+                } elseif ($request->save_as_draft == 1) {
+                    DB::commit();
+                    return Response::json(['save_as_draft' => '1', 'success' => true], 200);
+                }
+            } else {
+                return Response::json(['success' => false, 'message' => __('label.MKS_NOT_PUT')], 401);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return Response::json(['success' => false, 'message' => $e->getMessage()], 401);
+        }
+    }
+
+    public function unlockRequest(Request $request)
+    {
+        if (!empty($request->lock_id)) {
+            $target = ObservationMarkingLock::find($request->lock_id);
+        }
+
+        if (empty($target)) {
+            return Response::json(array('success' => false, 'heading' => 'Error', 'message' => __('label.INVALID_DATA_ID')), 401);
+        }
+
+        // validation
+        if (empty($request->unlock_message)) {
+            $rules = [];
+            $rules['unlock_message'] = 'required';
+
+            $validator = Validator::make($request->all(), $rules);
+            if ($validator->fails()) {
+                return Response::json(array('success' => false, 'heading' => 'Validation Error', 'message' => __('label.UNLOCK_MESSAGE_NOT_PUT')), 400);
+            }
+        }
+
+        $target->status = '2';
+        $target->locked_by = Auth::user()->id;
+        $target->locked_at = date('Y-m-d H:i:s');
+        $target->unlock_message = $request->unlock_message;
+
+        if ($target->save()) {
+            return Response::json(['success' => true, 'message' => __('label.UNLOCK_REQUEST_HAS_BEEN_SENT_TO_CI')], 200);
+        }
+    }
+
+}

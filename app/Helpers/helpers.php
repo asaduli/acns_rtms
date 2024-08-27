@@ -877,4 +877,9 @@ class Helper
 
         return $levelId ? $skillLevelArr[$levelId] : $skillLevelArr;
     }
+
+    public static function dateTimeFormat($dateTime = '0000-00-00 00:00:00')
+    {
+        return date('j F Y h:i A', strtotime($dateTime));
+    }
 }

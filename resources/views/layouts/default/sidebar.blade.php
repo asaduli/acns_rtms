@@ -427,24 +427,20 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
 
             @if (in_array(Auth::user()->group_id, ['12']))
-
                 <li <?php $current = in_array($controllerName, ['dycomdtobservationmks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                     <a href="{{ url('/dyComdtObservationMks') }}" class="nav-link ">
                         <i class="fa fa-check-circle" style="font-size:20px;"></i>
                         <span class="title">@lang('label.OBSN_MKS')</span>
                     </a>
                 </li>
-
             @endif
             @if (in_array(Auth::user()->group_id, ['1']))
-
                 <li <?php $current = in_array($controllerName, ['comdtobservationmks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                     <a href="{{ url('/comdtObservationMks') }}" class="nav-link ">
                         <i class="fa fa-check-circle" style="font-size:20px;"></i>
                         <span class="title">@lang('label.OBSN_MKS')</span>
                     </a>
                 </li>
-
             @endif
 
 
@@ -638,156 +634,136 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </li>
                     @endif
 
-                @endif
+            @endif
 
 
 
-                <!--ci panel-->
+            <!--ci panel-->
 
-                <!-- For Training Cell OIC -->
+            <!-- For Training Cell OIC -->
 
-                @canany(['br_oic', 'rect_oic'])
+            @canany(['br_oic',  'rect_oic'])
 
-                    <li <?php $current = in_array($controllerName, ['assessment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('/assessment') }}" class="nav-link ">
-                            <i class="fa fa-pencil-square-o"></i>
-                            <span class="title">@lang('label.EVENT_ASSESSMENT')</span>
-                        </a>
-                    </li>
-
-                    <!-- START:: Character Assessment -->
-
-                @endcan
-
-
-                @can('rect_oic')
-
-                    <li <?php $current = in_array($controllerName, ['characterassessmentmarking']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('/characterAssessmentMarking') }}" class="nav-link ">
-                            <i class="fa fa-pencil-square-o"></i>
-                            <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
-                        </a>
-                    </li>
-
-
-                    <!-- START:: Observation Mks -->
-                    <li <?php $current = in_array($controllerName, ['bncomdobservationmks', 'dycomdtobservationmks', 'comdtobservationmks']) ? 'start active open' : '';
-                    ?>class="nav-item {{ $current }}">
-                        <a href="javascript:;" class="nav-link nav-toggle">
-                            <i class="fa fa-bars"></i>
-                            <span class="title">@lang('label.OBSN_MKS')</span>
-                            <span class="arrow"></span>
-                        </a>
-                        <ul class="sub-menu">
-                            <li <?php $current = in_array($controllerName, ['bncomdobservationmks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('bnComdObservationMks') }}" class="nav-link">
-                                    <span class="title">@lang('label.BN_COMD_OBSN')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['dycomdtobservationmks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('/dyComdtObservationMks') }}" class="nav-link">
-                                    <span class="title">@lang('label.DY_COMDT_OBSN')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['comdtobservationmks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('/comdtObservationMks') }}" class="nav-link">
-                                    <span class="title">@lang('label.COMDT_OBSN')</span>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </li>
-                    <!-- END:: Observation Mks-->
-
-                @endcan
-
-
-
-                {{-- Bonus Penalty Observation Mark Menu --}}
-
-                @canany(['branch_oic', 'trg_nco_clerk'])
-
-
-                    <li <?php $current = in_array($controllerName, ['bonuspenaltymks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('/bonusPenaltyMks') }}" class="nav-link ">
-                            <i class="fa fa-pencil-square-o"></i>
-                            <span class="title">@lang('label.BONUS_PENALTY_MKS')</span>
-                        </a>
-                    </li>
-
-
-                @endcan
-                <li <?php $current = in_array($controllerName, ['rctstate']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                    <a href="{{ url('/rctState') }}" class="nav-link ">
-                        <i class="fa fa-clock-o"></i>
-                        <span class="title">@lang('label.RCT_STATE')</span>
+                <li <?php $current = in_array($controllerName, ['assessment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/assessment') }}" class="nav-link ">
+                        <i class="fa fa-pencil-square-o"></i>
+                        <span class="title">@lang('label.EVENT_ASSESSMENT')</span>
                     </a>
                 </li>
 
-                <li <?php $current = in_array($controllerName, ['recruitpunishment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                    <a href="{{ url('/recruitPunishment') }}" class="nav-link ">
-                        <i class="fa fa-exclamation-triangle"></i>
-                        <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
+                <!-- START:: Character Assessment -->
+
+            @endcan
+
+
+            @can('rect_oic')
+
+                <li <?php $current = in_array($controllerName, ['characterassessmentmarking']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/characterAssessmentMarking') }}" class="nav-link ">
+                        <i class="fa fa-pencil-square-o"></i>
+                        <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
+                    </a>
+                </li>
+
+                <!-- START:: Observation Mks for Rect OIC -->
+                <li <?php $current = in_array($controllerName, ['observationmksrectoic']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/observationMksRectOic') }}" class="nav-link ">
+                        <i class="fa fa-bars"></i>
+                        <span class="title">@lang('label.OBSN_MKS')</span>
+                    </a>
+                </li>
+                <!-- END:: Observation Mks for Rect OIC-->
+
+            @endcan
+
+            @can('si')
+
+                <!-- START:: Observation Mks for SI -->
+                <li <?php $current = in_array($controllerName, ['observationmkssi']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/observationMksSi') }}" class="nav-link ">
+                        <i class="fa fa-bars"></i>
+                        <span class="title">@lang('label.OBSN_MKS')</span>
+                    </a>
+                </li>
+                <!-- END:: Observation Mks for SI-->
+
+            @endcan
+
+            @can('ci')
+
+                <!-- START:: Observation Mks for CI -->
+                <li <?php $current = in_array($controllerName, ['observationmksci']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/observationMksCi') }}" class="nav-link ">
+                        <i class="fa fa-bars"></i>
+                        <span class="title">@lang('label.OBSN_MKS')</span>
+                    </a>
+                </li>
+                <!-- END:: Observation Mks for CI-->
+
+            @endcan
+
+
+
+            {{-- Bonus Penalty Observation Mark Menu --}}
+
+            @canany(['branch_oic', 'trg_nco_clerk'])
+
+
+                <li <?php $current = in_array($controllerName, ['bonuspenaltymks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/bonusPenaltyMks') }}" class="nav-link ">
+                        <i class="fa fa-pencil-square-o"></i>
+                        <span class="title">@lang('label.BONUS_PENALTY_MKS')</span>
                     </a>
                 </li>
 
 
+            @endcan
+            <li <?php $current = in_array($controllerName, ['rctstate']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                <a href="{{ url('/rctState') }}" class="nav-link ">
+                    <i class="fa fa-clock-o"></i>
+                    <span class="title">@lang('label.RCT_STATE')</span>
+                </a>
+            </li>
+
+            <li <?php $current = in_array($controllerName, ['recruitpunishment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                <a href="{{ url('/recruitPunishment') }}" class="nav-link ">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
+                </a>
+            </li>
 
 
-                <!-- END:: Character Assessment -->
 
-                @if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]))
-                    <li <?php $current = in_array($routeName, ['dynamicsearch']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('dynamicSearch') }}" class="nav-link ">
-                            <i class="fa fa-search"></i>
-                            <span class="title" id="dynamicSearch">@lang('label.DYNAMIC_SEARCH')</span>
-                        </a>
-                    </li>
-                @endif
-                <!--ci panel-->
-                @if (in_array(Auth::user()->group_id, ['3']))
-                    <li <?php $current = in_array($controllerName, ['bncomdobservationmks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('/bnComdObservationMks') }}" class="nav-link ">
-                            <i class="fa fa-check-circle" style="font-size:20px;"></i>
-                            <span class="title">@lang('label.OBSN_MKS')</span>
-                        </a>
-                    </li>
-                    <li <?php $current = in_array($controllerName, ['unlockrequest', 'unlockmutualassessmentrequest', 'unlockinstructorrequest', 'unlockrctpositionrequest']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="javascript:;" class="nav-link nav-toggle">
-                            <i class="fa fa-unlock"></i>
-                            <span class="title">@lang('label.UNLOCK_REQUEST')</span>
-                            <span class="arrow"></span>
-                        </a>
-                        <ul class="sub-menu">
-                            <li <?php $current = in_array($controllerName, ['unlockrequest']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('unlockRequest') }}" class="nav-link ">
-                                    <span class="title">@lang('label.UNLOCK_REQUEST_EVENT_PARTICULAR_MKS')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['unlockinstructorrequest']) && $routeName == 'unlockcoyinstrrequest' ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('unlockCoyInstrRequest') }}" class="nav-link ">
-                                    <span class="title">@lang('label.UNLOCK_INSTRUCTOR_REQUEST_COY_LEVEL')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['unlockinstructorrequest']) && $routeName == 'unlockplinstrrequest' ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('unlockPlInstrRequest') }}" class="nav-link ">
-                                    <span class="title">@lang('label.UNLOCK_INSTRUCTOR_REQUEST_PlATOON_LEVEL')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['unlockmutualassessmentrequest']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('unlockMutualAssmtRequest') }}" class="nav-link ">
-                                    <span class="title">@lang('label.UNLOCK_REQUEST_MUTUAL_ASSMT_MKS')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['unlockrctpositionrequest']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('unlock-rct-position-request') }}" class="nav-link ">
-                                    <span class="title">@lang('label.UNLOCK_REQUEST_RCT_POSITION')</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
 
-                    {{-- <li <?php $current = in_array($controllerName, ['document']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+            <!-- END:: Character Assessment -->
+
+            @if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]))
+                <li <?php $current = in_array($routeName, ['dynamicsearch']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('dynamicSearch') }}" class="nav-link ">
+                        <i class="fa fa-search"></i>
+                        <span class="title" id="dynamicSearch">@lang('label.DYNAMIC_SEARCH')</span>
+                    </a>
+                </li>
+            @endif
+            <!--ci panel-->
+            @if (in_array(Auth::user()->group_id, ['3', '4']))
+                <li <?php $current = in_array($controllerName, ['unlockobsnmark']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="javascript:;" class="nav-link nav-toggle">
+                        <i class="fa fa-unlock"></i>
+                        <span class="title">@lang('label.UNLOCK_REQUEST')</span>
+                        <span class="arrow"></span>
+                    </a>
+                    <ul class="sub-menu">
+                        <li <?php $current = in_array($controllerName, ['unlockobsnmark']) && $routeName == 'unlockobsnmark/unlockreqobsn' ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('unlockObsnMark/unlockReqObsn') }}" class="nav-link ">
+                                <span class="title">@lang('label.UNLOCK_REQUEST_OBSN_MKS')</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
+
+                {{-- <li <?php $current = in_array($controllerName, ['document']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                         <a href="{{ url('/document') }}" class="nav-link ">
                             <i class="fa fa-file-archive-o"></i>
                             <span class="title">@lang('label.DOCUMENT_GALLERY')</span>
@@ -799,117 +775,116 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <span class="title">@lang('label.PHOTO_GALLERY')</span>
                         </a>
                     </li> --}}
+            @endif
+            <?php
+            $iconArr = [
+                '1' => 'fa fa-search',
+                '2' => 'fa fa-file-text-o',
+                '3' => 'fa fa-adjust',
+                '4' => 'fa fa-asterisk',
+                '5' => 'fa fa-certificate',
+                '6' => 'fa fa-check-circle',
+                '7' => 'fa fa-cube',
+                '8' => 'fa fa-dot-circle-o',
+                '9' => 'fa fa-external-link-square',
+                '10' => 'fa fa-gear',
+                '11' => 'fa fa-globe',
+                '12' => 'fa fa-hdd-o',
+                '13' => 'fa fa-industry',
+                '14' => 'fa fa-inbox',
+                '15' => 'fa fa-life-bouy',
+                '16' => 'fa fa-square',
+                '17' => 'fa fa-sun-o',
+                '18' => 'fa fa-tachometer',
+                '19' => 'fa fa-tasks',
+                '20' => 'fa fa-university',
+                '21' => 'fa fa-tag',
+                '22' => 'fa fa-clone',
+                '23' => 'fa fa-circle',
+                '24' => 'fa fa-gg',
+                '25' => 'fa fa-users',
+                '26' => 'fa fa-heartbeat',
+            ];
+            ?>
+            @if (!in_array(Auth::user()->group_id, [13, 14]))
 
-                @endif
-                <?php
-                $iconArr = [
-                    '1' => 'fa fa-search',
-                    '2' => 'fa fa-file-text-o',
-                    '3' => 'fa fa-adjust',
-                    '4' => 'fa fa-asterisk',
-                    '5' => 'fa fa-certificate',
-                    '6' => 'fa fa-check-circle',
-                    '7' => 'fa fa-cube',
-                    '8' => 'fa fa-dot-circle-o',
-                    '9' => 'fa fa-external-link-square',
-                    '10' => 'fa fa-gear',
-                    '11' => 'fa fa-globe',
-                    '12' => 'fa fa-hdd-o',
-                    '13' => 'fa fa-industry',
-                    '14' => 'fa fa-inbox',
-                    '15' => 'fa fa-life-bouy',
-                    '16' => 'fa fa-square',
-                    '17' => 'fa fa-sun-o',
-                    '18' => 'fa fa-tachometer',
-                    '19' => 'fa fa-tasks',
-                    '20' => 'fa fa-university',
-                    '21' => 'fa fa-tag',
-                    '22' => 'fa fa-clone',
-                    '23' => 'fa fa-circle',
-                    '24' => 'fa fa-gg',
-                    '25' => 'fa fa-users',
-                    '26' => 'fa fa-heartbeat',
-                ];
-                ?>
-                @if (!in_array(Auth::user()->group_id, [13, 14]))
-
-                    <!--not show ul && li-->
-                    <li <?php
-                    $current = in_array($controllerName, ['squadwiseresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom']) ? 'start active open' : '';
-                    ?> class="nav-item {{ $current }}">
-                        @if (!in_array(Auth::user()->group_id, [1, 6, 12]))
-                            <a href="javascript:;" class="nav-link nav-toggle">
-                                <i class="fa fa-file-text-o"></i>
-                                <span class="title">@lang('label.REPORT')</span>
-                                <span class="arrow"></span>
-                            </a>
-                            <ul class="sub-menu">
-                        @endif
-
-                    <li <?php
-                    $current = in_array($controllerName, ['squadwiseresultreport', 'eventwiseresultreport', 'eventwiseresultcom', 'coursedetailsresultreport', 'coywiseresultreport', 'termwiseresultreport', 'courseresultreport', 'detaileventwiseresultcom']) ? 'start active open' : '';
-                    ?> class="nav-item {{ $current }}">
+                <!--not show ul && li-->
+                <li <?php
+                $current = in_array($controllerName, ['squadwiseresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom']) ? 'start active open' : '';
+                ?> class="nav-item {{ $current }}">
+                    @if (!in_array(Auth::user()->group_id, [1, 6, 12]))
                         <a href="javascript:;" class="nav-link nav-toggle">
-                            <i class="fa fa-edit"></i>
-                            <span class="title">@lang('label.RESULT')</span>
+                            <i class="fa fa-file-text-o"></i>
+                            <span class="title">@lang('label.REPORT')</span>
                             <span class="arrow"></span>
                         </a>
-
                         <ul class="sub-menu">
-                            <li <?php $current = in_array($controllerName, ['squadwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('squadWiseResult') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[15]) ? $iconArr[15] : '' }}"></i>
-                                    <span class="title">@lang('label.SQUAD_WISE_RESULT')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['detaileventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('detailEventWiseResultCom') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
-                                    <span class="title">@lang('label.PARTICULAR')
-                                        (@lang('label.COMB'))</span>
-                                </a>
-                            </li>
+                    @endif
 
-                            <li <?php $current = in_array($controllerName, ['eventwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('eventWiseResult') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[4]) ? $iconArr[4] : '' }}"></i>
-                                    <span class="title">@lang('label.EVENT_WISE_RESULT')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['eventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('eventWiseResultCom') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[7]) ? $iconArr[7] : '' }}"></i>
-                                    <span class="title">@lang('label.EVENT_WISE_RESULT')
-                                        (@lang('label.COMB'))</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['termwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('termWiseResult') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[24]) ? $iconArr[24] : '' }}"></i>
-                                    <span class="title">@lang('label.TERM_WISE_RESULT')</span>
-                                </a>
-                            </li>
-                            <li <?php $current = in_array($controllerName, ['coywiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('coyWiseResult') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[19]) ? $iconArr[19] : '' }}"></i>
-                                    <span class="title">@lang('label.COY_WISE_RESULT')</span>
-                                </a>
-                            </li>
+                <li <?php
+                $current = in_array($controllerName, ['squadwiseresultreport', 'eventwiseresultreport', 'eventwiseresultcom', 'coursedetailsresultreport', 'coywiseresultreport', 'termwiseresultreport', 'courseresultreport', 'detaileventwiseresultcom']) ? 'start active open' : '';
+                ?> class="nav-item {{ $current }}">
+                    <a href="javascript:;" class="nav-link nav-toggle">
+                        <i class="fa fa-edit"></i>
+                        <span class="title">@lang('label.RESULT')</span>
+                        <span class="arrow"></span>
+                    </a>
 
-                    </li>
-                    <li <?php $current = in_array($controllerName, ['courseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('courseResult') }}" class="nav-link ">
-                            <i class="{{ !empty($iconArr[22]) ? $iconArr[22] : '' }}"></i>
-                            <span class="title">@lang('label.COURSE_RESULT')</span>
-                        </a>
-                    </li>
-                    <li <?php $current = in_array($controllerName, ['coursedetailsresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('courseDetailsResult') }}" class="nav-link ">
-                            <i class="{{ !empty($iconArr[2]) ? $iconArr[2] : '' }}"></i>
-                            <span class="title">@lang('label.COURSE_DETAILS_RESULT')</span>
-                        </a>
-                    </li>
-                    <!-- Third Ul & Li -->
+                    <ul class="sub-menu">
+                        <li <?php $current = in_array($controllerName, ['squadwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('squadWiseResult') }}" class="nav-link ">
+                                <i class="{{ !empty($iconArr[15]) ? $iconArr[15] : '' }}"></i>
+                                <span class="title">@lang('label.SQUAD_WISE_RESULT')</span>
+                            </a>
+                        </li>
+                        <li <?php $current = in_array($controllerName, ['detaileventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('detailEventWiseResultCom') }}" class="nav-link ">
+                                <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
+                                <span class="title">@lang('label.PARTICULAR')
+                                    (@lang('label.COMB'))</span>
+                            </a>
+                        </li>
+
+                        <li <?php $current = in_array($controllerName, ['eventwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('eventWiseResult') }}" class="nav-link ">
+                                <i class="{{ !empty($iconArr[4]) ? $iconArr[4] : '' }}"></i>
+                                <span class="title">@lang('label.EVENT_WISE_RESULT')</span>
+                            </a>
+                        </li>
+                        <li <?php $current = in_array($controllerName, ['eventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('eventWiseResultCom') }}" class="nav-link ">
+                                <i class="{{ !empty($iconArr[7]) ? $iconArr[7] : '' }}"></i>
+                                <span class="title">@lang('label.EVENT_WISE_RESULT')
+                                    (@lang('label.COMB'))</span>
+                            </a>
+                        </li>
+                        <li <?php $current = in_array($controllerName, ['termwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('termWiseResult') }}" class="nav-link ">
+                                <i class="{{ !empty($iconArr[24]) ? $iconArr[24] : '' }}"></i>
+                                <span class="title">@lang('label.TERM_WISE_RESULT')</span>
+                            </a>
+                        </li>
+                        <li <?php $current = in_array($controllerName, ['coywiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('coyWiseResult') }}" class="nav-link ">
+                                <i class="{{ !empty($iconArr[19]) ? $iconArr[19] : '' }}"></i>
+                                <span class="title">@lang('label.COY_WISE_RESULT')</span>
+                            </a>
+                        </li>
+
+                </li>
+                <li <?php $current = in_array($controllerName, ['courseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('courseResult') }}" class="nav-link ">
+                        <i class="{{ !empty($iconArr[22]) ? $iconArr[22] : '' }}"></i>
+                        <span class="title">@lang('label.COURSE_RESULT')</span>
+                    </a>
+                </li>
+                <li <?php $current = in_array($controllerName, ['coursedetailsresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('courseDetailsResult') }}" class="nav-link ">
+                        <i class="{{ !empty($iconArr[2]) ? $iconArr[2] : '' }}"></i>
+                        <span class="title">@lang('label.COURSE_DETAILS_RESULT')</span>
+                    </a>
+                </li>
+                <!-- Third Ul & Li -->
         </ul>
         </li>
         @endif
@@ -934,17 +909,17 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </li>
         @endif
 
-        @if (!in_array(Auth::user()->group_id, [1, 3, 12]))
-            <li <?php
-            $current = in_array($controllerName, ['droprecruitlist', 'recruitlistreport', 'nominalrollreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'borderdistancereport', 'subjectstate', 'recruithealthprofilereport']) ? 'start active open' : '';
-            ?> class="nav-item {{ $current }}">
-                <a href="javascript:;" class="nav-link nav-toggle">
-                    <i class="fa fa-line-chart"></i>
-                    <span class="title">@lang('label.RCT_STATE')</span>
-                    <span class="arrow"></span>
-                </a>
-                <ul class="sub-menu second-layer">
-        @endif
+            @if (!in_array(Auth::user()->group_id, [1, 3, 12]))
+                <li <?php
+                $current = in_array($controllerName, ['droprecruitlist', 'recruitlistreport', 'nominalrollreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'borderdistancereport', 'subjectstate', 'recruithealthprofilereport']) ? 'start active open' : '';
+                ?> class="nav-item {{ $current }}">
+                    <a href="javascript:;" class="nav-link nav-toggle">
+                        <i class="fa fa-line-chart"></i>
+                        <span class="title">@lang('label.RCT_STATE')</span>
+                        <span class="arrow"></span>
+                    </a>
+                    <ul class="sub-menu second-layer">
+            @endif
 
         @if (in_array(Auth::user()->group_id, [8, 11]))
             <li <?php $current = in_array($controllerName, ['statewisedetailsreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">

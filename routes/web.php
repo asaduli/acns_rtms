@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AbsentRecordController;
 use App\Http\Controllers\AcademicReportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardSetupController;
@@ -9,25 +8,25 @@ use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\ArmsServiceController;
 use App\Http\Controllers\ArmsSvcAnalysisController;
 use App\Http\Controllers\AssessmentController;
-use App\Http\Controllers\BestInCulturalOrReligiousCompetitionController;
-use App\Http\Controllers\BestPlayerInCompetitionBonusController;
+use App\Http\Controllers\BatchController;
+use App\Http\Controllers\BatteryAnalysisController;
+use App\Http\Controllers\BatteryController;
+use App\Http\Controllers\BatteryToSquadController;
 use App\Http\Controllers\BnComdObservationMksController;
 use App\Http\Controllers\BonusPenaltyConfigurationController;
-use App\Http\Controllers\BonusPenaltyMksController;
 use App\Http\Controllers\BonusPenaltyWtDistrController;
 use App\Http\Controllers\BonusWtDistrController;
 use App\Http\Controllers\BorderDistanceReportController;
+use App\Http\Controllers\BranchController;
+use App\Http\Controllers\BranchToBatchController;
 use App\Http\Controllers\BranchToSubjectController;
 use App\Http\Controllers\CenterController;
 use App\Http\Controllers\CharacterAssessmentController;
+use App\Http\Controllers\CharacterAssessmentMarkingController;
+use App\Http\Controllers\CharacterAssessmentToBrOicController;
 use App\Http\Controllers\CharacterAssmtWtDistrController;
-use App\Http\Controllers\CharacterWarningController;
 use App\Http\Controllers\CivilCaseCategoryController;
 use App\Http\Controllers\ComdtObservationMksController;
-use App\Http\Controllers\BatteryAnalysisController;
-use App\Http\Controllers\BatteryController;
-use App\Http\Controllers\BatteryInstAssessmentController;
-use App\Http\Controllers\BatteryToSquadController;
 use App\Http\Controllers\ConfigurationController;
 use App\Http\Controllers\CourseDetailsResultReportController;
 use App\Http\Controllers\CourseReportController;
@@ -47,13 +46,9 @@ use App\Http\Controllers\EventToSubjectController;
 use App\Http\Controllers\EventWiseResultComController;
 use App\Http\Controllers\EventWiseResultReportController;
 use App\Http\Controllers\EventWtDistrController;
-use App\Http\Controllers\ExecutorToBranchController;
-use App\Http\Controllers\ExtraDrillController;
 use App\Http\Controllers\FamilyStatusReportController;
-use App\Http\Controllers\FirstInAnyTestController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GradingSystemController;
-use App\Http\Controllers\ImprisonmentController;
 use App\Http\Controllers\InstructorAssessmentController;
 use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\instructorGradeAnalysisController;
@@ -78,29 +73,24 @@ use App\Http\Controllers\MutualAssessmentController;
 use App\Http\Controllers\MutualAssmtWtDistrController;
 use App\Http\Controllers\NominalRollReportController;
 use App\Http\Controllers\NoOfParticularController;
+use App\Http\Controllers\ObservationMksCiController;
+use App\Http\Controllers\ObservationMksRectOicController;
+use App\Http\Controllers\ObservationMksSiController;
 use App\Http\Controllers\ObservationWtDistrController;
-use App\Http\Controllers\OutdoorExerciseAndOthersBonusController;
-use App\Http\Controllers\ParadeStateController;
-use App\Http\Controllers\ParticipationInCompetitionController;
+use App\Http\Controllers\ParadeParameterConfigurationController;
+use App\Http\Controllers\ParadeStateParameterController;
 use App\Http\Controllers\ParticularController;
 use App\Http\Controllers\ParticularToEventController;
 use App\Http\Controllers\ParticularWtDistrController;
 use App\Http\Controllers\PenaltyWtDistrController;
 use App\Http\Controllers\PhotoAlbumController;
-use App\Http\Controllers\SquadAnalysisController;
-use App\Http\Controllers\SquadController;
-use App\Http\Controllers\SquadInstAssessmentController;
-use App\Http\Controllers\SquadListReportController;
-use App\Http\Controllers\SquadToBatchController;
-use App\Http\Controllers\SquadWiseGradingSystemController;
-use App\Http\Controllers\SquadWiseResultReportController;
 use App\Http\Controllers\PoliticallyInvolvedListController;
 use App\Http\Controllers\PostCodeController;
 use App\Http\Controllers\ProfessionController;
+use App\Http\Controllers\PunishmentController;
 use App\Http\Controllers\QueryBuilderReportController;
 use App\Http\Controllers\RankController;
 use App\Http\Controllers\RctStateController;
-use App\Http\Controllers\BatchController;
 use App\Http\Controllers\RecruitBioDataReportController;
 use App\Http\Controllers\RecruitController;
 use App\Http\Controllers\RecruitDetailsController;
@@ -108,9 +98,11 @@ use App\Http\Controllers\RecruitHealthProfileReportController;
 use App\Http\Controllers\RecruitListReportController;
 use App\Http\Controllers\RecruitPerformanceController;
 use App\Http\Controllers\RecruitProfileReportController;
+use App\Http\Controllers\RecruitPunishmentController;
 use App\Http\Controllers\RecruitToSquadController;
 use App\Http\Controllers\RecruitToTradeController;
 use App\Http\Controllers\RecruitToUnitController;
+use App\Http\Controllers\RectOicToBatchController;
 use App\Http\Controllers\RectSkillSetReportController;
 use App\Http\Controllers\ReligionWiseSummaryReportController;
 use App\Http\Controllers\ReportAnalysisController;
@@ -121,6 +113,12 @@ use App\Http\Controllers\RevisedParticularToEventController;
 use App\Http\Controllers\RevisedParticularWtDistrController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\SliderController;
+use App\Http\Controllers\SquadAnalysisController;
+use App\Http\Controllers\SquadController;
+use App\Http\Controllers\SquadListReportController;
+use App\Http\Controllers\SquadToBatchController;
+use App\Http\Controllers\SquadWiseGradingSystemController;
+use App\Http\Controllers\SquadWiseResultReportController;
 use App\Http\Controllers\SscHscComReportController;
 use App\Http\Controllers\StateWiseDetailsReportController;
 use App\Http\Controllers\SubjectController;
@@ -135,15 +133,6 @@ use App\Http\Controllers\TermWiseResultReportController;
 use App\Http\Controllers\TotalBonusPenaltyCountController;
 use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeEventMksDistrController;
-use App\Http\Controllers\BranchController;
-use App\Http\Controllers\ParadeParameterConfigurationController;
-use App\Http\Controllers\ParadeStateParameterController;
-use App\Http\Controllers\PunishmentController;
-use App\Http\Controllers\RecruitPunishmentController;
-use App\Http\Controllers\BranchToBatchController;
-use App\Http\Controllers\CharacterAssessmentMarkingController;
-use App\Http\Controllers\CharacterAssessmentToBrOicController;
-use App\Http\Controllers\RectOicToBatchController;
 use App\Http\Controllers\TrainingYearController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UnlockDonationMarkController;
@@ -154,11 +143,10 @@ use App\Http\Controllers\UnlockRctPositionRequestController;
 use App\Http\Controllers\UnlockRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ZonalStateController;
-use App\Models\CharacterAssessmentMarking;
 use App\Models\Marking;
-use App\Models\TrainingYear;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -168,8 +156,7 @@ Route::get('/', function () {
     }
 });
 
-
-Route::get('test',function(){
+Route::get('test', function () {
 
     // $markArr = Marking::where('batch_id', 1)
     //                     ->where('center_id', 1)
@@ -186,29 +173,28 @@ Route::get('test',function(){
 
 
 
-        //     //get assigned mark data
-        //     $markArr = Marking::where('batch_id',1)
-        //     ->where('center_id', 1)
-        //     ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get();
+    //     //get assigned mark data
+    //     $markArr = Marking::where('batch_id',1)
+    //     ->where('center_id', 1)
+    //     ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get();
 
+    // $markData = [];
+    // if (!empty($markArr)) {
+    // foreach ($markArr as $mark) {
+    // $markData[$mark->recruit_id][$mark->event_id]['mark'] = !empty($markData[$mark->recruit_id][$mark->event_id]['mark']) ? $markData[$mark->recruit_id][$mark->event_id]['mark'] : 0;
+    // $markData[$mark->recruit_id][$mark->event_id]['mark'] += $mark->mark;
 
-        // $markData = [];
-        // if (!empty($markArr)) {
-        // foreach ($markArr as $mark) {
-        // $markData[$mark->recruit_id][$mark->event_id]['mark'] = !empty($markData[$mark->recruit_id][$mark->event_id]['mark']) ? $markData[$mark->recruit_id][$mark->event_id]['mark'] : 0;
-        // $markData[$mark->recruit_id][$mark->event_id]['mark'] += $mark->mark;
+    // $markData[$mark->recruit_id][$mark->event_id]['weight'] = !empty($markData[$mark->recruit_id][$mark->event_id]['weight']) ? $markData[$mark->recruit_id][$mark->event_id]['weight'] : 0;
+    // $markData[$mark->recruit_id][$mark->event_id]['weight'] += $mark->weight;
 
-        // $markData[$mark->recruit_id][$mark->event_id]['weight'] = !empty($markData[$mark->recruit_id][$mark->event_id]['weight']) ? $markData[$mark->recruit_id][$mark->event_id]['weight'] : 0;
-        // $markData[$mark->recruit_id][$mark->event_id]['weight'] += $mark->weight;
+    // $totalMark[$mark->recruit_id]['event_total_mark'] = !empty($totalMark[$mark->recruit_id]['event_total_mark']) ? $totalMark[$mark->recruit_id]['event_total_mark'] : 0;
+    // $totalMark[$mark->recruit_id]['event_total_mark'] += $mark->mark;
 
-        // $totalMark[$mark->recruit_id]['event_total_mark'] = !empty($totalMark[$mark->recruit_id]['event_total_mark']) ? $totalMark[$mark->recruit_id]['event_total_mark'] : 0;
-        // $totalMark[$mark->recruit_id]['event_total_mark'] += $mark->mark;
+    // $totalMark[$mark->recruit_id]['event_total_weight'] = !empty($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$mark->recruit_id]['event_total_weight'] : 0;
+    // $totalMark[$mark->recruit_id]['event_total_weight'] += $mark->weight;
 
-        // $totalMark[$mark->recruit_id]['event_total_weight'] = !empty($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$mark->recruit_id]['event_total_weight'] : 0;
-        // $totalMark[$mark->recruit_id]['event_total_weight'] += $mark->weight;
-
-        // $totalMark['total_mark'] = !empty($totalMark['total_mark']) ? $totalMark['total_mark'] : 0;
-        // $totalMark['total_mark'] += $mark->mark;
+    // $totalMark['total_mark'] = !empty($totalMark['total_mark']) ? $totalMark['total_mark'] : 0;
+    // $totalMark['total_mark'] += $mark->mark;
 
         // $totalMark['total_weight'] = !empty($totalMark['total_weight']) ? $totalMark['total_weight'] : 0;
         // $totalMark['total_weight'] += $mark->weight;
@@ -247,7 +233,6 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('user/getCenter', [UserController::class, 'getCenter']);
     Route::post('user/getServiceWiseRankAppPnp', [UserController::class, 'getServiceWiseRankAppPnp']);
     Route::resource('user', UserController::class);
-
 
     //------------------------- End Unlock Request assessment ------------------------
     //----------------------------------------- report Squad Wise Result to Course Details Result and State Wise Details ----------------------------
@@ -289,12 +274,10 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('courseResult/getBatch', [CourseResultReportController::class, 'getBatch']);
     Route::post('courseResult/getBattery', [CourseResultReportController::class, 'getBattery']);
 
-
     Route::get('courseDetailsResult', [CourseDetailsResultReportController::class, 'index']);
     Route::post('courseDetailsResult/filter', [CourseDetailsResultReportController::class, 'filter']);
     Route::post('courseDetailsResult/getBatch', [CourseDetailsResultReportController::class, 'getBatch']);
     Route::post('courseDetailsResult/getBattery', [CourseDetailsResultReportController::class, 'getBattery']);
-
 
     Route::get('stateWiseDetails', [StateWiseDetailsReportController::class, 'index']);
     Route::post('stateWiseDetails/filter', [StateWiseDetailsReportController::class, 'filter']);
@@ -315,7 +298,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('rank/filter/', [RankController::class, 'filter']);
     Route::post('rank/getOrder/', [RankController::class, 'getOrder']);
     Route::resource('rank', RankController::class);
-
 
     Route::post('appointment/filter/', [AppointmentController::class, 'filter']);
     Route::post('appointment/getOrder/', [AppointmentController::class, 'getOrder']);
@@ -349,14 +331,11 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('unit/getOrder', [UnitController::class, 'getOrder']);
     Route::resource('unit', UnitController::class);
 
-
     Route::post('module/filter/', [ModuleController::class, 'filter']);
     Route::resource('module', ModuleController::class);
 
     Route::post('subject/filter/', [SubjectController::class, 'filter']);
     Route::resource('subject', SubjectController::class);
-
-
 
     Route::post('event/filter/', [EventController::class, 'filter']);
     Route::resource('event', EventController::class);
@@ -379,28 +358,22 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('postCode/getDistrictWiseThana', [PostCodeController::class, 'getDistrictWiseThana']);
     Route::resource('postCode', PostCodeController::class);
 
-
-
     //Start: Instructor Management
 
     Route::post('instructor/filter/', [InstructorController::class, 'filter']);
     Route::get('instructorProfile/{id}', [InstructorController::class, 'instructorProfile']);
 
-    Route::post('instructor/assessmentModal',[InstructorController::class,'instrAssmt']);
+    Route::post('instructor/assessmentModal', [InstructorController::class, 'instrAssmt']);
     Route::resource('instructor', InstructorController::class);
-
-
 
     //Instructor's Assessment
 
-    Route::post('instructorAssmt/saveGradeMks',[InstructorAssessmentController::class,'saveGradeMks']);
-    Route::post('instructorAssmt/saveTraitMks',[InstructorAssessmentController::class,'saveTraitMks']);
-
+    Route::post('instructorAssmt/saveGradeMks', [InstructorAssessmentController::class, 'saveGradeMks']);
+    Route::post('instructorAssmt/saveTraitMks', [InstructorAssessmentController::class, 'saveTraitMks']);
 
     //start Instructor Parameter Management
     Route::post('instructorParameter/filter/', [InstructorParametersController::class, 'filter']);
     Route::resource('instructorParameter', InstructorParametersController::class)->except(['create', 'show']);
-
 
     //Battery Wise Tier System Management
     Route::post('batteryWiseTier/filter/', [GradingSystemController::class, 'filter']);
@@ -412,7 +385,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::delete('batteryWiseTier/{id}', [GradingSystemController::class, 'destroy'])->name('batteryWiseTier.destroy');
     Route::post('batteryWiseTier/getCheckEntrance', [GradingSystemController::class, 'getCheckEntrance']);
 
-
     //Squad Wise Tier System Management
     Route::post('squadWiseTier/filter/', [SquadWiseGradingSystemController::class, 'filter']);
     Route::get('squadWiseTier', [SquadWiseGradingSystemController::class, 'index']);
@@ -422,7 +394,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::patch('squadWiseTier/{id}', [SquadWiseGradingSystemController::class, 'update'])->name('squadWiseTier.update');
     Route::delete('squadWiseTier/{id}', [SquadWiseGradingSystemController::class, 'destroy'])->name('SquadWiseGradingSystemController.destroy');
     Route::post('squadWiseTier/getCheckEntrance', [SquadWiseGradingSystemController::class, 'getCheckEntrance']);
-
 
     // //Squad Wise Tier System Management
     // Route::post('batteryWiseTier/filter/', [GradingSystemController::class, 'filter']);
@@ -444,8 +415,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     // Route::delete('squadWiseTier/{id}', [SquadWiseTierController::class, 'destroy'])->name('squadWiseTier.destroy');
     // Route::post('squadWiseTier/getCheckEntrance', [SquadWiseTierController::class, 'getCheckEntrance']);
 
-
-
     //*----------End Admin Setup ---------*
     //*----------RelationShip Setup ---------*
     // Route::post('/centerToBatch/getBatch', [CenterToBatchController::class, 'getBatch']);
@@ -458,11 +427,10 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('/moduleToBatch/saveModule', [ModuleToBatchController::class, 'saveModule']);
     Route::resource('moduleToBatch', ModuleToBatchController::class);
 
-    Route::get('instructorToBatch',[InstructorToBatchController::class,'index']);
+    Route::get('instructorToBatch', [InstructorToBatchController::class, 'index']);
     Route::post('instructorToBatch/getBatch', [InstructorToBatchController::class, 'getBatch']);
     Route::post('instructorToBatch/getInstructor', [InstructorToBatchController::class, 'getInstructor']);
     Route::post('instructorToBatch/saveInstructor', [InstructorToBatchController::class, 'saveInstructor']);
-
 
     Route::post('subjectToModule/getBatch', [SubjectToModuleController::class, 'getBatch']);
     Route::post('subjectToModule/getModule', [SubjectToModuleController::class, 'getModule']);
@@ -484,7 +452,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('moduleWtDistr/getModule', [ModuleWtDistrController::class, 'getModule']);
     Route::post('moduleWtDistr/saveModule', [ModuleWtDistrController::class, 'saveModule']);
     Route::get('moduleWtDistr', [ModuleWtDistrController::class, 'index']);
-
 
     Route::post('subjectWtDistr/removeWt', [SubjectWtDistrController::class, 'removeWt']);
     Route::post('subjectWtDistr/getBatch', [SubjectWtDistrController::class, 'getBatch']);
@@ -519,35 +486,28 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('instructorWtDistr/save', [InstructorWtDistrController::class, 'save']);
     Route::get('instructorWtDistr', [InstructorWtDistrController::class, 'index']);
 
-
     Route::post('mutualAssmtWtDistr/remove', [MutualAssmtWtDistrController::class, 'remove']);
     Route::post('mutualAssmtWtDistr/getBatch', [MutualAssmtWtDistrController::class, 'getBatch']);
     Route::post('mutualAssmtWtDistr/getData', [MutualAssmtWtDistrController::class, 'getData']);
     Route::post('mutualAssmtWtDistr/save', [MutualAssmtWtDistrController::class, 'save']);
     Route::get('mutualAssmtWtDistr', [MutualAssmtWtDistrController::class, 'index']);
 
-
     Route::post('instructorTraitWtSetup/getBatch', [InstructorTraitWtSetupController::class, 'getBatch']);
     Route::post('instructorTraitWtSetup/getData', [InstructorTraitWtSetupController::class, 'getData']);
     Route::post('instructorTraitWtSetup/save', [InstructorTraitWtSetupController::class, 'save']);
     Route::get('instructorTraitWtSetup', [InstructorTraitWtSetupController::class, 'index']);
 
-
     Route::post('bonusPenaltyWtDistr/remove', [BonusPenaltyWtDistrController::class, 'remove']);
     Route::post('bonusPenaltyWtDistr/save', [BonusPenaltyWtDistrController::class, 'save']);
     Route::get('bonusPenaltyWtDistr', [BonusPenaltyWtDistrController::class, 'index']);
 
-    Route::post('bonusWtDistr/remove', [BonusWtDistrController ::class, 'remove']);
+    Route::post('bonusWtDistr/remove', [BonusWtDistrController::class, 'remove']);
     Route::post('bonusWtDistr/save', [BonusWtDistrController::class, 'save']);
     Route::get('bonusWtDistr', [BonusWtDistrController::class, 'index']);
 
-
-    Route::post('penaltyWtDistr/remove', [PenaltyWtDistrController ::class, 'remove']);
+    Route::post('penaltyWtDistr/remove', [PenaltyWtDistrController::class, 'remove']);
     Route::post('penaltyWtDistr/save', [penaltyWtDistrController::class, 'save']);
     Route::get('penaltyWtDistr', [penaltyWtDistrController::class, 'index']);
-
-
-
 
     Route::post('revisedParticularToEvent/getEvent', [RevisedParticularToEventController::class, 'getEvent']);
     Route::post('revisedParticularToEvent/getParticular', [RevisedParticularToEventController::class, 'getParticular']);
@@ -555,15 +515,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('revisedParticularToEvent/saveParticular', [RevisedParticularToEventController::class, 'saveParticular']);
     Route::get('revisedParticularToEvent', [RevisedParticularToEventController::class, 'index']);
 
-
-
     Route::post('revisedParticularWtDistr/getEvent', [RevisedParticularWtDistrController::class, 'getEvent']);
     Route::post('revisedParticularWtDistr/getParticular', [RevisedParticularWtDistrController::class, 'getParticular']);
     Route::post('revisedParticularWtDistr/getTradeParticular', [RevisedParticularWtDistrController::class, 'getTradeParticular']);
     Route::post('revisedParticularWtDistr/saveParticular', [RevisedParticularWtDistrController::class, 'saveParticular']);
     Route::post('revisedParticularWtDistr/removeMksAndWt', [RevisedParticularWtDistrController::class, 'removeMksAndWt']);
     Route::get('revisedParticularWtDistr', [RevisedParticularWtDistrController::class, 'index']);
-
 
     //-------------- Center Admin Setup ----------------
     Route::post('particular/filter/', [ParticularController::class, 'filter']);
@@ -591,7 +548,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('bonusPenaltyConfiguration/radioActive', [BonusPenaltyConfigurationController::class, 'radioActive']);
     //end : Bonus penalty configuration
 
-
     //instructor Parameter configuration
 
     Route::get('instructor-parameter-configuration', [InstructorParameterConfigurationController::class, 'index']);
@@ -599,16 +555,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('instructor-parameter-configuration/getParameters', [InstructorParameterConfigurationController::class, 'getParameters']);
     Route::post('instructor-parameter-configuration/saveParameters', [InstructorParameterConfigurationController::class, 'saveParameters']);
 
-
-
     //-------------- Center RelatinShip Setup ----------------
     Route::post('particularToEvent/getEvent', [ParticularToEventController::class, 'getEvent']);
     Route::post('particularToEvent/getParticular', [ParticularToEventController::class, 'getParticular']);
     Route::post('particularToEvent/getTradeParticular', [ParticularToEventController::class, 'getTradeParticular']);
     Route::post('particularToEvent/saveParticular', [ParticularToEventController::class, 'saveParticular']);
     Route::get('particularToEvent', [ParticularToEventController::class, 'index']);
-
-
 
     Route::post('squadToBatch/getSquad', [SquadToBatchController::class, 'getSquad']);
     Route::post('squadToBatch/saveSquad', [SquadToBatchController::class, 'saveSquad']);
@@ -620,7 +572,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
 
     Route::get('rectOicToBatch', [RectOicToBatchController::class, 'index']);
     Route::post('rectOicToBatch/saveRectOicToBatch', [RectOicToBatchController::class, 'saveRectOicToBatch']);
-
 
     Route::get('termToEvent', [TermToEventController::class, 'index']);
     Route::post('termToEvent/getTerm', [TermToEventController::class, 'getTerm']);
@@ -654,10 +605,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('characterAssessmentToBrOic/saveBrOic', [CharacterAssessmentToBrOicController::class, 'saveBrOic']);
     Route::get('characterAssessmentToBrOic', [CharacterAssessmentToBrOicController::class, 'index']);
 
-
-
-
-
     //--------------- Mks & Wt Distr ------------------
     Route::post('particularWtDistr/getEvent', [ParticularWtDistrController::class, 'getEvent']);
     Route::post('particularWtDistr/getParticular', [ParticularWtDistrController::class, 'getParticular']);
@@ -673,13 +620,11 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::get('tradeEventMksDistr', [TradeEventMksDistrController::class, 'index']);
     //---------------End Mks & Wt Distr ------------------
 
-
     //--------------- Unlock Request Rect Management ------------------
     Route::get('rctState/unlockReqList', [RctStateController::class, 'unlockReqList']);
     Route::post('rctState/unlock', [RctStateController::class, 'unlock']);
     Route::post('rctState/deny', [RctStateController::class, 'deny']);
     //--------------- End Unlock Request Rect Management ------------------
-
 
     //-------------------------Unlock Request assessment --------------
     //----- Access admin ---
@@ -712,13 +657,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
         Route::post('/bnComdDeny', [UnlockObsnMarkController::class, 'bnComdDeny']);
     });
     //End Super admin unlock
-   // Modify Recruit Position
-   Route::get('modify-rct-position', [ModifyRctPositionController::class, 'index']);
-   Route::post('modify-rct-position/getRecruit', [ModifyRctPositionController::class, 'getRecruit']);
-   Route::post('modify-rct-position/bonusPenaltyDetails', [ModifyRctPositionController::class, 'bonusPenaltyDetails']);
-   Route::post('modify-rct-position/save', [ModifyRctPositionController::class, 'save']);
-   Route::post('modify-rct-position/unlockRequest', [ModifyRctPositionController::class, 'unlockRequest']);
-
+    // Modify Recruit Position
+    Route::get('modify-rct-position', [ModifyRctPositionController::class, 'index']);
+    Route::post('modify-rct-position/getRecruit', [ModifyRctPositionController::class, 'getRecruit']);
+    Route::post('modify-rct-position/bonusPenaltyDetails', [ModifyRctPositionController::class, 'bonusPenaltyDetails']);
+    Route::post('modify-rct-position/save', [ModifyRctPositionController::class, 'save']);
+    Route::post('modify-rct-position/unlockRequest', [ModifyRctPositionController::class, 'unlockRequest']);
 
     Route::post('documentCategory/filter/', [DocumentCategoryController::class, 'filter']);
     Route::resource('documentCategory', DocumentCategoryController::class);
@@ -728,7 +672,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     // Route::get('document/download/{id}', [DocumentController::class, 'download']);
     Route::resource('document', DocumentController::class);
 
-
     Route::post('photoAlbum/getSubject', [PhotoAlbumController::class, 'getSubject']);
     Route::get('photoAlbum', [PhotoAlbumController::class, 'index'])->name('photoAlbum.index');
     Route::get('photoAlbum/create', [PhotoAlbumController::class, 'create'])->name('photoAlbum.create');
@@ -737,7 +680,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::patch('photoAlbum/{id}', [PhotoAlbumController::class, 'update'])->name('photoAlbum.update');
     Route::delete('photoAlbum/{id}', [PhotoAlbumController::class, 'destroy'])->name('photoAlbum.destroy');
 
-
     Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
     Route::get('gallery/create', [GalleryController::class, 'create'])->name('gallery.create');
     Route::post('gallery', [GalleryController::class, 'store'])->name('gallery.store');
@@ -745,10 +687,8 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::patch('gallery/{id}', [GalleryController::class, 'update'])->name('gallery.update');
     Route::delete('gallery/{id}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
 
-
     Route::post('dropRecruitList/filter/', [DropRecruitListController::class, 'filter']);
     Route::get('dropRecruitList', [DropRecruitListController::class, 'index']);
-
 
     Route::post('branch/filter/', [BranchController::class, 'filter']);
     Route::resource('branch', BranchController::class);
@@ -760,15 +700,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::get('paradeParameterConfiguration/getConfiguration', [ParadeParameterConfigurationController::class, 'getConfiguration']);
     Route::post('paradeParameterConfiguration/saveConfiguration', [ParadeParameterConfigurationController::class, 'saveConfiguration']);
 
-
     Route::get('recruitToSquad', [RecruitToSquadController::class, 'index']);
     Route::post('recruitToSquad/getTerm', [RecruitToSquadController::class, 'getTerm']);
     Route::post('recruitToSquad/getSquad', [RecruitToSquadController::class, 'getSquad']);
     Route::post('recruitToSquad/getRecruit', [RecruitToSquadController::class, 'getRecruit']);
     Route::post('recruitToSquad/saveRecruitToSquad', [RecruitToSquadController::class, 'saveRecruitToSquad']);
     Route::post('recruitToSquad/assignedRecruit', [RecruitToSquadController::class, 'assignedRecruitDetails']);
-
-
 
     //------------- End Wt & distr ---------------
 });
@@ -791,7 +728,6 @@ Route::group(['middleware'=>['auth','canAny:super_admin,rmo']],function(){
 Route::group(['middleware' => ['auth']], function () {
 
     //-------------- End Admin Setup ------------------------
-
 
     //---------------Recruit Management Setup ------------------
 
@@ -825,7 +761,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitDetails/saveGeneralInfo', [RecruitDetailsController::class, 'saveGeneralInfo']);
     Route::delete('recruitDetails/deleteGeneralInfo', [RecruitDetailsController::class, 'deleteGeneralInfo']);
 
-
     Route::post('recruitDetails/getEarningInfo', [RecruitDetailsController::class, 'getEarningInfo']);
     Route::post('recruitDetails/saveMainInfo', [RecruitDetailsController::class, 'saveMainInfo']);
     Route::delete('recruitDetails/deleteEarningInfo', [RecruitDetailsController::class, 'deleteEarningInfo']);
@@ -851,12 +786,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitDetails/{recruit:id}/trainingTimeHealthIssue/save', [RecruitDetailsController::class, 'storeTrainingTimeHealthIssue']);
     //------------------- End Recruit Details ---------------------------*
 
-
     Route::get('recruitToTrade', [RecruitToTradeController::class, 'index']);
     Route::post('recruitToTrade/getRecruit', [RecruitToTradeController::class, 'getRecruit']);
     Route::post('recruitToTrade/saveRecruitToTrade', [RecruitToTradeController::class, 'saveRecruitToTrade']);
     Route::post('recruitToTrade/assignedRecruit', [RecruitToTradeController::class, 'assignedRecruitDetails']);
-
 
     Route::get('recruitToUnit', [RecruitToUnitController::class, 'index']);
     Route::post('recruitToUnit/getRecruit', [RecruitToUnitController::class, 'getRecruit']);
@@ -868,8 +801,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('dropRecruit/filter/', [DropRecruitController::class, 'filter']);
     Route::get('dropRecruit', [DropRecruitController::class, 'index']);
     //---------------End Recruit Management Setup ------------------
-
-
 
 });
 
@@ -885,11 +816,11 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
     Route::post('unlockMutualAssmtRequest/unlock', [UnlockMutualAssessmentRequestController::class, 'unlock']);
     Route::post('unlockMutualAssmtRequest/deny', [UnlockMutualAssessmentRequestController::class, 'deny']);
     //End: Unlock Mutual Assmt Req
-        // Unlock Unlock Rct Position Req
+    // Unlock Unlock Rct Position Req
     Route::get('unlock-rct-position-request', [UnlockRctPositionRequestController::class, 'index']);
     Route::post('unlock-rct-position-request/unlock', [UnlockRctPositionRequestController::class, 'unlock']);
     Route::post('unlock-rct-position-request/deny', [UnlockRctPositionRequestController::class, 'deny']);
-        //End: Unlock Unlock Rct Position Req
+    //End: Unlock Unlock Rct Position Req
     // Unlock Coy Instr  Req
     Route::get('unlockCoyInstrRequest', [UnlockInstructorRequestController::class, 'getCoyInstrReq']);
     Route::post('unlockCoyInstrRequest/unlock', [UnlockInstructorRequestController::class, 'unlockCoyInstrReq']);
@@ -903,7 +834,6 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
 
     //End: Unlock Squad Instr Req
 });
-
 
 // ***************** Center PL CMDR ***************
 Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], function () {
@@ -924,7 +854,6 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     // Route::get('dropRecruit', [DropRecruitController::class, 'index']);
     // -----------------End State  Management ----------------
 
-
     Route::get('assessment', [AssessmentController::class, 'index']);
     Route::post('assessment/getEvent', [AssessmentController::class, 'getEvent']);
     Route::post('assessment/getTerm', [AssessmentController::class, 'getTerm']);
@@ -936,7 +865,6 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     Route::post('assessment/convertWtUI', [AssessmentController::class, 'convertWeightforUI']);
     Route::post('assessment/getRectId', [AssessmentController::class, 'getRectId']);
 
-
     Route::get('characterAssessmentMarking', [CharacterAssessmentMarkingController::class, 'index']);
     Route::post('characterAssessmentMarking/getRecruit', [CharacterAssessmentMarkingController::class, 'getRecruitInfo']);
     Route::post('characterAssessmentMarking/markSave', [CharacterAssessmentMarkingController::class, 'Save']);
@@ -944,21 +872,41 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     Route::post('characterAssessmentMarking/unlockRequest', [CharacterAssessmentMarkingController::class, 'unlockRequest']);
     Route::post('characterAssessmentMarking/forwardedStatus', [CharacterAssessmentMarkingController::class, 'forwardedStatus']);
 
-
 });
 
 
-Route::group(['middleware' => ['auth', 'canAny:bn_comd,branch_oic,trg_nco_clerk']], function () {
-    //Bn Comd Observation
-
-    Route::get('bnComdObservationMks', [BnComdObservationMksController::class, 'index']);
-    Route::post('bnComdObservationMks/getRecruit', [BnComdObservationMksController::class, 'getRecruit']);
-    Route::post('bnComdObservationMks/save', [BnComdObservationMksController::class, 'save']);
-    Route::post('bnComdObservationMks/unlockRequest', [BnComdObservationMksController::class, 'unlockRequest']);
-    Route::post('bnComdObservationMks/forwrdedStatus', [BnComdObservationMksController::class, 'forwrdedStatus']);
+//Observation marking RectOic
+Route::group(['middleware' => ['auth', 'can:rect_oic']], function () {
+    Route::get('observationMksRectOic', [ObservationMksRectOicController::class, 'index']);
+    Route::post('observationMksRectOic/getRecruit', [ObservationMksRectOicController::class, 'getRecruit']);
+    Route::post('observationMksRectOic/save', [ObservationMksRectOicController::class, 'save']);
+    Route::post('observationMksRectOic/unlockRequest', [ObservationMksRectOicController::class, 'unlockRequest']);
+    Route::post('observationMksRectOic/forwrdedStatus', [ObservationMksRectOicController::class, 'forwrdedStatus']);
 });
 
+//Observation marking SI
+Route::group(['middleware' => ['auth', 'can:si']], function () {
+    Route::get('observationMksSi', [ObservationMksSiController::class, 'index']);
+    Route::post('observationMksSi/getRecruit', [ObservationMksSiController::class, 'getRecruit']);
+    Route::post('observationMksSi/save', [ObservationMksSiController::class, 'save']);
+    Route::post('observationMksSi/unlockRequest', [ObservationMksSiController::class, 'unlockRequest']);
+});
 
+//Observation marking CI
+Route::group(['middleware' => ['auth', 'can:ci']], function () {
+    Route::get('observationMksCi', [ObservationMksCiController::class, 'index']);
+    Route::post('observationMksCi/getRecruit', [ObservationMksCiController::class, 'getRecruit']);
+    Route::post('observationMksCi/save', [ObservationMksCiController::class, 'save']);
+    Route::post('observationMksCi/unlockRequest', [ObservationMksCiController::class, 'unlockRequest']);
+});
+
+//Observation (ReactOic, SI, CI) unlock request
+Route::group(['middleware' => ['auth', 'canAny:si,ci']], function () {
+    Route::get('unlockObsnMark/unlockReqObsn', [UnlockObsnMarkController::class, 'unlockReqObsn']);
+    Route::post('unlockObsnMark/getUnlockReqObsn', [UnlockObsnMarkController::class, 'getUnlockReqObsn']);
+    Route::post('unlockObsnMark/unlockObsn', [UnlockObsnMarkController::class, 'unlockObsn']);
+    Route::post('unlockObsnMark/denyObsn', [UnlockObsnMarkController::class, 'denyObsn']);
+});
 
 Route::group(['middleware' => ['auth', 'canAny:dy_comdt,branch_oic,trg_nco_clerk']], function () {
 
@@ -987,7 +935,6 @@ Route::group(['middleware' => ['auth', 'canAny:branch_oic,trg_nco_clerk']], func
     Route::post('mutualAssessment/save', [MutualAssessmentController::class, 'save']);
     Route::post('mutualAssessment/unlockRequest', [MutualAssessmentController::class, 'unlockRequest']);
     Route::post('mutualAssessment/forwrdedStatus', [MutualAssessmentController::class, 'forwrdedStatus']);
-
 
 });
 
@@ -1028,7 +975,6 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::post('recruitBioData/getRecruit', [RecruitBioDataReportController::class, 'getRecruit']);
     Route::get('recruitBioData/docxDownload', [RecruitBioDataReportController::class, 'docxDownload']);
 
-
     Route::post('recruitProfile/loadRecruitName', [RecruitProfileReportController::class, 'loadRecruitName']);
     Route::get('recruitProfile/viewReport', [RecruitProfileReportController::class, 'viewReport']);
     Route::get('recruitProfile', [RecruitProfileReportController::class, 'index']);
@@ -1041,7 +987,6 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
     Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
     Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
-
 
     //course report::
     Route::post('courseReport/loadRecruitName', [CourseReportController::class, 'loadRecruitName']);
@@ -1059,14 +1004,12 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::get('courseReport/docxDownload/{id}', [CourseReportController::class, 'docxDownload']);
 });
 
-
-Route::group(['middleware'=>['auth','canAny:rmo,super_admin,branch_oic,trg_nco_clerk,comdt,dy_comdt,bn_comd']],function(){
+Route::group(['middleware' => ['auth', 'canAny:rmo,super_admin,branch_oic,trg_nco_clerk,comdt,dy_comdt,bn_comd']], function () {
     Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
     Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
     Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
 
 });
-
 
 Route::group(['middleware' => ['auth']], function () {
     //---------------- START:: Document Mgt ------------//
@@ -1079,9 +1022,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/gallery/{id}', [AlbumController::class, 'galleriesList']);
     Route::get('album', [AlbumController::class, 'albumList']);
 });
-
-
-
 
 Route::group(['middleware' => ['auth']], function () {
 
@@ -1190,7 +1130,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('zonalState/getDivisionWiseDistrict', [ZonalStateController::class, 'getDivisionWiseDistrict']);
     Route::post('zonalState/getDistrictWiseThana', [ZonalStateController::class, 'getDistrictWiseThana']);
 
-
     Route::get('borderDistanceReport', [BorderDistanceReportController::class, 'index']);
     Route::get('borderDistanceReport/getRectPrint', [BorderDistanceReportController::class, 'getRectPrint']);
     Route::post('borderDistanceReport/getRect', [BorderDistanceReportController::class, 'getRect']);
@@ -1215,8 +1154,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('eventWiseResultCom/getEvent', [EventWiseResultComController::class, 'getEvent']);
     Route::post('eventWiseResultCom/getBattery', [EventWiseResultComController::class, 'getBattery']);
 
-      /* Detail event result combined */
-      Route::prefix('detailEventWiseResultCom')->group(function () {
+    /* Detail event result combined */
+    Route::prefix('detailEventWiseResultCom')->group(function () {
         Route::get('/', [DetailEventWiseResultComController::class, 'index']);
         Route::post('/filter', [DetailEventWiseResultComController::class, 'filter']);
         Route::post('/getBatch', [DetailEventWiseResultComController::class, 'getBatch']);
@@ -1243,14 +1182,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('squadAnalysis/getEvent', [SquadAnalysisController::class, 'getEvent']);
     Route::post('squadAnalysis/getSquad', [SquadAnalysisController::class, 'getSquad']);
 
-
     Route::get('batteryAnalysis', [BatteryAnalysisController::class, 'index']);
     Route::post('batteryAnalysis/filter', [BatteryAnalysisController::class, 'filter']);
     Route::post('batteryAnalysis/getBatch', [BatteryAnalysisController::class, 'getBatch']);
     Route::post('batteryAnalysis/getTermSubject', [BatteryAnalysisController::class, 'getTermSubject']);
     Route::post('batteryAnalysis/getEvent', [BatteryAnalysisController::class, 'getEvent']);
     Route::post('batteryAnalysis/getBattery', [BatteryAnalysisController::class, 'getBattery']);
-
 
     Route::get('armsSvcAnalysis', [ArmsSvcAnalysisController::class, 'index']);
     Route::post('armsSvcAnalysis/filter', [ArmsSvcAnalysisController::class, 'filter']);
@@ -1306,24 +1243,19 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('nominalRoll/getSquad', [NominalRollReportController::class, 'getSquad']);
     Route::post('nominalRoll/getBattery', [NominalRollReportController::class, 'getBattery']);
 
-
     //instructor Grade
 
     Route::get('instructor-grade-report', [instructorGradeAnalysisController::class, 'index']);
     Route::post('instructor-grade-report/filter', [instructorGradeAnalysisController::class, 'filter']);
     Route::post('instructor-grade-report/getBatch', [instructorGradeAnalysisController::class, 'getBatch']);
 
-
     Route::get('instructor-trait-report', [InstructorTraitReportController::class, 'index']);
-    Route::post('instructor-trait-report/getBatch', [InstructorTraitReportController ::class, 'getBatch']);
+    Route::post('instructor-trait-report/getBatch', [InstructorTraitReportController::class, 'getBatch']);
     Route::post('instructor-trait-report/filter', [InstructorTraitReportController::class, 'filter']);
-
 
     //dashboard setup
     Route::get('dashboardSetup', [DashboardSetupController::class, 'index']);
     Route::post('dashboardSetup/setDashboardLayout', [DashboardSetupController::class, 'setDashboardLayout']);
-
-
 
     // Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
@@ -1331,4 +1263,3 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('totalBonusPenaltyCount', [TotalBonusPenaltyCountController::class, 'index']);
 });
-

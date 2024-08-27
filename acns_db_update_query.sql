@@ -1567,7 +1567,7 @@ CREATE TABLE IF NOT EXISTS `character_assessment_marking` (
   KEY `batch_id` (`batch_id`),
   KEY `role_id` (`role_id`),
   KEY `recruit_id` (`recruit_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=24755 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `character_assessment_marking_lock` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -1582,3 +1582,32 @@ CREATE TABLE IF NOT EXISTS `character_assessment_marking_lock` (
   KEY `role_id` (`role_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
+DROP TABLE IF EXISTS `observation_marking`;
+CREATE TABLE IF NOT EXISTS `observation_marking` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `recruit_id` int(11) NOT NULL,
+  `observer_id` int(11) NOT NULL,
+  `mark` decimal(10,6) DEFAULT NULL,
+  `weight` decimal(10,6) DEFAULT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `recruit_id` (`recruit_id`),
+  KEY `observer_id` (`observer_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+DROP TABLE IF EXISTS `observation_marking_lock`;
+CREATE TABLE IF NOT EXISTS `observation_marking_lock` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `observer_id` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
+  `unlock_message` text DEFAULT NULL,
+  `locked_at` datetime NOT NULL,
+  `locked_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `batch_id` (`batch_id`) USING BTREE,
+  KEY `platoon_id` (`observer_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci ROW_FORMAT=COMPACT;
