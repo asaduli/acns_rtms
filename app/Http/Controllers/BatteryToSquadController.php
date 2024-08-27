@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Batch;
 use Validator;
-
 use App\Models\TrainingYear;
-use App\Batch;
 use App\Models\Battery;
 use App\Models\BatteryToSquad;
-use App\Models\RecruitBatch;
 use App\Squad;
 use App\Models\SquadToBatch;
 use App\TermToBatch;
@@ -27,7 +25,7 @@ class BatteryToSquadController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batches.training_year_id', $activeTrainingYear->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $activeTrainingYear->id)
                         ->orderBy('batches.id', 'desc')
                         ->pluck('batches.name', 'batches.id')
                         ->toArray();

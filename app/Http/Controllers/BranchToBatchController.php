@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ExecutorToBranch;
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use App\Models\Branch;
 use App\Models\BranchToBatch;
 use App\Models\TrainingYear;
@@ -28,7 +27,7 @@ class BranchToBatchController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
                                                                 ->where('training_year_id', $activeTrainingYearInfo->id)
                                                                 ->orderBy('id', 'desc')
                                                                 ->pluck('name', 'id')->toArray();

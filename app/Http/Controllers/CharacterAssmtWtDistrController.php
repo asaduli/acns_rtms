@@ -71,8 +71,6 @@ class CharacterAssmtWtDistrController extends Controller
                 ->first();
 
         //dependency check Mark input
-
-        $mutualAssmtMarkingLock =  MutualAssessmentMarkingLock ::where('batch_id',$request->batch_id)->where('center_id',1)->first();
         $msg = '';
         $disabled = '';
         if (!empty($mutualAssmtMarkingLock)) {

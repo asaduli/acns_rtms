@@ -53,7 +53,7 @@ class MutualAssessmentController extends Controller
         if (!empty($batchInfo)) {
 
             //get batteryList
-            $batteryList=$this->getBattery($batchInfo->id);
+           +
             //get fixed batch wise squad list
             $squadList = $this->getSquad($batchInfo->id);
             $termInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')

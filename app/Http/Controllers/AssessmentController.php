@@ -423,8 +423,6 @@ class AssessmentController extends Controller
             // dd($recruitArr['remarks']);
             $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request'))->render();
         }
-
-
         if ($request->squad_id) {
         } else {
             //get squad list

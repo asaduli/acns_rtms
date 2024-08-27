@@ -22,9 +22,9 @@ class SquadToBatchController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                                                                ->orderBy('recruit_batch.id', 'desc')
-                                                                ->pluck('recruit_batch.name', 'recruit_batch.id')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $activeTrainingYear->id)
+                                                                ->orderBy('id', 'desc')
+                                                                ->pluck('name', 'id')
                                                                 ->toArray();
 
         return view('squadToBatch.index')->with(compact('activeTrainingYear', 'batchList'));

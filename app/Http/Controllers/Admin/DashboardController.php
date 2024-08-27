@@ -64,9 +64,9 @@ class DashboardController extends Controller {
         $recruitPlanned = Batch::where('training_year_id', $activeTrainingYear->id)->sum('planned_rect');
 
         // Total Recruit Count
-        $recruitJoint = Recruit::join('recruit_batch', 'recruit_batch.id', '=', 'recruit.batch_id')
+        $recruitJoint = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                                        ->where('recruit.center_id', 1)
-                                       ->where('recruit_batch.training_year_id', $activeTrainingYear->id)
+                                       ->where('batches.training_year_id', $activeTrainingYear->id)
                                        ->count();
 
 
