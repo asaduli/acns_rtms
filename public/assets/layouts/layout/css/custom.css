@@ -256,9 +256,9 @@
     margin:0px !important;
 }
 
-.table .btn{
-    /*margin-top: 5px;*/
-}
+/* .table .btn{
+    margin-top: 5px;
+} */
 .rotated {
     transform: rotate(-90deg);
 }
@@ -620,9 +620,9 @@ table.borderless td,table.borderless th{
     color:#ffffff !important;
 }
 
-.actions a:hover{
-    /*color: #00ffff !important;*/
-}
+/* .actions a:hover{
+    color: #00ffff !important;
+} */
 .w-75{
     width: 75px;
 }
@@ -1269,4 +1269,55 @@ div.rct-state table.dataTable.no-footer {
 }
 .show-rct-modify-position i.fa.fa-eye {
     color: #0B4879;
+}
+
+.p-5{
+    padding: 5px;
+}
+
+.inline-block{
+    display: inline-block;
+}
+
+.border-revert{
+    border: revert !important;
+}
+
+.border-subtle{
+    border: 1px solid #c1c1c1;
+}
+
+.padding-revert{
+    padding: revert;
+}
+
+.width-revert{
+    width: revert;
+}
+
+.margin-revert{
+    margin: revert;
+}
+
+.p-inline-10{
+    padding-inline: 10px;
+}
+
+.mb-0{
+    margin-bottom: 0;
+}
+
+.mx-0{
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.mb-15{
+    margin-bottom: 15px;
+}
+
+form#createPlannedRecruit{
+    & legend{
+        color: #a0afbf;
+    }
 }

@@ -1,5 +1,5 @@
 @extends('layouts.default.master')
-@section('data_count')	
+@section('data_count')
 <div class="col-md-12">
     <div class="portlet box green">
         <div class="portlet-title">
@@ -17,16 +17,23 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="name">@lang('label.NAME') :<span class="text-danger"> *</span></label>
                             <div class="col-md-8">
-                                {!! Form::text('name', null, ['id'=> 'name', 'class' => 'form-control', 'autocomplete' => 'off']) !!} 
+                                {!! Form::text('name', null, ['id'=> 'name', 'class' => 'form-control', 'autocomplete' => 'off']) !!}
                                 <span class="text-danger">{{ $errors->first('name') }}</span>
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label class="control-label col-md-4" for="type">@lang('label.TYPE') :</label>
+                            <div class="col-md-8">
+                                {!! Form::select('type', ['1' => __('label.SPORTS'), '2' => __('label.CULTURAL_OR_OTHERS')], '1', ['class' => 'form-control', 'id' => 'type']) !!}
+                                <span class="text-danger">{{ $errors->first('type') }}</span>
+                            </div>
+                        </div>
 
                         <div class="form-group">
                             <label class="control-label col-md-4" for="order">@lang('label.ORDER') :</label>
                             <div class="col-md-8">
-                                {!! Form::select('order', $orderList, $lastOrderNumber, ['class' => 'form-control js-source-states', 'id' => 'categoryId']) !!} 
+                                {!! Form::select('order', $orderList, $lastOrderNumber, ['class' => 'form-control js-source-states', 'id' => 'categoryId']) !!}
                                 <span class="text-danger">{{ $errors->first('order') }}</span>
                             </div>
                         </div>
@@ -53,7 +60,7 @@
                 </div>
             </div>
             {!! Form::close() !!}
-        </div>	
+        </div>
     </div>
 </div>
 @stop

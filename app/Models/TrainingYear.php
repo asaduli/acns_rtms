@@ -2,7 +2,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Auth;
+use Illuminate\Support\Facades\Auth;
 
 class TrainingYear extends Model
 {
@@ -20,5 +20,9 @@ class TrainingYear extends Model
         static::updating(function($post) {
             $post->updated_by = Auth::user()->id;
         });
+    }
+
+    public function batches() {
+        return $this->hasMany(Batch::class);
     }
 }

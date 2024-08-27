@@ -2,19 +2,14 @@
 
 namespace App\Http\Controllers;
 
-// START:: Use Of Model Class
 use App\Models\AcademicActivity;
 use App\Models\AcademicLevel;
 use App\Models\Address;
 use App\Models\ArmsService;
-use App\Models\BattalionAppointment;
 use App\Models\Board;
-use App\Models\BRU;
-use App\Models\Center;
 use App\Models\CivilCaseCategory;
 use App\Models\CloseRelativeInfo;
 use App\Models\Country;
-use App\Models\CovidVaccineDose;
 use App\Models\District;
 use App\Models\Division;
 use App\Models\EarningInfo;
@@ -39,24 +34,17 @@ use App\Models\SpecialSkill;
 use App\Models\Thana;
 use App\Models\Trade;
 use App\Models\VerificaitonInformation;
-// END:: Use Of Model Class
-use DB;
 use Helper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\Rule;
-use Response;
-use Session;
-use Validator;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
 class RecruitDetailsController extends Controller
 {
-
-    public function __construct()
-    {
-        //
-    }
 
     private $residenceArr = ['1' => 'Single', '2' => 'Joint'];
     private $maritalStatusArr = ['1' => 'Married', '2' => 'Unmarried', '3' => 'Divorced', '4' => 'Widowed'];
@@ -88,7 +76,7 @@ class RecruitDetailsController extends Controller
         $civilCaseCatArr = CivilCaseCategory::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $closeRelationArr = RelationCloseRelative::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $tradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
-        $centerArr = Center::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
+        // $centerArr = Center::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $armsServiceArr = ArmsService::where('status', '1')->orderBy('order', 'asc')->pluck('code', 'id')->toArray();
         $allotedTradeArr = Trade::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $participationArr = [];
@@ -101,9 +89,9 @@ class RecruitDetailsController extends Controller
 
          //Covid Vaccine List
 
-         $covidVaccineList = CovidVaccineDose::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-         $bruList = BRU::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-         $battalionAppointmentList = BattalionAppointment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
+        //  $covidVaccineList = CovidVaccineDose::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
+        //  $bruList = BRU::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
+        //  $battalionAppointmentList = BattalionAppointment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
 
         $recruitUnitArr = RecruitToUnit::join('unit', 'unit.id', '=', 'recruit_to_unit.unit_id')
         ->where('unit.status','1')
@@ -124,9 +112,8 @@ class RecruitDetailsController extends Controller
         //recruit medical history
         $recruitHealthProfile = RecHealthProfile::where('recruit_id', $id)->first();
 
-        $specialSkill = SpecialSkill::select('rec_special_skill.*')
-            ->where('recruit_id', $id)
-            ->get();
+        $specialSkill = SpecialSkill::where('recruit_id', $id)->get();
+
         $govtJobExperience = GovtJobExperience::select('id', 'recruit_id', 'institute_name', 'applicable_status', 'appointment', 'from_date', 'to_date', 'remarks')
             ->where('recruit_id', $request->id)
             ->get();
@@ -217,8 +204,8 @@ class RecruitDetailsController extends Controller
             , 'relativeInfo', 'overseasRelativeInfo', 'servingRelativeInfo'
             , 'divisionArr', 'professionArr', 'rectSkillArr', 'academicLevelArr', 'gradeArr'
             , 'boardArr', 'familyRelationArr', 'countryArr', 'divisionArr', 'districtArr', 'thanaArr'
-            , 'countryWiseDivisionArr', 'civilCaseCatArr', 'closeRelationArr', 'tradeArr', 'centerArr'
-            , 'armsServiceArr', 'allotedTradeArr', 'religionList', 'verificationInfo', 'paradeStateInfoArr', 'rctStateArr','covidVaccineList','bruList','battalionAppointmentList'));
+            , 'countryWiseDivisionArr', 'civilCaseCatArr', 'closeRelationArr', 'tradeArr'
+            , 'armsServiceArr', 'allotedTradeArr', 'religionList', 'verificationInfo', 'paradeStateInfoArr', 'rctStateArr'));
     }
 
     public function getAddress(Request $request)
@@ -327,7 +314,9 @@ class RecruitDetailsController extends Controller
 
         $rectSkillArr = ['0' => __('label.SELECT_SKILL_OPT')] + Skill::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $prevRecruitSkillData = SpecialSkill::find($request->skill_id);
-        $html = view('recruitDetails.skill.getSkill', compact('request', 'prevRecruitSkillData', 'rectSkillArr'))->render();
+        $levelArr = ['0' => __('label.SELECT_SKILL_LEVEL_OPT')] + Helper::skillLevel();
+
+        $html = view('recruitDetails.skill.getSkill', compact('request', 'prevRecruitSkillData', 'rectSkillArr', 'levelArr'))->render();
         return response()->json(['html' => $html]);
     }
 
@@ -353,6 +342,7 @@ class RecruitDetailsController extends Controller
         $saveSkill->rec_skill_id = $request->rec_skill_id;
         $saveSkill->award_inst = $request->award_inst;
         $saveSkill->achievement = $request->achievement;
+        $saveSkill->level = $request->level;
         $saveSkill->remarks = $request->remarks;
         $saveSkill->save();
         return response()->json(array('heading' => 'Success', 'message' => $msg), 200);

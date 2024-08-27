@@ -188,7 +188,7 @@ class TrainingYearController extends Controller {
 
         if ($request->status == 1) {
             $trainingYearInfo = TrainingYear::select('name')->where('status', '1')->first();
-//            print_r($trainingYearInfo);exit;
+            //            print_r($trainingYearInfo);exit;
             if (!empty($trainingYearInfo->name)) {
                 return Response::json(array('success' => false, 'message' => $trainingYearInfo->name . ' ' . __('label.IS_ALREADY_ACTIVE')), 401);
             } else {
@@ -209,4 +209,16 @@ class TrainingYearController extends Controller {
         }
     }
 
+    public function getBatch(Request $request, TrainingYear $trainingYear){
+
+        $batches = $trainingYear->load('batches')
+                                    ->batches()
+                                    ->whereNot('status', '2')
+                                    ->pluck('name', 'id');
+
+        $batchArr = ['0' => __('label.SELECT_BATCH_OPT')] + $batches->toArray();
+        $html = view('trainingYear.showBatch', compact('batchArr'))->render();
+
+        return $batches->isEmpty() ? response(['html' => null]) : response(['html' => $html]);
+    }
 }

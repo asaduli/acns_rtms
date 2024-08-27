@@ -97,7 +97,7 @@ class TermToBatchController extends Controller {
 
         $data = [];
         $i = 1;
-//delete prev batch info
+        //delete prev batch info
 
         TermToBatch::where('batch_id', $request->batch_id)
                 ->where('center_id', 1 )

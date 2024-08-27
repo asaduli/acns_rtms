@@ -279,7 +279,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 <span class="title">@lang('label.SQUAD_TO_BATCH')</span>
                             </a>
                         </li>
-                  
+
                         <li <?php $current = in_array($controllerName, ['branchtobatch']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('branchToBatch') }}" class="nav-link ">
                                 <span class="title">@lang('label.BRANCH_TO_BATCH')</span>
@@ -307,8 +307,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 <span class="title">@lang('label.PARTICULAR_TO_EVENT')</span>
                             </a>
                         </li>
-                     
-                      
+
+
 
                         <li <?php $current = in_array($controllerName, ['termtoevent']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('termToEvent') }}" class="nav-link ">
@@ -330,7 +330,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 <span class="title">@lang('label.CHARACTER_ASSMT_TO_BR_OIC')</span>
                             </a>
                         </li>
-                   
+
 
                     </ul>
                 </li>
@@ -376,7 +376,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 <span class="title">@lang('label.CHARACTER_ASSESSMENT_WT_DISTR')</span>
                             </a>
                         </li>
-                  
+
 
 
 
@@ -459,7 +459,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
             @if (in_array(Auth::user()->group_id, ['2']))
 
-        
+
                 <li <?php
                 $current = in_array($controllerName, ['recruit', 'recruittosquad', 'recruittotrade', 'recruittounit', 'droprecruit']) ? 'start active open' : '';
                 ?> class="nav-item {{ $current }}">
@@ -627,7 +627,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </li>
                     </ul>
                 </li>
-            {{-- @endif --}}
+            @endif
 
             @canany(['cell_oic', 'cell_smi_clerk'])
                 @if (!empty($assignedCellClkOicInfo))
@@ -655,7 +655,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <span class="title">@lang('label.EVENT_ASSESSMENT')</span>
                         </a>
                     </li>
-    
+
                     <!-- START:: Character Assessment -->
 
                     @endcan
@@ -669,7 +669,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
                         </a>
                     </li>
-                        
+
 
                     <!-- START:: Observation Mks -->
                     <li <?php $current = in_array($controllerName, ['bncomdobservationmks', 'dycomdtobservationmks', 'comdtobservationmks']) ? 'start active open' : '';
@@ -707,7 +707,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 {{-- Bonus Penalty Observation Mark Menu --}}
 
                 @canany(['branch_oic', 'trg_nco_clerk'])
-                  
+
 
                     <li <?php $current = in_array($controllerName, ['bonuspenaltymks']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                         <a href="{{ url('/bonusPenaltyMks') }}" class="nav-link ">

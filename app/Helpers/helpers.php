@@ -153,98 +153,98 @@ class Helper
         return $count;
     }
 
-    public static function generateCourseCode($genericNameId = null, $armsServiceNameId = null, $specificNameId = null, $serial = null)
-    {
+    // public static function generateCourseCode($genericNameId = null, $armsServiceNameId = null, $specificNameId = null, $serial = null)
+    // {
 
-        $courseCode = $genericName = $armsServiceName = $specificName = $courseInfo = '';
+    //     $courseCode = $genericName = $armsServiceName = $specificName = $courseInfo = '';
 
-        if (!empty($genericNameId)) {
-            $genericInfo = GenericName::select('code', 'name')->where('id', $genericNameId)->first();
-            //$courseCode = $genericInfo->code . '-'.$serial;
-        }
+    //     if (!empty($genericNameId)) {
+    //         // $genericInfo = GenericName::select('code', 'name')->where('id', $genericNameId)->first();
+    //         //$courseCode = $genericInfo->code . '-'.$serial;
+    //     }
 
-        if (!empty($armsServiceNameId)) {
-            $armsServiceInfo = ArmsService::select('code', 'name')->where('id', $armsServiceNameId)->first();
-            //$courseCode = $armsServiceInfo->code;
-        }
+    //     if (!empty($armsServiceNameId)) {
+    //         $armsServiceInfo = ArmsService::select('code', 'name')->where('id', $armsServiceNameId)->first();
+    //         //$courseCode = $armsServiceInfo->code;
+    //     }
 
-        if (!empty($specificNameId)) {
-            $specificInfo = Specificname::select('code', 'name')->where('id', $specificNameId)->first();
-            //$courseCode = $specificNameCode->code;
-        }
+    //     if (!empty($specificNameId)) {
+    //         // $specificInfo = Specificname::select('code', 'name')->where('id', $specificNameId)->first();
+    //         //$courseCode = $specificNameCode->code;
+    //     }
 
-        if (!empty($genericNameId) && !empty($armsServiceNameId) && !empty($specificNameId)) {
-            $courseCode = $genericInfo->code . '-' . $armsServiceInfo->code . '(' . $specificInfo->code . ')';
-            $courseInfo = $genericInfo->name . '-' . $armsServiceInfo->name . '(' . $specificInfo->name . ')';
-        } else if (!empty($genericNameId) && !empty($armsServiceNameId) && empty($specificNameId)) {
-            $courseCode = $genericInfo->code . '-' . $armsServiceInfo->code;
-            $courseInfo = $genericInfo->name . '-' . $armsServiceInfo->name;
-        } else if (!empty($genericNameId) && empty($armsServiceNameId) && empty($specificNameId)) {
-            $courseCode = $genericInfo->code;
-            $courseInfo = $genericInfo->name;
-        } else if (!empty($genericNameId) && empty($armsServiceNameId) && !empty($specificNameId)) {
-            $courseCode = $genericInfo->code . '-(' . $specificInfo->code . ')';
-            $courseInfo = $genericInfo->name . '-(' . $specificInfo->name . ')';
-        } else if (empty($genericNameId) && !empty($armsServiceNameId) && !empty($specificNameId)) {
-            $courseCode = $armsServiceInfo->code . '(' . $specificInfo->code . ')';
-            $courseInfo = $armsServiceInfo->name . '(' . $specificInfo->name . ')';
-        } else if (empty($genericNameId) && empty($armsServiceNameId) && !empty($specificNameId)) {
-            $courseCode = $specificInfo->code;
-            $courseInfo = $specificInfo->name;
-        } else if (empty($genericNameId) && !empty($armsServiceNameId) && empty($specificNameId)) {
-            $courseCode = $armsServiceInfo->code;
-            $courseInfo = $armsServiceInfo->name;
-        }
+    //     if (!empty($genericNameId) && !empty($armsServiceNameId) && !empty($specificNameId)) {
+    //         $courseCode = $genericInfo->code . '-' . $armsServiceInfo->code . '(' . $specificInfo->code . ')';
+    //         $courseInfo = $genericInfo->name . '-' . $armsServiceInfo->name . '(' . $specificInfo->name . ')';
+    //     } else if (!empty($genericNameId) && !empty($armsServiceNameId) && empty($specificNameId)) {
+    //         $courseCode = $genericInfo->code . '-' . $armsServiceInfo->code;
+    //         $courseInfo = $genericInfo->name . '-' . $armsServiceInfo->name;
+    //     } else if (!empty($genericNameId) && empty($armsServiceNameId) && empty($specificNameId)) {
+    //         $courseCode = $genericInfo->code;
+    //         $courseInfo = $genericInfo->name;
+    //     } else if (!empty($genericNameId) && empty($armsServiceNameId) && !empty($specificNameId)) {
+    //         $courseCode = $genericInfo->code . '-(' . $specificInfo->code . ')';
+    //         $courseInfo = $genericInfo->name . '-(' . $specificInfo->name . ')';
+    //     } else if (empty($genericNameId) && !empty($armsServiceNameId) && !empty($specificNameId)) {
+    //         $courseCode = $armsServiceInfo->code . '(' . $specificInfo->code . ')';
+    //         $courseInfo = $armsServiceInfo->name . '(' . $specificInfo->name . ')';
+    //     } else if (empty($genericNameId) && empty($armsServiceNameId) && !empty($specificNameId)) {
+    //         $courseCode = $specificInfo->code;
+    //         $courseInfo = $specificInfo->name;
+    //     } else if (empty($genericNameId) && !empty($armsServiceNameId) && empty($specificNameId)) {
+    //         $courseCode = $armsServiceInfo->code;
+    //         $courseInfo = $armsServiceInfo->name;
+    //     }
 
-        $courseCode .= '-' . $serial;
+    //     $courseCode .= '-' . $serial;
 
-        return $courseCode .= '_' . $courseInfo . '-' . $serial;
-    }
+    //     return $courseCode .= '_' . $courseInfo . '-' . $serial;
+    // }
 
-    public static function generateCadetTrainingCode($genericNameId = null, $serial = null, $suffixPrefixId = null)
-    {
-        $trainingCode = $genericName = '';
+    // public static function generateCadetTrainingCode($genericNameId = null, $serial = null, $suffixPrefixId = null)
+    // {
+    //     $trainingCode = $genericName = '';
 
-        if (!empty($genericNameId)) {
-            $genericInfo = GenericName::select('code', 'name')->where('id', $genericNameId)->first();
-        }
+    //     if (!empty($genericNameId)) {
+    //         $genericInfo = GenericName::select('code', 'name')->where('id', $genericNameId)->first();
+    //     }
 
-        if (!empty($genericNameId) && ($suffixPrefixId == '1')) {
-            $trainingCode = $genericInfo->code . '-' . $serial;
-            $genericName = $genericInfo->name . '-' . $serial;
-        } else if (!empty($genericNameId) && ($suffixPrefixId == '2')) {
-            $trainingCode = $serial . '-' . $genericInfo->code;
-            $genericName = $serial . '-' . $genericInfo->name;
-        } else {
-            $trainingCode = $genericInfo->code . '-' . $serial;
-            $genericName = $genericInfo->name . '-' . $serial;
-        }
+    //     if (!empty($genericNameId) && ($suffixPrefixId == '1')) {
+    //         $trainingCode = $genericInfo->code . '-' . $serial;
+    //         $genericName = $genericInfo->name . '-' . $serial;
+    //     } else if (!empty($genericNameId) && ($suffixPrefixId == '2')) {
+    //         $trainingCode = $serial . '-' . $genericInfo->code;
+    //         $genericName = $serial . '-' . $genericInfo->name;
+    //     } else {
+    //         $trainingCode = $genericInfo->code . '-' . $serial;
+    //         $genericName = $genericInfo->name . '-' . $serial;
+    //     }
 
-        return $trainingCode . '_' . $genericName;
-    }
+    //     return $trainingCode . '_' . $genericName;
+    // }
 
-    public static function generateOtherTrainingCode($genericNameId = null, $serial = null)
-    {
-        $trainingCode = $genericName = '';
+    // public static function generateOtherTrainingCode($genericNameId = null, $serial = null)
+    // {
+    //     $trainingCode = $genericName = '';
 
-        if (!empty($genericNameId)) {
-            $genericInfo = GenericName::select('code', 'name')->where('id', $genericNameId)->first();
-        }
+    //     if (!empty($genericNameId)) {
+    //         $genericInfo = GenericName::select('code', 'name')->where('id', $genericNameId)->first();
+    //     }
 
-        if (!empty($genericNameId)) {
-            $trainingCode = $genericInfo->code . '-' . $serial;
-        } else {
-            $trainingCode = $serial;
-        }
-
-
-        if (!empty($genericNameId)) {
-            $genericName = $genericInfo->name . '-' . $serial;
-        }
+    //     if (!empty($genericNameId)) {
+    //         $trainingCode = $genericInfo->code . '-' . $serial;
+    //     } else {
+    //         $trainingCode = $serial;
+    //     }
 
 
-        return $trainingCode . '_' . $genericName;
-    }
+    //     if (!empty($genericNameId)) {
+    //         $genericName = $genericInfo->name . '-' . $serial;
+    //     }
+
+
+    //     return $trainingCode . '_' . $genericName;
+    // }
 
     public static function prettyPosition($position = null)
     {
@@ -338,18 +338,18 @@ class Helper
         return number_format($num, $digits, '.', ',');
     }
 
-    public static function generateRecruitTrainingCode($genericNameId = null, $serial = null)
-    {
+    // public static function generateRecruitTrainingCode($genericNameId = null, $serial = null)
+    // {
 
-        $genericCode = GenericName::select('code')->where('id', $genericNameId)->first();
-        if (!empty($genericCode)) {
-            $trainingCode = $genericCode->code . ' - ' . $serial;
-        } else {
-            $trainingCode = $serial;
-        }
+    //     $genericCode = GenericName::select('code')->where('id', $genericNameId)->first();
+    //     if (!empty($genericCode)) {
+    //         $trainingCode = $genericCode->code . ' - ' . $serial;
+    //     } else {
+    //         $trainingCode = $serial;
+    //     }
 
-        return $trainingCode;
-    }
+    //     return $trainingCode;
+    // }
 
     public static function noOfWeeksForAtg($startDate = null, $endDate = null, $yrStartDate = null, $yrEndDate = null)
     {
@@ -436,13 +436,6 @@ class Helper
         }
     }
 
-    public static function getCarryForwardCourse($trainingYearId = null)
-    {
-        $targetArr = AcCarryForward::where('training_year_id', $trainingYearId)
-            ->pluck('course_id')->toArray();
-        return $targetArr;
-    }
-
     public static function eduDivision($division = null)
     {
         $divisionArr = ['0' => __('label.SELECT_DIVISION_OPT')] + RecDivision::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();;
@@ -520,9 +513,6 @@ class Helper
         return $standard;
     }
 
-
-
-
     public static function gmtWrittenGrade($value = 0)
     {
 
@@ -539,7 +529,6 @@ class Helper
         return $standard;
     }
 
-
     public static function gmtPracticalGrade($value = 0)
     {
 
@@ -555,9 +544,6 @@ class Helper
 
         return $standard;
     }
-
-
-
 
     public static function assaultCourseGrade($value = 0)
     {
@@ -601,6 +587,7 @@ class Helper
 
         return $standard;
     }
+
     public static function bmrPracticalGrade($value = 0)
     {
 
@@ -752,14 +739,10 @@ class Helper
         return date('Y-m-d', strtotime($date));
     }
 
-
     public static function printDateOnly($date = '0000-00-00')
     {
         return date('jS F , Y', strtotime($date));
     }
-
-
-    //Seyam
 
     public static function getCoyPlInfo($roleId = null)
     {
@@ -805,8 +788,6 @@ class Helper
         return $model;
     }
 
-
-
     //this function is for converting Eng number only to Bangla number
     public static function getBanNum($num = null)
     {
@@ -837,9 +818,6 @@ class Helper
         }
     }
 
-
-
-    
     public static function paradeStates($category = null)
     {
         $rctState = collect([
@@ -886,9 +864,17 @@ class Helper
         }
     }
 
-
-    public static function remarksArray(){
+    public static function remarksArray()
+    {
         $remarksList = ['1' => __('label.PASS'), '2' => __('label.FAIL'), '3' => __('label.ABSENT'), '4' => __('label.HOSPITALIZED'), '5' => __('label.NOT_ATTEND'),'6'=>__('label.TMC'),'7'=>__('label.ATTN_C'),'8'=>__('label.ATTN_B'),'9'=>__('label.PPGF'),'10'=>__('label.OSL_AWOL'),'11'=>__('label.COMD'),'12'=>__('label.LEAVE')];
         return $remarksList;
+    }
+
+    public static function skillLevel($levelId = null){
+        $skillLevelArr = ['1' => __('label.DISTRICT'),
+                            '2' => __('label.DIVISION'),
+                            '3' => __('label.NATIONAL')];
+
+        return $levelId ? $skillLevelArr[$levelId] : $skillLevelArr;
     }
 }

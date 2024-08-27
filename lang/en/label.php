@@ -182,7 +182,6 @@ return [
     'YEAR' => 'Yr',
     'RECRUIT_TRAINING' => 'Rect Trg',
     'GO_BACK' => 'Go Back',
-    //COURSE
     'SELECT_ARMS_SERVICE_OPT' => '--- Select Arms Svc ---',
     'SELECT_COURSE_OPT' => '--- Select Course ---',
     'SELECT_TRAINING_YEAR_OPT' => '--- Select TY ---',
@@ -270,7 +269,6 @@ return [
     'REMARKS' => 'Remarks',
     'SETUP' => 'Setup',
     'ADMIN_SETUP' => 'Admin Setup',
-    //bakibillah
     'RECRUIT_SETUP' => 'Recruit Setup',
     'RECRUIT_BATCH' => 'Recruit Batch',
     'BATCH_ID' => 'Batch ID',
@@ -304,7 +302,6 @@ return [
     'HAS_BEEN_ACTIVATED' => 'Has Been Activated',
     'HAS_BEEN_CLOSED' => 'Has Been Closed',
     'CENTER_ADMINISTRATION' => 'Center Administration',
-    //swapna
     'TERM' => 'Term',
     'TERM_LIST' => 'Term List',
     'TERM_NAME' => 'Term Name',
@@ -458,7 +455,6 @@ return [
     'THERE_IS_NO_ACTIVE_TRAINING_YEAR' => 'Sorry, there is no Active Training Year right now!',
     'TERM_SCHEDULING' => 'Term Scheduling',
     'TERM_SCHEDULING_ACTIVATION_CLOSING' => 'Term Scheduling Activation/Closing',
-    //new
     'MODULE_WT_DISTRIBUTION' => 'Module Wt Distribution',
     'SUBJECT_WT_DISTRIBUTION' => 'Subject Wt Distribution',
     'EVENT_WT_DISTRIBUTION' => 'Event Wt Distribution',
@@ -490,7 +486,6 @@ return [
     'SUBJECT_TOTAL_CAN_NOT_LESS_THEN_MODULE_TOTAL' => 'Subject Total Wt Can Not be Less then Module Total Wt!',
     'EVENT_TOTAL_CAN_NOT_GREATER_THEN_SUBJECT_TOTAL' => 'Event Total Wt Can Not be Greater then Subject Total Wt!',
     'EVENT_TOTAL_CAN_NOT_LESS_THEN_SUBJECT_TOTAL' => 'Event Total Wt Can Not be Less then Subject Total Wt!',
-    //new
     'MODULE_TO_BATCH' => 'Module To Batch',
     'SUBJECT_TO_MODULE' => 'Subject To Module',
     'EVENT_TO_SUBJECT' => 'Event To Subject',
@@ -628,7 +623,7 @@ return [
     'SELECT_REMARKS_OPT' => '-- Select Remarks --',
     'FAIL' => 'Fail',
     'ABSENT' => 'Absent',
-    'HOSPITALIZED' => 'CMH', //changed from hospitalized to CMH from ebrc feddback
+    'HOSPITALIZED' => 'CMH',
     'TMC'=>'TMC',
     'ATTN_C'=>'Attn C',
     'ATTN_B'=>'Attn B',
@@ -740,8 +735,7 @@ return [
     'CLOSE_THIS_BATCH' => 'Close This Batch',
     'BATCH_COULD_NOT_BE_CLOSED' => 'Batch Could not be Closed',
     'RECRUIT_LIST' => 'Recruit List',
-    // recruit details
-    'RECRUIT_NO' => 'Temporary No',
+    'RECRUIT_NO' => 'Recruit No',
     'RECRUIT_ID' => 'Recruit Id',
     'OVERVIEW' => 'Overview',
     'ACCOUNT_SETTINGS' => 'Account Setting',
@@ -955,7 +949,6 @@ return [
     'AGREEMENT_TITLE' => 'I certify that, all of my provided information from serial number 1 through 31 are true and correct. I did not provide any wrong information and did not hide any known information. If any wrong or incomplete information is observed by the authority, they can take any legal action including suspending me from my service.',
     'SELECT_DIVISION_OPT' => '-- Select Division --',
     'DIVISION' => 'Division',
-    //NEW add
     'TERM_WISE' => 'Term ',
     'RESULT_NOT_AVAILABLE' => 'Result not available',
     'AGGREGATED_PROFILE' => 'Aggregated Profile',
@@ -1028,7 +1021,6 @@ return [
     'DROP_STATUS_LAST_FIVE_YEARS' => 'Drop Status (Last Five Years)',
     'THERE_IS_NO_RELATION_CENTER_TO_BATCH' => 'There is no relation center to batch',
     'WELCOME_LOGIN' => 'Welcome,',
-    //new
     'COURSE_REPORT' => 'Course Report',
     'COURSE_REPORT_TITLE' => 'COURSE EVALUATION REPORT',
     'SIGNAL_TRAINING_CENETER_SCHOOL' => 'Border Guard Bangladesh (BGB)',
@@ -1111,7 +1103,6 @@ return [
     'COURSE_REPORT_CAN_NOT_BE_EDIT' => 'Course Report can not be Edit',
     'COURSE_REPORT_DELETED_SUCCESSFULLY' => 'Course Report deleted successfully!',
     'COURSE_REPORT_CAN_NOT_BE_DELETED' => 'Course Report Can not be deleted!',
-    //new
     'RCT_STATE' => 'Recruit State',
     'ON_PARADE' => 'On Parade',
     'PPGF' => 'PPGF',
@@ -1192,7 +1183,6 @@ return [
     'N_A' => 'N/A',
     'RESTRICTED' => 'RESTRICTED',
     'THERE_IS_NO_RELATION_PARTICULAR_TO_EVENT' => 'There is no relation Detail Event to Event',
-    //bakibillah
     'EVENT_HAS_BEEN_SET_NO_OF_PARTICULAR' => 'Event has been set no of particular',
     'COULD_NOT_SET_NO_OF_PARTICULAR' => 'Could not set No of particular',
     'PLEASE_SELECT_BATCH' => 'Please select batch',
@@ -1350,7 +1340,6 @@ return [
     'FOR_IMAGE_SIZE' => 'Allowed Image Size (1046 X 380) px',
     'SELECT_IMAGE' => 'Select Image',
     'COLUMN_SELECT' => 'Column Select',
-    //    new
     'FEET' => 'Ft',
     'FEET_HINTS' => 'Provide Height in Feet. For example, 6.5',
     'SELECT_OPT' => 'Select',
@@ -1364,7 +1353,7 @@ return [
     'VIEW_REPORT' => 'View Report',
     'BIRTH_CERT_NO' => 'Birth Cert No',
     'RECT_NO' => 'Rect No',
-    //    'OIC_COY'=>'Coy Comd/OIC',
+    // 'OIC_COY'=>'Coy Comd/OIC',
     'OIC_COY' => 'OIC',
     'BATTERY_LIST' => 'Battery List',
     'BATTERY' => 'Battery',
@@ -1381,7 +1370,6 @@ return [
     'BATTERY_COULD_NOT_BE_UPDATED' => 'Battery could not updated!',
     'BATTERY_DELETED_SUCCESSFULLY' => 'Battery deleted successfully!',
     'BATTERY_COULD_NOT_BE_DELETED' => 'Battery could not deleted!',
-    //new
     'DOCX' => 'Docx',
     'TOTAL_NO_OF_RECT' => 'Total No of Rect',
     'SELECTED_COLUMNS' => 'Selected Columns',
@@ -1406,7 +1394,6 @@ return [
     'PUT_TICK_TO_MARK_IF_PARTICULAR_AS_TRADE_PARTICULAR' => '(Put tick to Mark if Detail Event as Trade Detail Event)',
     'ASSIGNED_IN_EVENT_TO_SUBJECT' => 'Assigned in (Event to Subject)',
     'ASSIGNED_IN_PARTICULAR_TO_EVENT' => 'Assigned in (Detail Event to Event)',
-    //new
     'ASSIGNED_IN_MARK_THIS_EVENT' => 'Assigned in Mark this Event (Assign Mks)',
     'PARTICULAR_TO_EVENT_RELATIONSHIP' => 'Detail Event to Event Relationship',
     'HAS_PARTICULAR' => 'Has Detail Event',
@@ -1430,7 +1417,7 @@ return [
     'TOTAL_WT_PERCENT' => 'Total Wt(%)',
     'RECRUIT_PERFORMANCE' => 'Recruit Performance',
     'NOT_FOUND_OF_RECRUIT_NO' => 'was not found in',
-    'FORMAT_SUPPORT' => 'Format : Support( Multiple Temp no,Comma(,) & (Space after/before comma).For Example(1010, 1011))',
+    'FORMAT_SUPPORT' => 'Format : Support( Multiple Recruit no,Comma(,) & (Space after/before comma).For Example(1010, 1011))',
     'POST_CODE_LIST' => 'Post Code List',
     'CREATE_NEW_POST_CODE' => 'Create New Post Code',
     'EDIT_POST_CODE' => 'EDIT Post Code',
@@ -1483,7 +1470,6 @@ return [
     'CHANGE_PHOTO' => 'Change Photo',
     'SAVE_CHANGES' => 'Save Change',
     'EVENT_IS_REQUIRED_FOR' => 'Event is required for ',
-    //Arpita
     'DOCUMENT' => 'Document',
     'DOCUMENT_CATEGORY' => 'Document Category',
     'DOCUMENT_CATEGORY_NAME' => 'Document Category Name',
@@ -1520,7 +1506,6 @@ return [
     'DOWNLOAD_ATTACHEMENT' => 'Download Attachement',
     'VIEW_ATTACHEMENT' => 'View Attachement',
     'VIEW_DETAILS_RESULT' => 'View Details Result',
-    //---- Bakibillah Vai //
     'DOCUMENT_GALLERY' => 'Document Gallery',
     'PHOTO_ALBUM' => 'Photo Album',
     'VIEW_PHOTO_ALBUM' => 'View Photo Album',
@@ -1551,7 +1536,6 @@ return [
     'EDIT_GALLERY' => 'Edit Gallery',
     'FAMILY_BACKGROUND' => 'Family Background',
     'DEPENDAN_OF_RELATION' => 'Dependant of Relation',
-
 
     'POSITION_ASC' => 'Position (Ascending)',
     'POSITION_DESC' => 'Position (Descending)',
@@ -1586,8 +1570,6 @@ return [
     'ARMS_AND_SERVICES' => 'Arms and Svc',
     'VIL_ROAD_AND_HOUSE' => 'Village/Road and House',
 
-    //seyam
-    //new
     'BRANCH_LIST' => 'Branch List',
     'CREATE_NEW_BRANCH' => 'Create New Branch',
     'BRANCH_NAME' => 'Branch Name',
@@ -1614,7 +1596,6 @@ return [
     'PARAMETER_COULD_NOT_BE_UPDATED' => 'Parameter Could not be Updated',
     'PARAMETER_DELETED_SUCCESSFULLY' => 'Parameter Deleted Successfully',
     'PARAMETER_COULD_NOT_BE_DELETED' => 'Parameter Could not be Deleted',
-
 
     'PARADE_PARAMETER_CONFIGURATION' => 'Parade Parameter Configuration',
     'TOTAL_DAILY_PERIOD_FOR_THIS_(:BATCH)_BATCH' => 'Total Daily Period for this (:batch) batch',
@@ -1655,7 +1636,6 @@ return [
     'PUNISHMENT_COULD_NOT_BE_DELETED' => 'Punishment Could not be Deleted',
     'RECRUIT_PUNISHMENT' => 'Recruit Punishment',
     'ADD_PUNISHMENT' => 'Add Punishment',
-
 
     'INSTRUCTOR_PARAMETER' => 'Instructor Parameter',
     'INSTRUCTOR_LIST' => 'Instructor List',
@@ -1975,6 +1955,7 @@ return [
     'SET_MKS'=>'Set Mks',
     'SET_A_MARK'=>'Set a Mark',
     'CHEST_NO_FORMAT_SUPPORT'=>'Format :  Support Multiple (Chest no,Comma(,) & (Space after/before comma).For Example(780, 1024))',
+    'ARMY_NO_FORMAT_SUPPORT'=>'Format :  Support Multiple (Army no,Comma(,) & (Space after/before comma).For Example(780, 1024))',
     'INSTRUCTOR_MANAGEMENT'=>'Instructor Management',
     'TRAIT'=>'Trait',
     'INSTRUCTOR_TO_BATCH'=>'Instructor to Batch',
@@ -2057,29 +2038,23 @@ return [
     'COULD_NOT_SET_NO_OF_DETAIL_EVENT'=>'Could not set no of detail event',
     'MUTUAL_ASSESSMENT_MKS_HAS_BEEN_SAVED_AS_DRAFT'=>'Mutual Assessment Mks has been saved as draft',
     'FINAL_TERM'=>'Final Term',
-
-     'DROPED'=>'Droped',
-     'HEALTH_HISTORY' => 'Health History',
-     'ADD_HEALTH_HISTORY' => 'Add Health History',
-     'HEALTH_ISSUE_TRAINING_PERIOD'=>'Health Issues (Training Period)',
-     'HEALTH_ISSUE_TRAINING_PERIOD_SAVED_SUCCESSFULLY'=>'Health Issues (Training Period) saved successfully',
-     'PROBLEMS'=>"Problems",
-     'TEST_RESULT'=>'Test Result',
-     'DISPOSAL'=>'Disposal',
-     'HEALTH_HISTORY_CREATED_SUCCESSFULLY' => 'Health history created successfully',
-     'HEALTH_HISTORY_UPDATED_SUCCESSFULLY' => 'Health history updated successfully',
-     'ADD_RECRUIT_HEALTH_HISTORY' => 'Add Recruit Health History',
-     'UPDATE_RECRUIT_HEALTH_HISTORY' => 'Update Recruit Health History',
-
-
+    'DROPED'=>'Droped',
+    'HEALTH_HISTORY' => 'Health History',
+    'ADD_HEALTH_HISTORY' => 'Add Health History',
+    'HEALTH_ISSUE_TRAINING_PERIOD'=>'Health Issues (Training Period)',
+    'HEALTH_ISSUE_TRAINING_PERIOD_SAVED_SUCCESSFULLY'=>'Health Issues (Training Period) saved successfully',
+    'PROBLEMS'=>"Problems",
+    'TEST_RESULT'=>'Test Result',
+    'DISPOSAL'=>'Disposal',
+    'HEALTH_HISTORY_CREATED_SUCCESSFULLY' => 'Health history created successfully',
+    'HEALTH_HISTORY_UPDATED_SUCCESSFULLY' => 'Health history updated successfully',
+    'ADD_RECRUIT_HEALTH_HISTORY' => 'Add Recruit Health History',
+    'UPDATE_RECRUIT_HEALTH_HISTORY' => 'Update Recruit Health History',
     'HEALTH_PROFILE' => 'Health Profile',
     'VIEW_HEALTH_REPORT' => 'View Health Report',
     'RECRUIT_HEALTH_PROFILE' => 'Recruit Health Profile',
     'VIEW_HEALTH_PROFILE' => 'View Health Profile',
-
-
     //health history label start
-
     'CURRENTLY_ANY_DISEASE' => 'Currently any disease',
     'DISEASE' => 'Disease',
     'ANY_MEDICINE_THAT_BE_TAKEN_REGULARLY' => 'Any medicine that be taken regularly',
@@ -2131,16 +2106,11 @@ return [
     'UNLOCK_REQUEST_NOT_AVAILABLE_HERE' => 'Unlock request not available here',
     'UNLOCK_INSTRUCTION_FOR_CHNAGE_RCT_POSITION' => 'Please, puts the reason why wants to unlock this Recruit Term Position',
     'RCT_POSITION_PENDING_STATUS_MESSAGE' => 'Since Bonus/Penalty Mks not have been forwarded yet, Recruit Term Position can not set ',
-
     'INSTR_PARAMETER_CONFIGURATION'=>'Instr Parameter Configuration',
     'SELECT_PARAMETER_TYPE'=>'Select Parameter Type',
     'PARAMETER_TYPE'=>"Parameter Type",
     'COULD_NOT_SET_INSTRUCTOR_PARAMETER'=>'Could not set Instructor Parameter',
-
-
     'MARKING_HAS_BEEN_STARTED_FOR_THIS_SQUAD' => 'Marking has been started for this squad',
-
-
     'PARAMETERS' => 'Parameters',
     'MODULE_WISE_OBSN_TYPE'=>'Module Wise Obsn Type',
     'PUT_TICK_TO_MARK_AS_INTERVIEW_IS_TAKEN'=>'Put tick mark as Module Wise Various Level Observation Type',
@@ -2148,7 +2118,18 @@ return [
     'BRANCH_TO_BATCH_RELATION_NOT_SET'=>'Branch to Batch relation not set',
     'BRANCH_OIC_HAS_BEEN_ASSIGNED_TO_CHARACTER_ASSESSMENT'=>'Branch Oic has been assigned to Character Assessment',
     'BRANCH_OIC_COULD_NOT_BE_ASSIGNED' =>'Branch Oic Could not be assigned',
-    
+
+    'CREATE_PLANNED_RECRUIT' => 'Create Planned Recruit',
+    'SIBLING' => 'Sibling',
+    'EDUCATION' => 'Education',
+    'CULTURAL_SKILL_OR_OTHER_SKILL' => 'Cultural / Other Skill',
+    'SPORT_SKILL' => 'Sport Skill',
+    'SPORT_PLAYING_LEVEL' => 'Sport Playing Level',
+    'SPORTS' => 'Sports',
+    'CULTURAL_OR_OTHERS' => 'Cultural / Others',
+    'SELECT_SKILL_LEVEL_OPT' => '--- Select Skill Level ---',
+    'NATIONAL' => 'National',
+    'SKILL_LEVEL' => 'Skill Level',
 
 
 ];

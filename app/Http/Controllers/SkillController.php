@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Validator;
 use App\Models\Skill;
-use Redirect;
-use Session;
 use Helper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
 class SkillController extends Controller {
 
@@ -47,7 +47,8 @@ class SkillController extends Controller {
         return view('skill.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
     }
 
-    public function create(Request $request) { //passing param for custom function
+    public function create(Request $request) {
+        //passing param for custom function
         $qpArr = $request->all();
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->controller, 1);
         $lastOrderNumber = Helper::getLastOrder($this->controller, 1);
@@ -62,6 +63,7 @@ class SkillController extends Controller {
 
         $validator = Validator::make($request->all(), [
                     'name' => 'required|unique:rec_skill',
+                    'type' => 'required|in:1,2',
         ]);
 
         if ($validator->fails()) {
@@ -73,6 +75,7 @@ class SkillController extends Controller {
         $target = new Skill;
         $target->name = $request->name;
         $target->order = 0;
+        $target->type = $request->type;
         $target->status = $request->status;
 
         if ($target->save()) {
@@ -108,6 +111,7 @@ class SkillController extends Controller {
 
         $validator = Validator::make($request->all(), [
                     'name' => 'required|unique:rec_skill,name,' . $id,
+                    'type' => 'required|in:1,2',
         ]);
 
         if ($validator->fails()) {
@@ -118,6 +122,7 @@ class SkillController extends Controller {
 
         $target->name = $request->name;
         $target->order = $request->order;
+        $target->type = $request->type;
         $target->status = $request->status;
 
         if ($target->save()) {
