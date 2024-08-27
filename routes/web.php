@@ -171,18 +171,18 @@ Route::get('/', function () {
 
 Route::get('test',function(){
 
-    $markArr = Marking::where('batch_id', 1)
-                        ->where('center_id', 1)
-                        ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id','event_id'])
-                        ->map(function($item, $recruitId){
-                            return $item->map(function($eventInfo ,$eventId){
-                                    return ['mark'=>$eventInfo->sum('mark'),'weight'=>$eventInfo->sum('weight')];
-                            });
-                        });
+    // $markArr = Marking::where('batch_id', 1)
+    //                     ->where('center_id', 1)
+    //                     ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id','event_id'])
+    //                     ->map(function($item, $recruitId){
+    //                         return $item->map(function($eventInfo ,$eventId){
+    //                                 return ['mark'=>$eventInfo->sum('mark'),'weight'=>$eventInfo->sum('weight')];
+    //                         });
+    //                     });
 
-    $eventTotal = $markArr->map(function($item,$recruitId){
-                      return ['total_mark'=>$item->sum('mark'),'total_weight'=>$item->sum('weight')];
-    });
+    // $eventTotal = $markArr->map(function($item,$recruitId){
+    //                   return ['total_mark'=>$item->sum('mark'),'total_weight'=>$item->sum('weight')];
+    // });
 
 
 
@@ -938,13 +938,11 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
 
 
     Route::get('characterAssessmentMarking', [CharacterAssessmentMarkingController::class, 'index']);
-    Route::post('characterAssessmentMarking/getData', [CharacterAssessmentMarkingController::class, 'getData']);
     Route::post('characterAssessmentMarking/getRecruit', [CharacterAssessmentMarkingController::class, 'getRecruitInfo']);
-    Route::post('characterAssessmentMarking/markSave', [CharacterAssessmentMarkingController::class, 'markSave']);
+    Route::post('characterAssessmentMarking/markSave', [CharacterAssessmentMarkingController::class, 'Save']);
     Route::post('characterAssessmentMarking/removeAllMarks', [CharacterAssessmentMarkingController::class, 'removeAllMarks']);
     Route::post('characterAssessmentMarking/unlockRequest', [CharacterAssessmentMarkingController::class, 'unlockRequest']);
-    Route::post('characterAssessmentMarking/convertWtUI', [CharacterAssessmentMarkingController::class, 'convertWeightforUI']);
-    Route::post('characterAssessmentMarking/getRectId', [CharacterAssessmentMarkingController::class, 'getRectId']);
+    Route::post('characterAssessmentMarking/forwardedStatus', [CharacterAssessmentMarkingController::class, 'forwardedStatus']);
 
 
 });

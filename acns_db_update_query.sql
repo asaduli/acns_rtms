@@ -1541,3 +1541,44 @@ INSERT INTO `rec_special_skill` (`id`, `recruit_id`, `rec_skill_id`, `award_inst
 	(852, 894, 21, NULL, NULL, NULL, NULL, '2024-04-17 12:16:50', '2024-04-17 12:16:50', 67, 67),
 	(853, 325, 19, NULL, NULL, NULL, NULL, '2024-04-17 12:29:08', '2024-04-17 12:29:08', 70, 70),
 	(854, 518, 8, NULL, NULL, NULL, NULL, '2024-04-17 12:51:19', '2024-04-17 12:51:19', 70, 70);
+
+  
+ALTER TABLE `marking`
+	DROP COLUMN `center_id`,
+	DROP COLUMN `completed_in_minute`,
+	DROP COLUMN `physical_id`,
+	DROP COLUMN `mental_id`,
+	DROP COLUMN `state_id`,
+	DROP COLUMN `cell_mark`,
+	DROP COLUMN `trg_cell_mark`,
+	DROP COLUMN `overall_std_id`;
+
+CREATE TABLE IF NOT EXISTS `character_assessment_marking` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `role_id` int(11) NOT NULL,
+  `recruit_id` int(11) NOT NULL,
+  `mark` decimal(10,6) DEFAULT NULL,
+  `weight` decimal(10,6) DEFAULT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `batch_id_role_id_recruit_id` (`batch_id`,`role_id`,`recruit_id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `role_id` (`role_id`),
+  KEY `recruit_id` (`recruit_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=24755 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `character_assessment_marking_lock` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `role_id` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '''1''=''Locked'', ''2''=''Unlock Request''',
+  `unlock_message` text DEFAULT NULL,
+  `locked_at` datetime NOT NULL,
+  `locked_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `role_id` (`role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+

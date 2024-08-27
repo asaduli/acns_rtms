@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Batch;
 use App\Models\CharacterAssessment;
 use App\Models\CharacterAssessmentToBrOic;
-use App\Models\RecruitBatch;
 use App\Models\TrainingYear;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -27,7 +27,7 @@ class CharacterAssessmentToBrOicController extends Controller
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + RecruitBatch::where('status', '!=', '0')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
                                                                 ->where('training_year_id', $activeTrainingYearInfo->id)
                                                                 ->orderBy('id', 'desc')
                                                                 ->pluck('name', 'id')->toArray();

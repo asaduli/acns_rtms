@@ -10,5 +10,8 @@ class CharacterAssessmentMarking extends Model
 {
     use HasFactory;
 
+    protected $table = 'character_assessment_marking';
+    public $timestamps = false;
+
 
 }

@@ -2118,7 +2118,7 @@ return [
     'BRANCH_TO_BATCH_RELATION_NOT_SET'=>'Branch to Batch relation not set',
     'BRANCH_OIC_HAS_BEEN_ASSIGNED_TO_CHARACTER_ASSESSMENT'=>'Branch Oic has been assigned to Character Assessment',
     'BRANCH_OIC_COULD_NOT_BE_ASSIGNED' =>'Branch Oic Could not be assigned',
-
+    'SELECT_ASSESSMENT_ROLE' =>'Select Assessment Role',
     'CREATE_PLANNED_RECRUIT' => 'Create Planned Recruit',
     'SIBLING' => 'Sibling',
     'EDUCATION' => 'Education',

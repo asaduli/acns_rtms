@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\RecruitBatch;
+use App\Models\Batch;
 use Validator;
 use App\Models\TrainingYear;
 use App\Models\User;
@@ -29,7 +29,7 @@ class RectOicToBatchController extends Controller
 
 
             //get training year wise batch list
-            $batchList = RecruitBatch::where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)->select('recruit_batch.*')->get();
+            $batchList = Batch::where('training_year_id', $activeTrainingYearInfo->id)->get();
 
             $msg = !$batchList->isEmpty() ? '' : __('label.NO_RECRUIT_BATCH_FOUND');
 
