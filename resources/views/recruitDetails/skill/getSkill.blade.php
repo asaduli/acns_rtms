@@ -8,12 +8,12 @@
 {{csrf_field()}}
 <div class="modal-body">
     <div class="form-group">
-  
+
             <label class="col-md-4 control-label" for="recSkillId">@lang('label.RECRUIT_SKILL'): <span class='text-danger'>*</span></label>
             <div class="col-md-7 " >
                 {!! Form::select('rec_skill_id', $rectSkillArr, isset($prevRecruitSkillData->rec_skill_id)? $prevRecruitSkillData->rec_skill_id : null, ['class' => 'form-control js-source-states', 'id' => 'recSkillId','tabindex'=>'1']) !!}
             </div>
-      
+
     </div>
     <div id="showSkillInfo" style="display: none;">
         <div class="form-group">
@@ -27,6 +27,13 @@
             <label class="col-md-4 control-label" for="achievement">@lang('label.ACHIEVEMENT'):</label>
             <div class="col-md-7">
                 {!! Form::text('achievement',isset($prevRecruitSkillData->achievement)? $prevRecruitSkillData->achievement : null,['class'=>'form-control','id'=>'achievement','tabindex'=>'3']) !!}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-md-4 control-label" for="skillLevelId">@lang('label.SKILL_LEVEL'):</label>
+            <div class="col-md-7">
+                {!! Form::select('level', $levelArr, isset($prevRecruitSkillData->level) ? $prevRecruitSkillData->level : null, ['class'=>'form-control', 'id'=>'skillLevelId', 'tabindex'=>'4']) !!}
             </div>
         </div>
 
@@ -53,7 +60,7 @@
 {{ Form::close() }}
 <script type="text/javascript">
 //    document.querySelector('[tabindex="-1"]').focus();
-    
+
     $(document).ready(function () {
         $('select').on("select2:close", function () {
             $(this).focus();

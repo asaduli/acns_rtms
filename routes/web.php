@@ -156,6 +156,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ZonalStateController;
 use App\Models\CharacterAssessmentMarking;
 use App\Models\Marking;
+use App\Models\TrainingYear;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
@@ -214,7 +215,7 @@ Route::get('test',function(){
         // }
         // }
 
-   
+
 });
 Auth::routes();
 
@@ -774,10 +775,13 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
 
 
 Route::group(['middleware'=>['auth','canAny:super_admin,rmo']],function(){
-        //---------------Recruit Management Setup ------------------
-        Route::post('recruit/filter/', [RecruitController::class, 'filter']);
-        Route::resource('recruit', RecruitController::class);
 
+    //---------------Recruit Management Setup ------------------
+    Route::post('recruit/filter/', [RecruitController::class, 'filter']);
+    Route::get('recruit/createPlannedRecruit', [RecruitController::class, 'createPlannedRecruit']);
+    Route::post('recruit/storePlannedRecruit', [RecruitController::class, 'storePlannedRecruit']);
+    Route::get('trainingYears/{trainingYear}/batches', [TrainingYearController::class, 'getBatch']);
+    Route::resource('recruit', RecruitController::class);
 
 });
 //************** End Of Function SupperAdmin **************
@@ -902,7 +906,7 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
 
 
 // ***************** Center PL CMDR ***************
-Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic']], function () {
+Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], function () {
 
     // ----------------- State  Management ----------------
     Route::get('rctState', [RctStateController::class, 'index']);

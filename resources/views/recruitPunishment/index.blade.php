@@ -362,9 +362,9 @@
                         <tr>
                             <th class="text-center vcenter">@lang('label.DATE')</th>
                             <th class="text-center vcenter">@lang('label.PUNISHMENT')</th>
+                            <th class="text-center vcenter">@lang('label.REMARKS')</th>
                             <th class="text-center vcenter">@lang('label.PHOTO')</th>
                             <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
-                            <th class="text-center vcenter">@lang('label.CHEST_NO')</th>
                             <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                             <th class="text-center vcenter">@lang('label.ACTION')</th>
                         </tr>
@@ -387,16 +387,29 @@
                                     {{ $target->punishment }}
                                 </td>
                             @endif
+                            <td class="text-center vcenter">{{ $target->remarks }}</td>
                             <td class="text-center vcenter">
                                 <img width="50" src='{{ asset($target->photo ? "public/uploads/recruit/$target->photo" : "public/img/unknown.png") }}' alt="{{ $target->full_name }}">
                             </td>
                             <td class="vcenter">{{ $target->full_name }}</td>
-                            <td class="text-center vcenter">{{ $target->army_no }}</td>
                             <td class="text-center vcenter">{{ $target->recruit_no }}</td>
                             <td class="text-center vcenter">
-                                <button type="button" class="btn btn-sm btn-primary punishmentModal" data-recruit-id="{{ $target->id }}">
+                                {{-- <button type="button" class="btn btn-sm btn-primary punishmentModal" data-recruit-id="{{ $target->id }}">
                                     <i class="fa fa-plus-square"></i> @lang('label.ADD_PUNISHMENT')
-                                </button>
+                                </button> --}}
+                                <div>
+                                    {{ Form::open(array('url' => "punishments/$target->id/" . Helper::queryPageStr($qpArr))) }}
+                                    @method('DELETE')
+
+                                    <a class="btn btn-icon-only btn-primary tooltips" title="Edit" href="{{ URL::to("punishments/$target->id/edit" . Helper::queryPageStr($qpArr)) }}">
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+                                    <button class="btn btn-icon-only btn-danger delete tooltips" title="Delete" type="submit" data-placement="top" data-rel="tooltip" data-original-title="Delete">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+
+                                    {{ Form::close() }}
+                                </div>
                             </td>
                         </tr>
                         @empty

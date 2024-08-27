@@ -3,13 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Auth;
+use Illuminate\Support\Facades\Auth;
 
 class Skill extends Model
 {
-    protected $primaryKey = 'id';
     protected $table = 'rec_skill';
-    public $timestamps = true;
 
     public static function boot()
     {
@@ -22,5 +20,10 @@ class Skill extends Model
         static::updating(function ($post) {
             $post->updated_by = Auth::user()->id;
         });
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', '1');
     }
 }

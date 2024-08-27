@@ -34,13 +34,13 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
+                        {{-- <div class="form-group">
                             <label class="control-label col-md-4" for="recruitTrade">@lang('label.RECRUIT_TRADE')<span class="text-danger"> *</span></label>
                             <div class="col-md-8">
                                 {!! Form::select('recruit_trade', $tradeArr, null, ['class' => 'form-control js-source-states', 'id' => 'recruitTrade','tabindex'=>'3']) !!}
                                 <span class="text-danger">{{ $errors->first('recruit_trade') }}</span>
                             </div>
-                        </div>
+                        </div> --}}
 
                         <div class="form-group">
                             <label class="control-label col-md-4" for="recruitNo">@lang('label.RECRUIT_NO') :<span class="text-danger"> *</span></label>
@@ -189,7 +189,7 @@
                             </div>
                         </div>
 
-                 
+
                         <div class="form-group">
                             <label class="control-label col-md-4" for="status">@lang('label.STATUS') :</label>
                             <div class="col-md-8">

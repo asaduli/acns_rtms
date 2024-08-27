@@ -120,15 +120,15 @@
                                     <td class="fit bold info">@lang('label.BIRTH_CERTIFICATE_NO')</td>
                                     <td>{{ $recruitProfile->birth_certificate_no }}</td>
                                 </tr>
-                                <tr>
+                                {{-- <tr>
                                     <td class="fit bold info">@lang('label.COVID_VACCINE')</td>
                                     <td>{{ !empty($recruitProfile->covid_vac_id) ?  $covidVaccineList[$recruitProfile->covid_vac_id] : '' }}</td>
                                     <td class="fit bold info">@lang('label.BRU_NAME')</td>
                                     <td>{{ !empty($recruitProfile->bru_id) ?  $bruList[$recruitProfile->bru_id] : ''  }}</td>
-                                </tr>
+                                </tr> --}}
                                 <tr>
-                                    <td class="fit bold info">@lang('label.APPOINMENT')</td>
-                                    <td>{{ !empty($recruitProfile->appointment_id) ?  $battalionAppointmentList[$recruitProfile->appointment_id] : ''  }}</td>
+                                    {{-- <td class="fit bold info">@lang('label.APPOINMENT')</td>
+                                    <td>{{ !empty($recruitProfile->appointment_id) ?  $battalionAppointmentList[$recruitProfile->appointment_id] : ''  }}</td> --}}
                                     <td class="fit bold info">@lang('label.TRANSFERRED_UNIT')</td>
                                     <td colspan="3">{{ isset($recruitUnitArr[$recruitProfile->id]) ? $recruitUnitArr[$recruitProfile->id]: ''}}</td>
                                 </tr>
@@ -183,6 +183,7 @@
                                             <th class="vcenter"> {{ __('label.RECRUIT_SKILL') }} </th>
                                             <th class="vcenter"> {{ __('label.AWARD_INST') }} </th>
                                             <th class="vcenter"> {{ __('label.ACHIEVEMENT') }} </th>
+                                            <th class="vcenter"> {{ __('label.SKILL_LEVEL') }} </th>
                                             <th class="vcenter"> {{ __('label.REMARKS') }} </th>
                                             <th class="text-center vcenter" style="width: 20%;">
                                                 {{ trans('label.ACTION') }} </th>
@@ -198,6 +199,7 @@
                                         </td>
                                         <td class="vcenter">{{ $skill->award_inst }}</td>
                                         <td class="vcenter">{{ $skill->achievement }}</td>
+                                        <td class="vcenter">{{ Helper::skillLevel($skill->level) }}</td>
                                         <td class="vcenter">{{ $skill->remarks }}</td>
                                         <td>
                                             <div class='text-center'>
@@ -230,9 +232,9 @@
                     </div>
                 </div>
             </div>
-                
+
             @endcannot
-           
+
         </div>
     </div>
 </div>
@@ -379,7 +381,7 @@
 @endcannot
 
  @can('rmo')
-       
+
 <!-- START:: Health history experience-->
 <div class="col-md-12 column sortable">
     <div class="portlet portlet-sortable box green-color-style">
@@ -894,7 +896,7 @@
 </div>
 {{-- </div> --}}
 <!-- END:: Government Job experience table-->
-    
+
 @endcannot
 
 @cannot('rmo')
@@ -993,7 +995,7 @@
 @endcannot
 
 @cannot('rmo')
-    
+
 <!-- Added By Arpita Siddiquee -->
 <!-- Start:: Academic Student Activities  -->
 <div class="col-md-12 column sortable">
@@ -1168,7 +1170,7 @@
 
 
 @cannot('rmo')
-    
+
     <!-- Start:: Family Information (General Information)  -->
     <div class="col-md-12 column sortable">
         <div class="portlet portlet-sortable box green-color-style">
@@ -1254,7 +1256,7 @@
 @endcannot
 
 @cannot('rmo')
-    
+
     <!-- Start:: Family Information (Member)  -->
     <div class="col-md-12 column sortable">
         <div class="portlet portlet-sortable box green-color-style">
@@ -1392,7 +1394,7 @@
 @endcannot
 
 @cannot('rmo')
-    
+
     <!-- Start:: Family Information (Main Earning Member)  -->
     <div class="col-md-12 column sortable">
         <div class="portlet portlet-sortable box green-color-style">
@@ -1500,7 +1502,7 @@
 
 
 @cannot('rmo')
-    
+
     <!-- Start:: Family Information (Close Relative Info)  -->
     <div class="col-md-12 column sortable">
         <div class="portlet portlet-sortable box green-color-style">
@@ -1630,7 +1632,7 @@
 
 
 @cannot('rmo')
-    
+
 
 <!-- Start:: Family Information (Overseas Relative Info)  -->
 <div class="col-md-12 column sortable">
@@ -1714,7 +1716,7 @@
 
 
 @cannot('rmo')
-    
+
     <!-- Start:: Family Information (Serving Relative Info)  -->
     <div class="col-md-12 column sortable">
         <div class="portlet portlet-sortable box green-color-style">
@@ -1817,7 +1819,7 @@
 @endcannot
 
 @cannot('rmo')
-    
+
 
 
 <!-- Start:: Verification Information  -->
@@ -1898,7 +1900,7 @@
 
 
 @cannot('rmo')
-    
+
 
 <!-- Start:: Parade State Information  -->
 <div class="col-md-12 column sortable">
@@ -1930,7 +1932,7 @@
                         <td class="vcenter fit"> {!! $serial++ !!}</td>
                         <td class="vcenter">{{ !empty($date) ? Helper::printDateOnly($date) : '' }}</td>
                         <td class="vcenter">
-                       
+
                             {{ !empty($info['absent_id']) && !empty($rctStateArr) ? $rctStateArr[$info['absent_id']] :
                             '' }}
                         </td>
@@ -1953,7 +1955,7 @@
 <!-- START:: Modal Block -->
 <!--Create Address Modal-->
 
-   @endcannot 
+   @endcannot
 
 <!--Health History modal-->
 <div id="recruitHealthHistoryModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true">
