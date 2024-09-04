@@ -49,22 +49,29 @@
                                     ]) !!}
                                 </div>
                             @elseif(Auth::user()->group_id == '7')
-                                {!! Form::hidden('role_id', $subjectInfo->id, ['id' => 'subjectId']) !!}
-                                <label class="control-label col-md-4" for="">@lang('label.SUBJECT') :</label>
-                                <div class="col-md-8">
-                                    <div class="control-label pull-left"> <strong> {{ $subjectInfo->name }} </strong></div>
-                                </div>
+                                @if (!empty($characterRoleId))
+                                    {!! Form::hidden('role_id', $characterRoleId->id, ['id' => 'roleId']) !!}
+                                    <label class="control-label col-md-4" for="">@lang('label.ROLE') :</label>
+                                    <div class="col-md-8">
+                                        <div class="control-label pull-left"> <strong> {{ $characterRoleId->name }}
+                                            </strong>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class='label  label-danger col-md-offset-4 '>@lang('label.CHARACTER_ASSESSMENT_ROLE_IS_NOT_ASSIGNED') </div>
+                                @endif
                             @endif
                         </div>
+                            <div>
+                                <div class="col-md-4 col-md-offset-2" id="showBattery"></div>
+                                <div class="col-md-4" id="showSquad"></div>
 
-                        <div>
-                            <div class="col-md-4 col-md-offset-2" id="showBattery"></div>
-                            <div class="col-md-4" id="showSquad"></div>
-
-                        </div>
+                            </div>
 
 
-                        <div id="showRecruit"></div>
+                            <div id="showRecruit"></div>
+                  
+
 
                         <div id="setMksModal" class="modal fade bs-modal-lg" tabindex="-1">
                             <div class="modal-dialog modal-dialog-centered modal-md">
@@ -150,6 +157,61 @@
         let innerHtml = null;
 
         $(function() {
+
+            var roleId = $("#roleId").val();
+          
+              //when branch oic has no role
+              if(!roleId){
+              return false;
+              }
+
+            if (roleId != 0) {
+
+                var batchId = $("#batchId").val();
+                var options = {
+                    closeButton: true,
+                    debug: false,
+                    positionClass: "toast-bottom-right",
+                    onclick: null
+                };
+
+                $.ajax({
+                    url: "{{ URL::to('characterAssessmentMarking/getRecruit') }}",
+                    type: "POST",
+                    dataType: "json",
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {
+                        batch_id: batchId,
+                        role_id: roleId,
+                    },
+                    beforeSend: function() {
+                        App.blockUI({
+                            boxed: true
+                        });
+                    },
+                    success: function(res) {
+                        if (res.html != '') {
+                            $('#showRecruit').html(res.html);
+
+                        }
+                        if (res.battery_view != '') {
+                            $('#showBattery').html(res.battery_view);
+                        }
+                        if (res.squad_view != '') {
+                            $('#showSquad').html(res.squad_view);
+                        }
+                        App.unblockUI();
+                    },
+                    error: function(jqXhr, ajaxOptions, thrownError) {
+
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                        App.unblockUI();
+                    }
+                }); //ajax
+
+            }
             $(document).on('change', '#roleId', function() {
 
                 var batchId = $("#batchId").val();
@@ -203,7 +265,7 @@
             });
 
             $(document).on("change", "#squadId , #batteryId", function() {
-               
+
                 $('#showRecruit').html('');
                 var batchId = $("#batchId").val();
                 var roleId = $('#roleId').val();
@@ -235,14 +297,14 @@
                     },
                     success: function(res) {
                         if (res.html != '') {
-                                $('#showRecruit').html(res.html);
-                            }
-                            if (squadId == '0') {
-                                if (res.squad_view != '') {
+                            $('#showRecruit').html(res.html);
+                        }
+                        if (squadId == '0') {
+                            if (res.squad_view != '') {
                                 $('#showSquad').html(res.squad_view);
                             }
-                            }
-                       
+                        }
+
                         App.unblockUI();
                     },
                     error: function(jqXhr, ajaxOptions, thrownError) {
@@ -266,6 +328,8 @@
 
                 var weight6Val = $('#weight_6-' + recruitId).val();
 
+
+        
                 if (mark > markLimit) {
                     swal('@lang('label.PUT_A_VALUE_UP_TO')' + ' ' + markLimit);
                     $('#characterMark-' + recruitId).val('');
@@ -274,16 +338,20 @@
                     return false;
                 } else if (mark == "" && weight6Val == "") {
                     return false;
-                } else if (mark == "" && weight6Val != "") {
-                    $('#weight_2-' + recruitId).val('');
-                    $('#weight_6-' + recruitId).val('');
-                    return false;
                 }
+                //  else if (mark == "" && !weight6Val) {
+                //     alert(weight6Val);
+                //     $('#weight_2-' + recruitId).val('');
+                //     $('#weight_6-' + recruitId).val('');
+                //     return false;
+                // }
 
+              
                 var totalMark = 0;
                 var totalWeight = 0;
-                var calculateWeight = (weightLimit * mark) / markLimit;
 
+                var calculateWeight = (weightLimit * mark) / markLimit;
+        
 
                 if (!isNaN(calculateWeight)) {
 
@@ -292,7 +360,7 @@
 
                     $('#Weight-' + recruitId).val(calculateWeight.toFixed(2));
                     $('#weight-six-digit-' + recruitId).val(calculateWeight.toFixed(6));
-                    $('#totalMark-' + recruitId).val(totalMark);
+                    $('#totalMark-' + recruitId).val(totalMark.toFixed(2));
                     $('#totalWeight-' + recruitId).val(totalWeight.toFixed(2));
                     $('#totalWeightSixDigit-' + recruitId).val(totalWeight.toFixed(6));
                 }
@@ -443,29 +511,132 @@
                 });
             });
 
-            $(document).on('click', '#forwardedStatus', function (e) {
-            e.preventDefault();
-            var termId = $(this).data('id');
-            var batchId = $("#batchId").val();
-            $.ajax({
-                url: "{!! URL::to('characterAssessmentMarking/forwardedStatus') !!}",
-                type: "POST",
-                dataType: "json",
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: {
-                    batch_id: batchId,
-                    term_id: termId,
-                },
-                success: function (res) {
-                    $('#showStatus').html(res.html);
-                },
-                error: function (jqXhr, ajaxOptions, thrownError) {
-                    toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
-                }
+            $(document).on('click', '#forwardedStatus', function(e) {
+                e.preventDefault();
+                var termId = $(this).data('id');
+                var batchId = $("#batchId").val();
+                $.ajax({
+                    url: "{!! URL::to('characterAssessmentMarking/forwardedStatus') !!}",
+                    type: "POST",
+                    dataType: "json",
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {
+                        batch_id: batchId,
+                        term_id: termId,
+                    },
+                    success: function(res) {
+                        $('#showStatus').html(res.html);
+                    },
+                    error: function(jqXhr, ajaxOptions, thrownError) {
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                    }
+                });
             });
-        });
+            $(document).on('click', '#unlockReqBtn', function() {
+                var lockId = $('#lockId').val();
+                var unlockMessage = $('#unlockMessage').val();
+
+                // close modal
+                $('#unlockForMark-' + lockId).modal('toggle');
+
+                var options = {
+                    closeButton: true,
+                    debug: false,
+                    positionClass: "toast-bottom-right",
+                    onclick: null
+                };
+                swal({
+                    title: 'Are you sure?',
+                    type: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#DD6B55',
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'No, Cancel',
+                    closeOnConfirm: true,
+                    closeOnCancel: true
+                }, function(isConfirm) {
+                    if (isConfirm) {
+                        $.ajax({
+                            url: "{{ URL::to('characterAssessmentMarking/unlockRequest') }}",
+                            type: "POST",
+                            dataType: "json",
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            },
+                            data: {
+                                lock_id: lockId,
+                                unlock_message: unlockMessage,
+                            },
+                            beforeSend: function() {
+                                App.blockUI({
+                                    boxed: true
+                                });
+                            },
+                            success: function(res) {
+                                toastr.success(res.message, options);
+                                // recall recruit after assign mark
+
+                                var batchId = $("#batchId").val();
+
+
+                                var options = {
+                                    closeButton: true,
+                                    debug: false,
+                                    positionClass: "toast-bottom-right",
+                                    onclick: null
+                                };
+                                $.ajax({
+                                    url: "{{ URL::to('characterAssessmentMarking/getRecruit') }}",
+                                    type: "POST",
+                                    dataType: "json",
+                                    headers: {
+                                        'X-CSRF-TOKEN': $(
+                                            'meta[name="csrf-token"]').attr(
+                                            'content')
+                                    },
+                                    data: {
+                                        batch_id: batchId,
+
+                                    },
+                                    beforeSend: function() {
+                                        App.blockUI({
+                                            boxed: true
+                                        });
+                                    },
+                                    success: function(res) {
+                                        $('#showRecruit').html(res.html);
+                                        App.unblockUI();
+                                    },
+                                    error: function(jqXhr, ajaxOptions,
+                                        thrownError) {
+                                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')',
+                                            'Error', options);
+                                        App.unblockUI();
+                                    }
+                                }); //ajax
+
+                                App.unblockUI();
+                            },
+                            error: function(jqXhr, ajaxOptions, thrownError) {
+                                if (jqXhr.status == 400) {
+                                    toastr.error(jqXhr.responseJSON.message, jqXhr
+                                        .responseJSON.heading, options);
+                                } else if (jqXhr.status == 401) {
+                                    toastr.error(jqXhr.responseJSON.message, jqXhr
+                                        .responseJSON.heading, options);
+                                } else {
+                                    toastr.error('@lang('label.SOMETHING_WENT_WRONG')',
+                                        'Error', options);
+                                }
+
+                                App.unblockUI();
+                            }
+                        }); //ajax
+                    };
+                });
+            });
         })
     </script>
 

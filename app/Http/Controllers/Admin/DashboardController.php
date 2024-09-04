@@ -137,7 +137,6 @@ class DashboardController extends Controller {
                 // ->select('center.name', 'center.id', DB::raw('count(recruit.id) as drop_total'))
                 // ->orderBy('center.id', 'asc')
                 ->get();
-
         //active year
         $recruitJoinedCount = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                 // ->join('center', 'center.id', '=', 'recruit.center_id')
@@ -152,23 +151,23 @@ class DashboardController extends Controller {
 
 
         $totalDropArr = [];
-        if (!$recruitJoinedCount->isEmpty()) {
-            if (!$recruitDropStatus->isEmpty()) {
-                foreach ($recruitJoinedCount as $joinedItem) {
-                    $totaljoinedArr[$joinedItem->id] = $joinedItem->total;
-                    foreach ($recruitDropStatus as $item) {
-                        if ($joinedItem->id == $item->id) {
-                            if (!empty($activeYearRecruitPlain)) {
-                                $totalDropArr[$item->id] = (100 * $item->drop_total) / $totaljoinedArr[$item->id];
-                                $totalDropArr[$item->id] = Helper::numberFormat($totalDropArr[$item->id]);
-                            } else {
-                                $totalDropArr[$item->id] = Helper::numberFormat(0);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        // if (!$recruitJoinedCount->isEmpty()) {
+        //     if (!$recruitDropStatus->isEmpty()) {
+        //         foreach ($recruitJoinedCount as $joinedItem) {
+        //             $totaljoinedArr[$joinedItem->id] = $joinedItem->total;
+        //             foreach ($recruitDropStatus as $item) {
+        //                 if ($joinedItem->id == $item->id) {
+        //                     if (!empty($activeYearRecruitPlain)) {
+        //                         $totalDropArr[$item->id] = (100 * $item->drop_total) / $totaljoinedArr[$item->id];
+        //                         $totalDropArr[$item->id] = Helper::numberFormat($totalDropArr[$item->id]);
+        //                     } else {
+        //                         $totalDropArr[$item->id] = Helper::numberFormat(0);
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
         if (empty($recruitPlanned)) {
             $totalDropArr = [];
@@ -342,7 +341,7 @@ class DashboardController extends Controller {
         // Admin Control
         //all batch recruit data center wise :: active training year wise
 
-        $recruitPlanned = RecruitBatch::when($request->batch_id,function($query,$batchId){
+        $recruitPlanned = Batch::when($request->batch_id,function($query,$batchId){
                                         return $query->where('batches.id', $batchId);
                                         })->sum('planned_rect');
 

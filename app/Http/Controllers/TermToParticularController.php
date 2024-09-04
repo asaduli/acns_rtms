@@ -44,7 +44,6 @@ class TermToParticularController extends Controller {
     public function getTerm(Request $request) {
         $termList = ['0' => __('label.SELECT_TERM_OPT')] + TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
                         ->where('term_to_batch.batch_id', $request->batch_id)
-                        ->where('term_to_batch.center_id', 1 )
                         ->pluck('term.name', 'term.id')->toArray();
 
 
@@ -59,7 +58,6 @@ class TermToParticularController extends Controller {
         $eventList = ['0' => __('label.SELECT_EVENT_OPT')] + TermToEvent::join('event', 'event.id', '=', 'term_to_event.event_id')
                         ->join('event_wt_distr', 'event_wt_distr.event_id', '=', 'term_to_event.event_id')
                         ->where('term_to_event.batch_id', $request->batch_id)
-                        ->where('term_to_event.center_id', 1 )
                         ->where('term_to_event.term_id', $request->term_id)
                         ->where('event_wt_distr.particular', '1')
                         ->pluck('event.name', 'event.id')->toArray();
@@ -78,16 +76,13 @@ class TermToParticularController extends Controller {
         // get particular data
         $targetArr = ParticularWtDistr::join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
                 ->where('particular_wt_distr.batch_id', $request->batch_id)
-                ->where('particular_wt_distr.center_id', 1 )
                 ->where('particular_wt_distr.event_id', $request->event_id)
                 ->select('particular.id', 'particular.name', 'particular.trade')
                 ->orderBy('particular.order', 'asc')
                 ->get();
 
 
-        $prevDataArr = TermToParticular::where('batch_id', $request->batch_id)
-                ->where('center_id', 1 )
-                ->get();
+        $prevDataArr = TermToParticular::where('batch_id', $request->batch_id)  ->get();
 
         $termList = Term::pluck('name', 'id')->toArray();
         $prevDataList = [];
@@ -99,11 +94,10 @@ class TermToParticularController extends Controller {
         }
 
         //dependency check **** if assign marking where Term to particular relationship event disabled
-        $markingCheck = Marking::where('batch_id', $request->batch_id)
-                        ->where('center_id', 1 )
-                        ->where('term_id', $request->term_id)
-                        ->where('event_id', $request->event_id)
-                        ->select('event_id')->first();
+        $markingCheck = Marking::where('batch_id', $request->batch_id)   
+                            ->where('term_id', $request->term_id)
+                            ->where('event_id', $request->event_id)
+                            ->select('event_id')->first();
         $msg = '';
         $disabled2 = '';
         if (!empty($markingCheck)) {

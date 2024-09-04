@@ -216,14 +216,14 @@
                                             <!-- default show total achived mark. than show oic total mark thats save in database-->
                                             {!! Form::text(
                                                 'total_mark[' . $target->id . ']', isset($total_mark) ? Helper::numberFormat ($total_mark) : null,
-                                                ['id' => 'totalMark-' . $target->id, 'class' => 'form-control text-right donation-mark-wt', 'readonly','disabled'],
+                                                ['id' => 'totalMark-' . $target->id, 'class' => 'form-control text-right donation-mark-wt ', 'readonly','disabled'],
                                             ) !!}
                                          
                                         @else
                                             {!! Form::text(
                                                 'total_mark[' . $target->id . ']',
                                                 isset($eventTotal[$target->id]['total_mark']) ? Helper::numberFormat($eventTotal[$target->id]['total_mark']) : null,
-                                                ['id' => 'totalMark-' . $target->id, 'class' => 'form-control text-right donation-mark-wt', 'readonly','disabled'],
+                                                ['id' => 'totalMark-' . $target->id, 'class' => 'form-control text-right width-100', 'readonly','disabled'],
                                             ) !!}
                                           
                                         @endif
@@ -293,7 +293,7 @@
             </table>
         </div>
         <div class="clear-fix"></div>
-        @if ($pendingStatus =='pending' && empty($lockInfo))
+        @if (empty($pendingStatus) && empty($lockInfo))
             <div class="form-actions">
                 <div class="row">
                     <div class="col-md-offset-5 col-md-5">
@@ -308,10 +308,11 @@
                     </div>
                 </div>
             </div>
-        @elseif(!empty($lockInfo) && $lockInfo->status == '1')
+        @elseif(isset($lockInfo))
+        
             <div class="col-md-offset-5 col-md-5">
-                @canany(['branch_oic'])
-                    @if (is_null($lockStatus))
+                @canany(['br_oic','rect_oic'])
+                    @if(empty($brOicMarkingLockStatus))
                         <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
                             href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top" data-rel="tooltip"
                             data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i class="fa fa-unlock text-white"></i>
@@ -319,10 +320,11 @@
                         </a>
                     @else
                         <span class='label label-danger'>
-                            @lang('label.BN_COMDT_MARKS_HAS_BEEN_LOCKED')
+                            @lang('label.OBSERVATION_MARK_HAS_BEEN_LOCKED')
                         </span>
-                    @endif
-                @endcanany
+
+                  @endif  
+            @endcanany   
             </div>
             <div id="unlockForMark-{!! $lockInfo->id !!}" class="modal fade" tabindex="-1" role="basic"
                 aria-hidden="true">

@@ -536,7 +536,7 @@
                 var eventPartWt = parseFloat($('#eventPartWt').val());
 
                 if (mark > eventPartMark) {
-                    swal('@lang('label.PUT_A_VALUE_UP_TO'))' + ' ' + eventPartMark);
+                    swal('@lang('label.PUT_A_VALUE_UP_TO')' + ' ' + eventPartMark);
                     $('#mark-' + recruitId).val('');
                     $('#weight6-' + recruitId).val('');
                     $('#weight_2-' + recruitId).val('');
@@ -617,6 +617,8 @@
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
                 var squadId = $('#squadId').val();
+                var batteryId = $('#batteryId').val();
+
                 var tradeId = $('#tradeId').val();
 
                 var options = {
@@ -687,6 +689,7 @@
                                             event_id: eventId,
                                             particular_id: particularId,
                                             squad_id: squadId,
+                                            battery_id:batteryId,
                                             trade_id: tradeId,
                                         },
                                         beforeSend: function() {

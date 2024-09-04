@@ -64,7 +64,6 @@ class ObservationMksRectOicController extends Controller
     private function getSquad($batchId = null)
     {
         $squadArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
-            ->where('squad_to_batch.center_id', 1)
             ->where('squad_to_batch.batch_id', $batchId)
             ->where('squad.status', '1')
             ->get()->toArray();
@@ -83,10 +82,9 @@ class ObservationMksRectOicController extends Controller
 
         if ($batchId != null) {
             $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
-                ->where('battery_to_squad.batch_id', $batchId)
-                ->where('battery_to_squad.center_id', 1)
-                ->pluck('battery.name', 'battery.id')->toArray();
-        }
+                                                                            ->where('battery_to_squad.batch_id', $batchId)
+                                                                            ->pluck('battery.name', 'battery.id')->toArray();
+                                                                    }
         return $batteryList;
 
     }
@@ -99,10 +97,9 @@ class ObservationMksRectOicController extends Controller
         $recruitArr = $termArr = [];
         $totalMark = [];
         $squadCountList = RecruitToSquad::join('squad', 'recruit_to_squad.squad_id', 'squad.id')
-            ->where('recruit_to_squad.center_id', 1)
-            ->where('recruit_to_squad.batch_id', $batchId)
-            ->where('squad.status', '1')
-            ->distinct()->get('squad.id')->toArray();
+                                        ->where('recruit_to_squad.batch_id', $batchId)
+                                        ->where('squad.status', '1')
+                                        ->distinct()->get('squad.id')->toArray();
 
         $squadList = Squad::pluck('name', 'id')->toArray();
 
@@ -123,7 +120,6 @@ class ObservationMksRectOicController extends Controller
             ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
             ->where('recruit_to_squad.batch_id', $batchId)
-            ->where('recruit_to_squad.center_id', 1)
             ->where('recruit.drop_status', '0')
         // ->where('recruit_to_squad.term_id', $activeTermermInfo->term_id)
             ->distinct('recruit_to_squad.recruit_id')
@@ -161,7 +157,6 @@ class ObservationMksRectOicController extends Controller
             ->where('term_to_particular.batch_id', $batchId)
             ->where('particular_wt_distr.batch_id', $batchId)
         // ->where('term_to_particular.term_id',$termId)
-            ->where('particular_wt_distr.center_id', 1)
             ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
             ->groupBy('particular_wt_distr.event_id')
             ->get();
@@ -478,7 +473,6 @@ class ObservationMksRectOicController extends Controller
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
         $batchInfo = Batch::find($batchId);
         $termInfo = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-            ->where('term_to_batch.center_id', 1)
             ->where('term_to_batch.term_id', $termId)
             ->where('term_to_batch.batch_id', $batchId)->first();
 
@@ -500,8 +494,7 @@ class ObservationMksRectOicController extends Controller
         }
 
         //Grouping by branch id and count event id
-        $totalEvent = $totalEvent->where('term_to_event.center_id', 1)
-            ->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
+        $totalEvent = $totalEvent ->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
             ->groupBy('branch_to_subject.branch_id')->get();
 
         $totalCellWiseEventArr = [];
@@ -512,8 +505,7 @@ class ObservationMksRectOicController extends Controller
         }
 
         //get locked event data (event_marking_lock table)
-        $totalLockedEventArr = EventMarkingLock::where('event_marking_lock.batch_id', $batchId)
-            ->where('event_marking_lock.center_id', 1);
+        $totalLockedEventArr = EventMarkingLock::where('event_marking_lock.batch_id', $batchId);
         if (!empty($termId)) {
             $totalLockedEventArr = $totalLockedEventArr->where('event_marking_lock.term_id', $termId);
         }
@@ -539,8 +531,7 @@ class ObservationMksRectOicController extends Controller
         if (!empty($termId)) {
             $totalEventPartArr = $totalEventPartArr->where('term_to_particular.term_id', $termId);
         }
-        $totalEventPartArr = $totalEventPartArr->where('term_to_particular.center_id', 1)
-            ->select(DB::raw('count(term_to_particular.id) as total_particular'), 'term_to_particular.event_id as event_id')
+        $totalEventPartArr = $totalEventPartArr ->select(DB::raw('count(term_to_particular.id) as total_particular'), 'term_to_particular.event_id as event_id')
             ->groupBy('term_to_particular.event_id')
             ->pluck('total_particular', 'event_id')->toArray();
 
@@ -563,7 +554,6 @@ class ObservationMksRectOicController extends Controller
         // if (!empty($squadId)) {
         //     $rectList = $rectList->where('recruit_to_squad.squad_id', $squadId);
         // }
-        $rectList = $rectList->where('recruit_to_squad.center_id', 1);
 
         $rectList = $rectList->get(['particular_wt_distr.particular_id', 'recruit_to_squad.squad_id']);
 
@@ -585,8 +575,7 @@ class ObservationMksRectOicController extends Controller
         // }
 
         //get number of locked particular
-        $totalLockedParticular = ParticularMarkingLock::where('particular_marking_lock.batch_id', $batchId)
-            ->where('particular_marking_lock.center_id', 1);
+        $totalLockedParticular = ParticularMarkingLock::where('particular_marking_lock.batch_id', $batchId);
         if (!empty($termId)) {
             $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.term_id', $termId);
         }

@@ -23,19 +23,7 @@
                             </div>
                         </div>
 
-                        {{-- @if(!empty($centerList))
-                        <div class="form-group">
-                            <label class="control-label col-md-4" for="centerId">@lang('label.CENTER') :<span class="text-danger"> *</span></label>
-                            <div class="col-md-8">
-                                {!! Form::select('center_id', $centerList, null, ['class' => 'form-control js-source-states', 'id' => 'centerId']) !!}
-                                <span class="text-danger">{{ $errors->first('center_id') }}</span>
-                            </div>
-                        </div>
-                        @else
-                        <div id="showCenterId">
-                        </div>
-                        @endif --}}
-
+                   
 
                         <div class="form-group">
                             <label class="control-label col-md-4" for="rankId">@lang('label.RANK') :<span class="text-danger hide-mandatory-sign"> *</span></label>
@@ -175,37 +163,5 @@
         </div>
     </div>
 </div>
-
-<script>
-    $(document).on('change', '#groupId', function () {
-        var groupId = $('#groupId').val();
-
-        if (groupId <= 3) {
-            $('#showCenterId').html('');
-
-        } else if (groupId >= 4) {
-
-            $.ajax({
-                url: "{{URL::to('user/getCenter')}}",
-                type: 'POST',
-                dataType: 'json',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: {
-                    group_id: groupId
-                },
-                beforeSend: function () {
-                    App.blockUI({boxed: true});
-                },
-                success: function (res) {
-                    $('#showCenterId').html(res.html);
-                    App.unblockUI();
-                    $(".js-source-states").select2();
-                },
-            });
-        }
-    });
-</script>
 
 @stop

@@ -62,16 +62,14 @@ class TermToEventController extends Controller {
 
 
         $prevDataArr = TermToEvent::where('batch_id', $request->batch_id)
-                ->where('center_id', 1 )
-                ->where('term_id', $request->term_id)
-                ->get();
+                            ->where('term_id', $request->term_id)
+                            ->get();
 
                 // dd($prevDataArr->toArray());
 
         $chackPrevDataArr = TermToEvent::where('batch_id', $request->batch_id)
-                ->where('center_id', 1 )
-                ->where('term_id', $request->term_id)
-                ->get();
+                            ->where('term_id', $request->term_id)
+                            ->get();
 
         $termList = Term::pluck('name', 'id')->toArray();
         $prevDataList = [];
@@ -92,15 +90,14 @@ class TermToEventController extends Controller {
 
         //dependency check **** if assign marking where Term to Event relationship event disabled
         $markingCheck = Marking::where('batch_id', $request->batch_id)
-                        ->where('center_id', 1 )
+                    
                         ->where('term_id', $request->term_id)
                         ->pluck('weight', 'event_id')->toArray();
 
         //event assign term wise term to particular :: dependency check
         $termToParticular = TermToParticular::where('batch_id', $request->batch_id)
-                        ->where('center_id', 1 )
-                        ->where('term_id', $request->term_id)
-                        ->pluck('particular_id', 'event_id')->toArray();
+                                        ->where('term_id', $request->term_id)
+                                        ->pluck('particular_id', 'event_id')->toArray();
 
 
         //ENDOF Dependency
