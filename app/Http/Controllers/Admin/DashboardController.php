@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Exports\ExcelExport;
-use DB;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Auth;
 use App\Models\MajorEvent;
 use App\Models\Recruit;
 use App\Models\Batch;
@@ -14,6 +12,8 @@ use App\Models\TrainingYear;
 use App\Models\RctState;
 use App\Models\DashboardSetup;
 use Helper;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 class DashboardController extends Controller {
@@ -30,7 +30,8 @@ class DashboardController extends Controller {
 
         // dd($groupId);
 
-        $userDashboard = DashboardSetup::select('*')->where('user_id', $userId)->where('group_id', $groupId)->first();
+        $userDashboard = [];
+        // $userDashboard = DashboardSetup::select('*')->where('user_id', $userId)->where('group_id', $groupId)->first();
 
 
         // dd($userDashboard);
@@ -226,8 +227,8 @@ class DashboardController extends Controller {
             ];
             $lastYearDropStatus = Batch::join('training_year', 'training_year.id', '=', 'batches.training_year_id')
                     ->join('recruit', 'recruit.batch_id', '=', 'batches.id')
-                    ->where('recruit.center_id', 1)
-                    ->where('recruit.drop_status', '1')
+                    // ->where('recruit.center_id', 1)
+                    // ->where('recruit.drop_status', '1')
                     ->whereIn('training_year.year', $lastFiveYearArr)
                     ->groupBy('batches.id', 'batches.name', 'training_year.year')
                     ->select('batches.id as batch_id', 'batches.name as batch_name'
@@ -345,22 +346,19 @@ class DashboardController extends Controller {
                                         })->sum('planned_rect');
 
 
-        $rectJoint = Recruit::where('center_id', 1)
-                            ->when($request->batch_id,function($query,$batchId){
+        $rectJoint = Recruit::when($request->batch_id,function($query,$batchId){
                             return $query->where('batch_id', $batchId);
                             })->count();
 
 
-        $rectCurrent = Recruit::where('center_id', 1)
-                                ->when($request->batch_id,function($query,$batchId){
+        $rectCurrent = Recruit::when($request->batch_id,function($query,$batchId){
                                     return $query->where('batch_id', $batchId);
-                                })->where('recruit.drop_status', '0')->count();
+                                })->count();
 
 
         // all center & all batches on-parade & absent :: Today Date
         $today = date('Y-m-d');
-        $getRctStateDetails = RctState::where('state_date', $today)
-                ->where('center_id', 1);
+        $getRctStateDetails = RctState::where('state_date', $today);
         if (!empty($request->batch_id)) {
             $getRctStateDetails = $getRctStateDetails->where('batch_id', $request->batch_id);
         }
@@ -509,7 +507,7 @@ class DashboardController extends Controller {
         }
 
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
@@ -570,7 +568,7 @@ class DashboardController extends Controller {
          }
         }
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
@@ -612,7 +610,7 @@ class DashboardController extends Controller {
         }
 
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
@@ -713,7 +711,7 @@ class DashboardController extends Controller {
         }
 
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
