@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-
+use App\Models\Batch;
 use App\Models\TrainingYear;
 use App\Models\EventWtDistr;
 use App\Models\ParticularWtDistr;
@@ -11,7 +11,6 @@ use App\Models\Particular;
 use App\Models\Event;
 use App\Models\Trade;
 use App\Models\NoOfParticular;
-use App\Models\RecruitBatch;
 use Response;
 use Auth;
 use Illuminate\Http\Request;
@@ -26,8 +25,8 @@ class ParticularToEventController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                        ->orderBy('recruit_batch.id', 'desc')->pluck('recruit_batch.name', 'recruit_batch.id')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batches.training_year_id', $activeTrainingYear->id)
+                        ->orderBy('batches.id', 'desc')->pluck('batches.name', 'batches.id')
                         ->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];

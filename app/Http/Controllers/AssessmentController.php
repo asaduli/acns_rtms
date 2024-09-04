@@ -4,18 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\BranchToSubject;
 use App\Models\Battery;
-use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\BatteryToSquad;
 use App\Models\Event;
 use App\Models\EventMarkingLock;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\Module;
-use App\Models\MutualAssessmentMarkingLock;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
 use App\Models\Squad;
-use App\Models\SquadInstObservationMarkingLock;
 use App\Models\SquadToBatch;
 use App\Models\Recruit;
 use App\Models\Batch;
@@ -28,12 +25,12 @@ use App\Models\TermToBatch;
 use App\Models\TermToEvent;
 use App\Models\TermToParticular;
 use App\Models\Trade;
-use App\Models\Branch;
 use App\Models\BranchToBatch;
 use App\Models\TrainingYear;
 use Helper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Validator;
 
@@ -218,14 +215,7 @@ class AssessmentController extends Controller
 
             if (!empty($recruitArr)) {
 
-                // 6 = Bayonet Fighting Event
-                // $bayonetFightingEvent = Event::where('id', $request->event_id)
-                //     ->where('course_parameter_id', 6)->first();
-                // // '8' => 'Boxing/Taekwondo/Karate',
-                // $boxingCourseEvent = Event::where('id', $request->event_id)
-                //     ->where('course_parameter_id', 8)->first();
-
-                // End Course parameter check
+         
                 $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'eventWtInfo', 'request'))->render();
             }
             //get squad list
@@ -269,47 +259,37 @@ class AssessmentController extends Controller
         }
 
         $recruitIdArr = RecruitToTrade::where('batch_id', $batchId)
-            ->where('center_id', 1)
             ->pluck('recruit_id')->toArray();
 
-        $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-            ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-            ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
-            ->where('recruit_to_squad.batch_id', $batchId)
-            ->where('recruit_to_squad.center_id', 1)
-            ->where('recruit_to_squad.term_id', $termId)
-            ->when($batteryId, function ($collection, $batteryId) {
-                $collection->where('battery_to_squad.battery_id', $batteryId);
-            })
-            ->when($squadId, function ($collection, $squadId) {
-                $collection->where('recruit_to_squad.squad_id', $squadId);
-            })->where('recruit.status', '1')
-            ->where('recruit.drop_status', '0')
-            ->select('recruit.*', 'arms_service.code as arms_service')
-            ->orderBy('recruit.army_no')
-            ->get();
+        $recruitArr = RecruitToSquad::join('battery_to_squad', function($join) use($batchId){
+                                     $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id',$batchId);
+                                  })->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+                                    ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
+                                    ->where('recruit_to_squad.batch_id', $batchId)
+                                    ->where('recruit_to_squad.term_id', $termId)
+                                    ->when($batteryId, function ($collection, $batteryId) {
+                                        $collection->where('battery_to_squad.battery_id', $batteryId);
+                                 })->when($squadId, function ($collection, $squadId) {
+                                        $collection->where('recruit_to_squad.squad_id', $squadId);
+                                 })->where('recruit.status', '1')
+                                    ->where('recruit.drop_status', '0')
+                                    ->select('recruit.*', 'arms_service.code as arms_service')
+                                    ->orderBy('recruit.army_no')
+                                    ->distinct()
+                                    ->get();
 
-        $remarksList = ['1' => __('label.PASS'), '2' => __('label.FAIL'), '3' => __('label.ABSENT'), '4' => __('label.HOSPITALIZED'), '5' => __('label.NOT_ATTEND'),'6'=>__('label.TMC'),'7'=>__('label.ATTN_C'),'8'=>__('label.ATTN_B'),'9'=>__('label.PPGF'),'10'=>__('label.OSL_AWOL'),'11'=>__('label.COMD'),'12'=>__('label.LEAVE')];
-
-        // needed for boxing Compatation event
-        $valueArr = ['1' => __('label.GOOD'), '2' => __('label.SATISFACTORY'), '3' => __('label.NEED_DEVELOPMENT')];
-
-        $physialFitnessList = ['0' => __('label.SELECT_PHYSICAL_FITNESS_OPT')] + $valueArr;
-        $mentalCourageList = ['0' => __('label.SELECT_MENTAL_COURAGE_OPT')] + $valueArr;
-        $stateList = ['0' => __('label.SELECT_STATE_OPT'), '1' => __('label.WINNER'), '2' => __('label.VANQUISHED')];
-        $overallStandardList = ['0' => __('label.SELECT_OVERALL_STANDARD_OPT')] + $valueArr;
-        // needed for boxing Compatation event
+        $remarksList = Helper::remarksArray();
+ 
         // get previous data
         $prevDataArr = Marking::where('batch_id', $batchId)
-            ->where('center_id', 1)
-            ->where('term_id', $termId)
-            ->where('module_id', $moduleId)
-            ->where('subject_id', $subjectId)
-            ->where('event_id', $eventId)
-            ->where('particular_id', $particularId)
-            // ->where('squad_id', $squadId)
-            ->orderBy('mark', 'desc')
-            ->get();
+                                    ->where('term_id', $termId)
+                                    ->where('module_id', $moduleId)
+                                    ->where('subject_id', $subjectId)
+                                    ->where('event_id', $eventId)
+                                    ->where('particular_id', $particularId)
+                                    // ->where('squad_id', $squadId)
+                                    ->orderBy('mark', 'desc')
+                                    ->get();
         $previousDataArr = [];
         $positionArr = [];
         $i = 0;
@@ -321,22 +301,14 @@ class AssessmentController extends Controller
                 $previousDataArr['mark'][$item->recruit_id] = $item->mark;
                 $previousDataArr['weight'][$item->recruit_id] = $item->weight;
                 $previousDataArr['remarks_id'][$item->recruit_id] = $item->remarks_id;
-                $previousDataArr['completed_in_minute'][$item->recruit_id] = $item->completed_in_minute;
-                //needed course report & Boxing Event
-                $previousDataArr['physical_id'][$item->recruit_id] = $item->physical_id;
-                $previousDataArr['mental_id'][$item->recruit_id] = $item->mental_id;
-                $previousDataArr['state_id'][$item->recruit_id] = $item->state_id;
-                $previousDataArr['overall_std_id'][$item->recruit_id] = $item->overall_std_id;
-                //needed course report & Boxing Event
                 $positionArr[$item->mark] = $i;
             } //EOF-foreach
         } //EOF - if prevDataArr is set
         //exit;
         if (empty($particularId)) {
-            $lockInfo = EventMarkingLock::leftjoin('users', 'users.id', '=', 'event_marking_lock.locked_by')
+            $lockInfo = EventMarkingLock::leftJoin('users', 'users.id', '=', 'event_marking_lock.locked_by')
                 ->join('rank', 'rank.id', '=', 'users.rank_id')
                 ->where('event_marking_lock.batch_id', $batchId)
-                ->where('event_marking_lock.center_id', 1)
                 ->where('event_marking_lock.term_id', $termId)
                 ->where('event_marking_lock.module_id', $moduleId)
                 ->where('event_marking_lock.subject_id', $subjectId)
@@ -345,10 +317,9 @@ class AssessmentController extends Controller
                 ->select('event_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
                 ->first();
         } else {
-            $lockInfo = ParticularMarkingLock::leftjoin('users', 'users.id', '=', 'particular_marking_lock.locked_by')
+            $lockInfo = ParticularMarkingLock::leftJoin('users', 'users.id', '=', 'particular_marking_lock.locked_by')
                 ->join('rank', 'rank.id', '=', 'users.rank_id')
                 ->where('particular_marking_lock.batch_id', $batchId)
-                ->where('particular_marking_lock.center_id', 1)
                 ->where('particular_marking_lock.term_id', $termId)
                 ->where('particular_marking_lock.module_id', $moduleId)
                 ->where('particular_marking_lock.subject_id', $subjectId)
@@ -366,17 +337,6 @@ class AssessmentController extends Controller
         $lockStatus2 =[];
         $lockStatus3 =[];
 
-        // $lockStatus1 = BatteryInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
-        // $lockStatus2 = SquadInstObservationMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
-        // $lockStatus3 = MutualAssessmentMarkingLock::where('batch_id', $batchId)->where('center_id', 1)->where('term_id', $termId)->first();
-
-
-        // $aa = (($lockStatus1) && ($lockStatus2))
-
-
-        // dd($lockStatus1, $lockStatus2);
-        // dd($aa);
-
         $remarksArr = $this->remarksArr;
         $valuesArr = $this->valuesArr;
         $resultArr = $this->resultArr;
@@ -386,8 +346,6 @@ class AssessmentController extends Controller
             'recruit' => $recruitArr, 'remarks' => $remarksList, 'eventPartWt' => $eventPartWtInfo, 'prevDataArr' => $previousDataArr,
             'lockInfo' => $lockInfo, 'remarksArr' => $remarksArr, 'eventInfo' => $eventInfo, 'batteryInfo' => $batteryInfo, 'squadInfo' => $squadInfo,
             'positionArr' => $positionArr, 'moduleInfo' => $moduleInfo, 'subjectInfo' => $subjectInfo,
-            'ovearllStArr' => $overallStandardList, 'physicalArr' => $physialFitnessList,
-            'mentalArr' => $mentalCourageList, 'stateArr' => $stateList,
             'valuesArr' => $valuesArr, 'resultArr' => $resultArr,
             'lockStatus1' => $lockStatus1, 'lockStatus2' => $lockStatus2, 'lockStatus3' => $lockStatus3
         ];
@@ -411,18 +369,10 @@ class AssessmentController extends Controller
 
 
         if (!empty($recruitArr)) {
-            // 6 = Bayonet Fighting Event
-            $bayonetFightingEvent = Event::where('id', $request->event_id)
-                ->where('course_parameter_id', 6)->first();
-            // '8' => 'Boxing/Taekwondo/Karate',
-            $boxingCourseEvent = Event::where('id', $request->event_id)
-                ->where('course_parameter_id', 8)->first();
-
-            // End Course parameter check
-
-            // dd($recruitArr['remarks']);
+      
             $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request'))->render();
         }
+
         if ($request->squad_id) {
         } else {
             //get squad list
@@ -449,12 +399,14 @@ class AssessmentController extends Controller
         if ($batchId != null) {
             $squadList = ['0' => __('label.ALL_SQUAD')] +
                 SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
-                ->join('battery_to_squad','battery_to_squad.squad_id','squad.id')
+                ->join('battery_to_squad',function($join)use($batchId){
+                    $join->on('battery_to_squad.squad_id','squad.id')
+                    ->where('battery_to_squad.batch_id',$batchId);
+                })
                 ->where('squad_to_batch.batch_id', $batchId)
                 ->when($batteryId,function($query, $batteryId){
                     return $query->where('battery_to_squad.battery_id',$batteryId) ;
                 })
-                ->where('squad_to_batch.center_id', 1)
                 ->pluck('squad.name', 'squad.id')->toArray();
         }
 
@@ -472,7 +424,7 @@ class AssessmentController extends Controller
         if ($batchId != null) {
             $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->where('battery_to_squad.batch_id', $batchId)
-                ->where('battery_to_squad.center_id', 1)
+
                 ->pluck('battery.name', 'battery.id')->toArray();
         }
         return $batteryList;
@@ -515,34 +467,11 @@ class AssessmentController extends Controller
         // validation when mark submit and lock
         if (isset($request->submit_to_oic)) {
             $rules = $messages = [];
-            $i = 1;
             foreach ($recruitArr as $recruitId) {
                 $rules['mark.' . $recruitId] = 'required|numeric';
                 $rules['remarks_id.' . $recruitId] = 'required|not_in:0';
-                if (!empty($completedMinuteArr)) {
-                    $rules['completed_in_minute.' . $recruitId] = 'required|numeric';
-                }
-
-                if (!empty($physicalArr)) {
-                    $rules['physical_id.' . $recruitId] = 'required|not_in:0';
-                    $rules['mental_id.' . $recruitId] = 'required|not_in:0';
-                    $rules['state_id.' . $recruitId] = 'required|not_in:0';
-                    $rules['overall_std_id.' . $recruitId] = 'required|not_in:0';
-                }
-
                 $messages['mark.' . $recruitId . '.required'] = 'Chest No ' . $ChestNoArr[$recruitId] . ' ' . __("label.MARK_NOT_PUT");
                 $messages['remarks_id.' . $recruitId . '.not_in'] = 'Chest No ' . $ChestNoArr[$recruitId] . ' ' . __("label.REMARKS_NOT_SET");
-                if (!empty($completedMinuteArr)) {
-                    $messages['completed_in_minute.' . $recruitId . '.required'] = 'Chest No ' . $ChestNoArr[$recruitId] . ' ' . __("label.MINUTE_NOT_SET");
-                }
-
-                if (!empty($physicalArr)) {
-                    $messages['physical_id.' . $recruitId . '.not_in'] = 'Chest No' . $ChestNoArr[$recruitId] . ' ' . __("label.PHYSICAL_FITNESS_NOT_SET");
-                    $messages['mental_id.' . $recruitId . '.not_in'] = 'Chest No ' . $ChestNoArr[$recruitId] . ' ' . __("label.MENTAL_COURAGE_NOT_SET");
-                    $messages['state_id.' . $recruitId . '.not_in'] = 'Chest No' . $ChestNoArr[$recruitId] . ' ' . __("label.STATE_NOT_SET");
-                    $messages['overall_std_id.' . $recruitId . '.not_in'] = 'Chest No ' . $ChestNoArr[$recruitId] . ' ' . __("label.OVERALL_STANDARD_NOT_SET");
-                }
-                $i++;
             }
             $validator = Validator::make($request->all(), $rules, $messages);
             if ($validator->fails()) {
@@ -550,91 +479,71 @@ class AssessmentController extends Controller
             }
         }
         //start transation
-        // DB::beginTransaction();
+        // DB::beginTransction();
         // $result = DB::transaction(function () use ($request, $module, $subject, $recruitArr, $markArr,$weightArr,$remarksArr  ) {
         try {
-            // DB::beginTransaction();
-
-             //for enum type data
-
-              $branchMark ='0';
-              $trgCellMark ='0';
-
-            if (Auth::user()->group_id == 8 || Auth::user()->group_id == 11) {
-              $branchMark = '1';
-            } else if (Auth::user()->group_id == 4 || Auth::user()->group_id == 10) {
-             $trgCellMark = '1';
-            }
-            if (!empty($recruitArr)) {
-                foreach ($recruitArr as $recruitId) {
+             
+              DB::beginTransaction();
 
 
-               // update recruit event/detail event mark if already exit or create if not exits.
-
-               //first argument check if the data exits
-               //if data exit then second argument update the data
-               //if data not exit then new record insert with marge two argument
-              $updateOrInsert=  Marking::updateOrInsert(['batch_id'=>$request->batch_id,'center_id'=>1,'term_id'=>$request->term_id,'module_id'=>$module,'subject_id'=>$subject,'event_id'=> $request->event_id,'particular_id'=>$request->particular_id,'recruit_id'=>$recruitId],
-                  ['branch_id'=>$branchInfo->branch_id ?? null,'mark'=>$markArr[$recruitId] ?? null,'weight'=>$weightArr[$recruitId] ?? null,'remarks_id'=>$remarksArr[$recruitId] ?? null,'branch_mark'=>$branchMark,'trg_branch_mark'=>$trgCellMark,'updated_at'=>date('Y-m-d H:i:s'),'updated_by'=>Auth::user()->id]);
-
+            if(!empty($recruitArr)){
+                foreach($recruitArr as $recruitId){
+                    $updateOrInsert = Marking::updateOrInsert(
+                        [   'batch_id' => $request->batch_id,'term_id'=>$request->term_id, 'module_id'=>$module, 'subject_id'=>$subject, 'event_id'=> $request->event_id,  'particular_id'=>$request->particular_id ??null,'branch_id'=>$branchInfo->branch_id,'recruit_id' => $recruitId,]
+                    ,[ 'mark' => $markArr[$recruitId] ?? null, 'weight' => $weightArr[$recruitId] ?? null,'remarks_id'=>$remarksArr[$recruitId] ?? null,  'updated_at' => date('Y-m-d H:i:s'),'updated_by' => Auth::user()->id]);
                 }
             }
-
-            // Insert recruit of that section to give marks later for this batch
-            if ($updateOrInsert ) {
-                if (isset($request->submit_to_oic)) {
-                    if (!empty($request->particular_id)) {
-                        $particularData = new ParticularMarkingLock;
-                        $particularData->batch_id = $request->batch_id;
-                        $particularData->center_id = 1;
-                        $particularData->term_id = $request->term_id;
-                        $particularData->module_id = $module;
-                        $particularData->subject_id = $subject;
-                        $particularData->event_id = $request->event_id;
-                        $particularData->particular_id = $request->particular_id;
-                        $particularData->branch_id = $branchInfo->branch_id ?? null;
-                        $particularData->status = '1';
-                        $particularData->locked_at = date('Y-m-d H:i:s');
-                        $particularData->locked_by = Auth::user()->id;
-                        $particularData->save();
-                    } else {
-                        $eventData = new EventMarkingLock;
-                        $eventData->batch_id = $request->batch_id;
-                        $eventData->center_id = 1;
-                        $eventData->term_id = $request->term_id;
-                        $eventData->module_id = $module;
-                        $eventData->subject_id = $subject;
-                        $eventData->event_id = $request->event_id;
-                        $eventData->branch_id = $branchInfo->branch_id ?? null;
-                        $eventData->status = '1';
-                        $eventData->locked_at = date('Y-m-d H:i:s');
-                        $eventData->locked_by = Auth::user()->id;
-                        $eventData->save();
-                    }
-                    return Response::json(['success' => true, 'message' =>  __('label.LOCKED_AND_SUBMITTED_TO_OIC')], 200);
-                } elseif ($request->save_as_draft == 1) {
-                    return Response::json(['save_as_draft' => '1', 'success' => true], 200);
+        
+             
+          DB::commit();
+          
+            if (isset($request->submit_to_oic)) {
+                if (!empty($request->particular_id)) {
+                    $particularData = new ParticularMarkingLock;
+                    $particularData->batch_id = $request->batch_id;
+                    $particularData->term_id = $request->term_id;
+                    $particularData->module_id = $module;
+                    $particularData->subject_id = $subject;
+                    $particularData->event_id = $request->event_id;
+                    $particularData->particular_id = $request->particular_id;
+                    $particularData->branch_id = $branchInfo->branch_id ?? null;
+                    $particularData->status = '1';
+                    $particularData->locked_at = date('Y-m-d H:i:s');
+                    $particularData->locked_by = Auth::user()->id;
+                    $particularData->save();
+                } else {
+                    $eventData = new EventMarkingLock;
+                    $eventData->batch_id = $request->batch_id;
+                    $eventData->term_id = $request->term_id;
+                    $eventData->module_id = $module;
+                    $eventData->subject_id = $subject;
+                    $eventData->event_id = $request->event_id;
+                    $eventData->branch_id = $branchInfo->branch_id ?? null;
+                    $eventData->status = '1';
+                    $eventData->locked_at = date('Y-m-d H:i:s');
+                    $eventData->locked_by = Auth::user()->id;
+                    $eventData->save();
                 }
-            } else {
-                return Response::json(array('success' => false, 'message' => __('label.MARK_NOT_PUT')), 401);
-            }
-            // DB::commit();
+                return Response::json(['success' => true, 'message' =>  __('label.ASSESSMENT_MARK_HAS_BEEN_LOCKED')], 200);
+            } elseif ($updateOrInsert) {
+                return Response::json(['save_as_draft' => '1', 'success' => true], 200);
+            }     
+         DB::commit();
         } catch (\Exception $e) {
-            // DB::rollback();
+            DB::rollback();
             // show internal error for getMessage();
             // print_r($e->getMessage());
             // echo '<pre>';
             // print_r($e->getMessage());
             // exit;
-            return Response::json(array('success' => false, 'message' =>$e->getMessage()), 401);
+            return Response::json(array('success' => false, 'message' =>__('label.MARK_CAN_NOT_SAVED_OR_LOCKED')), 401);
         }
         // If we reach here, then
         // data is valid and working.
         // Commit the queries!
         // DB::commit();
         // });
-        // redirect the page
-        // return $result;
+       
     }
     public function removeAllMarks(Request $request)
     {

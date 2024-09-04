@@ -117,12 +117,19 @@
 <!-- Modal end-->
 <script type="text/javascript">
     $(function () {
-        $('#dataTable').dataTable({
+
+
+        var recruitArr = {{ Js::from($targetArr)}};
+
+
+        if(recruitArr.length != 0){
+            $('#dataTable').dataTable({
             "paging": true,
             "info": false,
             "order": false
         });
-
+        }
+      
         $('#checkAll').change(function () {  //'check all' change
             $('.student-check').prop('checked', $(this).prop('checked')); //change all 'checkbox' checked status
         });

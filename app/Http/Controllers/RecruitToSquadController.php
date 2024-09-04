@@ -32,10 +32,10 @@ class RecruitToSquadController extends Controller
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('recruit_batch.training_year_id', $activeTrainingYearInfo->id)
-                                                                    ->where('recruit_batch.status', '1')
-                                                                    ->orderBy('recruit_batch.id', 'desc')
-                                                                    ->pluck('recruit_batch.name', 'recruit_batch.id')
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batches.training_year_id', $activeTrainingYearInfo->id)
+                                                                    ->where('batches.status', '1')
+                                                                    ->orderBy('batches.id', 'desc')
+                                                                    ->pluck('batches.name', 'batches.id')
                                                                     ->toArray();
 
         $termList = ['0' => __('label.SELECT_TERM_OPT')] + TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
@@ -97,18 +97,17 @@ class RecruitToSquadController extends Controller
         // get recruit data
         $targetArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
             ->where('recruit.batch_id', $request->batch_id)
-            ->where('recruit.center_id', 1)
             ->where('recruit.status', '1')
             ->where('recruit.drop_status', '0')
             ->select('recruit.*', 'arms_service.code as arms_service')
             ->orderBy('recruit.army_no','asc')
             ->get();
 
+
         // list of squad
 
         $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
             ->where('squad_to_batch.batch_id', $request->batch_id)
-            ->where('squad_to_batch.center_id', 1)
             // ->where('squad_to_batch.term_id', $request->term_id)
             ->pluck('squad.name', 'squad.id');
 
@@ -144,13 +143,11 @@ class RecruitToSquadController extends Controller
         $msg = '';
         $eventMarkLocked = EventMarkingLock::where('batch_id', $request->batch_id)
             ->where('term_id', $request->term_id)
-            ->where('center_id', 1)
             // ->where('squad_id', $request->squad_id)
             ->first();
 
         $partMarkLocked = ParticularMarkingLock::where('batch_id', $request->batch_id)
             ->where('term_id', $request->term_id)
-            ->where('center_id', 1)
             // ->where('squad_id', $request->squad_id)
             ->first();
 

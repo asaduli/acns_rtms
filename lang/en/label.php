@@ -2166,6 +2166,8 @@ return [
     '' => '',
     '' => '',
     '' => '',
+    'CHARACTER_ASSESSMENT_ROLE_IS_NOT_ASSIGNED'=>'Character Assessment Role is not assigned',
+    'MARK_CAN_NOT_SAVED_OR_LOCKED'=>'Mark can not saved or locked',
 
 
 ];

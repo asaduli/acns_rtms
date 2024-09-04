@@ -56,7 +56,7 @@
                 return false;
             }
             $.ajax({
-                url: "{{ URL::to('/noOfParticular/getEvent')}}",
+                url: "{{ URL::to('/noOfDetailEvent/getEvent')}}",
                 type: "POST",
                 dataType: "json",
                 headers: {
@@ -103,7 +103,7 @@
             }, function (isConfirm) {
                 if (isConfirm) {
                     $.ajax({
-                        url: "{{URL::to('noOfParticular/saveEvent')}}",
+                        url: "{{URL::to('noOfDetailEvent/saveEvent')}}",
                         type: "POST",
                         datatype: 'json',
                         cache: false,
@@ -119,7 +119,7 @@
                                 return false;
                             }
                             $.ajax({
-                                url: "{{ URL::to('/noOfParticular/getEvent')}}",
+                                url: "{{ URL::to('/noOfDetailEvent/getEvent')}}",
                                 type: "POST",
                                 dataType: "json",
                                 headers: {

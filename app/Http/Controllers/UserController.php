@@ -7,16 +7,6 @@ use App\Models\User; //model class
 use App\Models\UserGroup; //model class
 use App\Models\Rank; //model class
 use App\Models\Appointment; //model class
-use App\Models\Center; //model class
-use App\Models\Term; //model class
-use App\Models\Module; //model class
-use App\Models\CourseReport; //model class
-use App\Models\EventMarkingLock; //model class
-use App\Models\ModuleWtDistr; //model class
-use App\Models\ParticularMarkingLock; //model class
-use App\Models\SquadToBatch; //model class
-use App\Models\SubjectWtDistr; //model class
-use App\Models\TermToParticular; //model class
 use Session;
 use Response;
 use Redirect;
@@ -54,7 +44,7 @@ class UserController extends Controller {
 
         $qpArr = $request->all();
         
-        $userPermissionArr = [ '1','2','3', '4', '6', '7','8'];
+        $userPermissionArr = [ '1','2','3', '4','5', '6', '7','8'];
 
         $groupList = UserGroup::select('user_group.id', 'user_group.name as user_group_name')
                                     ->whereIn('user_group.id', $userPermissionArr)
@@ -69,13 +59,9 @@ class UserController extends Controller {
         $appointmentList = array('0' => __('label.SELECT_APPOINTMENT_OPT')) + Appointment::orderBy('order', 'asc')
                                                                                             ->where('status', '1')
                                                                                             ->pluck('code', 'id')->toArray();
-
-        $centerList = array('0' => __('label.SELECT_CENTER_OPT')) ;
         $targetArr = User::with('rank', 'appointment')
                             ->join('user_group', 'user_group.id', '=', 'users.group_id')
-                            ->leftJoin('center', 'center.id', '=', 'users.center_id')
-                            ->select('user_group.name as group_name', 'center.name as center_name'
-                                    , 'users.group_id', 'users.id', 'users.center_id'
+                            ->select('user_group.name as group_name', 'users.group_id', 'users.id'
                                     , 'users.full_name', 'users.official_name', 'users.username'
                                     , 'users.personal_no', 'users.rank_id', 'users.appointment_id'
                                     , 'users.photo', 'users.status')
@@ -116,7 +102,7 @@ class UserController extends Controller {
         }
 
         return view('user.index')->with(compact('qpArr', 'targetArr', 'groupList'
-                                , 'rankList', 'appointmentList', 'nameArr', 'centerList'));
+                                , 'rankList', 'appointmentList', 'nameArr',));
     }
 
     public function create(Request $request) {
@@ -130,7 +116,7 @@ class UserController extends Controller {
 
         $userNameArr = User::select('users.full_name')->where('status', '1')->orderBy('id', 'desc')->get();
 
-        $userPermissionArr = ['1', '2', '3', '4', '6','7', '8', '10', '11', '12' ,'13','14'];
+        $userPermissionArr = ['1', '2', '3', '4','5', '6','7', '8'];
 
         $groupList = UserGroup::select('user_group.id', 'user_group.name as user_group_name')
                                 ->whereIn('user_group.id', $userPermissionArr)
@@ -216,7 +202,6 @@ class UserController extends Controller {
         // } else {
         //     $target->center_id = null;
         // }
-        $target->center_id = 1;
         $target->rank_id = $request->rank_id;
         $target->appointment_id = $request->appointment_id;
         $target->personal_no = $request->personal_no;
@@ -240,7 +225,7 @@ class UserController extends Controller {
 
     public function edit(Request $request, $id) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id != 3) {
+        if (Auth::user()->group_id != 2) {
             return redirect('dashboard');
         }
         // End Security Check
@@ -255,7 +240,7 @@ class UserController extends Controller {
         }
 
         //passing param for custom function
-        $userPermissionArr = ['1', '2', '3', '4', '6','7', '8', '10', '11', '12' ,'13','14'];
+        $userPermissionArr = ['1', '2', '3', '4','5', '6','7', '8'];
 
         $groupList = UserGroup::select('user_group.id', 'user_group.name as user_group_name')
                                 ->whereIn('user_group.id', $userPermissionArr)
@@ -270,17 +255,15 @@ class UserController extends Controller {
         $appointmentList = array('0' => __('label.SELECT_APPOINTMENT_OPT')) + Appointment::orderBy('order', 'asc')
                                                                                             ->where('status', '1')
                                                                                             ->pluck('code', 'id')->toArray();
-        $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + Center::orderBy('order', 'asc')
-                                                                        ->where('status', '1')
-                                                                        ->pluck('name', 'id')->toArray();
+    
 
         return view('user.edit')->with(compact('target', 'qpArr', 'groupList', 'rankList', 'appointmentList'
-                                , 'userNameArr', 'centerList'));
+                                , 'userNameArr'));
     }
 
     public function update(Request $request, $id) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id != 3) {
+        if (Auth::user()->group_id != 2) {
             return redirect('dashboard');
         }
         // End Security Check
@@ -346,7 +329,6 @@ class UserController extends Controller {
         }
 
         $target->group_id = $request->group_id;
-        $target->center_id = 1;
         $target->rank_id = $request->rank_id;
         $target->appointment_id = $request->appointment_id;
         $target->personal_no = $request->personal_no;
@@ -374,7 +356,7 @@ class UserController extends Controller {
 
     public function destroy(Request $request, $id) {
         // Security Check *************** access superAdmn / admin
-        if (Auth::user()->group_id !=3) {
+        if (Auth::user()->group_id !=2) {
             return redirect('dashboard');
         }
         // End Security Check
@@ -397,14 +379,12 @@ class UserController extends Controller {
             'User' => ['1' => 'created_by', '2' => 'updated_by'],
             'TrainingYear' => ['1' => 'created_by', '2' => 'updated_by'],
             'ArmsService' => ['1' => 'created_by', '2' => 'updated_by'],
-            'Center' => ['1' => 'created_by', '2' => 'updated_by'],
             'Term' => ['1' => 'created_by', '2' => 'updated_by'],
             'Trade' => ['1' => 'created_by', '2' => 'updated_by'],
             'Module' => ['1' => 'created_by', '2' => 'updated_by'],
             'Subject' => ['1' => 'created_by', '2' => 'updated_by'],
             'Event' => ['1' => 'created_by', '2' => 'updated_by'],
             'MajorEvent' => ['1' => 'created_by', '2' => 'updated_by'],
-            'CenterToBatch' => ['1' => 'updated_by'],
             'CiToBatch' => ['1' => 'ci_id', '2' => 'updated_by'],
             'CourseReport' => ['1' => 'created_by'],
             'DropCategory' => ['1' => 'created_by', '2' => 'updated_by'],
@@ -429,28 +409,6 @@ class UserController extends Controller {
             'TermToParticular' => ['1' => 'updated_by'],
             'AbsentRecord' => ['1' => 'updated_by'],
             'Branch' => ['1' => 'created_by', '2' => 'updated_by'],
-            'MutualAssessment' => [ '1' => 'updated_by'],
-            'MutualAssmtWtDistr' => [ '1' => 'updated_by'],
-            'MutualAssessmentMarkingLock' => [ '1' => 'locked_by'],
-            'CoyComdMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'CoyAdminJcoMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'CoyTrgIncrgMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'CoyTrgCoordMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'PlPtInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'PlDrillInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'PlBmrInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'PlTacInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'PlWpnInstrMarking' => [ '1' => 'created_by', '2' => 'updated_by'],
-            'BatteryInstObservationMarkingLock' => [ '1' => 'locked_by'],
-            'SquadInstObservationMarkingLock' => [ '1' => 'locked_by'],
-            'BnComdObservationMarkingLock' => [ '1' => 'locked_by'],
-            'ComdtObservationMarkingLock' => [ '1' => 'locked_by'],
-            'DyComdtObservationMarkingLock' => [ '1' => 'locked_by'],
-            'BonusPenaltyMksLock' => [ '1' => 'locked_by'],
-            'BonusPenaltyMks' => [ '1' => 'updated_by'],
-            'BonusPenaltyWtDistr' => [ '1' => 'updated_by'],
-
-
         ];
         foreach ($dependencyArr as $model => $val) {
             foreach ($val as $index => $key) {
@@ -478,18 +436,10 @@ class UserController extends Controller {
 
     public function filter(Request $request) {
         $url = 'fil_search=' . $request->fil_search . '&fil_group_id=' . $request->fil_group_id . '&fil_rank_id=' . $request->fil_rank_id .
-                '&fil_appointment_id=' . $request->fil_appointment_id . '&fil_center_id=' . $request->fil_center_id;
+                '&fil_appointment_id=' . $request->fil_appointment_id;
         return Redirect::to('user?' . $url);
     }
 
-    public function getCenter(Request $request) {
-        $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + Center::orderBy('order', 'asc')
-                        ->where('status', '1')
-                        ->pluck('name', 'id')->toArray();
-        $html = view('user.getCenter', compact('centerList'))->render();
-
-        return Response::json(['success' => true, 'html' => $html]);
-    }
 
     public function changePassword() {
         return view('user.changePassword');
@@ -530,10 +480,8 @@ class UserController extends Controller {
 
         $target = User::with('rank', 'appointment')
                         ->join('user_group', 'user_group.id', '=', 'users.group_id')
-                        ->leftJoin('center', 'center.id', '=', 'users.center_id')
-                        ->select('user_group.category_id', 'user_group.name as group_name', 'center.name as center_name'
-                                , 'users.group_id', 'users.id', 'users.center_id'
-                                , 'users.full_name', 'users.official_name', 'users.username'
+                        ->select( 'user_group.name as group_name'
+                                , 'users.group_id', 'users.id' , 'users.full_name', 'users.official_name', 'users.username'
                                 , 'users.personal_no', 'users.rank_id', 'users.appointment_id'
                                 , 'users.photo', 'users.phone', 'users.email')
                         ->orderBy('user_group.order', 'asc')
@@ -553,9 +501,7 @@ class UserController extends Controller {
 
         $target = User::with('rank', 'appointment')
                         ->join('user_group', 'user_group.id', '=', 'users.group_id')
-                        ->leftJoin('center', 'center.id', '=', 'users.center_id')
-                        ->select('user_group.category_id', 'user_group.name as group_name', 'center.name as center_name'
-                                , 'users.group_id', 'users.id', 'users.center_id'
+                        ->select( 'user_group.name as group_name' , 'users.group_id', 'users.id'
                                 , 'users.full_name', 'users.official_name', 'users.username'
                                 , 'users.personal_no', 'users.rank_id', 'users.appointment_id'
                                 , 'users.photo', 'users.phone', 'users.email')
@@ -567,7 +513,7 @@ class UserController extends Controller {
             return redirect('dashboard');
         }
 
-        $userPermissionArr = [ '1', '3', '6', '7', '8', '10','11','12', '13','14'];//SuperAdmin
+        $userPermissionArr = [ '1','2', '3','4', '5','6', '7', '8'];//SuperAdmin
 
         $groupList = UserGroup::select('user_group.id', 'user_group.name as user_group_name')
                                 ->whereIn('user_group.id', $userPermissionArr)
@@ -583,10 +529,7 @@ class UserController extends Controller {
                                                                                             ->where('status', '1')
                                                                                             ->pluck('code', 'id')->toArray();
 
-        $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + Center::orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-
-
-        return view('user.accountSetting')->with(compact('target', 'groupList', 'rankList', 'appointmentList', 'centerList'));
+        return view('user.accountSetting')->with(compact('target', 'groupList', 'rankList', 'appointmentList'));
     }
 
     public function updateProfile(Request $request) {
@@ -608,7 +551,6 @@ class UserController extends Controller {
 
 
             $target->group_id = $request->group_id;
-            $target->center_id = 1;
             $target->rank_id = $request->rank_id;
             $target->appointment_id = $request->appointment_id;
             $target->personal_no = $request->personal_no;
@@ -671,14 +613,6 @@ class UserController extends Controller {
         }
     }
 
-    public function getProfileCenter(Request $request) {
-        $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + Center::orderBy('order', 'asc')
-                        ->where('status', '1')
-                        ->pluck('name', 'id')->toArray();
-        $html = view('user.getProfileCenter', compact('centerList'))->render();
-
-        return Response::json(['success' => true, 'html' => $html]);
-    }
 
     public function setRecordPerPage(Request $request) {
 

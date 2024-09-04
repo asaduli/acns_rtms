@@ -32,7 +32,7 @@ class BatchController extends Controller
                 'batches.no_of_weeks',
                 'batches.short_info',
                 'batches.status',
-                'training_year.name as tranining_year_name'
+                'training_year.name as training_year_name'
             )
             ->orderBy('batches.id', 'asc');
 

@@ -146,7 +146,6 @@ use App\Http\Controllers\ZonalStateController;
 use App\Models\Marking;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -1025,9 +1024,9 @@ Route::group(['middleware' => ['auth']], function () {
 
 Route::group(['middleware' => ['auth']], function () {
 
-    Route::post('noOfParticular/saveEvent', [NoOfParticularController::class, 'saveEvent']);
-    Route::post('noOfParticular/getEvent', [NoOfParticularController::class, 'getEvent']);
-    Route::resource('noOfParticular', NoOfParticularController::class);
+    Route::post('noOfDetailEvent/saveEvent', [NoOfParticularController::class, 'saveEvent']);
+    Route::post('noOfDetailEvent/getEvent', [NoOfParticularController::class, 'getEvent']);
+    Route::resource('noOfDetailEvent', NoOfParticularController::class);
 
     Route::post('revisedEvent/saveEvent', [RevisedEventController::class, 'saveEvent']);
     Route::post('revisedEvent/getEvent', [RevisedEventController::class, 'getEvent']);

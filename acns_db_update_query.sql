@@ -1611,3 +1611,7 @@ CREATE TABLE IF NOT EXISTS `observation_marking_lock` (
   KEY `batch_id` (`batch_id`) USING BTREE,
   KEY `platoon_id` (`observer_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci ROW_FORMAT=COMPACT;
+
+ALTER TABLE `event_marking_lock` DROP COLUMN `center_id`;	
+
+ALTER TABLE `particular_marking_lock` DROP COLUMN `center_id`;

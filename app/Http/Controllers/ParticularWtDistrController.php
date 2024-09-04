@@ -27,9 +27,9 @@ class ParticularWtDistrController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('recruit_batch.training_year_id', $activeTrainingYear->id)
-                                                                    ->orderBy('recruit_batch.id', 'desc')
-                                                                    ->pluck('recruit_batch.name', 'recruit_batch.id')->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batches.training_year_id', $activeTrainingYear->id)
+                                                                    ->orderBy('batches.id', 'desc')
+                                                                    ->pluck('batches.name', 'batches.id')->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];
         $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')];
@@ -66,7 +66,6 @@ class ParticularWtDistrController extends Controller {
                         ->where('event_wt_distr.event_id', $request->event_id)->first();
 
         $tradeEventMksInfo = TradeEventMksDistr::where('batch_id', $request->batch_id)
-                ->where('center_id', 1 )
                 ->where('event_id', $request->event_id)
                 ->first();
 
@@ -81,7 +80,6 @@ class ParticularWtDistrController extends Controller {
                         , 'particular_wt_distr.mark')
                 ->join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
                 ->where('particular_wt_distr.batch_id', $request->batch_id)
-                ->where('particular_wt_distr.center_id', 1 )
                 ->where('particular_wt_distr.event_id', $request->event_id);
         if ($eventInfo->trade == '1') {
             $targetArr = $targetArr->orderBy('particular_wt_distr.trade_id', 'asc');
@@ -101,7 +99,6 @@ class ParticularWtDistrController extends Controller {
             $markingData =Marking::where('batch_id',$request->batch_id)->where('event_id',$request->event_id)->whereIn('particular_id',$particularId)->get();
 
             $particularMarkingLock = ParticularMarkingLock::where('batch_id', $request->batch_id)
-                            ->where('center_id', 1 )
                             ->whereIn('particular_id', $particularId)->first();
 
             $msg = '';
@@ -133,7 +130,6 @@ class ParticularWtDistrController extends Controller {
                         ->where('event_wt_distr.event_id', $request->event_id)->first();
 
         $tradeEventMksInfo = TradeEventMksDistr::where('batch_id', $request->batch_id)
-                ->where('center_id', 1 )
                 ->where('event_id', $request->event_id)
                 ->first();
 
@@ -151,7 +147,6 @@ class ParticularWtDistrController extends Controller {
                         , 'particular_wt_distr.mark')
                 ->join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
                 ->where('particular_wt_distr.batch_id', $request->batch_id)
-                ->where('particular_wt_distr.center_id', 1 )
                 ->where('particular_wt_distr.event_id', $request->event_id)
                 ->where('particular_wt_distr.trade_id', $request->trade_id);
 
@@ -172,7 +167,7 @@ class ParticularWtDistrController extends Controller {
             }
 
             $particularMarkingLock = ParticularMarkingLock::where('batch_id', $request->batch_id)
-                            ->where('center_id', 1 )
+               
                             ->whereIn('particular_id', $particularId)->first();
             $msg = '';
             $disabled = '';
@@ -216,7 +211,6 @@ class ParticularWtDistrController extends Controller {
 
         $particularList = ParticularWtDistr::join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
                         ->where('particular_wt_distr.batch_id', $request->batch_id)
-                        ->where('particular_wt_distr.center_id', 1 )
                         ->where('particular_wt_distr.event_id', $request->event_id)
                         ->pluck('particular.name', 'particular_wt_distr.id')->toArray();
 

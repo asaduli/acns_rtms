@@ -876,7 +876,6 @@ DROP TABLE IF EXISTS `event_marking_lock`;
 CREATE TABLE `event_marking_lock` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
   `term_id` int(11) NOT NULL,
   `module_id` int(11) NOT NULL,
   `subject_id` int(11) NOT NULL,
@@ -888,7 +887,6 @@ CREATE TABLE `event_marking_lock` (
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`),
   KEY `event_id` (`event_id`),
   KEY `term_id` (`term_id`),
   KEY `module_id` (`module_id`),
@@ -903,7 +901,7 @@ CREATE TABLE `event_marking_lock` (
 
 LOCK TABLES `event_marking_lock` WRITE;
 /*!40000 ALTER TABLE `event_marking_lock` DISABLE KEYS */;
-INSERT INTO `event_marking_lock` VALUES (1,1,1,1,10,3,21,3,'1',NULL,'2024-04-22 13:58:15',59),(2,1,1,1,10,5,1,6,'1',NULL,'2024-05-08 11:48:41',18),(3,1,1,1,10,8,8,9,'1',NULL,'2024-05-08 11:49:13',63),(4,1,1,1,10,3,22,3,'1',NULL,'2024-05-13 13:10:39',59),(5,1,1,1,10,6,11,2,'1',NULL,'2024-06-23 09:52:18',62),(6,1,1,1,10,6,12,2,'1',NULL,'2024-06-23 09:53:25',62);
+INSERT INTO `event_marking_lock` VALUES (1,1,1,10,3,21,3,'1',NULL,'2024-04-22 13:58:15',59),(2,1,1,10,5,1,6,'1',NULL,'2024-05-08 11:48:41',18),(3,1,1,10,8,8,9,'1',NULL,'2024-05-08 11:49:13',63),(4,1,1,10,3,22,3,'1',NULL,'2024-05-13 13:10:39',59),(5,1,1,10,6,11,2,'1',NULL,'2024-06-23 09:52:18',62),(6,1,1,10,6,12,2,'1',NULL,'2024-06-23 09:53:25',62);
 /*!40000 ALTER TABLE `event_marking_lock` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1617,7 +1615,6 @@ DROP TABLE IF EXISTS `particular_marking_lock`;
 CREATE TABLE `particular_marking_lock` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
   `term_id` int(11) NOT NULL,
   `module_id` int(11) NOT NULL,
   `subject_id` int(11) NOT NULL,
@@ -1630,7 +1627,6 @@ CREATE TABLE `particular_marking_lock` (
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`),
   KEY `module_id` (`module_id`),
   KEY `subject_id` (`subject_id`),
   KEY `event_id` (`event_id`),
@@ -1646,7 +1642,7 @@ CREATE TABLE `particular_marking_lock` (
 
 LOCK TABLES `particular_marking_lock` WRITE;
 /*!40000 ALTER TABLE `particular_marking_lock` DISABLE KEYS */;
-INSERT INTO `particular_marking_lock` VALUES (1,1,1,1,10,1,44,47,1,'1',NULL,'2024-04-21 11:48:01',22),(2,1,1,1,10,1,44,48,1,'1',NULL,'2024-05-02 12:39:38',22),(3,1,1,1,10,4,30,84,5,'1',NULL,'2024-05-13 12:16:13',60),(4,1,1,1,10,4,30,85,5,'1',NULL,'2024-05-13 12:32:43',60),(5,1,1,1,10,6,17,77,2,'1',NULL,'2024-06-23 09:54:59',62),(6,1,1,1,10,6,17,78,2,'1',NULL,'2024-07-02 10:49:26',62),(7,1,1,1,10,1,38,14,1,'1',NULL,'2024-07-08 11:46:02',31);
+INSERT INTO `particular_marking_lock` VALUES (1,1,1,10,1,44,47,1,'1',NULL,'2024-04-21 11:48:01',22),(2,1,1,10,1,44,48,1,'1',NULL,'2024-05-02 12:39:38',22),(3,1,1,10,4,30,84,5,'1',NULL,'2024-05-13 12:16:13',60),(4,1,1,10,4,30,85,5,'1',NULL,'2024-05-13 12:32:43',60),(5,1,1,10,6,17,77,2,'1',NULL,'2024-06-23 09:54:59',62),(6,1,1,10,6,17,78,2,'1',NULL,'2024-07-02 10:49:26',62),(7,1,1,10,1,38,14,1,'1',NULL,'2024-07-08 11:46:02',31);
 /*!40000 ALTER TABLE `particular_marking_lock` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3481,4 +3477,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-08-27 11:11:11
+-- Dump completed on 2024-09-04 10:40:40

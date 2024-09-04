@@ -58,7 +58,7 @@
 
             @else
         <tr>
-            <td colspan="10" class="vcenter">@lang('label.NO_CENTER_FOUND')</td>
+            <td colspan="10" class="vcenter">@lang('label.NOT_INITIATED')</td>
         </tr>
         @endif
     </tbody>
