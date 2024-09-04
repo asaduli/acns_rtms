@@ -35,7 +35,7 @@ class CourseDetailsResultReportController extends Controller
 
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
 
-        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT'));
+        $batteryList = array('0' => __('label.ALL_BATTERY'));
 
         if ($request->generate == 'true') {
 
@@ -694,7 +694,7 @@ class CourseDetailsResultReportController extends Controller
     {
         $batteryView = '';
         //get battery list
-        $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::where('battery.center_id', 1)
+        $batteryList = ['0' => __('label.ALL_BATTERY')] + Battery::where('battery.center_id', 1)
             ->pluck('battery.name', 'battery.id')->toArray();
         if (!empty($batteryList)) {
             $batteryView = view('report.courseDetailsResult.showBattery', compact('batteryList'))->render();
