@@ -148,7 +148,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </li>
 
                         <li <?php $current = in_array($controllerName, ['trade']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/trade') }}" class="nav-link ">
+                            <a href="{{ url('/trades') }}" class="nav-link ">
                                 <span class="title">@lang('label.TRADE')</span>
                             </a>
                         </li>

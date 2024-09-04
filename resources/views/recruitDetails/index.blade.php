@@ -50,89 +50,73 @@
                         <div class="table-responsive">
                             <table class="table table-bordered">
                                 <tr>
-                                    <td class="fit bold info">@lang('label.RECRUIT_NO')</td>
-                                    <td>{{ $recruitProfile->recruit_no }}</td>
-                                    <td class="fit bold info">@lang('label.CHEST_NO')</td>
-                                    <td>{{ $recruitProfile->army_no }}</td>
-
-                                </tr>
-                                <tr>
                                     <td class="fit bold info">@lang('label.BATCH')</td>
                                     <td>{{ $recruitProfile->batch_name }}</td>
+                                    <td class="fit bold info">@lang('label.BRU_NAME')</td>
+                                    <td>{{ $recruitProfile->bru }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fit bold info">@lang('label.RECRUIT_NO')</td>
+                                    <td colspan="3">{{ $recruitProfile->recruit_no }}</td>
+                                </tr>
+                                {{-- <tr>
+                                    <td class="fit bold info">@lang('label.BATCH')</td>
+                                    <td colspan="3">{{ $recruitProfile->batch_name }}</td>
                                     <td class="fit bold info">@lang('label.ARMS_SERVICES')</td>
                                     <td> {{ !empty($armsServiceArr[$recruitProfile->arms_svc_id]) ?
                                         $armsServiceArr[$recruitProfile->arms_svc_id] : '' }}
                                     </td>
-
-
+                                </tr> --}}
+                                <tr>
+                                    <td class="fit bold info">@lang('label.ARMY_NO')</td>
+                                    <td colspan="3">{{ $recruitProfile->army_no }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="fit bold info">@lang('label.RECRUIT_TRADE')</td>
-                                    <td>{{ isset($tradeArr[$recruitProfile->recruit_trade]) ?
-                                        $tradeArr[$recruitProfile->recruit_trade] : '' }}
-                                    </td>
-
                                     <td class="fit bold info">@lang('label.TRADE')</td>
-                                    <td>{{ !empty($allotedTradeArr[$recruitProfile->trade_id]) ?
-                                        $allotedTradeArr[$recruitProfile->trade_id] : '' }}
-                                    </td>
-
+                                    <td colspan="3">{{ $recruitProfile->trade }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="fit bold info">@lang('label.BLOOD_GROUP')</td>
+                                    <td class="fit bold info">@lang('label.MOBILE_NO')</td>
+                                    <td colspan="3">{{ $recruitProfile->mobile_no }}</td>
+                                    {{-- <td class="fit bold info">@lang('label.CAST')</td>
+                                    <td>{{ $recruitProfile->cast }}</td> --}}
+                                </tr>
+                                <tr>
+                                    <td class="fit bold info">@lang('label.HEIGHT')</td>
+                                    <td colspan="3">{{ "$recruitProfile->height_feet' $recruitProfile->height_inch\""}}</td>
+                                    {{-- <td class="fit bold info">@lang('label.BLOOD_GROUP')</td>
                                     <td> {{ !empty($recruitProfile->blood_group_id) ?
                                         Helper::bloodGroup($recruitProfile->blood_group_id) : '' }}
-                                    </td>
-
-
-                                    <td class="fit bold info">@lang('label.HEIGHT')</td>
-                                    <?php
-                                        $height = $recruitProfile->ht_ft . '\' ' . $recruitProfile->ht_inch . '"';
-                                        if ($recruitProfile->ht_ft == 0 && $recruitProfile->ht_inch == 0) {
-                                            $height = '';
-                                        }
-                                        ?>
-                                    <td>{{ $height }}</td>
+                                    </td> --}}
                                 </tr>
-                                <tr>
+                                {{-- <tr>
                                     <td class="fit bold info">@lang('label.NID')</td>
                                     <td>{{ $recruitProfile->nid_no }}</td>
                                     <td class="fit bold info">@lang('label.IDENTIFICATION_MARK')</td>
                                     <td>{{ $recruitProfile->indentification_mark }}</td>
-                                </tr>
+                                </tr> --}}
+
                                 <tr>
-                                    <td class="fit bold info">@lang('label.MOBILE_NO')</td>
-                                    <td>{{ $recruitProfile->mobile_no }}</td>
-                                    <td class="fit bold info">@lang('label.CAST')</td>
-                                    <td>{{ $recruitProfile->cast }}</td>
-                                </tr>
-                                <tr>
-                                    <td class="fit bold info">@lang('label.EMAIL')</td>
-                                    <td>{{ $recruitProfile->email }}</td>
                                     <td class="fit bold info">@lang('label.RELIGION')</td>
-                                    <td>{{ !empty($recruitProfile->religion_id) ?
+                                    <td colspan="3">{{ !empty($recruitProfile->religion_id) ?
                                         $religionList[$recruitProfile->religion_id] : '' }}
                                     </td>
+                                    {{-- <td class="fit bold info">@lang('label.EMAIL')</td>
+                                    <td>{{ $recruitProfile->email }}</td> --}}
                                 </tr>
-                                <tr>
+                                {{-- <tr>
                                     <td class="fit bold info">@lang('label.DATE_OF_BIRTH')</td>
                                     <td>{{ $recruitProfile->date_of_birth }}</td>
                                     <td class="fit bold info">@lang('label.BIRTH_CERTIFICATE_NO')</td>
                                     <td>{{ $recruitProfile->birth_certificate_no }}</td>
-                                </tr>
-                                {{-- <tr>
-                                    <td class="fit bold info">@lang('label.COVID_VACCINE')</td>
-                                    <td>{{ !empty($recruitProfile->covid_vac_id) ?  $covidVaccineList[$recruitProfile->covid_vac_id] : '' }}</td>
-                                    <td class="fit bold info">@lang('label.BRU_NAME')</td>
-                                    <td>{{ !empty($recruitProfile->bru_id) ?  $bruList[$recruitProfile->bru_id] : ''  }}</td>
                                 </tr> --}}
-                                <tr>
-                                    {{-- <td class="fit bold info">@lang('label.APPOINMENT')</td>
-                                    <td>{{ !empty($recruitProfile->appointment_id) ?  $battalionAppointmentList[$recruitProfile->appointment_id] : ''  }}</td> --}}
+                                {{-- <tr>
+                                    <td class="fit bold info">@lang('label.APPOINMENT')</td>
+                                    <td>{{ !empty($recruitProfile->appointment_id) ?  $battalionAppointmentList[$recruitProfile->appointment_id] : ''  }}</td>
                                     <td class="fit bold info">@lang('label.TRANSFERRED_UNIT')</td>
                                     <td colspan="3">{{ isset($recruitUnitArr[$recruitProfile->id]) ? $recruitUnitArr[$recruitProfile->id]: ''}}</td>
-                                </tr>
-                                <tr>
+                                </tr> --}}
+                                {{-- <tr>
                                     <td class="fit bold info">@lang('label.INTERVIEW_TAKEN')</td>
                                     <td colspan="{{ !empty($recruitProfile->interview_taken) ? '1' : '3' }}">
                                         {{ !empty($recruitProfile->interview_taken) ? __('label.YES') : __('label.NO')
@@ -142,8 +126,7 @@
                                     <td class="fit bold info">@lang('label.INTERVIEW_REMARKS')</td>
                                     <td>{{ $recruitProfile->interview_remarks }}</td>
                                     @endif
-                                </tr>
-
+                                </tr> --}}
                             </table>
                         </div>
                     </div>
@@ -151,7 +134,6 @@
                 <!--</div>-->
             </div>
             <!-- END:: User Basic Info -->
-            @cannot('rmo')
 
             <div class="col-md-12">
                 <br>
@@ -199,7 +181,7 @@
                                         </td>
                                         <td class="vcenter">{{ $skill->award_inst }}</td>
                                         <td class="vcenter">{{ $skill->achievement }}</td>
-                                        <td class="vcenter">{{ Helper::skillLevel($skill->level) }}</td>
+                                        <td class="vcenter">{{ $skill->level ? Helper::skillLevel($skill->level) : null }}</td>
                                         <td class="vcenter">{{ $skill->remarks }}</td>
                                         <td>
                                             <div class='text-center'>
@@ -233,14 +215,10 @@
                 </div>
             </div>
 
-            @endcannot
-
         </div>
     </div>
 </div>
 <!-- BEGIN PROFILE CONTENT -->
-
-@cannot('rmo')
 <div class="profile-content">
     <br />
     <!-- START:: Address  Information -->
@@ -378,391 +356,409 @@
     </div>
 </div>
 <!-- END:: Address  Information -->
-@endcannot
 
- @can('rmo')
-
-<!-- START:: Health history experience-->
-<div class="col-md-12 column sortable">
-    <div class="portlet portlet-sortable box green-color-style">
-        <div class="portlet-title ui-sortable-handle">
-            <div class="caption">
-                <i class="fa fa-heartbeat green-color-style-color"></i>@lang('label.HEALTH_HISTORY')
-            </div>
-            <div class="tools">
-                <a class="collapse"></a>
-            </div>
-            <div class="actions">
-                <a href="#recruitHealthHistoryModal" role="button" class="btn border border-default btn-sm tooltips"
-                    id="recruitHealthHistoryId"
-                    data-recruit-id="{{$recruitProfile->id}}" data-toggle="modal"
-                    title="@lang('label.ADD_HEALTH_HISTORY')">
-                    @if($recruitHealthProfile?->health_history)
-                        <i class="fa fa-edit"></i> @lang('label.EDIT')
-                    @else
-                        <i class="fa fa-plus"></i> @lang('label.ADD')
-                    @endif
-                </a>
-            </div>
-        </div>
-        <div class="portlet-body form">
-
-            @if($recruitHealthHistory = optional($recruitHealthProfile)->health_history)
-                <div class="d-table form-horizontal" id="healthHistorySection" inert>
-
-                    {{-- present_disease --}}
-                    <div class="form-group col-md-12">
-                        <label class="control-label col-md-4">1. Currently any disease:</label>
-                        <div class="checkbox col-md-1 control-label">
-                            <label>
-                                <input name="present_disease.diseased" disabled {{ $recruitHealthHistory->present_disease->diseased === true ? 'checked' : null }} value="true" type="radio"> Yes
-                            </label>
-                        </div>
-                        <div class="checkbox col-md-1 control-label">
-                            <label>
-                            <input name="present_disease.diseased" disabled {{ $recruitHealthHistory->present_disease->diseased === false ?  'checked' : null }} value="false" type="radio"> No
-                            </label>
-                        </div>
-                        <div class="col-md-4">
-                            <input type="text" name="present_disease.disease_name" readonly value="{{ $recruitHealthHistory->present_disease->disease_name }}" class="form-control" placeholder="Disease name">
-                        </div>
-                    </div>
-
-                    {{-- ongoing_medicine --}}
-                    <div class="form-group col-md-12">
-                        <label class="control-label col-md-4">2. Any Medicine that be taken regularly:</label>
-                        <div class="checkbox col-md-1 control-label">
-                            <label>
-                                <input name="ongoing_medicine.on_medication" disabled {{ $recruitHealthHistory->ongoing_medicine->on_medication === true ? 'checked' : null }} value="true" type="radio"> Yes
-                            </label>
-                        </div>
-                        <div class="checkbox col-md-1 control-label">
-                            <label>
-                            <input name="ongoing_medicine.on_medication" disabled {{ $recruitHealthHistory->ongoing_medicine->on_medication === false ? 'checked' : null }} value="false" type="radio"> No
-                            </label>
-                        </div>
-                        <div class="col-md-4">
-                            <input name="ongoing_medicine.medicine_name" readonly type="text" class="form-control" value="{{ $recruitHealthHistory->ongoing_medicine->medicine_name }}" placeholder="Medicine name">
-                        </div>
-                    </div>
-
-                    {{-- previous_health_issue --}}
-                    <div class="form-group col-md-12">
-                        <label class="control-label col-md-4">3. Previouly, any Major health issue:</label>
-                        <div class="col-md-6">
-                            <input type="text" name="previous_health_issue" readonly value="{{ $recruitHealthHistory->previous_health_issue }}" class="form-control">
-                        </div>
-                    </div>
-
-                    {{-- covid --}}
-                    <fieldset class="form-group col-md-12">
-                        <legend>4. Covid</legend>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">a. Affected by COVID:</label>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="covid.affected_by_covid" disabled value="true" {{ $recruitHealthHistory->covid->affected_by_covid === true ? 'checked' : null }} type="radio"> Yes
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                <input name="covid.affected_by_covid" disabled value="false" {{ $recruitHealthHistory->covid->affected_by_covid === false ? 'checked' : null }} type="radio"> No
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">b. Shortness of breath:</label>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="covid.shortness_of_breath" disabled value="true" {{ $recruitHealthHistory->covid->shortness_of_breath === true ? 'checked' : null }} type="radio"> Yes
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                <input name="covid.shortness_of_breath" disabled value="false" {{ $recruitHealthHistory->covid->shortness_of_breath === false ? 'checked' : null }} type="radio"> No
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">c. Lung infection (percentage):</label>
-                            <div class="col-md-6">
-                                <input type="text" name="covid.lung_infection" readonly value="{{ $recruitHealthHistory->covid->lung_infection }}" class="form-control">
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    {{-- vaccine --}}
-                    <fieldset class="form-group col-md-12">
-                        <legend>5. Vaccine</legend>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">a. COVID-19:</label>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="vaccine.covid_19.0" disabled value="1st" {{ $recruitHealthHistory->vaccine->covid_19[0] ? 'checked' : null }} type="checkbox"> 1st
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                <input name="vaccine.covid_19.1" disabled value="2nd" {{ $recruitHealthHistory->vaccine->covid_19[1] ? 'checked' : null }} type="checkbox"> 2nd
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                <input name="vaccine.covid_19.2" disabled value="3rd" {{ $recruitHealthHistory->vaccine->covid_19[2] ? 'checked' : null }} type="checkbox"> 3rd
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">b. Hepatitis B:</label>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="vaccine.hepatitis_b.0" disabled value="1st" {{ $recruitHealthHistory->vaccine->hepatitis_b[0] ? 'checked' : null }} type="checkbox"> 1st
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                <input name="vaccine.hepatitis_b.1" disabled value="2nd" {{ $recruitHealthHistory->vaccine->hepatitis_b[1] ? 'checked' : null }} type="checkbox"> 2nd
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                <input name="vaccine.hepatitis_b.2" disabled value="booster" {{ $recruitHealthHistory->vaccine->hepatitis_b[2] ? 'checked' : null }} type="checkbox"> booster
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">c. Tetanus:</label>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="vaccine.tetanus.0" disabled value="1st" {{ $recruitHealthHistory->vaccine->tetanus[0] ? 'checked' : null }} type="checkbox"> 1st
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                <input name="vaccine.tetanus.1" disabled value="2nd" {{ $recruitHealthHistory->vaccine->tetanus[1] ? 'checked' : null }} type="checkbox"> 2nd
-                                </label>
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    {{-- family_health_history --}}
-                    <fieldset class="form-group col-md-12">
-                        <legend>6. Family health history</legend>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">a. Father:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="family_health_history.father" value="{{ $recruitHealthHistory->family_health_history->father }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">b. Mother:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="family_health_history.mother" value="{{ $recruitHealthHistory->family_health_history->mother }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">c. Hereditary disease:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="family_health_history.hereditary_disease" value="{{ $recruitHealthHistory->family_health_history->hereditary_disease }}" class="form-control">
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    {{-- health_test --}}
-                    <fieldset class="form-group col-md-12">
-                        <legend>7. Health test</legend>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">a. Pulse:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="health_test.pulse" value="{{ $recruitHealthHistory->health_test->pulse }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">b. Blood pressure:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="health_test.blood_pressure" value="{{ $recruitHealthHistory->health_test->blood_pressure }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">c. Chest size:</label>
-                            <label class="control-label col-md-1">normal</label>
-                            <div class="col-md-2">
-                                <input type="text" readonly name="health_test.chest_size.normal" value="{{ $recruitHealthHistory->health_test->chest_size->normal }}" class="form-control">
-                            </div>
-                            <label class="control-label col-md-1">inflated</label>
-                            <div class="col-md-2">
-                                <input type="text" readonly name="health_test.chest_size.inflated" value="{{ $recruitHealthHistory->health_test->chest_size->inflated }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">d. Heart:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="health_test.heart" value="{{ $recruitHealthHistory->health_test->heart }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">e. Lung:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="health_test.lung" value="{{ $recruitHealthHistory->health_test->lung }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">f. 3 ball test:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="health_test.3_ball_test" value="{{ $recruitHealthHistory->health_test->{'3_ball_test'} }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">g. ENT:</label>
-                            <div class="col-md-6">
-                                <input type="text" readonly name="health_test.ent" value="{{ $recruitHealthHistory->health_test->ent }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">h. Gross Knock Knee:</label>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="health_test.gross_knock_knee" disabled {{ $recruitHealthHistory->health_test->gross_knock_knee === true ? 'checked' : null }} value="true" type="radio"> Yes
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="health_test.gross_knock_knee" disabled {{ $recruitHealthHistory->health_test->gross_knock_knee === false ? 'checked' : null }} value="false" type="radio"> No
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">i. Varicose vein:</label>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="health_test.vericose_vein" disabled value="true" {{ $recruitHealthHistory->health_test->vericose_vein === true ? 'checked' : null }} type="radio"> Yes
-                                </label>
-                            </div>
-                            <div class="checkbox col-md-1 control-label">
-                                <label>
-                                    <input name="health_test.vericose_vein" disabled value="false" {{ $recruitHealthHistory->health_test->vericose_vein === false ? 'checked' : null }} type="radio"> No
-                                </label>
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    {{-- screening_lab_test --}}
-                    <fieldset class="form-group col-md-12">
-                        <legend>8. Screening lab test</legend>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">a. CBC:</label>
-                            <div class="col-md-6">
-                                <input type="text" name="screening_lab_test.cbc" readonly value="{{ $recruitHealthHistory->screening_lab_test->cbc }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">b. ECG:</label>
-                            <div class="col-md-6">
-                                <input type="text" name="screening_lab_test.ecg" readonly value="{{ $recruitHealthHistory->screening_lab_test->ecg }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">c. CXR:</label>
-                            <div class="col-md-6">
-                                <input type="text" name="screening_lab_test.cxr" readonly value="{{ $recruitHealthHistory->screening_lab_test->cxr }}" class="form-control">
-                            </div>
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label class="control-label col-md-4">d. S. Creatinine:</label>
-                            <div class="col-md-6">
-                                <input type="text" name="screening_lab_test.s_creatinine" readonly value="{{ $recruitHealthHistory->screening_lab_test->s_creatinine }}" class="form-control">
-                            </div>
-                        </div>
-                    </fieldset>
-
+@if(false)
+    <!-- START:: Health history experience-->
+    <div class="col-md-12 column sortable">
+        <div class="portlet portlet-sortable box green-color-style">
+            <div class="portlet-title ui-sortable-handle">
+                <div class="caption">
+                    <i class="fa fa-heartbeat green-color-style-color"></i>@lang('label.HEALTH_HISTORY')
                 </div>
-            @else
-                <div class="alert alert-info margin-bottom-0" role="alert"> @lang('label.NO_DATA_FOUND')</div>
-            @endif
+                <div class="tools">
+                    <a class="collapse"></a>
+                </div>
+                <div class="actions">
+                    <a href="#recruitHealthHistoryModal" role="button" class="btn border border-default btn-sm tooltips"
+                        id="recruitHealthHistoryId"
+                        data-recruit-id="{{$recruitProfile->id}}" data-toggle="modal"
+                        title="@lang('label.ADD_HEALTH_HISTORY')">
+                        @if($recruitHealthProfile?->health_history)
+                            <i class="fa fa-edit"></i> @lang('label.EDIT')
+                        @else
+                            <i class="fa fa-plus"></i> @lang('label.ADD')
+                        @endif
+                    </a>
+                </div>
+            </div>
+            <div class="portlet-body form">
 
+                @if($recruitHealthHistory = optional($recruitHealthProfile)->health_history)
+                    <div class="d-table form-horizontal" id="healthHistorySection" inert>
+
+                        {{-- present_disease --}}
+                        <div class="form-group col-md-12">
+                            <label class="control-label col-md-4">1. Currently any disease:</label>
+                            <div class="checkbox col-md-1 control-label">
+                                <label>
+                                    <input name="present_disease.diseased" disabled {{ $recruitHealthHistory->present_disease->diseased === true ? 'checked' : null }} value="true" type="radio"> Yes
+                                </label>
+                            </div>
+                            <div class="checkbox col-md-1 control-label">
+                                <label>
+                                <input name="present_disease.diseased" disabled {{ $recruitHealthHistory->present_disease->diseased === false ?  'checked' : null }} value="false" type="radio"> No
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="present_disease.disease_name" readonly value="{{ $recruitHealthHistory->present_disease->disease_name }}" class="form-control" placeholder="Disease name">
+                            </div>
+                        </div>
+
+                        {{-- ongoing_medicine --}}
+                        <div class="form-group col-md-12">
+                            <label class="control-label col-md-4">2. Any Medicine that be taken regularly:</label>
+                            <div class="checkbox col-md-1 control-label">
+                                <label>
+                                    <input name="ongoing_medicine.on_medication" disabled {{ $recruitHealthHistory->ongoing_medicine->on_medication === true ? 'checked' : null }} value="true" type="radio"> Yes
+                                </label>
+                            </div>
+                            <div class="checkbox col-md-1 control-label">
+                                <label>
+                                <input name="ongoing_medicine.on_medication" disabled {{ $recruitHealthHistory->ongoing_medicine->on_medication === false ? 'checked' : null }} value="false" type="radio"> No
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <input name="ongoing_medicine.medicine_name" readonly type="text" class="form-control" value="{{ $recruitHealthHistory->ongoing_medicine->medicine_name }}" placeholder="Medicine name">
+                            </div>
+                        </div>
+
+                        {{-- previous_health_issue --}}
+                        <div class="form-group col-md-12">
+                            <label class="control-label col-md-4">3. Previouly, any Major health issue:</label>
+                            <div class="col-md-6">
+                                <input type="text" name="previous_health_issue" readonly value="{{ $recruitHealthHistory->previous_health_issue }}" class="form-control">
+                            </div>
+                        </div>
+
+                        {{-- covid --}}
+                        <fieldset class="form-group col-md-12">
+                            <legend>4. Covid</legend>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">a. Affected by COVID:</label>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="covid.affected_by_covid" disabled value="true" {{ $recruitHealthHistory->covid->affected_by_covid === true ? 'checked' : null }} type="radio"> Yes
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                    <input name="covid.affected_by_covid" disabled value="false" {{ $recruitHealthHistory->covid->affected_by_covid === false ? 'checked' : null }} type="radio"> No
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">b. Shortness of breath:</label>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="covid.shortness_of_breath" disabled value="true" {{ $recruitHealthHistory->covid->shortness_of_breath === true ? 'checked' : null }} type="radio"> Yes
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                    <input name="covid.shortness_of_breath" disabled value="false" {{ $recruitHealthHistory->covid->shortness_of_breath === false ? 'checked' : null }} type="radio"> No
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">c. Lung infection (percentage):</label>
+                                <div class="col-md-6">
+                                    <input type="text" name="covid.lung_infection" readonly value="{{ $recruitHealthHistory->covid->lung_infection }}" class="form-control">
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        {{-- vaccine --}}
+                        <fieldset class="form-group col-md-12">
+                            <legend>5. Vaccine</legend>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">a. COVID-19:</label>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="vaccine.covid_19.0" disabled value="1st" {{ $recruitHealthHistory->vaccine->covid_19[0] ? 'checked' : null }} type="checkbox"> 1st
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                    <input name="vaccine.covid_19.1" disabled value="2nd" {{ $recruitHealthHistory->vaccine->covid_19[1] ? 'checked' : null }} type="checkbox"> 2nd
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                    <input name="vaccine.covid_19.2" disabled value="3rd" {{ $recruitHealthHistory->vaccine->covid_19[2] ? 'checked' : null }} type="checkbox"> 3rd
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">b. Hepatitis B:</label>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="vaccine.hepatitis_b.0" disabled value="1st" {{ $recruitHealthHistory->vaccine->hepatitis_b[0] ? 'checked' : null }} type="checkbox"> 1st
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                    <input name="vaccine.hepatitis_b.1" disabled value="2nd" {{ $recruitHealthHistory->vaccine->hepatitis_b[1] ? 'checked' : null }} type="checkbox"> 2nd
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                    <input name="vaccine.hepatitis_b.2" disabled value="booster" {{ $recruitHealthHistory->vaccine->hepatitis_b[2] ? 'checked' : null }} type="checkbox"> booster
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">c. Tetanus:</label>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="vaccine.tetanus.0" disabled value="1st" {{ $recruitHealthHistory->vaccine->tetanus[0] ? 'checked' : null }} type="checkbox"> 1st
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                    <input name="vaccine.tetanus.1" disabled value="2nd" {{ $recruitHealthHistory->vaccine->tetanus[1] ? 'checked' : null }} type="checkbox"> 2nd
+                                    </label>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        {{-- family_health_history --}}
+                        <fieldset class="form-group col-md-12">
+                            <legend>6. Family health history</legend>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">a. Father:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="family_health_history.father" value="{{ $recruitHealthHistory->family_health_history->father }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">b. Mother:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="family_health_history.mother" value="{{ $recruitHealthHistory->family_health_history->mother }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">c. Hereditary disease:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="family_health_history.hereditary_disease" value="{{ $recruitHealthHistory->family_health_history->hereditary_disease }}" class="form-control">
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        {{-- health_test --}}
+                        <fieldset class="form-group col-md-12">
+                            <legend>7. Health test</legend>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">a. Pulse:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="health_test.pulse" value="{{ $recruitHealthHistory->health_test->pulse }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">b. Blood pressure:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="health_test.blood_pressure" value="{{ $recruitHealthHistory->health_test->blood_pressure }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">c. Chest size:</label>
+                                <label class="control-label col-md-1">normal</label>
+                                <div class="col-md-2">
+                                    <input type="text" readonly name="health_test.chest_size.normal" value="{{ $recruitHealthHistory->health_test->chest_size->normal }}" class="form-control">
+                                </div>
+                                <label class="control-label col-md-1">inflated</label>
+                                <div class="col-md-2">
+                                    <input type="text" readonly name="health_test.chest_size.inflated" value="{{ $recruitHealthHistory->health_test->chest_size->inflated }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">d. Heart:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="health_test.heart" value="{{ $recruitHealthHistory->health_test->heart }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">e. Lung:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="health_test.lung" value="{{ $recruitHealthHistory->health_test->lung }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">f. 3 ball test:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="health_test.3_ball_test" value="{{ $recruitHealthHistory->health_test->{'3_ball_test'} }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">g. ENT:</label>
+                                <div class="col-md-6">
+                                    <input type="text" readonly name="health_test.ent" value="{{ $recruitHealthHistory->health_test->ent }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">h. Gross Knock Knee:</label>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="health_test.gross_knock_knee" disabled {{ $recruitHealthHistory->health_test->gross_knock_knee === true ? 'checked' : null }} value="true" type="radio"> Yes
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="health_test.gross_knock_knee" disabled {{ $recruitHealthHistory->health_test->gross_knock_knee === false ? 'checked' : null }} value="false" type="radio"> No
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">i. Varicose vein:</label>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="health_test.vericose_vein" disabled value="true" {{ $recruitHealthHistory->health_test->vericose_vein === true ? 'checked' : null }} type="radio"> Yes
+                                    </label>
+                                </div>
+                                <div class="checkbox col-md-1 control-label">
+                                    <label>
+                                        <input name="health_test.vericose_vein" disabled value="false" {{ $recruitHealthHistory->health_test->vericose_vein === false ? 'checked' : null }} type="radio"> No
+                                    </label>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        {{-- screening_lab_test --}}
+                        <fieldset class="form-group col-md-12">
+                            <legend>8. Screening lab test</legend>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">a. CBC:</label>
+                                <div class="col-md-6">
+                                    <input type="text" name="screening_lab_test.cbc" readonly value="{{ $recruitHealthHistory->screening_lab_test->cbc }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">b. ECG:</label>
+                                <div class="col-md-6">
+                                    <input type="text" name="screening_lab_test.ecg" readonly value="{{ $recruitHealthHistory->screening_lab_test->ecg }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">c. CXR:</label>
+                                <div class="col-md-6">
+                                    <input type="text" name="screening_lab_test.cxr" readonly value="{{ $recruitHealthHistory->screening_lab_test->cxr }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <label class="control-label col-md-4">d. S. Creatinine:</label>
+                                <div class="col-md-6">
+                                    <input type="text" name="screening_lab_test.s_creatinine" readonly value="{{ $recruitHealthHistory->screening_lab_test->s_creatinine }}" class="form-control">
+                                </div>
+                            </div>
+                        </fieldset>
+
+                    </div>
+                @else
+                    <div class="alert alert-info margin-bottom-0" role="alert"> @lang('label.NO_DATA_FOUND')</div>
+                @endif
+
+            </div>
         </div>
     </div>
-</div>
-<!-- END:: Health history experience-->
+    <!-- END:: Health history experience-->
 
-
-<!-- START:: Health issue during training time-->
-<div class="col-md-12 column sortable">
-    <div class="portlet portlet-sortable box green-color-style">
-        <div class="portlet-title ui-sortable-handle">
-            <div class="caption">
-                <i class="fa fa-edit green-color-style-color"></i>
-                @lang('label.HEALTH_ISSUE_TRAINING_PERIOD')
+    <!-- START:: Health issue during training time-->
+    <div class="col-md-12 column sortable">
+        <div class="portlet portlet-sortable box green-color-style">
+            <div class="portlet-title ui-sortable-handle">
+                <div class="caption">
+                    <i class="fa fa-edit green-color-style-color"></i>
+                    @lang('label.HEALTH_ISSUE_TRAINING_PERIOD')
+                </div>
+                <div class="tools">
+                    <a class="collapse"></a>
+                </div>
             </div>
-            <div class="tools">
-                <a class="collapse"></a>
-            </div>
-        </div>
-        <div class="portlet-body form">
-            {!! Form::open(['group' => 'form', 'id' => 'trainingTimeHealthIssue']) !!}
-            {{-- {!! Form::hidden('recruit_id', $recruitProfile->id) !!} --}}
-            <div class="form-body">
-                <div class="form-group mt-repeater">
-                    <div class="row">
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-hover">
-                                <thead>
-                                    <tr class="text-center">
-                                        <th class="text-center" width="20%">@lang('label.DATE')</th>
-                                        <th class="text-center" width="30%">@lang('label.PROBLEMS')</th>
-                                        <th class="text-center" width="20%">@lang('label.TEST_RESULT')</th>
-                                        <th class="text-center" width=20%>@lang('label.DISPOSAL')</th>
-                                        <th class="text-center"width="10%">
-                                            <a data-repeater-create class="btn btn-icon-only purple pull-right" id="reapterCreateBtn">
-                                                <i class="fa fa-plus"></i>
-                                            </a>
-                                        </th>
-                                    </tr>
-                                </thead>
-                            </table>
-                        </div>
-                    </div>
-                    <div data-repeater-list="health_issue_during_training">
-
-                        {{-- @if (!$medicalIssuePrevData->isEmpty())
-                            @foreach ($medicalIssuePrevData as $item)
-                                <div data-repeater-item
-                                    class="mt-repeater-item prev-course-style">
-                                    <div class="row mt-repeater-row">
-                                        <table class="table no-border">
-                                            <tbody>
-                                                <tr>
-
-                                                    <td width="20%">   {{ Form::text('date',isset($value)? $value : null, ['class' => 'form-control datetimepicker','placeholder'=>'YYYY--MM-DD']) }}</td>
-                                            <td width="30%"> {!! Form::text('problems', isset($value) ? $value : null, ['class' => 'form-control', 'placeholder' => 'Enter Problems here']) !!} </td>
-                                            <td width ="20%"> {!! Form::text('test_result',isset($value)? $value :null, ['class' => 'form-control', 'placeholder' => 'Enter Test Result']) !!} </td>
-                                            <td width ="20%"> {!! Form::text('disposal', isset($value) ? $value : null, ['class' => 'form-control', 'placeholder' => 'Enter Disposal']) !!} </td>
-                                            <td width="10%">
-                                                <a href="javascript:;" data-repeater-delete
-                                                    class="btn btn-danger">
-                                                    <i class="fa fa-close"></i>
+            <div class="portlet-body form">
+                {!! Form::open(['group' => 'form', 'id' => 'trainingTimeHealthIssue']) !!}
+                {{-- {!! Form::hidden('recruit_id', $recruitProfile->id) !!} --}}
+                <div class="form-body">
+                    <div class="form-group mt-repeater">
+                        <div class="row">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th class="text-center" width="20%">@lang('label.DATE')</th>
+                                            <th class="text-center" width="30%">@lang('label.PROBLEMS')</th>
+                                            <th class="text-center" width="20%">@lang('label.TEST_RESULT')</th>
+                                            <th class="text-center" width=20%>@lang('label.DISPOSAL')</th>
+                                            <th class="text-center"width="10%">
+                                                <a data-repeater-create class="btn btn-icon-only purple pull-right" id="reapterCreateBtn">
+                                                    <i class="fa fa-plus"></i>
                                                 </a>
-                                            </td>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            @endforeach
-                        @else --}}
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                        <div data-repeater-list="health_issue_during_training">
 
-                        @if($recruitHealthProfile?->health_issue_during_training)
-                            @foreach ($recruitHealthProfile->health_issue_during_training as $item)
+                            {{-- @if (!$medicalIssuePrevData->isEmpty())
+                                @foreach ($medicalIssuePrevData as $item)
+                                    <div data-repeater-item
+                                        class="mt-repeater-item prev-course-style">
+                                        <div class="row mt-repeater-row">
+                                            <table class="table no-border">
+                                                <tbody>
+                                                    <tr>
+
+                                                        <td width="20%">   {{ Form::text('date',isset($value)? $value : null, ['class' => 'form-control datetimepicker','placeholder'=>'YYYY--MM-DD']) }}</td>
+                                                <td width="30%"> {!! Form::text('problems', isset($value) ? $value : null, ['class' => 'form-control', 'placeholder' => 'Enter Problems here']) !!} </td>
+                                                <td width ="20%"> {!! Form::text('test_result',isset($value)? $value :null, ['class' => 'form-control', 'placeholder' => 'Enter Test Result']) !!} </td>
+                                                <td width ="20%"> {!! Form::text('disposal', isset($value) ? $value : null, ['class' => 'form-control', 'placeholder' => 'Enter Disposal']) !!} </td>
+                                                <td width="10%">
+                                                    <a href="javascript:;" data-repeater-delete
+                                                        class="btn btn-danger">
+                                                        <i class="fa fa-close"></i>
+                                                    </a>
+                                                </td>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else --}}
+
+                            @if($recruitHealthProfile?->health_issue_during_training)
+                                @foreach ($recruitHealthProfile->health_issue_during_training as $item)
+                                    <div data-repeater-item>
+                                        <div class="row">
+                                            <table class="table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="20%">{!! Form::text('date', $item->date, ['class' => 'form-control datetimepicker','placeholder'=>'YYYY--MM--DD']) !!}</td>
+                                                        <td width="30%">{!! Form::text('problems', $item->problems, ['class' => 'form-control', 'placeholder' => 'Enter Problems here']) !!}</td>
+                                                        <td width="20%">{!! Form::text('test_result', $item->test_result, ['class' => 'form-control', 'placeholder' => 'Enter Test Result']) !!}</td>
+                                                        <td width="20%">{!! Form::text('disposal', $item->disposal, ['class' => 'form-control', 'placeholder' => 'Enter Disposal']) !!}</td>
+                                                        <td width="10%">
+                                                            <a data-repeater-delete class="btn btn-danger">
+                                                                <i class="fa fa-close"></i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else
                                 <div data-repeater-item>
                                     <div class="row">
                                         <table class="table">
                                             <tbody>
                                                 <tr>
-                                                    <td width="20%">{!! Form::text('date', $item->date, ['class' => 'form-control datetimepicker','placeholder'=>'YYYY--MM--DD']) !!}</td>
-                                                    <td width="30%">{!! Form::text('problems', $item->problems, ['class' => 'form-control', 'placeholder' => 'Enter Problems here']) !!}</td>
-                                                    <td width="20%">{!! Form::text('test_result', $item->test_result, ['class' => 'form-control', 'placeholder' => 'Enter Test Result']) !!}</td>
-                                                    <td width="20%">{!! Form::text('disposal', $item->disposal, ['class' => 'form-control', 'placeholder' => 'Enter Disposal']) !!}</td>
+                                                    <td width="20%">{!! Form::text('date', null, ['class' => 'form-control datetimepicker','placeholder'=>'YYYY--MM--DD']) !!}</td>
+                                                    <td width="30%">{!! Form::text('problems', null, ['class' => 'form-control', 'placeholder' => 'Enter Problems here']) !!}</td>
+                                                    <td width="20%">{!! Form::text('test_result', null, ['class' => 'form-control', 'placeholder' => 'Enter Test Result']) !!}</td>
+                                                    <td width="20%">{!! Form::text('disposal', null, ['class' => 'form-control', 'placeholder' => 'Enter Disposal']) !!}</td>
                                                     <td width="10%">
                                                         <a data-repeater-delete class="btn btn-danger">
                                                             <i class="fa fa-close"></i>
@@ -773,46 +769,23 @@
                                         </table>
                                     </div>
                                 </div>
-                            @endforeach
-                        @else
-                            <div data-repeater-item>
-                                <div class="row">
-                                    <table class="table">
-                                        <tbody>
-                                            <tr>
-                                                <td width="20%">{!! Form::text('date', null, ['class' => 'form-control datetimepicker','placeholder'=>'YYYY--MM--DD']) !!}</td>
-                                                <td width="30%">{!! Form::text('problems', null, ['class' => 'form-control', 'placeholder' => 'Enter Problems here']) !!}</td>
-                                                <td width="20%">{!! Form::text('test_result', null, ['class' => 'form-control', 'placeholder' => 'Enter Test Result']) !!}</td>
-                                                <td width="20%">{!! Form::text('disposal', null, ['class' => 'form-control', 'placeholder' => 'Enter Disposal']) !!}</td>
-                                                <td width="10%">
-                                                    <a data-repeater-delete class="btn btn-danger">
-                                                        <i class="fa fa-close"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        @endif
+                            @endif
 
-                    </div>
-                    <div class="row">
-                        <div class="text-center col-md-12">
-                            <button type="submit" class="btn green" data-recruit-id="{{ $recruitProfile->id }}" id="trainingTimeHealthIssueSubmit">@lang('label.SAVE')</button>
+                        </div>
+                        <div class="row">
+                            <div class="text-center col-md-12">
+                                <button type="submit" class="btn green" data-recruit-id="{{ $recruitProfile->id }}" id="trainingTimeHealthIssueSubmit">@lang('label.SAVE')</button>
+                            </div>
                         </div>
                     </div>
                 </div>
+                {!! Form::close() !!}
             </div>
-            {!! Form::close() !!}
         </div>
     </div>
-</div>
-<!-- END:: Health issue during training time-->
+    <!-- END:: Health issue during training time-->
+@endif
 
-@endcan
-
-@cannot('rmo')
 <!-- START:: Government Job experience table-->
 <div class="col-md-12 column sortable ">
     <div class="portlet portlet-sortable box green-color-style">
@@ -897,9 +870,6 @@
 {{-- </div> --}}
 <!-- END:: Government Job experience table-->
 
-@endcannot
-
-@cannot('rmo')
 <!-- START:: Education Level -->
 <div class="col-md-12 column sortable ">
     <div class="portlet portlet-sortable box green-color-style">
@@ -992,11 +962,7 @@
     </div>
 </div>
 <!-- END:: Educational Level -->
-@endcannot
 
-@cannot('rmo')
-
-<!-- Added By Arpita Siddiquee -->
 <!-- Start:: Academic Student Activities  -->
 <div class="col-md-12 column sortable">
     <div class="portlet portlet-sortable box green-color-style">
@@ -1083,9 +1049,6 @@
 </div>
 <!-- End:: Academic Student Activities -->
 
-@endcannot
-
-
 <!-- Start:: Political Student Activities  -->
 {{-- <div class="col-md-12 column sortable ">
     <div class="portlet portlet-sortable box green-color-style">
@@ -1165,31 +1128,109 @@
         </div>
     </div>
 </div> --}}
-
 <!-- End:: Political Student Activities -->
 
-
-@cannot('rmo')
-
-    <!-- Start:: Family Information (General Information)  -->
-    <div class="col-md-12 column sortable">
-        <div class="portlet portlet-sortable box green-color-style">
-            <div class="portlet-title ui-sortable-handle">
-                <div class="caption">
-                    <i
-                        class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.GENERAL_INFORMATION'))
-                </div>
-                <div class="tools">
-                    <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
-                </div>
-                @if (count($generalInfo) <= 0) <div class="actions">
-                    <a href="#generalInfoModal" role="button" class="btn border border-default btn-sm tooltips general-info"
-                        data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
-                        title="@lang('label.CREATE_GENERAL_INFO')">
-                        <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
-                    </a>
+<!-- Start:: Family Information (General Information)  -->
+<div class="col-md-12 column sortable">
+    <div class="portlet portlet-sortable box green-color-style">
+        <div class="portlet-title ui-sortable-handle">
+            <div class="caption">
+                <i
+                    class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.GENERAL_INFORMATION'))
             </div>
-            @endif
+            <div class="tools">
+                <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
+            </div>
+            @if (count($generalInfo) <= 0) <div class="actions">
+                <a href="#generalInfoModal" role="button" class="btn border border-default btn-sm tooltips general-info"
+                    data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
+                    title="@lang('label.CREATE_GENERAL_INFO')">
+                    <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
+                </a>
+        </div>
+        @endif
+    </div>
+    <div class="portlet-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th class="vcenter"> @lang('label.SERIAL') </th>
+                        <th class="vcenter"> @lang('label.RESIDENCE') </th>
+                        <th class="vcenter"> @lang('label.PARTICIPATION') </th>
+                        <th class="vcenter"> @lang('label.OTHERS') </th>
+                        <th class="vcenter"> @lang('label.CIVIL_CASE_CATEGORY') </th>
+                        <th class="vcenter"> @lang('label.SECTION') </th>
+                        <th class="vcenter">@lang('label.MARITAL_STATUS') </th>
+                        <th class="text-center vcenter"> @lang('label.ACTION')</th>
+                    </tr>
+                </thead>
+                @if (!$generalInfo->isEmpty())
+                <?php $serial = 1; ?>
+                @foreach ($generalInfo as $information)
+                <tr>
+                    <td class="fit"> {!! $serial++ !!}</td>
+                    <td>{!! !empty($residenceArr[$information->residence]) ? $residenceArr[$information->residence] :
+                        null !!}</td>
+                    <td>{!! $information->participation !!}</td>
+                    <td>{!! !empty($information->other) ? $information->other : null !!}</td>
+                    <td>{!! !empty($civilCaseCatArr[$information->civil_case_cat_id])
+                        ? $civilCaseCatArr[$information->civil_case_cat_id]
+                        : null !!}</td>
+                    <td>{!! !empty($information->section) ? $information->section : null !!}</td>
+                    <td>{!! !empty($maritalStatusArr[$information->marital_status])
+                        ? $maritalStatusArr[$information->marital_status]
+                        : null !!}</td>
+                    <td>
+                        <div class='text-center'>
+                            <a class="btn  btn-primary btn-xs general-info tooltips" data-toggle="modal"
+                                data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
+                                data-recruit-id="{{ !empty($information->recruit_id) ? $information->recruit_id : '' }}"
+                                href="#generalInfoModal" title="@lang('label.EDIT')">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <button class="btn btn-danger btn-xs delete-general-info tooltips vcenter"
+                                title="@lang('label.DELETE')"
+                                data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
+                                data-token="{{ csrf_token() }}" type="button" data-placement="top" data-rel="tooltip"
+                                data-original-title="@lang('label.DELETE')">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                @endforeach
+                @else
+                <tr>
+                    <td colspan="8">@lang('label.NO_DATA_FOUND')</td>
+                </tr>
+                @endif
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+<!-- End:: Family Information (General Information) -->
+
+<!-- Start:: Family Information (Member)  -->
+<div class="col-md-12 column sortable">
+    <div class="portlet portlet-sortable box green-color-style">
+        <div class="portlet-title ui-sortable-handle">
+            <div class="caption">
+                <i
+                    class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.MEMBER'))
+            </div>
+            <div class="tools">
+                <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
+            </div>
+            <div class="actions">
+                <a href="#memberModal" role="button" class="btn border border-default btn-sm tooltips member-info"
+                    data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
+                    title="@lang('label.CREATE_MEMBER')">
+                    <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
+                </a>
+
+            </div>
         </div>
         <div class="portlet-body">
             <div class="table-responsive">
@@ -1197,44 +1238,97 @@
                     <thead>
                         <tr>
                             <th class="vcenter"> @lang('label.SERIAL') </th>
-                            <th class="vcenter"> @lang('label.RESIDENCE') </th>
-                            <th class="vcenter"> @lang('label.PARTICIPATION') </th>
-                            <th class="vcenter"> @lang('label.OTHERS') </th>
-                            <th class="vcenter"> @lang('label.CIVIL_CASE_CATEGORY') </th>
-                            <th class="vcenter"> @lang('label.SECTION') </th>
-                            <th class="vcenter">@lang('label.MARITAL_STATUS') </th>
+                            <th class="vcenter"> @lang('label.RELATION') </th>
+                            <th class="vcenter"> @lang('label.NAME') </th>
+                            <th class="vcenter">@lang('label.AGE') </th>
+                            <th class="vcenter">@lang('label.PERMANENT_ADDRESS') </th>
+                            <th class="vcenter">@lang('label.PRESENT_ADDRESS') </th>
+                            <th class="vcenter">@lang('label.PROFESSION') </th>
                             <th class="text-center vcenter"> @lang('label.ACTION')</th>
                         </tr>
                     </thead>
-                    @if (!$generalInfo->isEmpty())
+                    @if (!$memberInfo->isEmpty())
                     <?php $serial = 1; ?>
-                    @foreach ($generalInfo as $information)
+                    @foreach ($memberInfo as $information)
                     <tr>
-                        <td class="fit"> {!! $serial++ !!}</td>
-                        <td>{!! !empty($residenceArr[$information->residence]) ? $residenceArr[$information->residence] :
-                            null !!}</td>
-                        <td>{!! $information->participation !!}</td>
-                        <td>{!! !empty($information->other) ? $information->other : null !!}</td>
-                        <td>{!! !empty($civilCaseCatArr[$information->civil_case_cat_id])
-                            ? $civilCaseCatArr[$information->civil_case_cat_id]
-                            : null !!}</td>
-                        <td>{!! !empty($information->section) ? $information->section : null !!}</td>
-                        <td>{!! !empty($maritalStatusArr[$information->marital_status])
-                            ? $maritalStatusArr[$information->marital_status]
-                            : null !!}</td>
-                        <td>
+                        <td class="fit vcenter"> {!! $serial++ !!}</td>
+                        <td class="vcenter">{!! !empty($information->relation_family_id) ?
+                            $familyRelationArr[$information->relation_family_id] : '' !!}</td>
+                        <td class="vcenter">{!! $information->name !!}</td>
+                        <td class="vcenter">{!! $information->age !!}</td>
+
+                        <td class="vcenter">
+                            {{-- <b>@lang('label.COUNTRY'):</b>
+                            {!! !empty($information->permanent_country_id) ?
+                            $countryArr[$information->permanent_country_id] : ' ' !!}
+                            <br /> --}}
+                            <b>@lang('label.DIVISION'):</b>
+                            {!! !empty($information->permanent_division_id)
+                            ? $countryWiseDivisionArr[$information->permanent_division_id]
+                            : ' ' !!}
+                            <br />
+                            <b>@lang('label.DISTRICT'):</b>
+                            {!! !empty($information->permanent_district_id) ?
+                            $districtArr[$information->permanent_district_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.THANA'):</b>
+                            {!! !empty($information->permanent_thana_id) ? $thanaArr[$information->permanent_thana_id] :
+                            ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_OFFICE'):</b>
+                            {!! !empty($information->permanent_post_office) ? $information->permanent_post_office : ' '
+                            !!}
+                            <br />
+                            <b>@lang('label.POST_CODE'):</b>
+                            {!! !empty($information->permanent_post_code) ? $information->permanent_post_code : ' ' !!}
+                            <br />
+                            <b>@lang('label.VILL_ROAD_HOUSE'):</b>
+                            {!! !empty($information->permanent_vil_road_house) ? $information->permanent_vil_road_house
+                            : ' ' !!}
+
+                        </td>
+                        <td class="vcenter">
+                            {{-- <b>@lang('label.COUNTRY'):</b>
+                            {!! !empty($information->present_country_id) ? $countryArr[$information->present_country_id]
+                            : ' ' !!}
+                            <br /> --}}
+                            <b>@lang('label.DIVISION'):</b>
+                            {!! !empty($information->present_division_id) ?
+                            $countryWiseDivisionArr[$information->present_division_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.DISTRICT'):</b>
+                            {!! !empty($information->present_district_id) ?
+                            $districtArr[$information->present_district_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.THANA'):</b>
+                            {!! !empty($information->present_thana_id) ? $thanaArr[$information->present_thana_id] : ' '
+                            !!}
+                            <br />
+                            <b>@lang('label.POST_OFFICE'):</b>
+                            {!! !empty($information->present_post_office) ? $information->present_post_office : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_CODE'):</b>
+                            {!! !empty($information->present_post_code) ? $information->present_post_code : ' ' !!}
+                            <br />
+                            <b>@lang('label.VILL_ROAD_HOUSE'):</b>
+                            {!! !empty($information->present_vil_road_house) ? $information->present_vil_road_house : '
+                            ' !!}
+                        </td>
+                        <td class="vcenter">{!! !empty($professionArr[$information->profession_id]) ?
+                            $professionArr[$information->profession_id] : '' !!} </td>
+                        <td class="vcenter">
                             <div class='text-center'>
-                                <a class="btn  btn-primary btn-xs general-info tooltips" data-toggle="modal"
-                                    data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
+                                <a class="btn btn-primary btn-xs member-info tooltips" data-toggle="modal"
+                                    data-member-id="{{ !empty($information->id) ? $information->id : '' }}"
                                     data-recruit-id="{{ !empty($information->recruit_id) ? $information->recruit_id : '' }}"
-                                    href="#generalInfoModal" title="@lang('label.EDIT')">
+                                    href="#memberModal" title="@lang('label.EDIT')">
                                     <i class="fa fa-edit"></i>
                                 </a>
-                                <button class="btn btn-danger btn-xs delete-general-info tooltips vcenter"
+                                <button class="btn btn-danger btn-xs delete-member-info tooltips vcenter"
                                     title="@lang('label.DELETE')"
-                                    data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
-                                    data-token="{{ csrf_token() }}" type="button" data-placement="top" data-rel="tooltip"
-                                    data-original-title="@lang('label.DELETE')">
+                                    data-member-id="{{ !empty($information->id) ? $information->id : '' }}"
+                                    data-token="{{ csrf_token() }}" type="button" data-placement="top"
+                                    data-rel="tooltip" data-original-title="@lang('label.DELETE')">
                                     <i class="fa fa-trash"></i>
                                 </button>
                             </div>
@@ -1243,396 +1337,243 @@
                     @endforeach
                     @else
                     <tr>
-                        <td colspan="8">@lang('label.NO_DATA_FOUND')</td>
+                        <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
                     </tr>
                     @endif
                 </table>
             </div>
         </div>
     </div>
-    </div>
-    <!-- End:: Family Information (General Information) -->
+</div>
+<!-- End:: Family Information (Member) -->
 
-@endcannot
-
-@cannot('rmo')
-
-    <!-- Start:: Family Information (Member)  -->
-    <div class="col-md-12 column sortable">
-        <div class="portlet portlet-sortable box green-color-style">
-            <div class="portlet-title ui-sortable-handle">
-                <div class="caption">
-                    <i
-                        class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.MEMBER'))
-                </div>
-                <div class="tools">
-                    <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
-                </div>
-                <div class="actions">
-                    <a href="#memberModal" role="button" class="btn border border-default btn-sm tooltips member-info"
-                        data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
-                        title="@lang('label.CREATE_MEMBER')">
-                        <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
-                    </a>
-
-                </div>
+<!-- Start:: Family Information (Main Earning Member)  -->
+<div class="col-md-12 column sortable">
+    <div class="portlet portlet-sortable box green-color-style">
+        <div class="portlet-title ui-sortable-handle">
+            <div class="caption">
+                <i
+                    class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.MAIN_EARNING_MEMBER'))
             </div>
-            <div class="portlet-body">
-                <div class="table-responsive">
-                    <table class="table table-striped table-bordered table-hover">
-                        <thead>
-                            <tr>
-                                <th class="vcenter"> @lang('label.SERIAL') </th>
-                                <th class="vcenter"> @lang('label.RELATION') </th>
-                                <th class="vcenter"> @lang('label.NAME') </th>
-                                <th class="vcenter">@lang('label.AGE') </th>
-                                <th class="vcenter">@lang('label.PERMANENT_ADDRESS') </th>
-                                <th class="vcenter">@lang('label.PRESENT_ADDRESS') </th>
-                                <th class="vcenter">@lang('label.PROFESSION') </th>
-                                <th class="text-center vcenter"> @lang('label.ACTION')</th>
-                            </tr>
-                        </thead>
-                        @if (!$memberInfo->isEmpty())
-                        <?php $serial = 1; ?>
-                        @foreach ($memberInfo as $information)
-                        <tr>
-                            <td class="fit vcenter"> {!! $serial++ !!}</td>
-                            <td class="vcenter">{!! !empty($information->relation_family_id) ?
-                                $familyRelationArr[$information->relation_family_id] : '' !!}</td>
-                            <td class="vcenter">{!! $information->name !!}</td>
-                            <td class="vcenter">{!! $information->age !!}</td>
+            <div class="tools">
+                <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
+            </div>
+            <div class="actions">
+                <a href="#earningInfoModal" role="button" class="btn border border-default btn-sm tooltips earning-info"
+                    data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
+                    title="@lang('label.CREATE_MAIN_EARNING_MEMBER')">
+                    <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
+                </a>
 
-                            <td class="vcenter">
-                                {{-- <b>@lang('label.COUNTRY'):</b>
-                                {!! !empty($information->permanent_country_id) ?
-                                $countryArr[$information->permanent_country_id] : ' ' !!}
-                                <br /> --}}
-                                <b>@lang('label.DIVISION'):</b>
-                                {!! !empty($information->permanent_division_id)
-                                ? $countryWiseDivisionArr[$information->permanent_division_id]
-                                : ' ' !!}
-                                <br />
-                                <b>@lang('label.DISTRICT'):</b>
-                                {!! !empty($information->permanent_district_id) ?
-                                $districtArr[$information->permanent_district_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.THANA'):</b>
-                                {!! !empty($information->permanent_thana_id) ? $thanaArr[$information->permanent_thana_id] :
-                                ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_OFFICE'):</b>
-                                {!! !empty($information->permanent_post_office) ? $information->permanent_post_office : ' '
-                                !!}
-                                <br />
-                                <b>@lang('label.POST_CODE'):</b>
-                                {!! !empty($information->permanent_post_code) ? $information->permanent_post_code : ' ' !!}
-                                <br />
-                                <b>@lang('label.VILL_ROAD_HOUSE'):</b>
-                                {!! !empty($information->permanent_vil_road_house) ? $information->permanent_vil_road_house
-                                : ' ' !!}
-
-                            </td>
-                            <td class="vcenter">
-                                {{-- <b>@lang('label.COUNTRY'):</b>
-                                {!! !empty($information->present_country_id) ? $countryArr[$information->present_country_id]
-                                : ' ' !!}
-                                <br /> --}}
-                                <b>@lang('label.DIVISION'):</b>
-                                {!! !empty($information->present_division_id) ?
-                                $countryWiseDivisionArr[$information->present_division_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.DISTRICT'):</b>
-                                {!! !empty($information->present_district_id) ?
-                                $districtArr[$information->present_district_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.THANA'):</b>
-                                {!! !empty($information->present_thana_id) ? $thanaArr[$information->present_thana_id] : ' '
-                                !!}
-                                <br />
-                                <b>@lang('label.POST_OFFICE'):</b>
-                                {!! !empty($information->present_post_office) ? $information->present_post_office : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_CODE'):</b>
-                                {!! !empty($information->present_post_code) ? $information->present_post_code : ' ' !!}
-                                <br />
-                                <b>@lang('label.VILL_ROAD_HOUSE'):</b>
-                                {!! !empty($information->present_vil_road_house) ? $information->present_vil_road_house : '
-                                ' !!}
-                            </td>
-                            <td class="vcenter">{!! !empty($professionArr[$information->profession_id]) ?
-                                $professionArr[$information->profession_id] : '' !!} </td>
-                            <td class="vcenter">
-                                <div class='text-center'>
-                                    <a class="btn btn-primary btn-xs member-info tooltips" data-toggle="modal"
-                                        data-member-id="{{ !empty($information->id) ? $information->id : '' }}"
-                                        data-recruit-id="{{ !empty($information->recruit_id) ? $information->recruit_id : '' }}"
-                                        href="#memberModal" title="@lang('label.EDIT')">
-                                        <i class="fa fa-edit"></i>
-                                    </a>
-                                    <button class="btn btn-danger btn-xs delete-member-info tooltips vcenter"
-                                        title="@lang('label.DELETE')"
-                                        data-member-id="{{ !empty($information->id) ? $information->id : '' }}"
-                                        data-token="{{ csrf_token() }}" type="button" data-placement="top"
-                                        data-rel="tooltip" data-original-title="@lang('label.DELETE')">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                        @else
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover">
+                    <thead>
                         <tr>
-                            <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
+                            <th class="vcenter"> @lang('label.SERIAL') </th>
+                            <th class="vcenter"> @lang('label.NAME') </th>
+                            <th class="vcenter"> @lang('label.RELATION') </th>
+                            <th class="vcenter">@lang('label.DETAIL_ADDRESS') </th>
+                            <th class="vcenter">@lang('label.MOBILE') </th>
+                            <th class="vcenter">@lang('label.PROFESSION') </th>
+                            <th class="vcenter">@lang('label.MONTHLY_INCOME') </th>
+                            <th class="vcenter">@lang('label.REMARKS') </th>
+                            <th class="text-center vcenter"> @lang('label.ACTION')</th>
                         </tr>
-                        @endif
-                    </table>
-                </div>
+                    </thead>
+                    @if (!$earningInfo->isEmpty())
+                    <?php $serial = 1; ?>
+                    @foreach ($earningInfo as $information)
+                    <tr>
+                        <td class="vcenter fit"> {!! $serial++ !!}</td>
+                        <td class="vcenter">{!! $information->name !!}</td>
+                        <td class="vcenter">{!! !empty($information->relation_family_id) ?
+                            $familyRelationArr[$information->relation_family_id] : '' !!}</td>
+                        <td class="vcenter">
+                            {{-- <b>@lang('label.COUNTRY'):</b>
+                            {!! !empty($information->country_id) ? $countryArr[$information->country_id] : ' ' !!}
+                            <br /> --}}
+                            <b>@lang('label.DIVISION'):</b>
+                            {!! !empty($information->division_id) ? $countryWiseDivisionArr[$information->division_id] :
+                            ' ' !!}
+                            <br />
+                            <b>@lang('label.DISTRICT'):</b>
+                            {!! !empty($information->district_id) ? $districtArr[$information->district_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.THANA'):</b>
+                            {!! !empty($information->thana_id) ? $thanaArr[$information->thana_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_OFFICE'):</b>
+                            {!! !empty($information->post_office) ? $information->post_office : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_CODE'):</b>
+                            {!! !empty($information->post_code) ? $information->post_code : ' ' !!}
+                            <br />
+                            <b>@lang('label.VILL_ROAD_HOUSE'):</b>
+                            {!! !empty($information->vil_road_house) ? $information->vil_road_house : ' ' !!}
+                        </td>
+                        <td class="vcenter">{!! $information->mobile !!}</td>
+                        <td class="vcenter">{!! !empty($professionArr[$information->profession_id]) ?
+                            $professionArr[$information->profession_id] : '' !!} </td>
+                        <td class="vcenter">{!! $information->monthly_income !!}</td>
+                        <td class="vcenter">{!! $information->remarks !!}</td>
+                        <td class="vcenter">
+                            <div class='text-center'>
+                                <a class="btn btn-primary btn-xs earning-info tooltips" data-toggle="modal"
+                                    data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
+                                    data-recruit-id="{{ !empty($information->recruit_id) ? $information->recruit_id : '' }}"
+                                    href="#earningInfoModal" title="@lang('label.EDIT')">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                                <button class="btn btn-danger btn-xs delete-earning-info tooltips vcenter"
+                                    title="@lang('label.DELETE')"
+                                    data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
+                                    data-token="{{ csrf_token() }}" type="button" data-placement="top"
+                                    data-rel="tooltip" data-original-title="@lang('label.DELETE')">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                    @else
+                    <tr>
+                        <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
+                    </tr>
+                    @endif
+                </table>
             </div>
         </div>
     </div>
-    <!-- End:: Family Information (Member) -->
-@endcannot
+</div>
+<!-- End:: Family Information (Main Earning Member) -->
 
-@cannot('rmo')
-
-    <!-- Start:: Family Information (Main Earning Member)  -->
-    <div class="col-md-12 column sortable">
-        <div class="portlet portlet-sortable box green-color-style">
-            <div class="portlet-title ui-sortable-handle">
-                <div class="caption">
-                    <i
-                        class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.MAIN_EARNING_MEMBER'))
-                </div>
-                <div class="tools">
-                    <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
-                </div>
-                <div class="actions">
-                    <a href="#earningInfoModal" role="button" class="btn border border-default btn-sm tooltips earning-info"
-                        data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
-                        title="@lang('label.CREATE_MAIN_EARNING_MEMBER')">
-                        <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
-                    </a>
-
-                </div>
+<!-- Start:: Family Information (Close Relative Info)  -->
+<div class="col-md-12 column sortable">
+    <div class="portlet portlet-sortable box green-color-style">
+        <div class="portlet-title ui-sortable-handle">
+            <div class="caption">
+                <i
+                    class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.CLOSE_RELATIVES_INFORMATION'))
             </div>
-            <div class="portlet-body">
-                <div class="table-responsive">
-                    <table class="table table-striped table-bordered table-hover">
-                        <thead>
-                            <tr>
-                                <th class="vcenter"> @lang('label.SERIAL') </th>
-                                <th class="vcenter"> @lang('label.NAME') </th>
-                                <th class="vcenter"> @lang('label.RELATION') </th>
-                                <th class="vcenter">@lang('label.DETAIL_ADDRESS') </th>
-                                <th class="vcenter">@lang('label.MOBILE') </th>
-                                <th class="vcenter">@lang('label.PROFESSION') </th>
-                                <th class="vcenter">@lang('label.MONTHLY_INCOME') </th>
-                                <th class="vcenter">@lang('label.REMARKS') </th>
-                                <th class="text-center vcenter"> @lang('label.ACTION')</th>
-                            </tr>
-                        </thead>
-                        @if (!$earningInfo->isEmpty())
-                        <?php $serial = 1; ?>
-                        @foreach ($earningInfo as $information)
+            <div class="tools">
+                <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
+            </div>
+            <div class="actions">
+                <a href="#relativeInfoModal" role="button"
+                    class="btn border border-default btn-sm tooltips relative-info"
+                    data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
+                    title="@lang('label.CREATE_CLOSE_RELATIVES_INFORMATION')">
+                    <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
+                </a>
+
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover">
+                    <thead>
                         <tr>
-                            <td class="vcenter fit"> {!! $serial++ !!}</td>
-                            <td class="vcenter">{!! $information->name !!}</td>
-                            <td class="vcenter">{!! !empty($information->relation_family_id) ?
-                                $familyRelationArr[$information->relation_family_id] : '' !!}</td>
-                            <td class="vcenter">
-                                {{-- <b>@lang('label.COUNTRY'):</b>
-                                {!! !empty($information->country_id) ? $countryArr[$information->country_id] : ' ' !!}
-                                <br /> --}}
-                                <b>@lang('label.DIVISION'):</b>
-                                {!! !empty($information->division_id) ? $countryWiseDivisionArr[$information->division_id] :
-                                ' ' !!}
-                                <br />
-                                <b>@lang('label.DISTRICT'):</b>
-                                {!! !empty($information->district_id) ? $districtArr[$information->district_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.THANA'):</b>
-                                {!! !empty($information->thana_id) ? $thanaArr[$information->thana_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_OFFICE'):</b>
-                                {!! !empty($information->post_office) ? $information->post_office : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_CODE'):</b>
-                                {!! !empty($information->post_code) ? $information->post_code : ' ' !!}
-                                <br />
-                                <b>@lang('label.VILL_ROAD_HOUSE'):</b>
-                                {!! !empty($information->vil_road_house) ? $information->vil_road_house : ' ' !!}
-                            </td>
-                            <td class="vcenter">{!! $information->mobile !!}</td>
-                            <td class="vcenter">{!! !empty($professionArr[$information->profession_id]) ?
-                                $professionArr[$information->profession_id] : '' !!} </td>
-                            <td class="vcenter">{!! $information->monthly_income !!}</td>
-                            <td class="vcenter">{!! $information->remarks !!}</td>
-                            <td class="vcenter">
-                                <div class='text-center'>
-                                    <a class="btn btn-primary btn-xs earning-info tooltips" data-toggle="modal"
-                                        data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
-                                        data-recruit-id="{{ !empty($information->recruit_id) ? $information->recruit_id : '' }}"
-                                        href="#earningInfoModal" title="@lang('label.EDIT')">
-                                        <i class="fa fa-edit"></i>
-                                    </a>
-                                    <button class="btn btn-danger btn-xs delete-earning-info tooltips vcenter"
-                                        title="@lang('label.DELETE')"
-                                        data-info-id="{{ !empty($information->id) ? $information->id : '' }}"
-                                        data-token="{{ csrf_token() }}" type="button" data-placement="top"
-                                        data-rel="tooltip" data-original-title="@lang('label.DELETE')">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            <th class="vcenter"> @lang('label.SERIAL') </th>
+                            <th class="vcenter"> @lang('label.RELATION') </th>
+                            <th class="vcenter"> @lang('label.NAME') </th>
+                            <th class="vcenter">@lang('label.AGE') </th>
+                            <th class="vcenter">@lang('label.PERMANENT_ADDRESS') </th>
+                            <th class="vcenter">@lang('label.PRESENT_ADDRESS') </th>
+                            <th class="vcenter">@lang('label.PROFESSION') </th>
+                            <th class="text-center vcenter"> @lang('label.ACTION')</th>
                         </tr>
-                        @endforeach
-                        @else
-                        <tr>
-                            <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
-                        </tr>
-                        @endif
-                    </table>
-                </div>
+                    </thead>
+                    @if (!$relativeInfo->isEmpty())
+                    <?php $serial = 1; ?>
+                    @foreach ($relativeInfo as $info)
+                    <tr>
+                        <td class="vcenter fit"> {!! $serial++ !!}</td>
+                        <td class="vcenter">{!! !empty($info->relation_close_relative_id) ?
+                            $closeRelationArr[$info->relation_close_relative_id] : '' !!}</td>
+                        <td class="vcenter">{!! $info->name !!}</td>
+                        <td class="vcenter">{!! $info->age !!}</td>
+                        <td class="vcenter">
+                            {{-- <b>@lang('label.COUNTRY'):</b>
+                            {!! !empty($info->permanent_country_id) ? $countryArr[$info->permanent_country_id] : ' ' !!}
+                            <br /> --}}
+                            <b>@lang('label.DIVISION'):</b>
+                            {!! !empty($info->permanent_division_id) ?
+                            $countryWiseDivisionArr[$info->permanent_division_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.DISTRICT'):</b>
+                            {!! !empty($info->permanent_district_id) ? $districtArr[$info->permanent_district_id] : ' '
+                            !!}
+                            <br />
+                            <b>@lang('label.THANA'):</b>
+                            {!! !empty($info->permanent_thana_id) ? $thanaArr[$info->permanent_thana_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_OFFICE'):</b>
+                            {!! !empty($info->permanent_post_office) ? $info->permanent_post_office : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_CODE'):</b>
+                            {!! !empty($info->permanent_post_code) ? $info->permanent_post_code : ' ' !!}
+                            <br />
+                            <b>@lang('label.VILL_ROAD_HOUSE'):</b>
+                            {!! !empty($info->permanent_vil_road_house) ? $info->permanent_vil_road_house : ' ' !!}
+                        </td>
+                        <td class="vcenter">
+                            {{-- <b>@lang('label.COUNTRY'):</b>
+                            {!! !empty($info->present_country_id) ? $countryArr[$info->present_country_id] : ' ' !!}
+                            <br /> --}}
+                            <b>@lang('label.DIVISION'):</b>
+                            {!! !empty($info->present_division_id) ? $countryWiseDivisionArr[$info->present_division_id]
+                            : ' ' !!}
+                            <br />
+                            <b>@lang('label.DISTRICT'):</b>
+                            {!! !empty($info->present_district_id) ? $districtArr[$info->present_district_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.THANA'):</b>
+                            {!! !empty($info->present_thana_id) ? $thanaArr[$info->present_thana_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_OFFICE'):</b>
+                            {!! !empty($info->present_post_office) ? $info->present_post_office : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_CODE'):</b>
+                            {!! !empty($info->present_post_code) ? $info->present_post_code : ' ' !!}
+                            <br />
+                            <b>@lang('label.VILL_ROAD_HOUSE'):</b>
+                            {!! !empty($info->present_vil_road_house) ? $info->present_vil_road_house : ' ' !!}
+                        </td>
+                        <td class="vcenter">{!! !empty($professionArr[$info->profession_id]) ?
+                            $professionArr[$info->profession_id] : '' !!} </td>
+                        <td class="vcenter">
+                            <div class='text-center'>
+                                <a class="btn btn-primary btn-xs relative-info tooltips" data-toggle="modal"
+                                    data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
+                                    data-recruit-id="{{ !empty($info->recruit_id) ? $info->recruit_id : '' }}"
+                                    href="#relativeInfoModal" title="@lang('label.EDIT')">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                                <button class="btn btn-danger btn-xs delete-relative-info tooltips vcenter"
+                                    title="@lang('label.DELETE')"
+                                    data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
+                                    data-token="{{ csrf_token() }}" type="button" data-placement="top"
+                                    data-rel="tooltip" data-original-title="@lang('label.DELETE')">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                    @else
+                    <tr>
+                        <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
+                    </tr>
+                    @endif
+                </table>
             </div>
         </div>
     </div>
-    <!-- End:: Family Information (Main Earning Member) -->
-
-@endcannot
-
-
-@cannot('rmo')
-
-    <!-- Start:: Family Information (Close Relative Info)  -->
-    <div class="col-md-12 column sortable">
-        <div class="portlet portlet-sortable box green-color-style">
-            <div class="portlet-title ui-sortable-handle">
-                <div class="caption">
-                    <i
-                        class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.CLOSE_RELATIVES_INFORMATION'))
-                </div>
-                <div class="tools">
-                    <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
-                </div>
-                <div class="actions">
-                    <a href="#relativeInfoModal" role="button"
-                        class="btn border border-default btn-sm tooltips relative-info"
-                        data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
-                        title="@lang('label.CREATE_CLOSE_RELATIVES_INFORMATION')">
-                        <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
-                    </a>
-
-                </div>
-            </div>
-            <div class="portlet-body">
-                <div class="table-responsive">
-                    <table class="table table-striped table-bordered table-hover">
-                        <thead>
-                            <tr>
-                                <th class="vcenter"> @lang('label.SERIAL') </th>
-                                <th class="vcenter"> @lang('label.RELATION') </th>
-                                <th class="vcenter"> @lang('label.NAME') </th>
-                                <th class="vcenter">@lang('label.AGE') </th>
-                                <th class="vcenter">@lang('label.PERMANENT_ADDRESS') </th>
-                                <th class="vcenter">@lang('label.PRESENT_ADDRESS') </th>
-                                <th class="vcenter">@lang('label.PROFESSION') </th>
-                                <th class="text-center vcenter"> @lang('label.ACTION')</th>
-                            </tr>
-                        </thead>
-                        @if (!$relativeInfo->isEmpty())
-                        <?php $serial = 1; ?>
-                        @foreach ($relativeInfo as $info)
-                        <tr>
-                            <td class="vcenter fit"> {!! $serial++ !!}</td>
-                            <td class="vcenter">{!! !empty($info->relation_close_relative_id) ?
-                                $closeRelationArr[$info->relation_close_relative_id] : '' !!}</td>
-                            <td class="vcenter">{!! $info->name !!}</td>
-                            <td class="vcenter">{!! $info->age !!}</td>
-                            <td class="vcenter">
-                                {{-- <b>@lang('label.COUNTRY'):</b>
-                                {!! !empty($info->permanent_country_id) ? $countryArr[$info->permanent_country_id] : ' ' !!}
-                                <br /> --}}
-                                <b>@lang('label.DIVISION'):</b>
-                                {!! !empty($info->permanent_division_id) ?
-                                $countryWiseDivisionArr[$info->permanent_division_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.DISTRICT'):</b>
-                                {!! !empty($info->permanent_district_id) ? $districtArr[$info->permanent_district_id] : ' '
-                                !!}
-                                <br />
-                                <b>@lang('label.THANA'):</b>
-                                {!! !empty($info->permanent_thana_id) ? $thanaArr[$info->permanent_thana_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_OFFICE'):</b>
-                                {!! !empty($info->permanent_post_office) ? $info->permanent_post_office : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_CODE'):</b>
-                                {!! !empty($info->permanent_post_code) ? $info->permanent_post_code : ' ' !!}
-                                <br />
-                                <b>@lang('label.VILL_ROAD_HOUSE'):</b>
-                                {!! !empty($info->permanent_vil_road_house) ? $info->permanent_vil_road_house : ' ' !!}
-                            </td>
-                            <td class="vcenter">
-                                {{-- <b>@lang('label.COUNTRY'):</b>
-                                {!! !empty($info->present_country_id) ? $countryArr[$info->present_country_id] : ' ' !!}
-                                <br /> --}}
-                                <b>@lang('label.DIVISION'):</b>
-                                {!! !empty($info->present_division_id) ? $countryWiseDivisionArr[$info->present_division_id]
-                                : ' ' !!}
-                                <br />
-                                <b>@lang('label.DISTRICT'):</b>
-                                {!! !empty($info->present_district_id) ? $districtArr[$info->present_district_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.THANA'):</b>
-                                {!! !empty($info->present_thana_id) ? $thanaArr[$info->present_thana_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_OFFICE'):</b>
-                                {!! !empty($info->present_post_office) ? $info->present_post_office : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_CODE'):</b>
-                                {!! !empty($info->present_post_code) ? $info->present_post_code : ' ' !!}
-                                <br />
-                                <b>@lang('label.VILL_ROAD_HOUSE'):</b>
-                                {!! !empty($info->present_vil_road_house) ? $info->present_vil_road_house : ' ' !!}
-                            </td>
-                            <td class="vcenter">{!! !empty($professionArr[$info->profession_id]) ?
-                                $professionArr[$info->profession_id] : '' !!} </td>
-                            <td class="vcenter">
-                                <div class='text-center'>
-                                    <a class="btn btn-primary btn-xs relative-info tooltips" data-toggle="modal"
-                                        data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
-                                        data-recruit-id="{{ !empty($info->recruit_id) ? $info->recruit_id : '' }}"
-                                        href="#relativeInfoModal" title="@lang('label.EDIT')">
-                                        <i class="fa fa-edit"></i>
-                                    </a>
-                                    <button class="btn btn-danger btn-xs delete-relative-info tooltips vcenter"
-                                        title="@lang('label.DELETE')"
-                                        data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
-                                        data-token="{{ csrf_token() }}" type="button" data-placement="top"
-                                        data-rel="tooltip" data-original-title="@lang('label.DELETE')">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                        @else
-                        <tr>
-                            <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
-                        </tr>
-                        @endif
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- End:: Family Information (Close Relative Info) -->
-
-@endcannot
-
-
-@cannot('rmo')
-
+</div>
+<!-- End:: Family Information (Close Relative Info) -->
 
 <!-- Start:: Family Information (Overseas Relative Info)  -->
 <div class="col-md-12 column sortable">
@@ -1712,115 +1653,105 @@
     </div>
 </div>
 <!-- End:: Family Information (Overseas Relative Info) -->
-@endcannot
 
-
-@cannot('rmo')
-
-    <!-- Start:: Family Information (Serving Relative Info)  -->
-    <div class="col-md-12 column sortable">
-        <div class="portlet portlet-sortable box green-color-style">
-            <div class="portlet-title ui-sortable-handle">
-                <div class="caption">
-                    <i
-                        class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.ARMED_FORCES_LAW_ENFORCING_ORG'))
-                </div>
-                <div class="tools">
-                    <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
-                </div>
-                <div class="actions">
-                    <a href="#servingRelModal" role="button"
-                        class="btn border border-default btn-sm tooltips serving-relative"
-                        data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
-                        title="@lang('label.CREATE_SERVING_RELATIVES_INFORMATION')">
-                        <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
-                    </a>
-
-                </div>
+<!-- Start:: Family Information (Serving Relative Info)  -->
+<div class="col-md-12 column sortable">
+    <div class="portlet portlet-sortable box green-color-style">
+        <div class="portlet-title ui-sortable-handle">
+            <div class="caption">
+                <i
+                    class="fa fa-info-circle green-color-style-color"></i>@lang('label.FAMILY_INFORMATION')&nbsp;(@lang('label.ARMED_FORCES_LAW_ENFORCING_ORG'))
             </div>
-            <div class="portlet-body">
-                <div class="table-responsive">
-                    <table class="table table-striped table-bordered table-hover">
-                        <thead>
-                            <tr>
-                                <th class="vcenter"> @lang('label.SERIAL') </th>
-                                <th class="vcenter">@lang('label.DESIGNATION') &AMP; @lang('label.NAME')</th>
-                                <th class="vcenter"> @lang('label.RELATION') </th>
-                                <th class="vcenter">@lang('label.APPOINTMENT') </th>
-                                <th class="vcenter">@lang('label.ORGANIZATION') </th>
-                                <th class="vcenter">@lang('label.ADDRESS') </th>
-                                <th class="vcenter">@lang('label.REMARKS') </th>
-                                <th class="text-center vcenter"> @lang('label.ACTION')</th>
-                            </tr>
-                        </thead>
-                        @if (!$servingRelativeInfo->isEmpty())
-                        <?php $serial = 1; ?>
-                        @foreach ($servingRelativeInfo as $info)
+            <div class="tools">
+                <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
+            </div>
+            <div class="actions">
+                <a href="#servingRelModal" role="button"
+                    class="btn border border-default btn-sm tooltips serving-relative"
+                    data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
+                    title="@lang('label.CREATE_SERVING_RELATIVES_INFORMATION')">
+                    <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
+                </a>
+
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover">
+                    <thead>
                         <tr>
-                            <td class="vcenter fit"> {!! $serial++ !!}</td>
-                            <td class="vcenter">{!! $info->designation . '' . $info->name !!}</td>
-                            <td class="vcenter">{!! $info->relation !!}</td>
-                            <td class="vcenter">{!! $info->appointment !!}</td>
-                            <td class="vcenter">{!! $info->organization !!}</td>
-                            <td class="vcenter">
-                                {{-- <b>@lang('label.COUNTRY'):</b>
-                                {!! !empty($info->country_id) ? $countryArr[$info->country_id] : ' ' !!}
-                                <br /> --}}
-                                <b>@lang('label.DIVISION'):</b>
-                                {!! !empty($info->division_id) ? $countryWiseDivisionArr[$info->division_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.DISTRICT'):</b>
-                                {!! !empty($info->district_id) ? $districtArr[$info->district_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.THANA'):</b>
-                                {!! !empty($info->thana_id) ? $thanaArr[$info->thana_id] : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_OFFICE'):</b>
-                                {!! !empty($info->post_office) ? $info->post_office : ' ' !!}
-                                <br />
-                                <b>@lang('label.POST_CODE'):</b>
-                                {!! !empty($info->post_code) ? $info->post_code : ' ' !!}
-                                <br />
-                                <b>@lang('label.VILL_ROAD_HOUSE'):</b>
-                                {!! !empty($info->vil_road_house) ? $info->vil_road_house : ' ' !!}
-                            </td>
-                            <td class="vcenter">{!! $info->remarks !!}</td>
-                            <td class="vcenter">
-                                <div class='text-center'>
-                                    <a class="btn btn-primary btn-xs serving-relative tooltips" data-toggle="modal"
-                                        data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
-                                        data-recruit-id="{{ !empty($info->recruit_id) ? $info->recruit_id : '' }}"
-                                        href="#servingRelModal" title="@lang('label.EDIT')">
-                                        <i class="fa fa-edit"></i>
-                                    </a>
-                                    <button class="btn btn-danger btn-xs delete-serving-info tooltips vcenter"
-                                        title="@lang('label.DELETE')"
-                                        data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
-                                        data-token="{{ csrf_token() }}" type="button" data-placement="top"
-                                        data-rel="tooltip" data-original-title="@lang('label.DELETE')">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            <th class="vcenter"> @lang('label.SERIAL') </th>
+                            <th class="vcenter">@lang('label.DESIGNATION') &AMP; @lang('label.NAME')</th>
+                            <th class="vcenter"> @lang('label.RELATION') </th>
+                            <th class="vcenter">@lang('label.APPOINTMENT') </th>
+                            <th class="vcenter">@lang('label.ORGANIZATION') </th>
+                            <th class="vcenter">@lang('label.ADDRESS') </th>
+                            <th class="vcenter">@lang('label.REMARKS') </th>
+                            <th class="text-center vcenter"> @lang('label.ACTION')</th>
                         </tr>
-                        @endforeach
-                        @else
-                        <tr>
-                            <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
-                        </tr>
-                        @endif
-                    </table>
-                </div>
+                    </thead>
+                    @if (!$servingRelativeInfo->isEmpty())
+                    <?php $serial = 1; ?>
+                    @foreach ($servingRelativeInfo as $info)
+                    <tr>
+                        <td class="vcenter fit"> {!! $serial++ !!}</td>
+                        <td class="vcenter">{!! $info->designation . '' . $info->name !!}</td>
+                        <td class="vcenter">{!! $info->relation !!}</td>
+                        <td class="vcenter">{!! $info->appointment !!}</td>
+                        <td class="vcenter">{!! $info->organization !!}</td>
+                        <td class="vcenter">
+                            {{-- <b>@lang('label.COUNTRY'):</b>
+                            {!! !empty($info->country_id) ? $countryArr[$info->country_id] : ' ' !!}
+                            <br /> --}}
+                            <b>@lang('label.DIVISION'):</b>
+                            {!! !empty($info->division_id) ? $countryWiseDivisionArr[$info->division_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.DISTRICT'):</b>
+                            {!! !empty($info->district_id) ? $districtArr[$info->district_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.THANA'):</b>
+                            {!! !empty($info->thana_id) ? $thanaArr[$info->thana_id] : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_OFFICE'):</b>
+                            {!! !empty($info->post_office) ? $info->post_office : ' ' !!}
+                            <br />
+                            <b>@lang('label.POST_CODE'):</b>
+                            {!! !empty($info->post_code) ? $info->post_code : ' ' !!}
+                            <br />
+                            <b>@lang('label.VILL_ROAD_HOUSE'):</b>
+                            {!! !empty($info->vil_road_house) ? $info->vil_road_house : ' ' !!}
+                        </td>
+                        <td class="vcenter">{!! $info->remarks !!}</td>
+                        <td class="vcenter">
+                            <div class='text-center'>
+                                <a class="btn btn-primary btn-xs serving-relative tooltips" data-toggle="modal"
+                                    data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
+                                    data-recruit-id="{{ !empty($info->recruit_id) ? $info->recruit_id : '' }}"
+                                    href="#servingRelModal" title="@lang('label.EDIT')">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                                <button class="btn btn-danger btn-xs delete-serving-info tooltips vcenter"
+                                    title="@lang('label.DELETE')"
+                                    data-relative-id="{{ !empty($info->id) ? $info->id : '' }}"
+                                    data-token="{{ csrf_token() }}" type="button" data-placement="top"
+                                    data-rel="tooltip" data-original-title="@lang('label.DELETE')">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                    @else
+                    <tr>
+                        <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
+                    </tr>
+                    @endif
+                </table>
             </div>
         </div>
     </div>
-    <!-- End:: Family Information (Serving Relative Info) -->
-
-@endcannot
-
-@cannot('rmo')
-
-
+</div>
+<!-- End:: Family Information (Serving Relative Info) -->
 
 <!-- Start:: Verification Information  -->
 <div class="col-md-12 column sortable">
@@ -1896,14 +1827,8 @@
 </div>
 <!-- End:: Verification Information -->
 
-@endcannot
-
-
-@cannot('rmo')
-
-
 <!-- Start:: Parade State Information  -->
-<div class="col-md-12 column sortable">
+{{-- <div class="col-md-12 column sortable">
     <div class="portlet portlet-sortable box green-color-style">
         <div class="portlet-title ui-sortable-handle">
             <div class="caption">
@@ -1949,15 +1874,11 @@
             </div>
         </div>
     </div>
-</div>
+</div> --}}
 <!-- End:: Verification Information -->
 
+
 <!-- START:: Modal Block -->
-<!--Create Address Modal-->
-
-   @endcannot
-
-<!--Health History modal-->
 <div id="recruitHealthHistoryModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -1966,14 +1887,6 @@
         </div>
     </div>
 </div>
-
-
-
-
-
-
-
-
 <div id="recruitAddressModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true" style="overflow:hidden;">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -1984,7 +1897,6 @@
         </div>
     </div>
 </div>
-<!--Recruit Skill Modal-->
 <div id="recruitSkillModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -1994,7 +1906,6 @@
         </div>
     </div>
 </div>
-<!--Job experience modal-->
 <div id="recruitJobExperienceModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -2058,7 +1969,6 @@
 </div>
 <!-- END:: Family Information(Main Earning Member) -->
 
-
 <!-- START:: Family Information(Member) -->
 <div id="memberModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -2069,6 +1979,7 @@
     </div>
 </div>
 <!-- END:: Family Information(Member) -->
+
 <!-- START:: Family Information(Close Relatives) -->
 <div id="relativeInfoModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg">

@@ -144,7 +144,6 @@ use App\Http\Controllers\UnlockRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ZonalStateController;
 use App\Models\Marking;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
@@ -323,8 +322,8 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('instructorTrait/filter/', [InstructorTraitController::class, 'filter']);
     Route::resource('instructorTrait', InstructorTraitController::class);
 
-    Route::post('trade/filter/', [TradeController::class, 'filter']);
-    Route::resource('trade', TradeController::class);
+    Route::post('trades/filter/', [TradeController::class, 'filter']);
+    Route::resource('trades', TradeController::class);
 
     Route::post('unit/filter', [UnitController::class, 'filter']);
     Route::post('unit/getOrder', [UnitController::class, 'getOrder']);
@@ -845,10 +844,15 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
 
     Route::resource('punishments', PunishmentController::class);
     Route::post('punishments/filter', [PunishmentController::class, 'filter']);
-    Route::get('recruitPunishment', [RecruitPunishmentController::class, 'index']);
-    Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
 
-    Route::post('recruitPunishment/getPunishmentModal', [RecruitPunishmentController::class, 'getPunishmentModal']);
+    Route::get('recruitPunishment/getPunishment', [RecruitPunishmentController::class, 'getPunishment']);
+    Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
+    Route::resource('recruitPunishment', RecruitPunishmentController::class);
+    // Route::get('recruitPunishment', [RecruitPunishmentController::class, 'index']);
+    // Route::get('recruitPunishment/create', [RecruitPunishmentController::class, 'create']);
+    // Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
+
+    // Route::post('recruitPunishment/getPunishmentModal', [RecruitPunishmentController::class, 'getPunishmentModal']);
     // Route::post('dropRecruit/savevDropRecruit', [DropRecruitController::class, 'savevDropRecruit']);
     // Route::get('dropRecruit', [DropRecruitController::class, 'index']);
     // -----------------End State  Management ----------------

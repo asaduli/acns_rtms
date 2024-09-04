@@ -1542,7 +1542,7 @@ INSERT INTO `rec_special_skill` (`id`, `recruit_id`, `rec_skill_id`, `award_inst
 	(853, 325, 19, NULL, NULL, NULL, NULL, '2024-04-17 12:29:08', '2024-04-17 12:29:08', 70, 70),
 	(854, 518, 8, NULL, NULL, NULL, NULL, '2024-04-17 12:51:19', '2024-04-17 12:51:19', 70, 70);
 
-  
+
 ALTER TABLE `marking`
 	DROP COLUMN `center_id`,
 	DROP COLUMN `completed_in_minute`,
@@ -1612,11 +1612,177 @@ CREATE TABLE IF NOT EXISTS `observation_marking_lock` (
   KEY `platoon_id` (`observer_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci ROW_FORMAT=COMPACT;
 
+DROP TABLE `trade_event_mks_distr`;
+
+DROP TABLE IF EXISTS `recruit`;
+CREATE TABLE IF NOT EXISTS `recruit` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) unsigned NOT NULL,
+  `appointment_id` int(11) unsigned DEFAULT NULL,
+  `arms_svc_id` int(11) unsigned DEFAULT NULL,
+  `bru_id` int(11) unsigned NOT NULL,
+  `trade_id` int(11) unsigned DEFAULT NULL,
+  `full_name` varchar(255) NOT NULL,
+  `nick_name` varchar(255) DEFAULT NULL,
+  `photo` text DEFAULT NULL,
+  `recruit_no` varchar(255) DEFAULT NULL,
+  `army_no` varchar(255) DEFAULT NULL,
+  `date_of_birth` date DEFAULT NULL,
+  `mobile_no` varchar(255) DEFAULT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `religion_id` int(11) NOT NULL,
+  `cast` varchar(255) DEFAULT NULL,
+  `blood_group_id` int(11) DEFAULT NULL,
+  `birth_certificate_no` varchar(255) DEFAULT NULL,
+  `nid_no` varchar(255) DEFAULT NULL,
+  `height_feet` decimal(10,0) DEFAULT NULL,
+  `height_inch` decimal(10,1) DEFAULT NULL,
+  `indentification_mark` varchar(255) DEFAULT NULL,
+  `interview_taken` enum('0','1') DEFAULT '0' COMMENT '0 => no , 1 => yes',
+  `interview_remarks` text DEFAULT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '1 => active , 2 => inactive',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `batch_id` (`batch_id`),
+  KEY `arms_svc_id` (`arms_svc_id`),
+  KEY `trade_id` (`trade_id`),
+  KEY `appointment_id` (`appointment_id`),
+  KEY `bru_id` (`bru_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DELETE FROM `recruit`;
+
+DROP TABLE IF EXISTS `appointment`;
+CREATE TABLE IF NOT EXISTS `appointment` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `code` varchar(255) NOT NULL,
+  `information` text DEFAULT NULL,
+  `type` enum('1','2') NOT NULL COMMENT '1 => general , 2 => battalion appointment',
+  `order` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '1 => active , 2 => inactive',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+DELETE FROM `appointment`;
+INSERT INTO `appointment` (`id`, `name`, `code`, `information`, `type`, `order`, `status`, `created_at`, `created_by`, `updated_at`, `updated_by`) VALUES
+	(1, 'General Officer Commanding', 'GOC', NULL, '1', 1, '1', '2018-03-04 05:39:33', 1, '2021-02-02 02:16:59', 1),
+	(2, 'Military Secretary', 'MS', NULL, '1', 2, '1', '2018-03-04 05:48:47', 1, '2019-09-20 19:38:12', 1),
+	(3, 'Chief of Army Staff', 'CAS', NULL, '1', 3, '1', '2018-03-29 05:32:03', 3, '2019-07-04 17:47:41', 1),
+	(4, 'Director', 'Dir', NULL, '1', 4, '1', '2018-04-02 10:07:40', 18, '2019-09-20 19:38:12', 18),
+	(5, 'Commandant', 'Comdt', NULL, '1', 5, '1', '2018-04-02 10:08:30', 18, '2019-09-20 19:38:12', 18),
+	(6, 'Commander', 'Comd', NULL, '1', 6, '1', '2018-04-02 10:08:55', 18, '2019-09-20 19:38:12', 18),
+	(7, 'Chief Evaluator', 'CE', NULL, '1', 7, '1', '2018-04-02 10:09:47', 18, '2019-09-20 19:38:12', 18),
+	(8, 'Chief of Doctrine Division', 'CODD', NULL, '1', 8, '1', '2018-04-02 10:10:04', 18, '2019-09-21 20:02:45', 18),
+	(9, 'Chief Instructor', 'CI', NULL, '1', 9, '1', '2018-04-02 10:10:27', 18, '2019-09-20 19:38:12', 18),
+	(10, 'Colonel Staff', 'Col Staff', NULL, '1', 10, '1', '2018-04-02 10:10:49', 18, '2019-09-20 19:38:12', 18),
+	(11, 'General Staff Officer 1', 'GSO 1', NULL, '1', 11, '1', '2018-04-02 10:11:09', 18, '2019-09-20 19:38:12', 18),
+	(12, 'General Staff Officer 1 (Coord)', 'GSO 1 (Coord)', NULL, '1', 12, '1', '2018-04-02 10:11:28', 18, '2019-09-20 19:38:12', 18),
+	(13, 'General Staff Officer 1 (Trg)', 'GSO 1 (Trg)', NULL, '1', 13, '1', '2018-04-02 10:11:51', 18, '2019-09-20 19:38:12', 18),
+	(14, 'General Staff Officer 1 (R&D)', 'GSO 1 (R&D)', NULL, '1', 14, '1', '2018-04-02 10:12:07', 18, '2019-09-20 19:38:12', 18),
+	(15, 'General Staff Officer 2', 'GSO 2 (Coord)', NULL, '1', 15, '1', '2018-04-02 10:12:25', 18, '2019-09-20 19:38:12', 18),
+	(16, 'General Staff Officer 2 (Training)', 'GSO 2 (Trg)', NULL, '1', 16, '1', '2018-04-05 13:30:05', 18, '2019-09-20 19:38:12', 18),
+	(17, 'Officer In Charge', 'OIC', NULL, '1', 17, '1', '2018-04-08 14:20:13', 18, '2019-09-20 19:38:12', 18),
+	(18, 'Adjutant', 'Adjt', NULL, '1', 18, '1', '2018-04-26 23:23:11', 26, '2019-09-21 20:02:45', 1),
+	(19, 'Cell OIC', 'Cell OIC', NULL, '1', 19, '1', '2019-08-23 21:20:44', 1, '2023-12-24 06:42:44', 1),
+	(20, 'Adjutant General', 'AG', NULL, '1', 20, '1', '2019-09-18 20:33:54', 1, '2019-09-18 20:35:31', 1),
+	(21, 'General Officer Commanding ARTDOC', 'GOC ARTDOC', NULL, '1', 21, '1', '2019-09-18 20:34:31', 1, '2019-09-20 19:36:12', 1),
+	(22, 'Chief of General Staff', 'CGS', NULL, '1', 22, '1', '2019-09-18 20:34:58', 1, '2019-09-20 19:35:27', 1),
+	(23, 'Assistant Adjutant General', 'AAG', NULL, '1', 23, '1', '2019-09-18 20:37:08', 1, '2019-09-20 19:38:12', 1),
+	(24, 'Deputy Assistant Adjutant General', 'DAAG', NULL, '1', 24, '1', '2019-09-18 20:38:02', 1, '2019-09-20 19:38:12', 1),
+	(25, 'Coy Comd', 'Coy Comd', NULL, '1', 25, '1', '2019-09-18 20:39:53', 1, '2019-09-20 19:38:12', 1),
+	(26, 'Education Officer', 'AEC', NULL, '1', 26, '1', '2021-02-02 02:46:19', 1, '2021-02-02 02:46:19', 1),
+	(27, 'Female Rect OIC', 'Capt', NULL, '1', 27, '1', '2023-03-05 18:15:46', 1, '2023-03-05 18:16:17', 1),
+	(28, 'Cell Clerk', 'Cell Clk', NULL, '1', 28, '1', '2023-12-24 06:48:51', 1, '2023-12-24 06:48:52', 1),
+	(29, 'BSR', 'BSR', NULL, '2', 29, '1', '2024-03-12 15:29:24', 11, '2024-03-12 15:29:25', 11),
+	(30, 'BASR', 'BASR', NULL, '2', 30, '1', '2024-03-12 15:30:27', 11, '2024-03-12 15:30:28', 11),
+	(31, 'BQMRR', 'BQMRR', NULL, '2', 31, '1', '2024-03-12 15:31:02', 11, '2024-03-12 15:31:02', 11),
+	(32, 'BCR', 'BCR', NULL, '2', 32, '1', '2024-03-12 15:33:00', 11, '2024-03-12 15:33:01', 11),
+	(33, 'BGR', 'BGR', NULL, '2', 33, '1', '2024-03-12 15:33:17', 11, '2024-03-12 15:33:17', 11),
+	(34, 'BAQMR', 'BAQMR', NULL, '2', 34, '1', '2024-03-12 15:33:44', 11, '2024-03-12 15:33:45', 11),
+	(35, 'BACR', 'BACR', NULL, '2', 35, '1', '2024-03-12 15:35:24', 11, '2024-03-12 15:35:25', 11),
+	(36, 'BAGR', 'BAGR', NULL, '2', 36, '1', '2024-03-12 15:43:29', 11, '2024-03-12 15:43:30', 11),
+	(37, 'CSR', 'CSR', NULL, '2', 37, '1', '2024-03-12 15:44:49', 11, '2024-03-12 15:44:55', 11),
+	(38, 'CASR', 'CASR', NULL, '2', 38, '1', '2024-03-12 15:44:49', 11, '2024-03-12 15:44:55', 11),
+	(39, 'CQMR', 'CQMR', NULL, '2', 39, '1', '2024-03-12 15:46:54', 11, '2024-03-12 15:46:55', 11),
+	(40, 'CAQMR', 'CAQMR', NULL, '2', 40, '1', '2024-03-12 15:47:20', 11, '2024-03-12 15:47:21', 11),
+	(41, 'CCR', 'CCR', NULL, '2', 41, '1', '2024-03-12 15:49:24', 11, '2024-03-12 15:49:25', 11),
+	(42, 'CACR', 'CACR', NULL, '2', 42, '1', '2024-03-12 15:50:20', 11, '2024-03-12 15:50:21', 11),
+	(43, 'CGR', 'CGR', NULL, '2', 43, '1', '2024-03-12 15:50:41', 11, '2024-03-12 15:50:42', 11),
+	(44, 'CAGR', 'CAGR', NULL, '2', 44, '1', '2024-03-12 15:51:02', 11, '2024-03-12 15:51:03', 11),
+	(45, 'CDR', 'CDR', NULL, '2', 45, '1', '2024-03-12 15:56:33', 11, '2024-03-12 15:56:35', 11),
+	(46, 'CADR', 'CADR', NULL, '2', 46, '1', '2024-03-12 15:56:55', 11, '2024-03-12 15:56:35', 11),
+	(47, 'PSR', 'PSR', NULL, '2', 47, '1', '2024-03-12 15:57:36', 11, '2024-03-12 15:57:36', 11),
+	(48, 'RECT', 'RECT', NULL, '2', 48, '1', '2024-03-12 15:58:06', 11, '2024-03-12 15:58:07', 11);
+
+DROP TABLE IF EXISTS `recruit_to_punishment`;
+CREATE TABLE IF NOT EXISTS `recruit_to_punishment` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `recruit_id` int(11) unsigned NOT NULL,
+  `date` date NOT NULL,
+  `punishment_id` int(11) unsigned NOT NULL,
+  `remarks` varchar(255) DEFAULT NULL,
+  `created_by` int(11) unsigned NOT NULL,
+  `created_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `recruit_id` (`recruit_id`),
+  KEY `punishment_id` (`punishment_id`),
+  KEY `created_by` (`created_by`),
+  KEY `updated_by` (`updated_by`),
+  CONSTRAINT `FK_recruit_to_punishment_punishments` FOREIGN KEY (`punishment_id`) REFERENCES `punishments` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `FK_recruit_to_punishment_recruit` FOREIGN KEY (`recruit_id`) REFERENCES `recruit` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+DELETE FROM `recruit_to_punishment`;
+
+DROP TABLE IF EXISTS `trades`;
+CREATE TABLE IF NOT EXISTS `trades` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `name_bn` varchar(255) DEFAULT NULL,
+  `type` enum('1','2') NOT NULL COMMENT '1 => trade 1 , 2 => trade 2',
+  `order` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '1 => active , 2 => inactive',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+DELETE FROM `trades`;
+INSERT INTO `trades` (`id`, `name`, `name_bn`, `type`, `order`, `status`, `created_at`, `created_by`, `updated_at`, `updated_by`) VALUES
+	(1, 'OPR (AD)', NULL, '1', 1, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:50', 1),
+	(2, 'OPR (Locating)', NULL, '1', 2, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(3, 'TA (Field)', NULL, '1', 3, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(4, 'TA (Locating)', NULL, '1', 4, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(5, 'DC (U)', NULL, '1', 5, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(6, 'DMT', NULL, '1', 6, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(7, 'GNR (Field)', NULL, '1', 7, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(8, 'GNR (AD)', NULL, '1', 8, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(9, 'CLK', NULL, '1', 9, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(10, 'Cook (U)', 'কুক (ইউ)', '2', 10, '1', '2019-06-22 22:27:15', 1, '2024-09-02 12:24:02', 1),
+	(11, 'Cook (Mass)', 'কুক (মেস)', '2', 11, '1', '2019-06-22 22:30:40', 1, '2024-09-02 12:24:02', 1),
+	(12, 'ENBR', NULL, '2', 12, '1', '2019-06-22 22:30:40', 1, '2024-09-02 12:24:02', 1),
+	(13, 'Brassband', 'ব্রাসবেন্ড', '2', 13, '1', '2019-06-22 22:30:40', 1, '2024-09-02 12:24:02', 1),
+	(14, 'Tailor', NULL, '2', 14, '1', '2019-07-12 08:23:53', 1, '2024-09-02 12:24:02', 1),
+	(15, 'Carpenter', NULL, '2', 15, '1', '2019-07-12 08:23:53', 1, '2024-09-02 12:24:02', 1);
+
 ALTER TABLE `event_marking_lock` DROP COLUMN `center_id`;	
 
 ALTER TABLE `particular_marking_lock` DROP COLUMN `center_id`;
 
 ALTER TABLE `observation_marking`
 	ADD UNIQUE INDEX `batch_id_recruit_id_observer_id` (`batch_id`, `recruit_id`, `observer_id`);
+	
 ALTER TABLE `observation_marking_lock`
 	ADD UNIQUE INDEX `batch_id_observer_id` (`batch_id`, `observer_id`);

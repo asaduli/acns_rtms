@@ -34,7 +34,22 @@ class Recruit extends Model {
     }
 
     public function punishments(){
-        return $this->belongsToMany(Punishment::class, RecruitToPunishment::class)->withPivot('date')->withTimestamps();
+        return $this->belongsToMany(Punishment::class, RecruitToPunishment::class)->withPivot(['date', 'remarks'])->withTimestamps();
     }
 
+    // public function isPlanned(){
+    //     return Batch::find($this->batch_id)->status = 0 ? true : false;
+    // }
+
+    // public function batchTrainingYear()
+    // {
+    //     return $this->hasOneThrough(
+    //         TrainingYear::class,
+    //         Batch::class,
+    //         // 'mechanic_id', // Foreign key on the cars table...
+    //         // 'car_id', // Foreign key on the owners table...
+    //         // 'id', // Local key on the mechanics table...
+    //         // 'id' // Local key on the cars table...
+    //     );
+    // }
 }

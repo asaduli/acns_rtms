@@ -76,9 +76,8 @@ class DashboardController extends Controller {
             // $recruitCurrent = $recruitCurrent->where('recruit.center_id', 1);
 
 
-        $recruitCurrent = $recruitCurrent->where('recruit.drop_status','0')
-                ->where('batches.training_year_id', $activeTrainingYear->id)
-                ->count();
+        $recruitCurrent = $recruitCurrent->where('batches.training_year_id', $activeTrainingYear->id)
+                                            ->count();
 
         // all center & all batches on-parade & absent :: Today Date
         $today = date('Y-m-d');
@@ -132,7 +131,7 @@ class DashboardController extends Controller {
         $recruitDropStatus = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                 // ->join('center', 'center.id', '=', 'recruit.center_id')
                 ->where('batches.training_year_id', $activeTrainingYear->id)
-                ->where('recruit.drop_status', '1')
+                // ->where('recruit.drop_status', '1')
                 // ->groupBy('center.name', 'center.id')
                 // ->select('center.name', 'center.id', DB::raw('count(recruit.id) as drop_total'))
                 // ->orderBy('center.id', 'asc')

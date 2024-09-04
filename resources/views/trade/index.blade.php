@@ -8,7 +8,7 @@
                 <i class="fa fa-cubes"></i>@lang('label.TRADE_LIST')
             </div>
             <div class="actions">
-                <a class="btn btn-default btn-sm create-new" href="{{ URL::to('trade/create'.Helper::queryPageStr($qpArr)) }}"> @lang('label.CREATE_NEW_TRADE')
+                <a class="btn btn-default btn-sm create-new" href="{{ URL::to('trades/create'.Helper::queryPageStr($qpArr)) }}"> @lang('label.CREATE_NEW_TRADE')
                     <i class="fa fa-plus create-new"></i>
                 </a>
             </div>
@@ -16,13 +16,13 @@
         <div class="portlet-body">
             <div class="row">
                 <!-- Begin Filter-->
-                {!! Form::open(array('group' => 'form', 'url' => 'trade/filter','class' => 'form-horizontal')) !!}
+                {!! Form::open(array('group' => 'form', 'url' => 'trades/filter','class' => 'form-horizontal')) !!}
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="filSearch">@lang('label.SEARCH')</label>
                             <div class="col-md-8">
-                                {!! Form::text('fil_search',  Request::get('fil_search'), ['class' => 'form-control tooltips', 'id' => 'filSearch', 'title' => 'Name', 'placeholder' => 'Name', 'list' => 'trade', 'autocomplete' => 'off']) !!} 
+                                {!! Form::text('fil_search',  Request::get('fil_search'), ['class' => 'form-control tooltips', 'id' => 'filSearch', 'title' => 'Name', 'placeholder' => 'Name', 'list' => 'trade', 'autocomplete' => 'off']) !!}
                                 <datalist id="trade">
                                     @if (!$nameArr->isEmpty())
                                     @foreach($nameArr as $item)
@@ -51,6 +51,7 @@
                         <tr>
                             <th class="vcenter">@lang('label.SL_NO')</th>
                             <th class="vcenter">@lang('label.TRADE_NAME')</th>
+                            <th class="text-center vcenter">@lang('label.TYPE')</th>
                             <th class="text-center vcenter">@lang('label.ORDER')</th>
                             <th class="text-center vcenter">@lang('label.STATUS')</th>
                             <th class="td-actions text-center vcenter">@lang('label.ACTION')</th>
@@ -67,6 +68,13 @@
                         <tr>
                             <td class="vcenter">{{ ++$sl }}</td>
                             <td class="vcenter">{{ $target->name }}</td>
+                            <td class="text-center vcenter">
+                                @if($target->type == '1')
+                                    @lang('label.TRADE_1')
+                                @elseif($target->type == '2')
+                                    @lang('label.TRADE_2')
+                                @endif
+                            </td>
                             <td class="text-center vcenter">{{ $target->order }}</td>
                             <td class="text-center vcenter">
                                 @if($target->status == '1')
@@ -77,9 +85,9 @@
                             </td>
                             <td  class="text-center vcenter">
                                 <div>
-                                    {{ Form::open(array('url' => 'trade/' . $target->id.'/'.Helper::queryPageStr($qpArr))) }}
+                                    {{ Form::open(array('url' => 'trades/' . $target->id.'/'.Helper::queryPageStr($qpArr))) }}
                                     {{ Form::hidden('_method', 'DELETE') }}
-                                    <a class="btn btn-xs btn-primary tooltips" title="Edit" href="{{ URL::to('trade/' . $target->id . '/edit'.Helper::queryPageStr($qpArr)) }}">
+                                    <a class="btn btn-xs btn-primary tooltips" title="Edit" href="{{ URL::to('trades/' . $target->id . '/edit'.Helper::queryPageStr($qpArr)) }}">
                                         <i class="fa fa-edit"></i>
                                     </a>
                                     <button class="btn btn-xs btn-danger delete tooltips" title="Delete" type="submit" data-placement="top" data-rel="tooltip" data-original-title="Delete">
@@ -99,7 +107,7 @@
                 </table>
             </div>
             @include('layouts.paginator')
-        </div>	
+        </div>
     </div>
 </div>
 @stop

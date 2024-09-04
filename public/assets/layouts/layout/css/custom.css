@@ -1322,6 +1322,14 @@ form#createPlannedRecruit{
     }
 }
 
+.table-fixed{
+    table-layout: fixed;
+}
+
+.w-50px{
+    width: 50px;
+}
+
 
 .percent-box.input-group {
     margin-right: 15px;

@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\Branch;
 use Illuminate\Support\ServiceProvider;
 use App\Models\TrainingYear;
 use App\Models\Slider;
@@ -10,9 +9,8 @@ use App\Models\Batch;
 use App\Models\Recruit;
 use App\Models\RctState;
 use Illuminate\Pagination\Paginator;
-use DB;
-use Auth;
-use Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 class AppServiceProvider extends ServiceProvider {
 
@@ -67,8 +65,8 @@ class AppServiceProvider extends ServiceProvider {
                 if (!empty($activeTrainingYear)) {
                     //all batch recruit planned active training year wise
                     $recruitPlanned = Batch::where('batches.training_year_id', $activeTrainingYear->id)->sum('planned_rect');
-                     
-                    
+
+
                     // Total Recruit Count
                     $recruitJoint = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                                             ->where('batches.training_year_id', $activeTrainingYear->id)
@@ -76,7 +74,7 @@ class AppServiceProvider extends ServiceProvider {
 
                     $recruitCurrent = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
                                                ->where('batches.training_year_id', $activeTrainingYear->id)
-                                               ->where('recruit.drop_status', '0')
+                                            //    ->where('recruit.drop_status', '0')
                                               ->count();
                 }
                 //all batches on-parade & absent :: Today Date
