@@ -2,6 +2,8 @@
 
 return [
     'PAGINATION_COUNT' => '10',
+    'COPYRIGHT' => 'Copyright',
+    'ACNS_BANGLADESH_ARMY' => 'AC&S, Bangladesh Army',
     'RECORDS_PER_PAGE' => 'Records Per Page',
     'ADMINISTRATIVE' => 'Admin',
     'ORDER' => 'Order',

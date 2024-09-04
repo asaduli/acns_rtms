@@ -151,7 +151,7 @@ class DashboardController extends Controller {
                 $countRecruitJoined=null;
 
 
-        $totalDropArr = [];
+        /*$totalDropArr = [];
         if (!$recruitJoinedCount->isEmpty()) {
             if (!$recruitDropStatus->isEmpty()) {
                 foreach ($recruitJoinedCount as $joinedItem) {
@@ -168,7 +168,7 @@ class DashboardController extends Controller {
                     }
                 }
             }
-        }
+        }*/
 
         if (empty($recruitPlanned)) {
             $totalDropArr = [];
