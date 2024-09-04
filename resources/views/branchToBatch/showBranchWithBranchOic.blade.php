@@ -4,7 +4,8 @@
             <th>
 
                 @php
-                    if(sizeof($prevDataList) == sizeof($disableBranch)){
+                    // if(sizeof($prevDataList) == sizeof($disableBranch)){
+                    if(!empty($disableBranch)){
                         $checkAllDisabled = 'disabled';
                     }else{
                         $checkAllDisabled = '';

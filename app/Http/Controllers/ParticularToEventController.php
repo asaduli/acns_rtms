@@ -42,15 +42,9 @@ class ParticularToEventController extends Controller {
                         ->where('event_wt_distr.batch_id', $request->batch_id)
                         ->where('event_wt_distr.particular', '1')// 1= particular event
                         ->orderBy('event.order', 'asc')
-                        ->select('event.name', 'event.id', 'event.trade')->get();
-        $eventList = ['0' => __('label.SELECT_EVENT_OPT')];
-        foreach ($eventArr as $event) {
-            $tradeEvent = '';
-            if ($event->trade == '1') {
-                $tradeEvent = ' (Trade Event)';
-            }
-            $eventList[$event->id] = $event->name . $tradeEvent;
-        }
+                        ->pluck('event.name', 'event.id',)->toArray();
+        $eventList = ['0' => __('label.SELECT_EVENT_OPT')] + $eventArr;
+    
         $view = view('particularToEvent.getEvent', compact('eventList'))->render();
         return response()->json(['html' => $view]);
     }
@@ -61,8 +55,8 @@ class ParticularToEventController extends Controller {
 
         $tradeId = $request->trade_id;
         $eventInfo = Event::where('id', $request->event_id)->first();
-        $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] + Trade::where('status', '1')->orderBy('order', 'asc')
-                        ->pluck('name', 'id')->toArray();
+        $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] ;
+                      
         $targetArr = Particular::select('id', 'name')
                         ->where('status', '1')
                         ->where('center_id', 1)
@@ -137,84 +131,85 @@ class ParticularToEventController extends Controller {
         }
     }
 
-    public function getTradeParticular(Request $request) {
+    // public function getTradeParticular(Request $request) {
 
-        $eventInfo = Event::where('id', $request->event_id)->first();
-        $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] + Trade::where('status', '1')->orderBy('order', 'asc')
-                        ->pluck('name', 'id')->toArray();
-        $targetArr = Particular::select('id', 'name')
-                        ->where('status', '1')
-                        ->where('center_id', 1)
-                        ->where('trade', $eventInfo->trade)// where trade or non-trade particular
-                        ->orderBy('order', 'asc')->get();
+    //     $eventInfo = Event::where('id', $request->event_id)->first();
+    //     $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] ;
+    //     // Trade::where('status', '1')->orderBy('order', 'asc')
+    //     //                 ->pluck('name', 'id')->toArray();
+    //     $targetArr = Particular::select('id', 'name')
+    //                     ->where('status', '1')
+    //                     ->where('center_id', 1)
+    //                     ->where('trade', $eventInfo->trade)// where trade or non-trade particular
+    //                     ->orderBy('order', 'asc')->get();
 
-        $moduleOrSubjectInfo = EventWtDistr::join('subject', 'subject.id', '=', 'event_wt_distr.subject_id')
-                        ->join('module', 'module.id', '=', 'event_wt_distr.module_id')
-                        ->where('event_wt_distr.batch_id', $request->batch_id)
-                        ->where('event_wt_distr.event_id', $request->event_id)
-                        ->select('subject.name as subject_name', 'subject.id as subject_id'
-                                , 'module.name as module_name', 'module.id as module_id')->first();
-        //checked
-        $previousDataArr = ParticularWtDistr::select('particular_id', 'id', 'weight')
-                        ->where('batch_id', $request->batch_id)
-                        ->where('center_id', 1)
-                        ->where('event_id', $request->event_id)
-                        ->where('trade_id', $request->trade_id)
-                        ->get()->toArray();
+    //     $moduleOrSubjectInfo = EventWtDistr::join('subject', 'subject.id', '=', 'event_wt_distr.subject_id')
+    //                     ->join('module', 'module.id', '=', 'event_wt_distr.module_id')
+    //                     ->where('event_wt_distr.batch_id', $request->batch_id)
+    //                     ->where('event_wt_distr.event_id', $request->event_id)
+    //                     ->select('subject.name as subject_name', 'subject.id as subject_id'
+    //                             , 'module.name as module_name', 'module.id as module_id')->first();
+    //     //checked
+    //     $previousDataArr = ParticularWtDistr::select('particular_id', 'id', 'weight')
+    //                     ->where('batch_id', $request->batch_id)
+    //                     ->where('center_id', 1)
+    //                     ->where('event_id', $request->event_id)
+    //                     ->where('trade_id', $request->trade_id)
+    //                     ->get()->toArray();
 
-        if (!empty($previousDataArr)) {
-            $previousDataList = [];
-            foreach ($previousDataArr as $previousData) {
-                $previousDataList[$previousData['particular_id']] = $previousData['particular_id'];
-                $previousDataList['weight'][$previousData['particular_id']] = $previousData['weight'];
-            }
-        }
+    //     if (!empty($previousDataArr)) {
+    //         $previousDataList = [];
+    //         foreach ($previousDataArr as $previousData) {
+    //             $previousDataList[$previousData['particular_id']] = $previousData['particular_id'];
+    //             $previousDataList['weight'][$previousData['particular_id']] = $previousData['weight'];
+    //         }
+    //     }
 
-        $msg = '';
-        $disabled2 = '';
-        $tradePaticular = ParticularMarkingLock::where('batch_id', $request->batch_id)
-                            ->where('center_id', 1)
-                            ->where('event_id', $request->event_id)->first();
+    //     $msg = '';
+    //     $disabled2 = '';
+    //     $tradePaticular = ParticularMarkingLock::where('batch_id', $request->batch_id)
+    //                         ->where('center_id', 1)
+    //                         ->where('event_id', $request->event_id)->first();
 
-         if (!empty($tradePaticular)) {
-                $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.PARTICULAR_TO_EVENT_RELATIONSHIP') . '.';
-                $disabled2 = 'disabled';
-        }
-        foreach ($targetArr as $target) {
-            if (!empty($previousDataList['weight'][$target->id])) {
-                $msg = __('label.WT_ALREADY_HAS_BEEN_SET_YOU_CAN_NOT_CHANGE_PARTICULAR_TO_EVENT_RELATIONSHIP');
-                $disabled2 = 'disabled';
-            }
-        }
+    //      if (!empty($tradePaticular)) {
+    //             $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.PARTICULAR_TO_EVENT_RELATIONSHIP') . '.';
+    //             $disabled2 = 'disabled';
+    //     }
+    //     foreach ($targetArr as $target) {
+    //         if (!empty($previousDataList['weight'][$target->id])) {
+    //             $msg = __('label.WT_ALREADY_HAS_BEEN_SET_YOU_CAN_NOT_CHANGE_PARTICULAR_TO_EVENT_RELATIONSHIP');
+    //             $disabled2 = 'disabled';
+    //         }
+    //     }
 
-        //checked
-        //disable particular under trade
-        $disabledArr = ParticularWtDistr::where('batch_id', $request->batch_id)
-                        ->where('center_id', 1)
-                        ->where('event_id', $request->event_id)
-                        ->where('trade_id', '!=', $request->trade_id)
-                        ->pluck('trade_id', 'particular_id')->toArray();
+    //     //checked
+    //     //disable particular under trade
+    //     $disabledArr = ParticularWtDistr::where('batch_id', $request->batch_id)
+    //                     ->where('center_id', 1)
+    //                     ->where('event_id', $request->event_id)
+    //                     ->where('trade_id', '!=', $request->trade_id)
+    //                     ->pluck('trade_id', 'particular_id')->toArray();
 
-        // Assign Event Name
-        $assignEventArr = ParticularWtDistr::where('batch_id', $request->batch_id)
-                        ->where('center_id', 1)
-                        ->where('event_id', $request->event_id)
-                        ->where('trade_id', '!=', $request->trade_id)
-                        ->pluck('event_id', 'particular_id')->toArray();
+    //     // Assign Event Name
+    //     $assignEventArr = ParticularWtDistr::where('batch_id', $request->batch_id)
+    //                     ->where('center_id', 1)
+    //                     ->where('event_id', $request->event_id)
+    //                     ->where('trade_id', '!=', $request->trade_id)
+    //                     ->pluck('event_id', 'particular_id')->toArray();
 
-        $eventArr = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
-                        ->where('event_wt_distr.batch_id', $request->batch_id)
-                        ->where('event_wt_distr.particular', '1')// 1= particular event
-                        ->orderBy('event.order', 'asc')
-                        ->pluck('event.name', 'event.id')->toArray();
-        // End Assign Event Name
-        //disable
-        $html = view('particularToEvent.showTradeParticular', compact('targetArr', 'previousDataList', 'eventInfo'
-                        , 'tradeList', 'moduleOrSubjectInfo', 'disabledArr'
-                        , 'assignEventArr', 'eventArr', 'disabled2', 'msg'))->render();
+    //     $eventArr = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
+    //                     ->where('event_wt_distr.batch_id', $request->batch_id)
+    //                     ->where('event_wt_distr.particular', '1')// 1= particular event
+    //                     ->orderBy('event.order', 'asc')
+    //                     ->pluck('event.name', 'event.id')->toArray();
+    //     // End Assign Event Name
+    //     //disable
+    //     $html = view('particularToEvent.showTradeParticular', compact('targetArr', 'previousDataList', 'eventInfo'
+    //                     , 'tradeList', 'moduleOrSubjectInfo', 'disabledArr'
+    //                     , 'assignEventArr', 'eventArr', 'disabled2', 'msg'))->render();
 
-        return response()->json(['html' => $html, 'eventInfo' => $eventInfo]);
-    }
+    //     return response()->json(['html' => $html, 'eventInfo' => $eventInfo]);
+    // }
 
     public function saveParticular(Request $request) {
 

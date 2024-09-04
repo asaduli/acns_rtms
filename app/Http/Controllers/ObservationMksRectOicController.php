@@ -82,7 +82,9 @@ class ObservationMksRectOicController extends Controller
         if ($batchId != null) {
             $squadList = ['0' => __('label.ALL_SQUAD')] +
             SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
-                ->join('battery_to_squad', 'battery_to_squad.squad_id', 'squad.id')
+                ->join('battery_to_squad', function($join)use($batchId){
+                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id',$batchId);
+                })
                 ->where('squad_to_batch.batch_id', $batchId)
                 ->when($batteryId, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);

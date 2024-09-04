@@ -249,6 +249,7 @@ CREATE TABLE `branch_to_batch` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `batch_id_branch_id` (`batch_id`,`branch_id`),
   KEY `batch_id` (`batch_id`),
   KEY `cell_id` (`branch_id`) USING BTREE,
   KEY `cell_oic_id` (`branch_oic_id`) USING BTREE
@@ -3446,4 +3447,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-09-04 11:23:08
+-- Dump completed on 2024-09-04 20:23:33

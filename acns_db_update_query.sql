@@ -1786,3 +1786,6 @@ ALTER TABLE `observation_marking`
 	
 ALTER TABLE `observation_marking_lock`
 	ADD UNIQUE INDEX `batch_id_observer_id` (`batch_id`, `observer_id`);
+
+	ALTER TABLE `branch_to_batch`
+	ADD UNIQUE INDEX `batch_id_branch_id` (`batch_id`, `branch_id`);
