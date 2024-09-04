@@ -95,7 +95,7 @@ if($request->view=='pdf'||$request->view=='excel'){
                                         ' .
                         Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
     @else
@@ -121,7 +121,7 @@ if($request->view=='pdf'||$request->view=='excel'){
                         |
                         <span>@lang('label.BATCH'):
                             {{ !empty($request->batch_id) ? $batchList[$request->batch_id] : __('label.ALL') }}</span>
-                       
+
                     </th>
                 </tr>
                 <tr></tr>
@@ -172,7 +172,7 @@ if($request->view=='pdf'||$request->view=='excel'){
                 <td colspan="5" style="border:1px solid #000; text-align : left; vertical-align: middle;">@lang('label.REPORT_GENERATED_ON') {{ Helper::printDateTime(date('Y-m-d H:i:s')).' by '.Auth::user()->rank->code.'
                     '.Auth::user()->full_name }}
                 </td>
-                <td colspan="6 " style="border:1px solid #000; text-align : right; vertical-align: middle;">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+                <td colspan="6 " style="border:1px solid #000; text-align : right; vertical-align: middle;">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                     <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>

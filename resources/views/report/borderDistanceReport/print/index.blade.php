@@ -216,7 +216,7 @@
                                 ' .
                 Auth::user()->full_name }}
         </td>
-        <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+        <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
     </tr>
 </table>
 @else
@@ -237,7 +237,7 @@
                 |
                 <span>@lang('label.BATCH'):
                     {{ !empty($request->batch_id) ? $batchList[$request->batch_id] : __('label.ALL') }}</span> |
-                
+
                 @if (!empty($request->border_from_address) && !empty($request->border_to_address))
                     | <span>@lang('label.BORDER_DISTANCE_FROM'): {{ $request->border_from_address }} @lang('label.KM')
                         @lang('label.BORDER_TO') {{ $request->border_to_address }} @lang('label.KM')</span>

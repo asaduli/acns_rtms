@@ -159,7 +159,8 @@ class DashboardController extends Controller {
                     foreach ($recruitDropStatus as $item) {
                         if ($joinedItem->id == $item->id) {
                             if (!empty($activeYearRecruitPlain)) {
-                                $totalDropArr[$item->id] = (100 * $item->drop_total) / $totaljoinedArr[$item->id];
+                                // $totalDropArr[$item->id] = (100 * $item->drop_total) / $totaljoinedArr[$item->id];
+                                $totalDropArr[$item->id] = isset($totaljoinedArr[$item->id]) ? ((100 * $item->drop_total) / $totaljoinedArr[$item->id]) : (100 * $item->drop_total);
                                 $totalDropArr[$item->id] = Helper::numberFormat($totalDropArr[$item->id]);
                             } else {
                                 $totalDropArr[$item->id] = Helper::numberFormat(0);

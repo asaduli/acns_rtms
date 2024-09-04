@@ -204,7 +204,7 @@
                                                                                                                     ' .
                         Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
         {{-- print $ pdf view end --}}
@@ -474,7 +474,7 @@
                         Auth::user()->full_name }}
                 </td>
                 <td colspan="5" style=" text-align : right; display: inline-block; vertical-align: middle;">
-                    @lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')  &nbsp;  <b>@lang('label.SWAPNOLOKE')</b></td>
+                    @lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')  &nbsp;  <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
 

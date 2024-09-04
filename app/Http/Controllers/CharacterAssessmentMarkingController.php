@@ -56,7 +56,7 @@ class CharacterAssessmentMarkingController extends Controller
     }
     public function getRecruitInfo(Request $request)
     {
-         
+
         //get event list
         $eventList = Event::pluck('name', 'id')->toArray();
 
@@ -68,12 +68,12 @@ class CharacterAssessmentMarkingController extends Controller
                                 ->where('term_to_batch.batch_id', $request->batch_id)
                                 ->select('term.name', 'term.id')->get();
 
-        //get Squad View 
+        //get Squad View
         $viewSquad = $this->getSquad($request->batch_id ,$request->battery_id ?? null);
 
         //get Battery View
         $viewBattery = $this->getBattery($request->batch_id);
-        
+
 
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
@@ -136,7 +136,7 @@ class CharacterAssessmentMarkingController extends Controller
         //get pending status
 
         $pendingStatus = $this->getPendingInfo($request->batch_id);
-        
+
 
         // get previous data
         $previousDataArr = $lockInfo = $lockStatus = [];
@@ -145,34 +145,34 @@ class CharacterAssessmentMarkingController extends Controller
                                                            return ['mark'=>$item->mark,'weight'=>$item->weight];
                                                              });
           $totalWeightForPosition =[];
-          
+
           foreach($recruitArr as $recruit){
             $totalWeightForPosition[$recruit->id] = (isset($eventTotal[$recruit->id]['total_weight']) ? $eventTotal[$recruit->id]['total_weight'] :0) + (isset($previousDataArr[$recruit->id]['weight']) ? $previousDataArr[$recruit->id]['weight'] : 0);
           }
-    
+
           //sorting associative totalWeightForPosition Array with recruitId as key in descending order
           uasort($totalWeightForPosition, function ($a, $b) {
             return $b <=> $a;
            });
 
 
-          //creating manual position and keep same position if total weight is same; 
+          //creating manual position and keep same position if total weight is same;
         $i =1;
         $positionArr = [];
         $prev='';
        foreach($totalWeightForPosition As $recruitId=>$totalWeight){
-          
+
         if ($recruitId === array_key_first($totalWeightForPosition)) {
             $prev=$totalWeight;
         }
             if($totalWeight < $prev){
              $i++;
-            }    
+            }
             $positionArr[$recruitId] = $i;
-            $prev=$totalWeight; 
-                
+            $prev=$totalWeight;
+
         }
-                                          
+
 
         $html = view('characterAssessmentMarking.showRecruit', compact(
             'recruitArr',
@@ -234,14 +234,14 @@ class CharacterAssessmentMarkingController extends Controller
 
        return($request->all());
 
-       
+
         $recruitArr = $request->recruit_id;
         $markArr = $request->mark;
         $weightArr = $request->weight;
         $markLimit = $request->mark_limit;
         $weightLimit = $request->weight_limit;
 
-   
+
 
         $recruitInfoArr = Recruit::whereIn('id', $recruitArr)->pluck('recruit_no', 'id')->toArray();
 
@@ -250,7 +250,7 @@ class CharacterAssessmentMarkingController extends Controller
             $rules = $messages = [];
             foreach ($recruitArr as $recruitId) {
                 $rules['mark.' . $recruitId] = 'required|numeric';
-                $messages['mark.' . $recruitId . '.required'] = 'Recruit No ' . $recruitInfoArr[$recruitId] . ' ' . __("label.MARK_NOT_PUT");        
+                $messages['mark.' . $recruitId . '.required'] = 'Recruit No ' . $recruitInfoArr[$recruitId] . ' ' . __("label.MARK_NOT_PUT");
             }
             $validator = Validator::make($request->all(), $rules, $messages);
             if ($validator->fails()) {
@@ -265,7 +265,7 @@ class CharacterAssessmentMarkingController extends Controller
 
 
             try {
-              
+
                 //preparing data array for store or update
                 if (!empty($recruitArr)) {
                     foreach ($recruitArr as $recruitId) {
@@ -277,19 +277,19 @@ class CharacterAssessmentMarkingController extends Controller
                                                 'weight'=>$weightArr[$recruitId] ?? null,
                                                 'updated_at'=>date('Y-m-d H:i:s'),
                                                 'updated_by'=>Auth::user()->id
-                                            ];        
+                                            ];
                     }
                 }
 
 
-                
-                //for chunk wise updateOrInsert               
-                /* 
+
+                //for chunk wise updateOrInsert
+                /*
                 $insertionData = collect($insertionData);
                 $data_to_insert = $insertionData->chunk(250);
                 foreach ($data_to_insert as $key => $data)
                 {
-                  $updateOrInsert =  CharacterAssessmentMarking::upsert($data->toArray(),['batch_id','role_id','recruit_id'],['mark','weight','updated_at','updated_by']);         
+                  $updateOrInsert =  CharacterAssessmentMarking::upsert($data->toArray(),['batch_id','role_id','recruit_id'],['mark','weight','updated_at','updated_by']);
                 }
                */
                 //end chunk wise updateOrInsert
@@ -306,24 +306,24 @@ class CharacterAssessmentMarkingController extends Controller
                             $lockData->locked_by = Auth::user()->id;
                             $lockData->save();
                             return Response::json(['success' => true, 'message' =>  __('label.LOCKED_AND_SUBMITTED_TO_SI')], 200);
-                        } elseif ($request->save_as_draft==1) {    
+                        } elseif ($request->save_as_draft==1) {
                             return Response::json(['save_as_draft' => '1', 'success' => true], 200);
                         }
                      }else{
                         return Response::json(array('success' => false, 'message' =>__('label.MARK_CAN_NOT_BE_SAVED')), 401);
                      }
-                   
+
             } catch (\Exception $e) {
-           
+
                 return Response::json(array('success' => false, 'message' =>__('label.MARK_CAN_NOT_BE_SAVED')), 401);
             }
-        
+
 
     }
 
     public function getPendingInfo($batchId =null){
 
-        
+
         $pendingMessage = '';
 
         $totalEventList  =  EventWtDistr::where('batch_id',$batchId )->where('particular','0')->count('event_id');

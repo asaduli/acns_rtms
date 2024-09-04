@@ -106,7 +106,7 @@
                    <td class="no-border text-left ">@lang('label.REPORT_GENERATED_ON')
                        {{ Helper::printDateTime(date('Y-m-d H:i:s')) . ' by ' . Auth::user()->rank->code . ' ' . Auth::user()->full_name }}
                    </td>
-                   <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+                   <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                        <b>@lang('label.SWAPNOLOKE')</b>
                    </td>
                </tr>
@@ -276,7 +276,7 @@
 
                    <td class="no-border text-right" style="text-align : right; vertical-align: middle;" colspan="3"
                        rowspan="2">
-                       @lang('label.PRINTED_FROM_RTMS_SOFTWARE')
+                       @lang('label.PRINTED_FROM_ACNS_SOFTWARE')
                        @lang('label.POWERED_BY')
                        @lang('label.SWAPNOLOKE')
                    </td>

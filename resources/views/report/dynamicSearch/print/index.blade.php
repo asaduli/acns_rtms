@@ -46,7 +46,7 @@
                                     @endif
                                     @if(in_array(3, $targetColumn))
                                     <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.RECRUIT_NO')</th>
-                                    @endif                                 
+                                    @endif
                                     @if(in_array(5, $targetColumn))
                                     <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.NAME')</th>
                                     @endif
@@ -169,7 +169,7 @@
                                     @if(in_array(3, $targetColumn))
                                     <td class="text-center vcenter">{{$target['recruit_no']}}</td>
                                     @endif
-                                   
+
                                     @if(in_array(5, $targetColumn))
                                     <td class="text-left vcenter">{{$target['full_name']}}</td>
                                     @endif
@@ -336,7 +336,7 @@
                 <td class="no-border text-left ">@lang('label.REPORT_GENERATED_ON') {{ Helper::printDateTime(date('Y-m-d H:i:s')).' by '.Auth::user()->rank->code.'
                     '.Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
 
@@ -366,7 +366,7 @@
                         @endif
                         @if(in_array(3, $targetColumn))
                         <th  style="border:1px solid #000; text-align : center;vertical-align: middle;font-weight:bold;" rowspan="{{$rowspan}}">@lang('label.RECRUIT_NO')</th>
-                        @endif        
+                        @endif
                         @if(in_array(5, $targetColumn))
                         <th  style="border:1px solid #000; text-align : center;vertical-align: middle;font-weight:bold;" rowspan="{{$rowspan}}">@lang('label.NAME')</th>
                         @endif
@@ -477,7 +477,7 @@
                             @if(in_array(3, $targetColumn))
                             <td   style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{{$target['recruit_no']}}</td>
                             @endif
-                         
+
                             @if(in_array(5, $targetColumn))
                             <td style="border:1px solid #000; text-align : left; display: inline-block; vertical-align: middle;">{{$target['full_name']}}</td>
                             @endif
@@ -648,7 +648,7 @@
                                 Auth::user()->full_name }}
                         </td>
                         <td style="text-align : right; vertical-align: middle;" colspan="5" rowspan="2">
-                            @lang('label.PRINTED_FROM_RTMS_SOFTWARE')
+                            @lang('label.PRINTED_FROM_ACNS_SOFTWARE')
                              @lang('label.POWERED_BY') &nbsp;
                             <b>@lang('label.SWAPNOLOKE')</b>
                         </td>

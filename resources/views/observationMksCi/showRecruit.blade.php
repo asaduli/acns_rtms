@@ -57,8 +57,8 @@
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
                         <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">@lang('label.EVENT')</th>
-                        <th class=" vcenter text-center" colspan="{{ 2 }}">@lang('label.CHARACTER_ASSESSMENT')
-                            {{-- <th class=" vcenter text-center" colspan="{{ count($instructorArr) + 2 }}">@lang('label.CHARACTER_ASSESSMENT') --}}
+                        <th class=" vcenter text-center" colspan="{{ count($characterAssessmentList) * 2 + 2 }}">
+                            @lang('label.CHARACTER_ASSESSMENT')
                         </th>
                         <th class=" vcenter text-center" colspan="6">@lang('label.OBSERVATION_MARKS')</th>
                         <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.G_TOTAL')</th>
@@ -78,13 +78,14 @@
                             <th class="vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
                         @endif
                         <!-- end check eventMksWtArr -->
-                        @if (!empty($instructorArr))
-                            @foreach ($instructorArr as $instructor)
-                                <th>{{ $instructor }}</th>
+
+                        <!-- show characterAssessment list -->
+                        @if (!empty($characterAssessmentList))
+                            @foreach ($characterAssessmentList as $name)
+                                <th class="vcenter text-center" colspan="2">{{ $name }}</th>
                             @endforeach
                         @endif
-                        <th class=" vcenter text-center">@lang('label.MUTUAL_ASSESSMENT')</th>
-                        <th class=" vcenter text-center">@lang('label.TOTAL')</th>
+                        <th class=" vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
 
                         <th class=" vcenter text-center" colspan="2">@lang('label.RECTOIC_OBSN')</th>
                         <th class=" vcenter text-center" colspan="2">@lang('label.SI_OBSN')</th>
@@ -94,13 +95,11 @@
                         <?php
                         //calculation grand total mks and wt
 
-                        $totalMksBeforeObsn = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (isset($siObservationWtDisInfo['mark']) ? $siObservationWtDisInfo['mark'] : 0) + (isset($rectOicObservationWtDisInfo['mark']) ? $rectOicObservationWtDisInfo['mark'] : 0); //total mks range before ci obsn part
+                        $totalMksBeforeObsn = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (!empty($characterAssessmentTotalMarkRange) ? $characterAssessmentTotalMarkRange : 0) + (isset($rectOicObservationWtDisInfo['mark']) ? $rectOicObservationWtDisInfo['mark'] : 0) + (isset($siObservationWtDisInfo['mark']) ? $siObservationWtDisInfo['mark'] : 0); //total mks range before ci obsn part
 
-                        $gTotalMks = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (isset($rectOicObservationWtDisInfo['mark']) ? $rectOicObservationWtDisInfo['mark'] : 0) + (isset($siObservationWtDisInfo['mark']) ? $siObservationWtDisInfo['mark'] : 0) + (isset($observationWtDisInfo['mark']) ? $observationWtDisInfo['mark'] : 0);
+                        $gTotalMks = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (!empty($characterAssessmentTotalMarkRange) ? $characterAssessmentTotalMarkRange : 0) + (isset($rectOicObservationWtDisInfo['mark']) ? $rectOicObservationWtDisInfo['mark'] : 0) + (isset($siObservationWtDisInfo['mark']) ? $siObservationWtDisInfo['mark'] : 0) + (isset($observationWtDisInfo['mark']) ? $observationWtDisInfo['mark'] : 0);
 
-                        $afterCharacterAssmtTotal = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (isset($mutualAssessmentInfo->weight) ? $mutualAssessmentInfo->weight : 0);
-
-                        $gTotalWt = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (isset($rectOicObservationWtDisInfo['weight']) ? $rectOicObservationWtDisInfo['weight'] : 0) + (isset($siObservationWtDisInfo['weight']) ? $siObservationWtDisInfo['weight'] : 0) + (isset($observationWtDisInfo['weight']) ? $observationWtDisInfo['weight'] : 0);
+                        $gTotalWt = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (!empty($characterAssessmentTotalWeightRange) ? $characterAssessmentTotalWeightRange : 0) + (isset($rectOicObservationWtDisInfo['weight']) ? $rectOicObservationWtDisInfo['weight'] : 0) + (isset($siObservationWtDisInfo['weight']) ? $siObservationWtDisInfo['weight'] : 0) + (isset($observationWtDisInfo['weight']) ? $observationWtDisInfo['weight'] : 0);
                         ?>
 
                         {!! Form::hidden('total_mks_range_before_obs_mks', $totalMksBeforeObsn, [
@@ -127,13 +126,29 @@
                             <th class="vcenter text-center">@lang('label.WT') <span>({!! isset($headerMksWtTotalArr['total_weight']) ? Helper::numberFormat($headerMksWtTotalArr['total_weight']) : 0 !!})</span>
                             </th>
 
-                            <th class="vcenter text-center">@lang('label.WT') <span
-                                    id="muaWt">({{ isset($mutualAssessmentInfo->weight) ? Helper::numberFormat($mutualAssessmentInfo->weight) : 0 }})</span>
+
+                            {{-- characterAssessment start --}}
+                            @if (!empty($characterAssessmentWeightMarkRange))
+                                @foreach ($characterAssessmentWeightMarkRange as $data)
+                                    <th class="vcenter text-center">@lang('label.MKS')
+                                        <span>({{ !empty($data['mark']) ? Helper::numberFormat($data['mark']) : 0 }})</span>
+                                    </th>
+
+                                    <th class="vcenter text-center">@lang('label.WT')
+                                        <span>({{ !empty($data['weight']) ? Helper::numberFormat($data['weight']) : 0 }})</span>
+                                    </th>
+                                @endforeach
+                            @endif
+
+                            <th class="vcenter text-center">@lang('label.MKS')
+                                <span>({{ !empty($characterAssessmentTotalMarkRange) ? Helper::numberFormat($characterAssessmentTotalMarkRange) : 0 }})</span>
                             </th>
 
                             <th class="vcenter text-center">@lang('label.WT')
-                                <span>({{ isset($afterCharacterAssmtTotal) ? Helper::numberFormat($afterCharacterAssmtTotal) : 0 }})</span>
+                                <span>({{ !empty($characterAssessmentTotalWeightRange) ? Helper::numberFormat($characterAssessmentTotalWeightRange) : 0 }})</span>
                             </th>
+                            {{-- characterAssessment end --}}
+
 
                             {{-- RectOic Obsn mks range --}}
                             <th class="vcenter text-center">@lang('label.MKS')
@@ -260,44 +275,28 @@
                                     </td>
                                 @endif
 
+
                                 {{-- characterAssmt start --}}
-                                <td class="vcenter text-right">{!! isset($muaDataArr['term_weight'][$target->id])
-                                    ? Helper::numberFormat($muaDataArr['term_weight'][$target->id])
+                                @if (!empty($characterAssessmentList))
+                                    @foreach ($characterAssessmentList as $characId => $name)
+                                        <td class="vcenter text-right">{!! isset($characterAssessmentDataArr['mark'][$characId][$target->id])
+                                            ? Helper::numberFormat($characterAssessmentDataArr['mark'][$characId][$target->id])
+                                            : '--' !!}</td>
+
+                                        <td class="vcenter text-right">{!! isset($characterAssessmentDataArr['weight'][$characId][$target->id])
+                                            ? Helper::numberFormat($characterAssessmentDataArr['weight'][$characId][$target->id])
+                                            : '--' !!}</td>
+                                    @endforeach
+                                @endif
+
+                                <td class="vcenter text-right">{!! isset($recruitTotalCharacMark[$target->id])
+                                    ? Helper::numberFormat($recruitTotalCharacMark[$target->id])
                                     : '--' !!}</td>
 
-                                <td class="vcenter text-right">
-                                    {{-- @if (!empty($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id]))
-                                        {!! isset($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id])
-                                            ? Helper::numberFormat($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id])
-                                            : null !!}
-                                        {!! Form::hidden(
-                                            'achieved_wt[' . $target->id . ']',
-                                            isset($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id])
-                                                ? Helper::numberFormatSpecial($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id], 6)
-                                                : null,
-                                            ['id' => 'achievedWtSixDigit-' . $target->id],
-                                        ) !!}
-                                    @else
-                                        {!! Form::text(
-                                            'acheived_weight[' . $target->id . ']',
-                                            isset($totalMark[$target->id]['event_total_weight'])
-                                                ? Helper::numberFormat($totalMark[$target->id]['event_total_weight'])
-                                                : null,
-                                            ['id' => 'achievedWt-' . $target->id, 'class' => 'form-control text-right '],
-                                        ) !!}
-                                        {!! Form::hidden(
-                                            'achieved_wt[' . $target->id . ']',
-                                            isset($totalMark[$target->id]['event_total_weight'])
-                                                ? Helper::numberFormatSpecial($totalMark[$target->id]['event_total_weight'], 6)
-                                                : null,
-                                            ['id' => 'achievedWtSixDigit-' . $target->id],
-                                        ) !!}
-                                    @endif --}}
-                                    {{ '--' }}
-                                </td>
+                                <td class="vcenter text-right">{!! isset($recruitTotalCharacWeight[$target->id])
+                                    ? Helper::numberFormat($recruitTotalCharacWeight[$target->id])
+                                    : '--' !!}</td>
                                 {{-- characterAssmt end --}}
-
-
 
                                 <?php
                                 $eventTotalMks = $eventTotalWt = $totalMksBeforeObsMks = $totalWtBeforeObsMks = $finalMarks = $finalWeight = 0;
@@ -306,9 +305,9 @@
                                 $eventTotalWt = isset($totalMark[$target->id]['event_total_weight']) ? $totalMark[$target->id]['event_total_weight'] : null;
 
                                 //total mks before ci obsn
-                                $totalMksBeforeObsMks = $eventTotalMks + (isset($rectOicObsnDataArr['mark'][$target->id]) ? $rectOicObsnDataArr['mark'][$target->id] : 0) + (isset($siObsnDataArr['mark'][$target->id]) ? $siObsnDataArr['mark'][$target->id] : 0);
+                                $totalMksBeforeObsMks = $eventTotalMks + (isset($recruitTotalCharacMark[$target->id]) ? $recruitTotalCharacMark[$target->id] : 0) + (isset($rectOicObsnDataArr['mark'][$target->id]) ? $rectOicObsnDataArr['mark'][$target->id] : 0) + (isset($siObsnDataArr['mark'][$target->id]) ? $siObsnDataArr['mark'][$target->id] : 0);
                                 //total wt before ci obsn
-                                $totalWtBeforeObsMks = $eventTotalWt + (isset($rectOicObsnDataArr['weight'][$target->id]) ? $rectOicObsnDataArr['weight'][$target->id] : 0) + (isset($siObsnDataArr['weight'][$target->id]) ? $siObsnDataArr['weight'][$target->id] : 0);
+                                $totalWtBeforeObsMks = $eventTotalWt + (isset($recruitTotalCharacWeight[$target->id]) ? $recruitTotalCharacWeight[$target->id] : 0) + (isset($rectOicObsnDataArr['weight'][$target->id]) ? $rectOicObsnDataArr['weight'][$target->id] : 0) + (isset($siObsnDataArr['weight'][$target->id]) ? $siObsnDataArr['weight'][$target->id] : 0);
 
                                 //total after si obsn
                                 $finalMarks = $totalMksBeforeObsMks + (isset($obsnDataArr['mark'][$target->id]) ? $obsnDataArr['mark'][$target->id] : 0);
@@ -335,22 +334,22 @@
 
                                 {{-- RectOic Obsn recruit mark --}}
                                 <td class="vcenter text-right">
-                                    {{ isset($rectOicObsnDataArr['mark'][$target->id]) ? Helper::numberFormat($rectOicObsnDataArr['mark'][$target->id]) : 0 }}
+                                    {{ isset($rectOicObsnDataArr['mark'][$target->id]) ? Helper::numberFormat($rectOicObsnDataArr['mark'][$target->id]) : '--' }}
                                 </td>
 
                                 {{-- RectOic Obsn recruit wt --}}
                                 <td class="vcenter text-right">
-                                    {{ isset($rectOicObsnDataArr['weight'][$target->id]) ? Helper::numberFormat($rectOicObsnDataArr['weight'][$target->id]) : 0 }}
+                                    {{ isset($rectOicObsnDataArr['weight'][$target->id]) ? Helper::numberFormat($rectOicObsnDataArr['weight'][$target->id]) : '--' }}
                                 </td>
 
                                 {{-- Si Obsn recruit mark --}}
                                 <td class="vcenter text-right">
-                                    {{ isset($siObsnDataArr['mark'][$target->id]) ? Helper::numberFormat($siObsnDataArr['mark'][$target->id]) : 0 }}
+                                    {{ isset($siObsnDataArr['mark'][$target->id]) ? Helper::numberFormat($siObsnDataArr['mark'][$target->id]) : '--' }}
                                 </td>
 
                                 {{-- Si Obsn recruit wt --}}
                                 <td class="vcenter text-right">
-                                    {{ isset($siObsnDataArr['weight'][$target->id]) ? Helper::numberFormat($siObsnDataArr['weight'][$target->id]) : 0 }}
+                                    {{ isset($siObsnDataArr['weight'][$target->id]) ? Helper::numberFormat($siObsnDataArr['weight'][$target->id]) : '--' }}
                                 </td>
 
 
@@ -400,7 +399,8 @@
 
                                 <!-- show grand total weight-->
                                 <td class="vcenter text-center">
-                                    <span class="form-control text-right" readonly
+                                    <span class="form-control text-right tooltips" readonly
+                                        title="{{ $finalWeight }}"
                                         id="totalWt-{{ $target->id }}">{{ Helper::numberFormat($finalWeight) }}</span>
                                 </td>
                                 <td class="vcenter text-center">
@@ -582,7 +582,9 @@
             //check for mark not greater than CI Observation mark
             if (givenMark > obsnMarkRange) {
                 swal('@lang('label.PUT_A_VALUE_FROM_ZERO_TO')' + obsnMarkRange);
-                $(this).val('');
+
+                $("#obsnMks-" + recruit).val('');
+                $("#obsnMksTwoDigit-" + recruit).val('');
 
                 $("#obsnWt-" + recruit).val('');
                 $("#obsnWtTwoDigit-" + recruit).text('');

@@ -1,8 +1,8 @@
 <br />
 <div class="row">
     <div class="col-md-offset-3 col-md-6">
-        {{-- here add some condition about previous stage marking like character assesment --}}
-        @if (empty($mutualAssmtLockInfo) || empty($batteryWiseAssmtLockInfo) || empty($squadWiseAssmtLockInfo))
+        {{-- here condition about previous stage marking character assesment --}}
+        @if ($characMarkWtRangeRowCount != $characterAssessmentLockCount)
             <span class='label label-danger'>@lang('label.CHARACTER_ASSMT_PENDING_STATUS_MESSAGE') </span>
         @endif
     </div>
@@ -58,8 +58,8 @@
                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
                         <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                         <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">@lang('label.EVENT')</th>
-                        <th class=" vcenter text-center" colspan="{{ 2 }}">@lang('label.CHARACTER_ASSESSMENT')
-                            {{-- <th class=" vcenter text-center" colspan="{{ count($instructorArr) + 2 }}">@lang('label.CHARACTER_ASSESSMENT') --}}
+                        <th class=" vcenter text-center" colspan="{{ count($characterAssessmentList) * 2 + 2 }}">
+                            @lang('label.CHARACTER_ASSESSMENT')
                         </th>
                         <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.OBSERVATION_MARKS')</th>
                         <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.G_TOTAL')</th>
@@ -79,23 +79,23 @@
                             <th class="vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
                         @endif
                         <!-- end check eventMksWtArr -->
-                        @if (!empty($instructorArr))
-                            @foreach ($instructorArr as $instructor)
-                                <th>{{ $instructor }}</th>
+
+                        <!-- show characterAssessment list -->
+                        @if (!empty($characterAssessmentList))
+                            @foreach ($characterAssessmentList as $name)
+                                <th class="vcenter text-center" colspan="2">{{ $name }}</th>
                             @endforeach
                         @endif
-                        <th class=" vcenter text-center">@lang('label.MUTUAL_ASSESSMENT')</th>
-                        <th class=" vcenter text-center">@lang('label.TOTAL')</th>
+                        <th class=" vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
                     </tr>
                     <tr>
                         <?php
                         //calculation grand total mks and wt
 
-                        $totalMksBeforeObsn = isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0; //total mks range before obs part
+                        $totalMksBeforeObsn = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (!empty($characterAssessmentTotalMarkRange) ? $characterAssessmentTotalMarkRange : 0); //total mks range before obs part
 
-                        $gTotalMks = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (isset($observationWtDisInfo->mark) ? $observationWtDisInfo->mark : 0);
-                        $afterCharacterAssmtTotal = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (isset($mutualAssessmentInfo->weight) ? $mutualAssessmentInfo->weight : 0);
-                        $gTotalWt = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (isset($observationWtDisInfo->weight) ? $observationWtDisInfo->weight : 0);
+                        $gTotalMks = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (!empty($characterAssessmentTotalMarkRange) ? $characterAssessmentTotalMarkRange : 0) + (isset($observationWtDisInfo->mark) ? $observationWtDisInfo->mark : 0);
+                        $gTotalWt = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (!empty($characterAssessmentTotalWeightRange) ? $characterAssessmentTotalWeightRange : 0) + (isset($observationWtDisInfo->weight) ? $observationWtDisInfo->weight : 0);
                         ?>
 
                         {!! Form::hidden('total_mks_range_before_obs_mks', $totalMksBeforeObsn, [
@@ -121,14 +121,27 @@
 
                             <th class="vcenter text-center">@lang('label.WT') <span>({!! isset($headerMksWtTotalArr['total_weight']) ? Helper::numberFormat($headerMksWtTotalArr['total_weight']) : 0 !!})</span>
                             </th>
+                            {{-- characterAssessment start --}}
+                            @if (!empty($characterAssessmentWeightMarkRange))
+                                @foreach ($characterAssessmentWeightMarkRange as $data)
+                                    <th class="vcenter text-center">@lang('label.MKS')
+                                        <span>({{ !empty($data['mark']) ? Helper::numberFormat($data['mark']) : 0 }})</span>
+                                    </th>
 
-                            <th class="vcenter text-center">@lang('label.WT') <span
-                                    id="muaWt">({{ isset($mutualAssessmentInfo->weight) ? Helper::numberFormat($mutualAssessmentInfo->weight) : 0 }})</span>
+                                    <th class="vcenter text-center">@lang('label.WT')
+                                        <span>({{ !empty($data['weight']) ? Helper::numberFormat($data['weight']) : 0 }})</span>
+                                    </th>
+                                @endforeach
+                            @endif
+
+                            <th class="vcenter text-center">@lang('label.MKS')
+                                <span>({{ !empty($characterAssessmentTotalMarkRange) ? Helper::numberFormat($characterAssessmentTotalMarkRange) : 0 }})</span>
                             </th>
 
                             <th class="vcenter text-center">@lang('label.WT')
-                                <span>({{ isset($afterCharacterAssmtTotal) ? Helper::numberFormat($afterCharacterAssmtTotal) : 0 }})</span>
+                                <span>({{ !empty($characterAssessmentTotalWeightRange) ? Helper::numberFormat($characterAssessmentTotalWeightRange) : 0 }})</span>
                             </th>
+                            {{-- characterAssessment end --}}
 
                             {{-- Obsn mks range --}}
                             <th class="vcenter text-center">@lang('label.MKS')
@@ -240,51 +253,39 @@
                                 @endif
 
                                 {{-- characterAssmt start --}}
-                                <td class="vcenter text-right">{!! isset($muaDataArr['term_weight'][$target->id])
-                                    ? Helper::numberFormat($muaDataArr['term_weight'][$target->id])
+                                @if (!empty($characterAssessmentList))
+                                    @foreach ($characterAssessmentList as $characId => $name)
+                                        <td class="vcenter text-right">{!! isset($characterAssessmentDataArr['mark'][$characId][$target->id])
+                                            ? Helper::numberFormat($characterAssessmentDataArr['mark'][$characId][$target->id])
+                                            : '--' !!}</td>
+
+                                        <td class="vcenter text-right">{!! isset($characterAssessmentDataArr['weight'][$characId][$target->id])
+                                            ? Helper::numberFormat($characterAssessmentDataArr['weight'][$characId][$target->id])
+                                            : '--' !!}</td>
+                                    @endforeach
+                                @endif
+
+                                <td class="vcenter text-right">{!! isset($recruitTotalCharacMark[$target->id])
+                                    ? Helper::numberFormat($recruitTotalCharacMark[$target->id])
                                     : '--' !!}</td>
 
-                                <td class="vcenter text-right">
-                                    {{-- @if (!empty($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id]))
-                                        {!! isset($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id])
-                                            ? Helper::numberFormat($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id])
-                                            : null !!}
-                                        {!! Form::hidden(
-                                            'achieved_wt[' . $target->id . ']',
-                                            isset($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id])
-                                                ? Helper::numberFormatSpecial($characterAssmtAchievedWtArr['total_achieved_weight'][$target->id], 6)
-                                                : null,
-                                            ['id' => 'achievedWtSixDigit-' . $target->id],
-                                        ) !!}
-                                    @else
-                                        {!! Form::text(
-                                            'acheived_weight[' . $target->id . ']',
-                                            isset($totalMark[$target->id]['event_total_weight'])
-                                                ? Helper::numberFormat($totalMark[$target->id]['event_total_weight'])
-                                                : null,
-                                            ['id' => 'achievedWt-' . $target->id, 'class' => 'form-control text-right '],
-                                        ) !!}
-                                        {!! Form::hidden(
-                                            'achieved_wt[' . $target->id . ']',
-                                            isset($totalMark[$target->id]['event_total_weight'])
-                                                ? Helper::numberFormatSpecial($totalMark[$target->id]['event_total_weight'], 6)
-                                                : null,
-                                            ['id' => 'achievedWtSixDigit-' . $target->id],
-                                        ) !!}
-                                    @endif --}}
-                                    {{ '--' }}
-                                </td>
+                                <td class="vcenter text-right">{!! isset($recruitTotalCharacWeight[$target->id])
+                                    ? Helper::numberFormat($recruitTotalCharacWeight[$target->id])
+                                    : '--' !!}</td>
                                 {{-- characterAssmt end --}}
-
-
 
                                 <?php
                                 $eventTotalMks = $eventTotalWt = $totalMksBeforeObsMks = $totalWtBeforeObsMks = $finalMarks = $finalWeight = 0;
                                 $readonly = null;
                                 $eventTotalMks = isset($totalMark[$target->id]['event_total_mark']) ? $totalMark[$target->id]['event_total_mark'] : null;
                                 $eventTotalWt = isset($totalMark[$target->id]['event_total_weight']) ? $totalMark[$target->id]['event_total_weight'] : null;
-                                $totalMksBeforeObsMks = $eventTotalMks; //add other marks here
-                                $totalWtBeforeObsMks = $eventTotalWt; //add others wt here
+
+                                //total mks before rectoic obsn
+                                $totalMksBeforeObsMks = $eventTotalMks + (isset($recruitTotalCharacMark[$target->id]) ? $recruitTotalCharacMark[$target->id] : 0);
+                                //total wt before rectoic obsn
+                                $totalWtBeforeObsMks = $eventTotalWt + (isset($recruitTotalCharacWeight[$target->id]) ? $recruitTotalCharacWeight[$target->id] : 0);
+
+                                //total after rectoic obsn
                                 $finalMarks = $totalMksBeforeObsMks + (isset($obsnDataArr['mark'][$target->id]) ? $obsnDataArr['mark'][$target->id] : 0);
                                 $finalWeight = $totalWtBeforeObsMks + (isset($obsnDataArr['weight'][$target->id]) ? $obsnDataArr['weight'][$target->id] : 0);
                                 if (!empty($lockInfo)) {
@@ -352,7 +353,8 @@
 
                                 <!-- show grand total weight-->
                                 <td class="vcenter text-center">
-                                    <span class="form-control text-right" readonly
+                                    <span class="form-control text-right tooltips" readonly
+                                        title="{{ $finalWeight }}"
                                         id="totalWt-{{ $target->id }}">{{ Helper::numberFormat($finalWeight) }}</span>
                                 </td>
                                 <td class="vcenter text-center">
@@ -388,77 +390,81 @@
         </div>
         <div class="clear-fix"></div>
 
-        {{-- here add some condition about previous stage marking like character assesment --}}
-        @if (empty($lockInfo))
-            <div class="form-actions">
-                <div class="row">
-                    <div class="col-md-offset-5 col-md-5">
-                        <button type="button" class="btn blue" id="saveAsDraft" value="1">
-                            @lang('label.SAVE_AS_DRAFT')</button>
+        @if ($characMarkWtRangeRowCount == $characterAssessmentLockCount)
+            @if (empty($lockInfo))
+                <div class="form-actions">
+                    <div class="row">
+                        <div class="col-md-offset-5 col-md-5">
+                            <button type="button" class="btn blue" id="saveAsDraft" value="1">
+                                @lang('label.SAVE_AS_DRAFT')</button>
 
-                        @if (empty($request->battery_id) && empty($request->squad_id))
-                            <button type="button" class="btn green" id="submitBtn" value="2"
-                                data-remote="false">
-                                @lang('label.LOCK_AND_FORWARD')</button>
-                        @endif
+                            @if (empty($request->battery_id) && empty($request->squad_id))
+                                <button type="button" class="btn green" id="submitBtn" value="2"
+                                    data-remote="false">
+                                    @lang('label.LOCK_AND_FORWARD')</button>
+                            @endif
 
+                        </div>
                     </div>
                 </div>
-            </div>
-        @elseif(!empty($lockInfo) && $lockInfo->status == '1')
-            <div class="col-md-offset-5 col-md-5">
+            @elseif(!empty($lockInfo) && $lockInfo->status == '1')
+                <div class="col-md-offset-5 col-md-5">
 
-                @if (!empty($lockInfoForNext))
-                    {{-- @if (!empty($lockInfoForNext) && $lockInfoForNext->status == '1') --}}
-                    <span class='label label-danger'>
-                        @lang('label.SI_OBSN_MARKS_HAS_BEEN_LOCKED'),
-                        @lang('label.YOU_CAN_NOT_SEND_UNLOCK_REQUEST')
-                    </span>
-                @else
-                    @if (empty($request->battery_id) && empty($request->squad_id))
-                        <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
-                            href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top" data-rel="tooltip"
-                            data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i class="fa fa-unlock text-white"></i>
-                            @lang('label.REQUEST_TO_UNLOCK')
-                        </a>
+                    @if (!empty($lockInfoForNext))
+                        {{-- @if (!empty($lockInfoForNext) && $lockInfoForNext->status == '1') --}}
+                        <span class='label label-danger'>
+                            @lang('label.SI_OBSN_MARKS_HAS_BEEN_LOCKED'),
+                            @lang('label.YOU_CAN_NOT_SEND_UNLOCK_REQUEST')
+                        </span>
+                    @else
+                        @if (empty($request->battery_id) && empty($request->squad_id))
+                            <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
+                                href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top"
+                                data-rel="tooltip" data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i
+                                    class="fa fa-unlock text-white"></i>
+                                @lang('label.REQUEST_TO_UNLOCK')
+                            </a>
+                        @endif
                     @endif
-                @endif
-            </div>
-            <div id="unlockForMark-{!! $lockInfo->id !!}" class="modal fade" tabindex="-1" role="basic"
-                aria-hidden="true">
-                {{ Form::hidden('lock_id', !empty($lockInfo->id) ? $lockInfo->id : null, ['id' => 'lockId']) }}
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header clone-modal-header">
-                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
-                            <h4 class="modal-title text-center">@lang('label.REQUEST_TO_UNLOCK')</h4>
-                        </div>
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    {{-- <div class="request-to-unlock">
+                </div>
+                <div id="unlockForMark-{!! $lockInfo->id !!}" class="modal fade" tabindex="-1" role="basic"
+                    aria-hidden="true">
+                    {{ Form::hidden('lock_id', !empty($lockInfo->id) ? $lockInfo->id : null, ['id' => 'lockId']) }}
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header clone-modal-header">
+                                <button type="button" class="close" data-dismiss="modal"
+                                    aria-hidden="true"></button>
+                                <h4 class="modal-title text-center">@lang('label.REQUEST_TO_UNLOCK')</h4>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        {{-- <div class="request-to-unlock">
                                         <i class="fa fa-exclamation-triangle fa-fw"></i> @lang('label.ALERT_MESSAGE_FOR_BN_COMD')
                                     </div> --}}
-                                    <span>@lang('label.UNLOCK_INSTRUCTION_FOR_MARK_INFO') <span class="text-danger"> *</span></span>
-                                    {{ Form::textarea('unlock_message', null, ['class' => 'form-control', 'required', 'id' => 'unlockMessage']) }}
+                                        <span>@lang('label.UNLOCK_INSTRUCTION_FOR_MARK_INFO') <span class="text-danger"> *</span></span>
+                                        {{ Form::textarea('unlock_message', null, ['class' => 'form-control', 'required', 'id' => 'unlockMessage']) }}
 
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" data-dismiss="modal"
-                                class="btn btn-outline dark">@lang('label.CANCEL')</button>
-                            <button type="button" class="btn green" id="unlockReqBtn">@lang('label.SEND_REQUEST')</button>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal"
+                                    class="btn btn-outline dark">@lang('label.CANCEL')</button>
+                                <button type="button" class="btn green"
+                                    id="unlockReqBtn">@lang('label.SEND_REQUEST')</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        @elseif(!empty($lockInfo) && $lockInfo->status == '2')
-            <div class="col-md-6 col-md-offset-3">
-                <span class="label label-danger">
-                    @lang('label.UNLOCK_REQUEST_HAS_BEEN_SENT_TO_SI_OR_CI_BY') {!! $lockInfo->rank . ' ' . $lockInfo->full_name . '(' . $lockInfo->official_name . ')' !!} @lang('label.AT') {!! Helper::dateTimeFormat($lockInfo->locked_at) !!}
-                </span>
-            </div>
+            @elseif(!empty($lockInfo) && $lockInfo->status == '2')
+                <div class="col-md-6 col-md-offset-3">
+                    <span class="label label-danger">
+                        @lang('label.UNLOCK_REQUEST_HAS_BEEN_SENT_TO_SI_OR_CI_BY') {!! $lockInfo->rank . ' ' . $lockInfo->full_name . '(' . $lockInfo->official_name . ')' !!} @lang('label.AT') {!! Helper::dateTimeFormat($lockInfo->locked_at) !!}
+                    </span>
+                </div>
+            @endif
         @endif
 
     </div>
@@ -533,7 +539,9 @@
             //check for mark not greater than OIC Observation mark
             if (givenMark > obsnMarkRange) {
                 swal('@lang('label.PUT_A_VALUE_FROM_ZERO_TO')' + obsnMarkRange);
-                $(this).val('');
+
+                $("#obsnMks-" + recruit).val('');
+                $("#obsnMksTwoDigit-" + recruit).val('');
 
                 $("#obsnWt-" + recruit).val('');
                 $("#obsnWtTwoDigit-" + recruit).text('');
@@ -602,7 +610,7 @@
 
             var recruitArr = @json($recruitArr);
 
-            // Iterate over each student and modify some mks and weight
+            // Iterate over each recruit and modify some mks and weight
             $.each(recruitArr, function(index, recruit) {
 
                 var totalMksBeforeObsMks = parseFloat($("#totalMksBeforeObsnMks-" + recruit.id)

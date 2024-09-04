@@ -163,7 +163,7 @@
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
                         @lang('label.PHOTO')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
-                        @lang('label.CHEST_NO')</th>   
+                        @lang('label.CHEST_NO')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
                         @lang('label.RECRUIT_NO')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
@@ -271,7 +271,7 @@
                  <td></td>
 
                  <td class="no-border  text-right" style="text-align : right; vertical-align: middle;" colspan="5" rowspan="2">
-                     @lang('label.PRINTED_FROM_RTMS_SOFTWARE'),
+                     @lang('label.PRINTED_FROM_ACNS_SOFTWARE'),
                      @lang('label.POWERED_BY') &nbsp;
                      @lang('label.SWAPNOLOKE')
                  </td>

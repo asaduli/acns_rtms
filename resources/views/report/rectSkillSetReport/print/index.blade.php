@@ -163,7 +163,7 @@
                         '  ' .
                         Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
     @else
@@ -199,7 +199,7 @@
                         {!! !empty($request->batch_id) ? $batchList[$request->batch_id] : __('label.ALL') !!}
                     </th>
 
-                   
+
 
                     <th class="text-left" style="text-align : center; display: inline-block; vertical-align: middle;">
                         {!! !empty($request->rec_skill_id) ? $skillList[$request->rec_skill_id] : __('label.ALL') !!}
@@ -360,7 +360,7 @@
                 </td>
                 <td></td>
                 <td class="no-border  text-right" style="text-align : right;" colspan="6" rowspan="2">
-                    @lang('label.PRINTED_FROM_RTMS_SOFTWARE'),
+                    @lang('label.PRINTED_FROM_ACNS_SOFTWARE'),
                     @lang('label.POWERED_BY') &nbsp;
                     @lang('label.SWAPNOLOKE')
                 </td>

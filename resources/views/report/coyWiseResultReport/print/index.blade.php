@@ -203,7 +203,7 @@
                 </td>
 
                 <td style="text-align : right;  vertical-align: middle; " colspan="6" rowspan="2">
-                    @lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') &nbsp; <b> @lang('label.SWAPNOLOKE')</b>
+                    @lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') &nbsp; <b> @lang('label.SWAPNOLOKE')</b>
                 </td>
             </tr>
         </table>

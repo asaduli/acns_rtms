@@ -726,7 +726,7 @@ return [
     'DROP_RECRUIT_LIST' => 'Dropout State',
     'EXCEL_DOWNLOAD' => 'Excel Download',
     'PDF_DOWNLOAD' => 'PDF Download',
-    'PRINTED_FROM_RTMS_SOFTWARE' => 'Printed From RTMS Software',
+    'PRINTED_FROM_ACNS_SOFTWARE' => 'Printed From RTMS Software',
     'REPORT_GENERATED_ON' => 'Report Generated From RTMS on',
     'MARKS_WT_DISTRIBUTION' => 'Mks & Wt Distribution',
     'CLICK_HERE_TO_PRINT_PLATOON_WISE_RESULT_REPORT' => 'Click here to Print Platoon result',
@@ -1529,7 +1529,7 @@ return [
     'HAS_BEEN_DELETED_SUCCESSFULLY' => ' has been deleted successfully.',
     'PUT_TICK_TO_MARK_AS_INTERVIEW_IS_TAKEN' => '(Put tick to mark as Interview is taken)',
     'INTERVIEW_TAKEN' => 'Interview Taken',
-    'INTERVIEW_REMARKS' => 'Interview Remarks', 
+    'INTERVIEW_REMARKS' => 'Interview Remarks',
     'THUMB' => 'Thumb',
     'HOME' => 'Home',
     'BROWSE_IMAGE' => 'Browse Image',
@@ -1539,8 +1539,8 @@ return [
     'EDIT_GALLERY' => 'Edit Gallery',
     'FAMILY_BACKGROUND' => 'Family Background',
     'DEPENDAN_OF_RELATION' => 'Dependant of Relation',
-    
-    
+
+
     'POSITION_ASC' => 'Position (Ascending)',
     'POSITION_DESC' => 'Position (Descending)',
     'FT' => 'ft',
