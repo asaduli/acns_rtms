@@ -3,13 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Auth;
+use Illuminate\Support\Facades\Auth;
 
 class Trade extends Model {
-
-    protected $primaryKey = 'id';
-    protected $table = 'trade';
-    public $timestamps = true;
 
     public static function boot() {
         parent::boot();

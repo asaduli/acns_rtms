@@ -97,13 +97,16 @@ class RecruitDetailsController extends Controller
         ->where('unit.status','1')
         ->pluck('unit.name','recruit_to_unit.recruit_id')->toArray();
 
-        $recruitProfile = Recruit::select('recruit.*', 'batches.name as batch_name'
-            , 'recruit_to_trade.trade_id', 'recruit_to_squad.squad_id as squad_id')
-            ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
-            ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
-            ->leftJoin('recruit_to_squad', 'recruit_to_squad.recruit_id', '=', 'recruit.id')
-            ->where('recruit.id', $id)
-            ->first();
+        $recruitProfile = Recruit::join('bru', 'bru.id', 'recruit.bru_id')
+                                ->leftJoin('trades', 'trades.id', 'recruit.trade_id')
+                                // ->join('bru', 'bru.id', 'recruit.bru_id')
+                                ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
+                                // ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
+                                ->leftJoin('recruit_to_squad', 'recruit_to_squad.recruit_id', '=', 'recruit.id')
+                                ->select('recruit.*', 'bru.name as bru', 'trades.name as trade', 'batches.name as batch_name', 'recruit_to_squad.squad_id as squad_id')
+                                // ->selectRaw("CASE WHEN trades.type = 1 THEN 'Trade 1' WHEN trades.type = 2 THEN 'Trade 2' END as trade_type")
+                                ->where('recruit.id', $id)
+                                ->first();
 
         $recruitAddress = Address::select('*')
             ->where('recruit_id', $id)

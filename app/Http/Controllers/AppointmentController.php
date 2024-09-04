@@ -2,45 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use Validator;
 use App\Models\Appointment;
-use App\Service;
-use App\Models\Rank;
-use Session;
-use Redirect;
 use Helper;
-use App;
-use View;
-use PDF;
-use Auth;
-use Input;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
-class AppointmentController extends Controller {
+class AppointmentController extends Controller
+{
 
     private $controller = 'Appointment';
 
-    public function __construct() {
-
-    }
-
-    public function index(Request $request) {
+    public function index(Request $request)
+    {
 
         $nameArr = Appointment::select('code')->orderBy('order', 'asc')->get();
         //passing param for custom function
         $qpArr = $request->all();
 
-        $targetArr = Appointment::select('appointment.id', 'appointment.name as appointment_name'
-                        , 'appointment.code', 'appointment.order', 'appointment.status')
-                ->orderBy('appointment.order', 'asc');
+        $targetArr = Appointment::select(
+            'appointment.id',
+            'appointment.name as appointment_name',
+            'appointment.code',
+            'appointment.type',
+            'appointment.order',
+            'appointment.status'
+        )
+            ->orderBy('appointment.order', 'asc');
 
-         $serviceList=null;
-       //begin filtering
+        $serviceList = null;
+        //begin filtering
         $searchText = $request->fil_search;
         if (!empty($searchText)) {
             $targetArr->where(function ($query) use ($searchText) {
                 $query->where('appointment.name', 'LIKE', '%' . $searchText . '%')
-                        ->orWhere('appointment.code', 'LIKE', '%' . $searchText . '%');
+                    ->orWhere('appointment.code', 'LIKE', '%' . $searchText . '%');
             });
         }
         //end filtering
@@ -59,27 +56,30 @@ class AppointmentController extends Controller {
         }
 
         if ($request->download == 'pdf') {
-            $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
+            // $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
 
-            $pdf = PDF::loadView('appointment.printAppointment', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
-                    ->setOptions(['defaultFont' => 'sans-serif']);
-            return $pdf->download('appointmentList.pdf');
+            // $pdf = PDF::loadView('appointment.printAppointment', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
+            //     ->setOptions(['defaultFont' => 'sans-serif']);
+            // return $pdf->download('appointmentList.pdf');
         } else {
             return view('appointment.index')->with(compact('targetArr', 'qpArr', 'serviceList', 'nameArr'));
         }
     }
 
-    public function create(Request $request) {
+    public function create(Request $request)
+    {
         //passing param for custom function
         $qpArr = $request->all();
-        $serviceList=[];
-        $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->controller, 1);
+        $serviceList = [];
+        $typeArr = ['0' => __('label.SELECT_TYPE'), '1' => __('label.GENERAL'), '2' => __('label.BATTALION')];
+        $orderList = ['0' => __('label.SELECT_ORDER_OPT')] + Helper::getOrderList($this->controller, 1);
         $lastOrderNumber = Helper::getLastOrder($this->controller, 1);
 
-        return view('appointment.create')->with(compact('serviceList', 'qpArr', 'orderList', 'lastOrderNumber'));
+        return view('appointment.create')->with(compact('serviceList', 'qpArr', 'typeArr', 'orderList', 'lastOrderNumber'));
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         //begin back same page after update
         $qpArr = $request->all();
         $pageNumber = !empty($qpArr['page']) ? '?page=' . $qpArr['page'] : '';
@@ -87,26 +87,28 @@ class AppointmentController extends Controller {
 
 
         $validator = Validator::make($request->all(), [
-                    'name' => 'required',
-                    'code' => 'required',
-                    'order' => 'required|not_in:0'
-                        ]);
+            'name' => 'required',
+            'type' => 'required|not_in:0',
+            'code' => 'required',
+            'order' => 'required|not_in:0'
+        ]);
 
         if ($validator->fails()) {
             return redirect('appointment/create' . $pageNumber)
-                            ->withInput()
-                            ->withErrors($validator);
+                ->withInput()
+                ->withErrors($validator);
         }
 
         $target = new Appointment;
         $target->name = $request->name;
         $target->code = $request->code;
         $target->information = $request->information;
+        $target->type = $request->type;
         $target->order = 0;
         $target->status = $request->status;
 
         if ($target->save()) {
-            Helper :: insertOrder($this->controller, $request->order, $target->id);
+            Helper::insertOrder($this->controller, $request->order, $target->id);
             Session::flash('success', __('label.APPOINTMENT_CREATED_SUCCESSFULLY'));
             return redirect('appointment');
         } else {
@@ -115,8 +117,10 @@ class AppointmentController extends Controller {
         }
     }
 
-    public function edit(Request $request, $id) {
+    public function edit(Request $request, $id)
+    {
         $target = Appointment::find($id);
+        $typeArr = ['0' => __('label.SELECT_TYPE'), '1' => __('label.GENERAL'), '2' => __('label.BATTALION')];
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->controller, 2);
 
         if (empty($target)) {
@@ -126,10 +130,11 @@ class AppointmentController extends Controller {
 
         //passing param for custom function
         $qpArr = $request->all();
-        return view('appointment.edit')->with(compact('target', 'qpArr', 'orderList'));
+        return view('appointment.edit')->with(compact('target', 'qpArr', 'typeArr', 'orderList'));
     }
 
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
         $target = Appointment::find($id);
         $presentOrder = $target->order;
         //begin back same page after update
@@ -139,26 +144,28 @@ class AppointmentController extends Controller {
 
 
         $validator = Validator::make($request->all(), [
-                    'name' => 'required',
-                    'code' => 'required',
-                    'order' => 'required|not_in:0'
-                        ]);
+            'name' => 'required',
+            'type' => 'required|not_in:0',
+            'code' => 'required',
+            'order' => 'required|not_in:0'
+        ]);
 
         if ($validator->fails()) {
             return redirect('appointment/' . $id . '/edit' . $pageNumber)
-                            ->withInput()
-                            ->withErrors($validator);
+                ->withInput()
+                ->withErrors($validator);
         }
 
         $target->name = $request->name;
         $target->code = $request->code;
         $target->information = $request->information;
+        $target->type = $request->type;
         $target->order = $request->order;
         $target->status = $request->status;
 
         if ($target->save()) {
             if ($request->order != $presentOrder) {
-                Helper :: updateOrder($this->controller, $request->order, $target->id, $presentOrder);
+                Helper::updateOrder($this->controller, $request->order, $target->id, $presentOrder);
             }
             Session::flash('success', __('label.APPOINTMENT_UPDATED_SUCCESSFULLY'));
             return redirect('appointment' . $pageNumber);
@@ -168,7 +175,8 @@ class AppointmentController extends Controller {
         }
     }
 
-    public function destroy(Request $request, $id) {
+    public function destroy(Request $request, $id)
+    {
         $target = Appointment::find($id);
 
         //begin back same page after update
@@ -193,7 +201,7 @@ class AppointmentController extends Controller {
         }
 
         if ($target->delete()) {
-            Helper :: deleteOrder($this->controller, $target->order);
+            Helper::deleteOrder($this->controller, $target->order);
             Session::flash('error', __('label.APPOINTMENT_DELETED_SUCCESSFULLY'));
         } else {
             Session::flash('error', __('label.SERVICE_COULD_NOT_BE_DELETED'));
@@ -201,9 +209,9 @@ class AppointmentController extends Controller {
         return redirect('appointment' . $pageNumber);
     }
 
-    public function filter(Request $request) {
+    public function filter(Request $request)
+    {
         $url = 'fil_search=' . $request->fil_search;
         return Redirect::to('appointment?' . $url);
     }
-
 }

@@ -63,6 +63,7 @@
                             <th class="vcenter">@lang('label.SL_NO')</th>
                             <th class="vcenter">@lang('label.APPOINTMENT_NAME')</th>
                             <th class="vcenter">@lang('label.CODE')</th>
+                            <th class="text-center vcenter">@lang('label.TYPE')</th>
                             <th class="text-center vcenter">@lang('label.ORDER')</th>
                             <th class="text-center vcenter">@lang('label.STATUS')</th>
                             <th class="td-actions text-center vcenter">@lang('label.ACTION')</th>
@@ -80,6 +81,13 @@
                             <td class="vcenter">{{ ++$sl }}</td>
                             <td class="vcenter">{{ $target->appointment_name }}</td>
                             <td class="vcenter">{{ $target->code }}</td>
+                            <td class="text-center vcenter">
+                                @if($target->type == '1')
+                                    @lang('label.GENERAL')
+                                @elseif($target->type == '2')
+                                    @lang('label.BATTALION')
+                                @endif
+                            </td>
                             <td class="text-center vcenter">{{ $target->order }}</td>
                             <td class="text-center vcenter">
                                 @if($target->status == '1')

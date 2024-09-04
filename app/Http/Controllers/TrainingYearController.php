@@ -213,7 +213,7 @@ class TrainingYearController extends Controller {
 
         $batches = $trainingYear->load('batches')
                                     ->batches()
-                                    ->whereNot('status', '2')
+                                    ->whereNotIn('status', ['1', '2'])
                                     ->pluck('name', 'id');
 
         $batchArr = ['0' => __('label.SELECT_BATCH_OPT')] + $batches->toArray();
