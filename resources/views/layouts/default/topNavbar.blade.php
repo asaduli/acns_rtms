@@ -6,14 +6,14 @@
             <a href="{{url('/dashboard')}}">
                 <img src="{{URL::to('/')}}/public/img/rtms_logo.png"  height="80" alt="logo" />
             </a>
-            <!--<div class="menu-toggler sidebar-toggler">
+            <div class="menu-toggler sidebar-toggler">
                 <!--<span></span>-->
             <!--<a title="" data-container="body" class="btn-show-hide-link">
                 <i class="btn">
                     <span id="fullMenu" data-fullMenu="1"><i class="fa fa-bars" style="font-size: 20px;"></i></span>
                 </i>
-            </a>
-        </div>-->
+            </a>-->
+        </div>
         </div>
         <!-- END LOGO -->
         <!-- BEGIN RESPONSIVE MENU TOGGLER -->
@@ -96,7 +96,7 @@
             </ul>
 
             <!--total Recruit & on parade absent data-->
-            <div class="row">
+            <!--<div class="row">
                 <div class="col-md-12">
                     <div class="col-md-2">
                         <div class="text-center tooltips" title="@lang('label.PLANNED_STRENGTH')">
@@ -134,7 +134,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>-->
             <!--endof recruit data-->
         </div>
         <!-- END TOP NAVIGATION MENU -->

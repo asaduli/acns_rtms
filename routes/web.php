@@ -144,7 +144,6 @@ use App\Http\Controllers\UnlockRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ZonalStateController;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     if (Auth::check()) {

@@ -16,7 +16,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             </li-->
 
             <li <?php $current = in_array($controllerName, ['dashboard']) ? 'start active open' : ''; ?>class="nav-item {{ $current }} nav-item ">
-                <a href="{{ url('/dashboard') }}" class="nav-link ">
+                <a href="{{ url('/dashboard') }}" class="nav-link">
                     <i class="icon-home"></i>
                     <span class="title"> @lang('label.DASHBOARD')</span>
                 </a>
@@ -319,11 +319,11 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </a>
                         </li>
 
-                        <li <?php $current = in_array($controllerName, ['eventwtdistr']) ? 'start active open' : ''; ?>class="nav-item {{ $current }} nav-item ">
-                            <a href="{{ url('/eventWtDistr') }}" class="nav-link ">
-                                <span class="title">@lang('label.EVENT_WT_DISTR')</span>
-                            </a>
-                        </li>
+                    <li <?php $current = in_array($controllerName, ['eventwtdistr']) ? 'start active open' : ''; ?>class="nav-item {{ $current }} nav-item ">
+                        <a href="{{ url('/eventWtDistr') }}" class="nav-link ">
+                            <span class="title">@lang('label.EVENT_WT_DISTR')</span>
+                        </a>
+                    </li>
 
                         <li <?php $current = in_array($controllerName, ['particularwtdistr']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/particularWtDistr') }}" class="nav-link ">
@@ -356,26 +356,26 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </a>
                     <ul class="sub-menu">
 
-                        <li <?php $current = in_array($controllerName, ['revisedevent']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/revisedEvent') }}" class="nav-link ">
-                                <span class="title">@lang('label.REVISED_EVENT')</span>
-                            </a>
-                        </li>
-                        <li <?php $current = in_array($controllerName, ['revisednoofparticular']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/revisedNoOfParticular') }}" class="nav-link ">
-                                <span class="title">@lang('label.REVISED_NO_OF_PARTICULAR')</span>
-                            </a>
-                        </li>
+                    <li <?php $current = in_array($controllerName, ['revisedevent']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('/revisedEvent') }}" class="nav-link ">
+                            <span class="title">@lang('label.REVISED_EVENT')</span>
+                        </a>
+                    </li>
+                    <li <?php $current = in_array($controllerName, ['revisednoofparticular']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('/revisedNoOfParticular') }}" class="nav-link ">
+                            <span class="title">@lang('label.REVISED_NO_OF_PARTICULAR')</span>
+                        </a>
+                    </li>
 
-                        <li <?php $current = in_array($controllerName, ['revisedparticulartoevent']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/revisedParticularToEvent') }}" class="nav-link ">
-                                <span class="title">@lang('label.REVISED_PARTICULAR_TO_EVENT')</span>
-                            </a>
-                        </li>
-                        <li <?php $current = in_array($controllerName, ['revisedparticularwtdistr']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/revisedParticularWtDistr') }}" class="nav-link ">
-                                <span class="title">@lang('label.REVISED_PARTICULAR_WT_DISTR')</span>
-                            </a>
+                    <li <?php $current = in_array($controllerName, ['revisedparticulartoevent']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('/revisedParticularToEvent') }}" class="nav-link ">
+                            <span class="title">@lang('label.REVISED_PARTICULAR_TO_EVENT')</span>
+                        </a>
+                    </li>
+                    <li <?php $current = in_array($controllerName, ['revisedparticularwtdistr']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('/revisedParticularWtDistr') }}" class="nav-link ">
+                            <span class="title">@lang('label.REVISED_PARTICULAR_WT_DISTR')</span>
+                        </a>
 
                     </ul>
                 </li> --}}
@@ -637,12 +637,12 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
             @canAny(['rect_oic', 'br_oic'])
 
-                <li <?php $current = in_array($controllerName, ['characterassessmentmarking']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                    <a href="{{ url('/characterAssessmentMarking') }}" class="nav-link ">
-                        <i class="fa fa-pencil-square-o"></i>
-                        <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
-                    </a>
-                </li>
+            <li <?php $current = in_array($controllerName, ['characterassessmentmarking']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                <a href="{{ url('/characterAssessmentMarking') }}" class="nav-link ">
+                    <i class="fa fa-pencil-square-o"></i>
+                    <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
+                </a>
+            </li>
 
                 @cannot('br_oic')
                     <li <?php $current = in_array($controllerName, ['observationmksrectoic']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
@@ -713,8 +713,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </a>
                         </li>
 
-                    </ul>
-                </li>
+                </ul>
+            </li>
 
                 <li <?php $current = in_array($controllerName, ['document']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                         <a href="{{ url('/document') }}" class="nav-link ">

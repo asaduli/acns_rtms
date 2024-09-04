@@ -535,14 +535,22 @@ table.borderless td,table.borderless th{
 /*end details information of recruit style*/
 /*dashboard style*/
 .dot{
-    height: 100px;
-    width: 100px;
-    line-height: 99px;
-    display: inline-block;
+    height: 130px;
+    width: 130px;
+    /* display: inline-block; */
+
     font-size: 30px;
+    box-shadow: 0 0 0 10px rgba(218, 223, 226, 255);
 }
+
+.dot:hover{
+    box-shadow: 0 0 0 8px rgb(233 179 179);
+    transition: 0.4s ease-in-out;
+}
+
 .dot-border1{
-    border: 2px solid #E1E5EC;
+    border: 2px solid #c11777;
+
 }
 .dot-border2{
     border: 2px solid #E26A6A;
@@ -703,9 +711,6 @@ table.borderless td,table.borderless th{
 .width-100{
     width: 100%!important;
 }
-.dashboard-title-back-style{
-    background-color: #3a3a3a;padding: 2px !important;
-}
 
 /*END sidebar overlay style*/
 /* START:: CSS added for Batch No AJAX Search */
@@ -780,11 +785,11 @@ table.borderless td,table.borderless th{
 /* END:: CSS added for Batch No AJAX Search */
 .dashboard-scroller{
     color: #ffffff;
-    font-size: 14px;
+    font-size: 12px;
     margin: -25px -20px 2px -20px;
-    padding: 10px;
+    padding: 5px;
     border-bottom: 1px solid #e7ecf1;
-    background-color:#05698b;
+    background-color:#44B6AE;
 }
 
 
@@ -1348,4 +1353,230 @@ form#createPlannedRecruit{
 
 .obsnMks, .obsnWt {
     width: 65px !important;
+}
+
+
+.portlet.box.green>.portlet-title {
+    background-color: #06698C !important;
+}
+.label, .select2-container--bootstrap .select2-selection, .table thead tr th, .table tbody tr td, .table td, .table th, .page-sidebar .page-sidebar-menu>li>a>i, .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu>li>a>i {
+    font-size: 12px !important;
+}
+body{
+    font-size: 12px !important;
+}
+
+.page-content {
+    background-color: #e9edf0 !important;
+}
+.dashboard-stat-v2.dashboard-stat {
+    border-radius: 10px !important;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+.font-12{
+    font-size:12px !important;
+}
+.height-100{
+    height: 100px !important;
+}
+.height-30{
+    height: 30px !important;
+}
+
+.green-stat{
+    background-color:#44B6AE !important;
+}
+.red-stat{
+    background-color:#e7515c !important;
+}
+.purple-stat{
+    background-color:#8f44ad !important;
+}
+
+.term-dashboard-stat .display .number small {
+    text-transform: none!important;
+}
+.dashboard-title-back-style{
+    background-color: #06698C !important;
+    padding: 2px !important;
+}
+.padding-5{
+    padding: 5px !important;
+}
+.page-sidebar .slimScrollDiv {
+    background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
+    background-size: cover !important;
+    top: 50px;
+}
+
+.slimScrollBar {
+    background: rgb(11 14 93) !important;
+    width: 6px !important;
+    border-radius: 50px !important;
+}
+
+.page-sidebar-closed .page-sidebar .page-sidebar-menu:hover .sub-menu, .page-sidebar-closed .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu:hover .sub-menu {
+    background-color: transparent !important;
+}
+@media screen and (max-width:768px) {
+    .navbar-nav>li>a {
+        padding-top: 10px !important;
+        padding-bottom: 7px !important;
+    }
+    .page-header.navbar {
+        background: #2B3643 !important;
+    }
+}
+
+.show-hide-side-menu:hover{
+    background-color: #EEEEEE;
+}
+
+.navbar-nav>li>a {
+    color: #fff !important;
+}
+.navbar-nav>li>a.btn-show-hide-link {
+    padding-top: 10px;
+    padding-bottom: 5px;
+    line-height: 20px;
+}
+
+.page-sidebar .page-sidebar-menu li>a, .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu li>a {
+    border-top: 1px solid #ffffff70 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+.page-sidebar .page-sidebar-menu .sub-menu li, .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu .sub-menu li {
+    border-bottom:0px !important;
+}
+
+.page-header-inner .page-logo img {
+    height: 65px;
+}
+
+@media (min-width: 992px) {
+    .page-sidebar-closed.page-sidebar-closed-hide-logo .page-header.navbar .page-logo {
+        padding: 0;
+        width: auto;
+    }
+
+    .page-header.navbar.navbar-fixed-top, .page-header.navbar.navbar-static-top {
+        z-index: 10001;
+    }
+
+}
+.page-sidebar.collapse {
+    background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
+    background-size: cover !important;
+}
+
+.font-green-steel{
+    color:#44b6ae !important;
+}
+.font-red-steel{
+    color: #e7515c !important;
+}
+
+.font-blue-steel{
+    color:#3599cd !important;
+}
+.font-purple-steel{
+    color:#8f44ad !important;
+}
+.fsvg-card-inner{
+    height: auto;
+    width: 45px;
+}
+.font-13{
+    font-size: 13px !important;
+}
+
+.dashboard-stat .visual>svg {
+    margin-left: -40px;
+    font-size: 110px;
+    /*    line-height: 110px;
+        color: #ffffff;*/
+    opacity: .1;
+    margin-top: -18px;
+}
+
+.dashboard-card-bg-1{
+    background-color: #796799 !important;
+}
+.dashboard-card-bg-2{
+    background-color: #c39f47 !important;
+
+}
+.dashboard-card-color{
+    background-color: #223077 !important;
+
+}
+.dashboard-stat.dashboard-card-color .details .desc {
+    color: #ffffff !important;
+    opacity: 1;
+}
+
+.line-hight{
+    line-height: 120px;
+}
+.btn {
+    font-size: 12px !important;
+}
+.dashboard-dots{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+}
+.display-block{
+    display: block !important;
+}
+
+
+@-webkit-keyframes load {
+    0% {
+        stroke-dashoffset: 0
+    }
+}
+
+@-moz-keyframes load {
+    0% {
+        stroke-dashoffset: 0
+    }
+}
+
+@keyframes load {
+    0% {
+        stroke-dashoffset: 0
+    }
+}
+
+.svg {
+    width: 25%;
+    transform: rotate(-90deg);
+    -webkit-transform: rotate(-90deg);
+    -moz-transform: rotate(-90deg);
+    -ms-transform: rotate(-90deg);
+} 
+
+.svg-profile-completion-block:hover text {
+    font-size: 28px;
+    margin-top: 1px;
+}
+
+.progress {
+    transition: stroke-dashoffset 850ms ease-in-out;
+    -webkit-animation: load 10s;
+    -moz-animation: load 10s;
+    -o-animation: load 10s;
+    animation: load 10s;
+}
+.font-white {
+    color: #ffffff  !important;
+}
+.btn.login-btn:not(.btn-outline) {
+        color: #FFF;
+    background-color: #2d3691 !important;
+    border-color: #2d3691 !important;
 }

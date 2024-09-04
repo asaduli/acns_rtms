@@ -42,7 +42,7 @@
     </div>
 
     <div class="form-actions login-form-group">
-        <button type="submit" class="btn green">@lang('label.LOGIN')</button>
+        <button type="submit" class="btn login-btn">@lang('label.LOGIN')</button>
         <!--label class="rememberme check mt-checkbox mt-checkbox-outline">
             <input type="checkbox" name="remember" value="1" />Remember
             <span></span>
@@ -50,7 +50,7 @@
         <a href="{{ route('password.request') }}" id="forget-password" class="forget-password">Forgot Password?</a-->
     </div>
     <div class="login-options">
-        <div class="copyright">&copy; {{date('Y')}} @lang('label.EAST_BENGAL_REGIMENTAL_CENTER') | @lang('label.POWERED_BY')
+        <div class="copyright">&copy; {{date('Y')}} @lang('label.ACNS_BANGLADESH_ARMY') | @lang('label.POWERED_BY')
             <a target="_blank" href="http://www.swapnoloke.com/">@lang('label.SWAPNOLOKE')</a>
         </div>
     </div>
