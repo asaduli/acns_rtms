@@ -215,7 +215,9 @@ class CourseDetailsResultReportController extends Controller
 
             // get recruit data
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
+                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
+                })
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                 ->where('recruit_to_squad.batch_id', $request->batch_id)
                 ->where('recruit.drop_status', '0')
@@ -280,7 +282,7 @@ class CourseDetailsResultReportController extends Controller
                 }
             }
 
-        /*Start:Character Assessment  */
+            /*Start:Character Assessment  */
             //get CharacterAssessment Info
             $characterAssessmentInfo = CharacterAssessment::join('character_assmt_wt_distr', 'character_assessment.id', 'character_assmt_wt_distr.character_assessment_id')
                 ->where('character_assmt_wt_distr.batch_id', $request->batch_id)
@@ -337,9 +339,9 @@ class CourseDetailsResultReportController extends Controller
                 }
             }
 
-        /*End:Character Assessment  */
+            /*End:Character Assessment  */
 
-        /*Start:Observation mark  */
+            /*Start:Observation mark  */
             //get observation mark and wt
             $observationWtDisArr = ObservationWtDistr::where('batch_id', $request->batch_id)
                 ->whereIn('observer_id', [1, 2, 3])
@@ -393,7 +395,7 @@ class CourseDetailsResultReportController extends Controller
                     }
                 }
             }
-        /*End:Observation mark  */
+            /*End:Observation mark  */
 
             $targetArr = [];
 
@@ -467,7 +469,7 @@ class CourseDetailsResultReportController extends Controller
                 }
             }
 
-            // Here: Calculate positions based on 'total_weight'
+            // Here: Calculate overall positions based on 'total_weight'
 
             // Sort the array by 'total_weight' in descending order
             uasort($targetArr, function ($a, $b) {
@@ -492,7 +494,80 @@ class CourseDetailsResultReportController extends Controller
                 $positionCounter++; // Increment the position counter for the next unique entry
             }
 
-            // Here: Sort the array based on 'position' in ascending or descending order, army and recruit no ascending order
+            // Here: Calculate battery and squad positions based on 'total_weight' within each battery and squad group
+
+            // Group recruits by 'battery_id' and 'squad_id'
+            $batteryGroups = $squadGroups = [];
+            foreach ($targetArr as $recruitId => $data) {
+                $batteryGroups[$data['battery_id']][$recruitId] = $data;
+                $squadGroups[$data['squad_id']][$recruitId] = $data;
+            }
+
+            // Calculate positions within each 'battery_id'
+            foreach ($batteryGroups as $batteryId => $group) {
+                uasort($group, function ($a, $b) {
+                    return $b['total_weight'] <=> $a['total_weight'];
+                });
+
+                $currentPosition = 1; // Start from position 1 for each battery
+                $previousWeight = null; // To keep track of the previous total_weight within the battery
+                $positionCounter = 1; // Counter to track the unique positions within the battery
+
+                foreach ($group as $recruitId => $data) {
+                    if ($previousWeight !== null && $data['total_weight'] == $previousWeight) {
+                        // If the current total_weight is the same as the previous, assign the same position
+                        $data['battery_position'] = $currentPosition;
+                    } else {
+                        // If different, assign a new position and update the current position
+                        $data['battery_position'] = $positionCounter;
+                        $currentPosition = $positionCounter;
+                    }
+                    $batteryGroups[$batteryId][$recruitId]['battery_position'] = $currentPosition; //assign battery position to batteryGroups array
+                    $previousWeight = $data['total_weight'];
+                    $positionCounter++; // Increment the position counter for the next unique entry
+                }
+            }
+
+            // Here: Update the original array with battery positions
+            foreach ($batteryGroups as $batteryId => $group) {
+                foreach ($group as $recruitId => $data) {
+                    $targetArr[$recruitId]['battery_position'] = $data['battery_position'];
+                }
+            }
+
+            // Calculate positions within each 'squad_id'
+            foreach ($squadGroups as $squadId => $group) {
+                uasort($group, function ($a, $b) {
+                    return $b['total_weight'] <=> $a['total_weight'];
+                });
+
+                $currentPosition = 1; // Start from position 1 for each squad
+                $previousWeight = null; // To keep track of the previous total_weight within the squad
+                $positionCounter = 1; // Counter to track the unique positions within the squad
+
+                foreach ($group as $recruitId => $data) {
+                    if ($previousWeight !== null && $data['total_weight'] == $previousWeight) {
+                        // If the current total_weight is the same as the previous, assign the same position
+                        $data['squad_position'] = $currentPosition;
+                    } else {
+                        // If different, assign a new position and update the current position
+                        $data['squad_position'] = $positionCounter;
+                        $currentPosition = $positionCounter;
+                    }
+                    $squadGroups[$squadId][$recruitId]['squad_position'] = $currentPosition; // Assign squad position to squadGroups array
+                    $previousWeight = $data['total_weight'];
+                    $positionCounter++; // Increment the position counter for the next unique entry
+                }
+            }
+
+            // Here: Update the original array with squad positions
+            foreach ($squadGroups as $squadId => $group) {
+                foreach ($group as $recruitId => $data) {
+                    $targetArr[$recruitId]['squad_position'] = $data['squad_position'];
+                }
+            }
+
+            // Here: Sort the array based on 'position' in ascending or descending order, army and recruit_no ascending order
             $sortOrder = $request->sort;
             uasort($targetArr, function ($a, $b) use ($sortOrder) {
                 if ($sortOrder === 'position_asc') {
