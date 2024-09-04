@@ -278,7 +278,7 @@
             $(document).on("change", "#trainingYearId", function() {
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.ALL_SQUAD')</option>');
                 $('#reportBody').html('');
                 var trainingYearId = $("#trainingYearId").val();
                 var options = {
@@ -322,7 +322,7 @@
             $(document).on("change", "#batchId", function() {
 
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.ALL_SQUAD')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 //alert(centerId);return false;
@@ -363,7 +363,7 @@
 
 
             $(document).on("change", "#termId", function() {
-                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.ALL_SQUAD')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
@@ -404,7 +404,7 @@
             });
 
             $(document).on("change", "#batteryId", function() {
-                $('#squadId').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
+                $('#squadId').html('<option value="0">@lang('label.ALL_SQUAD')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
@@ -439,7 +439,7 @@
                             $('.js-source-states').select2()
                         } else {
                             $('#squadId').html(
-                                '<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
+                                '<option value="0">@lang('label.ALL_SQUAD')</option>');
                         }
                         App.unblockUI();
                     },

@@ -14,6 +14,7 @@ use App\Models\ParticularWtDistr;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Squad;
+use App\Models\SquadToBatch;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
 use App\Models\TrainingYear;
@@ -34,13 +35,14 @@ class TermWiseResultReportController extends Controller
 
         $termId = $request->term_id;
         $batchId = $request->batch_id;
+        $batteryId = $request->battery_id;
 
         //get training year list
         $trainingYearList = TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->prepend(__('label.SELECT_TRAINING_YEAR_OPT'), '0')->toArray();
 
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
-        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT'));
-        $squadList = array('0' => __('label.SELECT_SQUAD_OPT'));
+        $batteryList = array('0' => __('label.ALL_BATTERY'));
+        $squadList = array('0' => __('label.ALL_SQUAD'));
         $termList = array('0' => __('label.SELECT_TERM_OPT'));
         $eventList = array('0' => __('label.SELECT_EVENT_OPT'));
 
@@ -64,13 +66,17 @@ class TermWiseResultReportController extends Controller
                 ->pluck('battery.name', 'battery.id')
                 ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
 
-            $squadList = Squad::orderBy('squad.order', 'asc')
-                ->join('squad_to_batch', 'squad_to_batch.squad_id', '=', 'squad.id')
-                ->join('battery_to_squad', 'battery_to_squad.squad_id', 'squad_to_batch.squad_id')
-                ->where('squad_to_batch.batch_id', $request->batch_id)
-                ->when($request->battery_id, function ($query, $batteryId) {
+            $squadList = ['0' => __('label.ALL_SQUAD')] +
+            SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
+                ->join('battery_to_squad', function ($join) use ($batchId) {
+                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id', $batchId);
+                })
+                ->where('squad_to_batch.batch_id', $batchId)
+                ->when($batteryId, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
-                })->pluck('squad.name', 'squad.id')->prepend(__('label.ALL_SQUAD'), '0')->toArray();
+                })
+                ->orderBy('squad.order', 'asc')
+                ->pluck('squad.name', 'squad.id')->toArray();
 
             $termList = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
                 ->where('term_to_batch.batch_id', $request->batch_id)
@@ -86,7 +92,9 @@ class TermWiseResultReportController extends Controller
 
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
+                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
+                })
                 ->where('recruit_to_squad.batch_id', $request->batch_id)
                 ->where('recruit.drop_status', '0')
                 ->where('recruit_to_squad.term_id', $request->term_id)
@@ -100,7 +108,6 @@ class TermWiseResultReportController extends Controller
                 })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
                 return $query->orderBy('recruit.army_no', 'asc');
             })->get();
-
 
             //get event and particular mark / wt
             $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
@@ -219,8 +226,8 @@ class TermWiseResultReportController extends Controller
             if (!empty($positionArr)) {
                 foreach ($positionArr as $ptn => $value) {
                     // if (!empty($value)) {
-                        if (!array_key_exists(strval($value), $positionArr2)) {
-                            $positionArr2[strval($value)] = ++$ptn2;
+                    if (!array_key_exists(strval($value), $positionArr2)) {
+                        $positionArr2[strval($value)] = ++$ptn2;
                         // }
                     }
                 }
@@ -350,7 +357,7 @@ class TermWiseResultReportController extends Controller
 
         if (!empty($batchList)) {
             $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + $batchList;
-            $html = view('report.squadWiseResultReport.showBatch', compact('batchList'))->render();
+            $html = view('report.termResultReport.showBatch', compact('batchList'))->render();
         }
         return response()->json(['html' => $html]);
     }
@@ -373,7 +380,7 @@ class TermWiseResultReportController extends Controller
     {
         $batteryView = '';
         //get battery list
-        $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::pluck('battery.name', 'battery.id')->toArray();
+        $batteryList = ['0' => __('label.ALL_BATTERY')] + Battery::pluck('battery.name', 'battery.id')->toArray();
         if (!empty($batteryList)) {
             $batteryView = view('report.termResultReport.showBattery', compact('batteryList'))->render();
         }
@@ -382,21 +389,27 @@ class TermWiseResultReportController extends Controller
 
     public function getSquad(Request $request)
     {
+        $batchId = $request->batch_id;
+        $batteryId = $request->battery_id;
+
         // empty variable
         $squad = '';
 
         //get squad list
 
-        $squadList = Squad::join('squad_to_batch', 'squad_to_batch.squad_id', '=', 'squad.id')
-            ->join('battery_to_squad', 'battery_to_squad.squad_id', 'squad.id')
-            ->where('squad_to_batch.batch_id', $request->batch_id)
-            ->where('battery_to_squad.battery_id', $request->battery_id)
-            ->orderBy('squad.order', 'asc')
+        $squadList = ['0' => __('label.ALL_SQUAD')] +
+        SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
+            ->join('battery_to_squad', function ($join) use ($batchId) {
+                $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id', $batchId);
+            })
+            ->where('squad_to_batch.batch_id', $batchId)
+            ->when($batteryId, function ($query, $batteryId) {
+                return $query->where('battery_to_squad.battery_id', $batteryId);
+            })
             ->pluck('squad.name', 'squad.id')->toArray();
 
         if (!empty($squadList)) {
-            $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + $squadList;
-            $squad = view('report.squadWiseResultReport.showSquad', compact('squadList'))->render();
+            $squad = view('report.termResultReport.showSquad', compact('squadList'))->render();
         }
         return response()->json(['squad' => $squad]);
     }

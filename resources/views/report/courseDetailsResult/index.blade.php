@@ -554,7 +554,7 @@
             $('.sample').floatingScrollbar();
             $(document).on("change", "#trainingYearId", function() {
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
-                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.ALL_BATTERY')</option>');
                 $('#reportBody').html('');
                 var trainingYearId = $("#trainingYearId").val();
 
@@ -604,11 +604,11 @@
             $(document).on("change", "#batchId", function() {
 
                 $('#reportBody').html('');
-                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                $('#batteryId').html('<option value="0">@lang('label.ALL_BATTERY')</option>');
 
                 var batchId = $(this).val();
                 if (batchId == '0') {
-                    $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                    $('#batteryId').html('<option value="0">@lang('label.ALL_BATTERY')</option>');
                     return false;
                 }
                 var options = {
@@ -639,7 +639,7 @@
                             $('.js-source-states').select2();
                         } else {
                             $('#batteryId').html(
-                                '<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                                '<option value="0">@lang('label.ALL_BATTERY')</option>');
                         }
                         App.unblockUI();
                     },

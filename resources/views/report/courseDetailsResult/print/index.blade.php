@@ -147,7 +147,8 @@
                             colspan="2">{{ $name }}</th>
                     @endforeach
                 @endif
-                <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" colspan="2">@lang('label.TOTAL')</th>
+                <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
+                    colspan="2">@lang('label.TOTAL')</th>
 
                 {{-- obsn list --}}
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
@@ -437,12 +438,14 @@
                         {{-- characterAssmt start --}}
                         @if (!empty($characterAssessmentList))
                             @foreach ($characterAssessmentList as $characId => $name)
-                                <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                                <td
+                                    style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                                     {!! isset($characterAssessmentDataArr['mark'][$characId][$recruitId])
                                         ? Helper::numberFormat($characterAssessmentDataArr['mark'][$characId][$recruitId])
                                         : '--' !!}</td>
 
-                                <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                                <td
+                                    style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                                     {!! isset($characterAssessmentDataArr['weight'][$characId][$recruitId])
                                         ? Helper::numberFormat($characterAssessmentDataArr['weight'][$characId][$recruitId])
                                         : '--' !!}</td>
@@ -450,11 +453,13 @@
                         @endif
 
                         {{-- total character assessment mark & wt --}}
-                        <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                        <td
+                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {!! isset($targetArr[$recruitId]['total_character_assess_mark'])
                                 ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_mark'])
                                 : 0 !!}</td>
-                        <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                        <td
+                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {!! isset($targetArr[$recruitId]['total_character_assess_weight'])
                                 ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_weight'])
                                 : 0 !!}</td>
@@ -464,22 +469,26 @@
 
 
                         {{-- RectOic Obsn recruit mark --}}
-                        <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                        <td
+                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {{ isset($rectOicObsnDataArr['mark'][$recruitId]) ? Helper::numberFormat($rectOicObsnDataArr['mark'][$recruitId]) : '--' }}
                         </td>
 
                         {{-- RectOic Obsn recruit wt --}}
-                        <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                        <td
+                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {{ isset($rectOicObsnDataArr['weight'][$recruitId]) ? Helper::numberFormat($rectOicObsnDataArr['weight'][$recruitId]) : '--' }}
                         </td>
 
                         {{-- Si Obsn recruit mark --}}
-                        <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                        <td
+                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {{ isset($siObsnDataArr['mark'][$recruitId]) ? Helper::numberFormat($siObsnDataArr['mark'][$recruitId]) : '--' }}
                         </td>
 
                         {{-- Si Obsn recruit wt --}}
-                        <td style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                        <td
+                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {{ isset($siObsnDataArr['weight'][$recruitId]) ? Helper::numberFormat($siObsnDataArr['weight'][$recruitId]) : '--' }}
                         </td>
 
@@ -523,15 +532,16 @@
                         {{-- end grand total mark & wt --}}
 
                         {{-- position --}}
+
                         {{-- <td
                             style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
-                            {!! '--' !!}</td>
+                            {!! isset($target['squad_position']) ? $target['squad_position'] : '--' !!}</td>
                         <td
                             style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
-                            {!! '--' !!}</td> --}}
+                            {!! isset($target['battery_position']) ? $target['battery_position'] : '--' !!}</td> --}}
                         <td
                             style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
-                            {!! isset($target['position']) ? $target['position'] : 0 !!}</td>
+                            {!! isset($target['position']) ? $target['position'] : '--' !!}</td>
 
                     </tr>
                 @endforeach
@@ -555,7 +565,7 @@
                     ' by ' .
                     Auth::user()->rank->code .
                     '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ' .
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ' .
                     Auth::user()->full_name }}
             </td>
 
