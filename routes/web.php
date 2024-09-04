@@ -143,8 +143,8 @@ use App\Http\Controllers\UnlockRctPositionRequestController;
 use App\Http\Controllers\UnlockRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ZonalStateController;
-use App\Models\Marking;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -968,28 +968,28 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::post('squadList/getTerm', [SquadListReportController::class, 'getTerm']);
     Route::post('squadList/getBattery', [SquadListReportController::class, 'getBattery']);
 
-    Route::post('recruitBioData/loadRecruitName', [RecruitBioDataReportController::class, 'loadRecruitName']);
-    Route::get('recruitBioData/viewReport', [RecruitBioDataReportController::class, 'viewReport']);
-    Route::get('recruitBioData', [RecruitBioDataReportController::class, 'index']);
-    Route::post('recruitBioData/filter', [RecruitBioDataReportController::class, 'filter']);
-    Route::post('recruitBioData/getBatch', [RecruitBioDataReportController::class, 'getBatch']);
-    Route::post('recruitBioData/getCenter', [RecruitBioDataReportController::class, 'getCenter']);
-    Route::post('recruitBioData/getBattery', [RecruitBioDataReportController::class, 'getBattery']);
-    Route::post('recruitBioData/getRecruit', [RecruitBioDataReportController::class, 'getRecruit']);
-    Route::get('recruitBioData/docxDownload', [RecruitBioDataReportController::class, 'docxDownload']);
+    // Route::post('recruitBioData/loadRecruitName', [RecruitBioDataReportController::class, 'loadRecruitName']);
+    // Route::get('recruitBioData/viewReport', [RecruitBioDataReportController::class, 'viewReport']);
+    // Route::get('recruitBioData', [RecruitBioDataReportController::class, 'index']);
+    // Route::post('recruitBioData/filter', [RecruitBioDataReportController::class, 'filter']);
+    // Route::post('recruitBioData/getBatch', [RecruitBioDataReportController::class, 'getBatch']);
+    // Route::post('recruitBioData/getCenter', [RecruitBioDataReportController::class, 'getCenter']);
+    // Route::post('recruitBioData/getBattery', [RecruitBioDataReportController::class, 'getBattery']);
+    // Route::post('recruitBioData/getRecruit', [RecruitBioDataReportController::class, 'getRecruit']);
+    // Route::get('recruitBioData/docxDownload', [RecruitBioDataReportController::class, 'docxDownload']);
 
-    Route::post('recruitProfile/loadRecruitName', [RecruitProfileReportController::class, 'loadRecruitName']);
-    Route::get('recruitProfile/viewReport', [RecruitProfileReportController::class, 'viewReport']);
-    Route::get('recruitProfile', [RecruitProfileReportController::class, 'index']);
-    Route::post('recruitProfile/filter', [RecruitProfileReportController::class, 'filter']);
-    Route::post('recruitProfile/getBatch', [RecruitProfileReportController::class, 'getBatch']);
-    Route::post('recruitProfile/getCenter', [RecruitProfileReportController::class, 'getCenter']);
-    Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
-    Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
+    // Route::post('recruitProfile/loadRecruitName', [RecruitProfileReportController::class, 'loadRecruitName']);
+    // Route::get('recruitProfile/viewReport', [RecruitProfileReportController::class, 'viewReport']);
+    // Route::get('recruitProfile', [RecruitProfileReportController::class, 'index']);
+    // Route::post('recruitProfile/filter', [RecruitProfileReportController::class, 'filter']);
+    // Route::post('recruitProfile/getBatch', [RecruitProfileReportController::class, 'getBatch']);
+    // Route::post('recruitProfile/getCenter', [RecruitProfileReportController::class, 'getCenter']);
+    // Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
+    // Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
 
-    Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
-    Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
-    Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
+    // Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
+    // Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
+    // Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
 
     //course report::
     Route::post('courseReport/loadRecruitName', [CourseReportController::class, 'loadRecruitName']);
@@ -1007,12 +1007,12 @@ Route::group(['middleware' => ['auth', 'allusersreport']], function () {
     Route::get('courseReport/docxDownload/{id}', [CourseReportController::class, 'docxDownload']);
 });
 
-Route::group(['middleware' => ['auth', 'canAny:rmo,super_admin,branch_oic,trg_nco_clerk,comdt,dy_comdt,bn_comd']], function () {
-    Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
-    Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
-    Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
+// Route::group(['middleware' => ['auth', 'canAny:rmo,super_admin,branch_oic,trg_nco_clerk,comdt,dy_comdt,bn_comd']], function () {
+//     Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
+//     Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
+//     Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
 
-});
+// });
 
 Route::group(['middleware' => ['auth']], function () {
     //---------------- START:: Document Mgt ------------//
@@ -1032,83 +1032,83 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('noOfDetailEvent/getEvent', [NoOfParticularController::class, 'getEvent']);
     Route::resource('noOfDetailEvent', NoOfParticularController::class);
 
-    Route::post('revisedEvent/saveEvent', [RevisedEventController::class, 'saveEvent']);
-    Route::post('revisedEvent/getEvent', [RevisedEventController::class, 'getEvent']);
-    Route::resource('revisedEvent', RevisedEventController::class);
+    // Route::post('revisedEvent/saveEvent', [RevisedEventController::class, 'saveEvent']);
+    // Route::post('revisedEvent/getEvent', [RevisedEventController::class, 'getEvent']);
+    // Route::resource('revisedEvent', RevisedEventController::class);
 
-    Route::post('revisedNoOfParticular/saveNoOfParticular', [RevisedNoOfParticularController::class, 'saveNoOfParticular']);
-    Route::post('revisedNoOfParticular/showNoOfPaticular', [RevisedNoOfParticularController::class, 'showNoOfPaticular']);
-    Route::post('revisedNoOfParticular/getEvent', [RevisedNoOfParticularController::class, 'getEvent']);
-    Route::resource('revisedNoOfParticular', RevisedNoOfParticularController::class);
+    // Route::post('revisedNoOfParticular/saveNoOfParticular', [RevisedNoOfParticularController::class, 'saveNoOfParticular']);
+    // Route::post('revisedNoOfParticular/showNoOfPaticular', [RevisedNoOfParticularController::class, 'showNoOfPaticular']);
+    // Route::post('revisedNoOfParticular/getEvent', [RevisedNoOfParticularController::class, 'getEvent']);
+    // Route::resource('revisedNoOfParticular', RevisedNoOfParticularController::class);
 
-    Route::post('revisedParticularToEvent/getEvent', [RevisedParticularToEventController::class, 'getEvent']);
-    Route::post('revisedParticularToEvent/getParticular', [RevisedParticularToEventController::class, 'getParticular']);
-    Route::post('revisedParticularToEvent/getTradeParticular', [RevisedParticularToEventController::class, 'getTradeParticular']);
-    Route::post('revisedParticularToEvent/saveParticular', [RevisedParticularToEventController::class, 'saveParticular']);
-    Route::get('revisedParticularToEvent', [RevisedParticularToEventController::class, 'index']);
+    // Route::post('revisedParticularToEvent/getEvent', [RevisedParticularToEventController::class, 'getEvent']);
+    // Route::post('revisedParticularToEvent/getParticular', [RevisedParticularToEventController::class, 'getParticular']);
+    // Route::post('revisedParticularToEvent/getTradeParticular', [RevisedParticularToEventController::class, 'getTradeParticular']);
+    // Route::post('revisedParticularToEvent/saveParticular', [RevisedParticularToEventController::class, 'saveParticular']);
+    // Route::get('revisedParticularToEvent', [RevisedParticularToEventController::class, 'index']);
 
-    Route::post('revisedParticularWtDistr/getEvent', [RevisedParticularWtDistrController::class, 'getEvent']);
-    Route::post('revisedParticularWtDistr/getParticular', [RevisedParticularWtDistrController::class, 'getParticular']);
-    Route::post('revisedParticularWtDistr/getTradeParticular', [RevisedParticularWtDistrController::class, 'getTradeParticular']);
-    Route::post('revisedParticularWtDistr/saveParticular', [RevisedParticularWtDistrController::class, 'saveParticular']);
-    Route::post('revisedParticularWtDistr/removeMksAndWt', [RevisedParticularWtDistrController::class, 'removeMksAndWt']);
-    Route::get('revisedParticularWtDistr', [RevisedParticularWtDistrController::class, 'index']);
+    // Route::post('revisedParticularWtDistr/getEvent', [RevisedParticularWtDistrController::class, 'getEvent']);
+    // Route::post('revisedParticularWtDistr/getParticular', [RevisedParticularWtDistrController::class, 'getParticular']);
+    // Route::post('revisedParticularWtDistr/getTradeParticular', [RevisedParticularWtDistrController::class, 'getTradeParticular']);
+    // Route::post('revisedParticularWtDistr/saveParticular', [RevisedParticularWtDistrController::class, 'saveParticular']);
+    // Route::post('revisedParticularWtDistr/removeMksAndWt', [RevisedParticularWtDistrController::class, 'removeMksAndWt']);
+    // Route::get('revisedParticularWtDistr', [RevisedParticularWtDistrController::class, 'index']);
 
-    Route::get('religionWiseSummaryReport', [ReligionWiseSummaryReportController::class, 'index']);
-    Route::get('religionWiseSummaryReport/getRectPrint', [ReligionWiseSummaryReportController::class, 'getRectPrint']);
-    Route::post('religionWiseSummaryReport/getRect', [ReligionWiseSummaryReportController::class, 'getRect']);
-    Route::post('religionWiseSummaryReport/filter', [ReligionWiseSummaryReportController::class, 'filter']);
-    Route::post('religionWiseSummaryReport/getBatch', [ReligionWiseSummaryReportController::class, 'getBatch']);
-    Route::post('religionWiseSummaryReport/getCenter', [ReligionWiseSummaryReportController::class, 'getCenter']);
+    // Route::get('religionWiseSummaryReport', [ReligionWiseSummaryReportController::class, 'index']);
+    // Route::get('religionWiseSummaryReport/getRectPrint', [ReligionWiseSummaryReportController::class, 'getRectPrint']);
+    // Route::post('religionWiseSummaryReport/getRect', [ReligionWiseSummaryReportController::class, 'getRect']);
+    // Route::post('religionWiseSummaryReport/filter', [ReligionWiseSummaryReportController::class, 'filter']);
+    // Route::post('religionWiseSummaryReport/getBatch', [ReligionWiseSummaryReportController::class, 'getBatch']);
+    // Route::post('religionWiseSummaryReport/getCenter', [ReligionWiseSummaryReportController::class, 'getCenter']);
 
-    Route::get('maritalStatusReport', [MaritalStatusReportController::class, 'index']);
-    Route::get('maritalStatusReport/getRectPrint', [MaritalStatusReportController::class, 'getRectPrint']);
-    Route::post('maritalStatusReport/getRect', [MaritalStatusReportController::class, 'getRect']);
-    Route::post('maritalStatusReport/filter', [MaritalStatusReportController::class, 'filter']);
-    Route::post('maritalStatusReport/getBatch', [MaritalStatusReportController::class, 'getBatch']);
-    Route::post('maritalStatusReport/getCenter', [MaritalStatusReportController::class, 'getCenter']);
+    // Route::get('maritalStatusReport', [MaritalStatusReportController::class, 'index']);
+    // Route::get('maritalStatusReport/getRectPrint', [MaritalStatusReportController::class, 'getRectPrint']);
+    // Route::post('maritalStatusReport/getRect', [MaritalStatusReportController::class, 'getRect']);
+    // Route::post('maritalStatusReport/filter', [MaritalStatusReportController::class, 'filter']);
+    // Route::post('maritalStatusReport/getBatch', [MaritalStatusReportController::class, 'getBatch']);
+    // Route::post('maritalStatusReport/getCenter', [MaritalStatusReportController::class, 'getCenter']);
 
-    Route::get('jobExperiencedList', [JobExperiencedListController::class, 'index']);
-    Route::get('jobExperiencedList/getRectPrint', [JobExperiencedListController::class, 'getRectPrint']);
-    Route::post('jobExperiencedList/getRect', [JobExperiencedListController::class, 'getRect']);
-    Route::post('jobExperiencedList/filter', [JobExperiencedListController::class, 'filter']);
-    Route::post('jobExperiencedList/getBatch', [JobExperiencedListController::class, 'getBatch']);
-    Route::post('jobExperiencedList/getCenter', [JobExperiencedListController::class, 'getCenter']);
+    // Route::get('jobExperiencedList', [JobExperiencedListController::class, 'index']);
+    // Route::get('jobExperiencedList/getRectPrint', [JobExperiencedListController::class, 'getRectPrint']);
+    // Route::post('jobExperiencedList/getRect', [JobExperiencedListController::class, 'getRect']);
+    // Route::post('jobExperiencedList/filter', [JobExperiencedListController::class, 'filter']);
+    // Route::post('jobExperiencedList/getBatch', [JobExperiencedListController::class, 'getBatch']);
+    // Route::post('jobExperiencedList/getCenter', [JobExperiencedListController::class, 'getCenter']);
 
-    Route::get('politicallyInvolvedList', [PoliticallyInvolvedListController::class, 'index']);
-    Route::get('politicallyInvolvedList/getRectPrint', [PoliticallyInvolvedListController::class, 'getRectPrint']);
-    Route::post('politicallyInvolvedList/getRect', [PoliticallyInvolvedListController::class, 'getRect']);
-    Route::post('politicallyInvolvedList/filter', [PoliticallyInvolvedListController::class, 'filter']);
-    Route::post('politicallyInvolvedList/getBatch', [PoliticallyInvolvedListController::class, 'getBatch']);
-    Route::post('politicallyInvolvedList/getCenter', [PoliticallyInvolvedListController::class, 'getCenter']);
+    // Route::get('politicallyInvolvedList', [PoliticallyInvolvedListController::class, 'index']);
+    // Route::get('politicallyInvolvedList/getRectPrint', [PoliticallyInvolvedListController::class, 'getRectPrint']);
+    // Route::post('politicallyInvolvedList/getRect', [PoliticallyInvolvedListController::class, 'getRect']);
+    // Route::post('politicallyInvolvedList/filter', [PoliticallyInvolvedListController::class, 'filter']);
+    // Route::post('politicallyInvolvedList/getBatch', [PoliticallyInvolvedListController::class, 'getBatch']);
+    // Route::post('politicallyInvolvedList/getCenter', [PoliticallyInvolvedListController::class, 'getCenter']);
 
-    Route::get('rectSkillSetReport', [RectSkillSetReportController::class, 'index']);
-    Route::get('rectSkillSetReport/getRectPrint', [RectSkillSetReportController::class, 'getRectPrint']);
-    Route::post('rectSkillSetReport/getRect', [RectSkillSetReportController::class, 'getRect']);
-    Route::post('rectSkillSetReport/filter', [RectSkillSetReportController::class, 'filter']);
-    Route::post('rectSkillSetReport/getBatch', [RectSkillSetReportController::class, 'getBatch']);
-    Route::post('rectSkillSetReport/getCenter', [RectSkillSetReportController::class, 'getCenter']);
+    // Route::get('rectSkillSetReport', [RectSkillSetReportController::class, 'index']);
+    // Route::get('rectSkillSetReport/getRectPrint', [RectSkillSetReportController::class, 'getRectPrint']);
+    // Route::post('rectSkillSetReport/getRect', [RectSkillSetReportController::class, 'getRect']);
+    // Route::post('rectSkillSetReport/filter', [RectSkillSetReportController::class, 'filter']);
+    // Route::post('rectSkillSetReport/getBatch', [RectSkillSetReportController::class, 'getBatch']);
+    // Route::post('rectSkillSetReport/getCenter', [RectSkillSetReportController::class, 'getCenter']);
 
-    Route::get('academicReport', [AcademicReportController::class, 'index']);
-    Route::get('academicReport/getRectPrint', [AcademicReportController::class, 'getRectPrint']);
-    Route::post('academicReport/getRect', [AcademicReportController::class, 'getRect']);
-    Route::post('academicReport/filter', [AcademicReportController::class, 'filter']);
-    Route::post('academicReport/getBatch', [AcademicReportController::class, 'getBatch']);
-    Route::post('academicReport/getCenter', [AcademicReportController::class, 'getCenter']);
+    // Route::get('academicReport', [AcademicReportController::class, 'index']);
+    // Route::get('academicReport/getRectPrint', [AcademicReportController::class, 'getRectPrint']);
+    // Route::post('academicReport/getRect', [AcademicReportController::class, 'getRect']);
+    // Route::post('academicReport/filter', [AcademicReportController::class, 'filter']);
+    // Route::post('academicReport/getBatch', [AcademicReportController::class, 'getBatch']);
+    // Route::post('academicReport/getCenter', [AcademicReportController::class, 'getCenter']);
 
-    Route::get('familyStatusReport', [FamilyStatusReportController::class, 'index']);
-    Route::get('familyStatusReport/getRectPrint', [FamilyStatusReportController::class, 'getRectPrint']);
-    Route::post('familyStatusReport/getRect', [FamilyStatusReportController::class, 'getRect']);
-    Route::post('familyStatusReport/filter', [FamilyStatusReportController::class, 'filter']);
-    Route::post('familyStatusReport/getBatch', [FamilyStatusReportController::class, 'getBatch']);
-    Route::post('familyStatusReport/getCenter', [FamilyStatusReportController::class, 'getCenter']);
+    // Route::get('familyStatusReport', [FamilyStatusReportController::class, 'index']);
+    // Route::get('familyStatusReport/getRectPrint', [FamilyStatusReportController::class, 'getRectPrint']);
+    // Route::post('familyStatusReport/getRect', [FamilyStatusReportController::class, 'getRect']);
+    // Route::post('familyStatusReport/filter', [FamilyStatusReportController::class, 'filter']);
+    // Route::post('familyStatusReport/getBatch', [FamilyStatusReportController::class, 'getBatch']);
+    // Route::post('familyStatusReport/getCenter', [FamilyStatusReportController::class, 'getCenter']);
 
-    Route::get('dynamicSearch', [DynamicSearchController::class, 'index']);
-    Route::post('dynamicSearch/filter', [DynamicSearchController::class, 'filter']);
-    Route::post('dynamicSearch/getBatch', [DynamicSearchController::class, 'getBatch']);
-    Route::post('dynamicSearch/getCenter', [DynamicSearchController::class, 'getCenter']);
-    Route::post('dynamicSearch/getDivisionWiseDistrict', [DynamicSearchController::class, 'getDivisionWiseDistrict']);
-    Route::post('dynamicSearch/getDistrictWiseThana', [DynamicSearchController::class, 'getDistrictWiseThana']);
+    // Route::get('dynamicSearch', [DynamicSearchController::class, 'index']);
+    // Route::post('dynamicSearch/filter', [DynamicSearchController::class, 'filter']);
+    // Route::post('dynamicSearch/getBatch', [DynamicSearchController::class, 'getBatch']);
+    // Route::post('dynamicSearch/getCenter', [DynamicSearchController::class, 'getCenter']);
+    // Route::post('dynamicSearch/getDivisionWiseDistrict', [DynamicSearchController::class, 'getDivisionWiseDistrict']);
+    // Route::post('dynamicSearch/getDistrictWiseThana', [DynamicSearchController::class, 'getDistrictWiseThana']);
 
     Route::post('skill/filter/', [SkillController::class, 'filter']);
     Route::resource('skill', SkillController::class);
@@ -1124,23 +1124,23 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitDetails/getDistrictWiseThana', [RecruitDetailsController::class, 'getDistrictWiseThana']);
     Route::post('recruitDetails/getMemberName', [RecruitDetailsController::class, 'getMemberNameById']);
 
-    Route::get('zonalState', [ZonalStateController::class, 'index']);
-    Route::get('zonalState/getRectPrint', [ZonalStateController::class, 'getRectPrint']);
-    Route::post('zonalState/getRect', [ZonalStateController::class, 'getRect']);
-    Route::post('zonalState/filter', [ZonalStateController::class, 'filter']);
-    Route::post('zonalState/getBatch', [ZonalStateController::class, 'getBatch']);
-    Route::post('zonalState/getCenter', [ZonalStateController::class, 'getCenter']);
-    Route::post('zonalState/getDivisionWiseDistrict', [ZonalStateController::class, 'getDivisionWiseDistrict']);
-    Route::post('zonalState/getDistrictWiseThana', [ZonalStateController::class, 'getDistrictWiseThana']);
+    // Route::get('zonalState', [ZonalStateController::class, 'index']);
+    // Route::get('zonalState/getRectPrint', [ZonalStateController::class, 'getRectPrint']);
+    // Route::post('zonalState/getRect', [ZonalStateController::class, 'getRect']);
+    // Route::post('zonalState/filter', [ZonalStateController::class, 'filter']);
+    // Route::post('zonalState/getBatch', [ZonalStateController::class, 'getBatch']);
+    // Route::post('zonalState/getCenter', [ZonalStateController::class, 'getCenter']);
+    // Route::post('zonalState/getDivisionWiseDistrict', [ZonalStateController::class, 'getDivisionWiseDistrict']);
+    // Route::post('zonalState/getDistrictWiseThana', [ZonalStateController::class, 'getDistrictWiseThana']);
 
-    Route::get('borderDistanceReport', [BorderDistanceReportController::class, 'index']);
-    Route::get('borderDistanceReport/getRectPrint', [BorderDistanceReportController::class, 'getRectPrint']);
-    Route::post('borderDistanceReport/getRect', [BorderDistanceReportController::class, 'getRect']);
-    Route::post('borderDistanceReport/filter', [BorderDistanceReportController::class, 'filter']);
-    Route::post('borderDistanceReport/getBatch', [BorderDistanceReportController::class, 'getBatch']);
-    Route::post('borderDistanceReport/getCenter', [BorderDistanceReportController::class, 'getCenter']);
-    Route::post('borderDistanceReport/getDivisionWiseDistrict', [BorderDistanceReportController::class, 'getDivisionWiseDistrict']);
-    Route::post('borderDistanceReport/getDistrictWiseThana', [BorderDistanceReportController::class, 'getDistrictWiseThana']);
+    // Route::get('borderDistanceReport', [BorderDistanceReportController::class, 'index']);
+    // Route::get('borderDistanceReport/getRectPrint', [BorderDistanceReportController::class, 'getRectPrint']);
+    // Route::post('borderDistanceReport/getRect', [BorderDistanceReportController::class, 'getRect']);
+    // Route::post('borderDistanceReport/filter', [BorderDistanceReportController::class, 'filter']);
+    // Route::post('borderDistanceReport/getBatch', [BorderDistanceReportController::class, 'getBatch']);
+    // Route::post('borderDistanceReport/getCenter', [BorderDistanceReportController::class, 'getCenter']);
+    // Route::post('borderDistanceReport/getDivisionWiseDistrict', [BorderDistanceReportController::class, 'getDivisionWiseDistrict']);
+    // Route::post('borderDistanceReport/getDistrictWiseThana', [BorderDistanceReportController::class, 'getDistrictWiseThana']);
 
     Route::delete('recruitDetails/deleteVerificationInfo', [RecruitDetailsController::class, 'deleteVerificationInfo']);
     Route::post('recruitDetails/getVerificationInfo', [RecruitDetailsController::class, 'getVerificationInfo']);
@@ -1166,64 +1166,64 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('/getBatteryParticular', [DetailEventWiseResultComController::class, 'getBatteryParticular']);
     });
 
-    Route::get('districtSummary', [DistrictSummaryController::class, 'index']);
-    Route::post('districtSummary/filter', [DistrictSummaryController::class, 'filter']);
-    Route::post('districtSummary/getRect', [DistrictSummaryController::class, 'getRect']);
-    Route::get('districtSummary/getRectPrint', [DistrictSummaryController::class, 'getRectPrint']);
-    Route::post('districtSummary/getBatch', [DistrictSummaryController::class, 'getBatch']);
-    Route::post('districtSummary/getCenter', [DistrictSummaryController::class, 'getCenter']);
+    // Route::get('districtSummary', [DistrictSummaryController::class, 'index']);
+    // Route::post('districtSummary/filter', [DistrictSummaryController::class, 'filter']);
+    // Route::post('districtSummary/getRect', [DistrictSummaryController::class, 'getRect']);
+    // Route::get('districtSummary/getRectPrint', [DistrictSummaryController::class, 'getRectPrint']);
+    // Route::post('districtSummary/getBatch', [DistrictSummaryController::class, 'getBatch']);
+    // Route::post('districtSummary/getCenter', [DistrictSummaryController::class, 'getCenter']);
 
-    Route::get('sscHscCom', [SscHscComReportController::class, 'index']);
-    Route::post('sscHscCom/filter', [SscHscComReportController::class, 'filter']);
-    Route::post('sscHscCom/getBatch', [SscHscComReportController::class, 'getBatch']);
-    Route::post('sscHscCom/getCenter', [SscHscComReportController::class, 'getCenter']);
+    // Route::get('sscHscCom', [SscHscComReportController::class, 'index']);
+    // Route::post('sscHscCom/filter', [SscHscComReportController::class, 'filter']);
+    // Route::post('sscHscCom/getBatch', [SscHscComReportController::class, 'getBatch']);
+    // Route::post('sscHscCom/getCenter', [SscHscComReportController::class, 'getCenter']);
 
-    Route::get('squadAnalysis', [SquadAnalysisController::class, 'index']);
-    Route::post('squadAnalysis/filter', [SquadAnalysisController::class, 'filter']);
-    Route::post('squadAnalysis/getBatch', [SquadAnalysisController::class, 'getBatch']);
-    Route::post('squadAnalysis/getCenterTermSubject', [SquadAnalysisController::class, 'getCenterTermSubject']);
-    Route::post('squadAnalysis/getEvent', [SquadAnalysisController::class, 'getEvent']);
-    Route::post('squadAnalysis/getSquad', [SquadAnalysisController::class, 'getSquad']);
+    // Route::get('squadAnalysis', [SquadAnalysisController::class, 'index']);
+    // Route::post('squadAnalysis/filter', [SquadAnalysisController::class, 'filter']);
+    // Route::post('squadAnalysis/getBatch', [SquadAnalysisController::class, 'getBatch']);
+    // Route::post('squadAnalysis/getCenterTermSubject', [SquadAnalysisController::class, 'getCenterTermSubject']);
+    // Route::post('squadAnalysis/getEvent', [SquadAnalysisController::class, 'getEvent']);
+    // Route::post('squadAnalysis/getSquad', [SquadAnalysisController::class, 'getSquad']);
 
-    Route::get('batteryAnalysis', [BatteryAnalysisController::class, 'index']);
-    Route::post('batteryAnalysis/filter', [BatteryAnalysisController::class, 'filter']);
-    Route::post('batteryAnalysis/getBatch', [BatteryAnalysisController::class, 'getBatch']);
-    Route::post('batteryAnalysis/getTermSubject', [BatteryAnalysisController::class, 'getTermSubject']);
-    Route::post('batteryAnalysis/getEvent', [BatteryAnalysisController::class, 'getEvent']);
-    Route::post('batteryAnalysis/getBattery', [BatteryAnalysisController::class, 'getBattery']);
+    // Route::get('batteryAnalysis', [BatteryAnalysisController::class, 'index']);
+    // Route::post('batteryAnalysis/filter', [BatteryAnalysisController::class, 'filter']);
+    // Route::post('batteryAnalysis/getBatch', [BatteryAnalysisController::class, 'getBatch']);
+    // Route::post('batteryAnalysis/getTermSubject', [BatteryAnalysisController::class, 'getTermSubject']);
+    // Route::post('batteryAnalysis/getEvent', [BatteryAnalysisController::class, 'getEvent']);
+    // Route::post('batteryAnalysis/getBattery', [BatteryAnalysisController::class, 'getBattery']);
 
-    Route::get('armsSvcAnalysis', [ArmsSvcAnalysisController::class, 'index']);
-    Route::post('armsSvcAnalysis/filter', [ArmsSvcAnalysisController::class, 'filter']);
-    Route::post('armsSvcAnalysis/getBatch', [ArmsSvcAnalysisController::class, 'getBatch']);
-    Route::post('armsSvcAnalysis/getCenterEvent', [ArmsSvcAnalysisController::class, 'getCenterEvent']);
+    // Route::get('armsSvcAnalysis', [ArmsSvcAnalysisController::class, 'index']);
+    // Route::post('armsSvcAnalysis/filter', [ArmsSvcAnalysisController::class, 'filter']);
+    // Route::post('armsSvcAnalysis/getBatch', [ArmsSvcAnalysisController::class, 'getBatch']);
+    // Route::post('armsSvcAnalysis/getCenterEvent', [ArmsSvcAnalysisController::class, 'getCenterEvent']);
 
-    Route::get('reportAnalysis', [ReportAnalysisController::class, 'index']);
-    Route::post('reportAnalysis/filter', [ReportAnalysisController::class, 'filter']);
-    Route::post('reportAnalysis/getSubject', [ReportAnalysisController::class, 'getSubject']);
-    Route::post('reportAnalysis/getBatch', [ReportAnalysisController::class, 'getBatch']);
-    Route::post('reportAnalysis/getCenter', [ReportAnalysisController::class, 'getCenter']);
-    Route::post('reportAnalysis/getEvent', [ReportAnalysisController::class, 'getEvent']);
+    // Route::get('reportAnalysis', [ReportAnalysisController::class, 'index']);
+    // Route::post('reportAnalysis/filter', [ReportAnalysisController::class, 'filter']);
+    // Route::post('reportAnalysis/getSubject', [ReportAnalysisController::class, 'getSubject']);
+    // Route::post('reportAnalysis/getBatch', [ReportAnalysisController::class, 'getBatch']);
+    // Route::post('reportAnalysis/getCenter', [ReportAnalysisController::class, 'getCenter']);
+    // Route::post('reportAnalysis/getEvent', [ReportAnalysisController::class, 'getEvent']);
 
-    Route::get('recruitPerformance', [RecruitPerformanceController::class, 'index']);
-    Route::post('recruitPerformance/filter', [RecruitPerformanceController::class, 'filter']);
-    Route::post('recruitPerformance/getEvent', [RecruitPerformanceController::class, 'getEvent']);
-    Route::post('recruitPerformance/getSubject', [RecruitPerformanceController::class, 'getSubject']);
+    // Route::get('recruitPerformance', [RecruitPerformanceController::class, 'index']);
+    // Route::post('recruitPerformance/filter', [RecruitPerformanceController::class, 'filter']);
+    // Route::post('recruitPerformance/getEvent', [RecruitPerformanceController::class, 'getEvent']);
+    // Route::post('recruitPerformance/getSubject', [RecruitPerformanceController::class, 'getSubject']);
 
     //new report
-    Route::get('resultAnalysis', [ResultAnalysisController::class, 'index']);
-    Route::post('resultAnalysis/filter', [ResultAnalysisController::class, 'filter']);
-    Route::post('resultAnalysis/getBatch', [ResultAnalysisController::class, 'getBatch']);
-    Route::post('resultAnalysis/getCenterSubject', [ResultAnalysisController::class, 'getCenterSubject']);
-    Route::post('resultAnalysis/getTermBattery', [ResultAnalysisController::class, 'getTermBattery']);
-    Route::post('resultAnalysis/getSquad', [ResultAnalysisController::class, 'getSquad']);
-    Route::post('resultAnalysis/getEvent', [ResultAnalysisController::class, 'getEvent']);
+    // Route::get('resultAnalysis', [ResultAnalysisController::class, 'index']);
+    // Route::post('resultAnalysis/filter', [ResultAnalysisController::class, 'filter']);
+    // Route::post('resultAnalysis/getBatch', [ResultAnalysisController::class, 'getBatch']);
+    // Route::post('resultAnalysis/getCenterSubject', [ResultAnalysisController::class, 'getCenterSubject']);
+    // Route::post('resultAnalysis/getTermBattery', [ResultAnalysisController::class, 'getTermBattery']);
+    // Route::post('resultAnalysis/getSquad', [ResultAnalysisController::class, 'getSquad']);
+    // Route::post('resultAnalysis/getEvent', [ResultAnalysisController::class, 'getEvent']);
 
-    Route::get('queryBuilder', [QueryBuilderReportController::class, 'index']);
-    Route::post('queryBuilder/filter', [QueryBuilderReportController::class, 'filter']);
-    Route::post('queryBuilder/getBatch', [QueryBuilderReportController::class, 'getBatch']);
-    Route::post('queryBuilder/getTerm', [QueryBuilderReportController::class, 'getTerm']);
-    Route::post('queryBuilder/getEvent', [QueryBuilderReportController::class, 'getEvent']);
-    Route::post('queryBuilder/getSquadParticular', [QueryBuilderReportController::class, 'getSquadParticular']);
+    // Route::get('queryBuilder', [QueryBuilderReportController::class, 'index']);
+    // Route::post('queryBuilder/filter', [QueryBuilderReportController::class, 'filter']);
+    // Route::post('queryBuilder/getBatch', [QueryBuilderReportController::class, 'getBatch']);
+    // Route::post('queryBuilder/getTerm', [QueryBuilderReportController::class, 'getTerm']);
+    // Route::post('queryBuilder/getEvent', [QueryBuilderReportController::class, 'getEvent']);
+    // Route::post('queryBuilder/getSquadParticular', [QueryBuilderReportController::class, 'getSquadParticular']);
 
     Route::post('configuration/getBatch', [ConfigurationController::class, 'getBatch']);
     Route::post('configuration/getCenterSubject', [ConfigurationController::class, 'getCenterSubject']);
@@ -1238,23 +1238,21 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('subjectState/getEvent', [SubjectStateController::class, 'getEvent']);
 
     //nominal roll
-    Route::get('nominalRoll', [NominalRollReportController::class, 'index']);
-    Route::post('nominalRoll/filter', [NominalRollReportController::class, 'filter']);
-    Route::post('nominalRoll/getBatch', [NominalRollReportController::class, 'getBatch']);
-    Route::post('nominalRoll/getCenter', [NominalRollReportController::class, 'getCenter']);
-    Route::post('nominalRoll/getTerm', [NominalRollReportController::class, 'getTerm']);
-    Route::post('nominalRoll/getSquad', [NominalRollReportController::class, 'getSquad']);
-    Route::post('nominalRoll/getBattery', [NominalRollReportController::class, 'getBattery']);
+    // Route::get('nominalRoll', [NominalRollReportController::class, 'index']);
+    // Route::post('nominalRoll/filter', [NominalRollReportController::class, 'filter']);
+    // Route::post('nominalRoll/getBatch', [NominalRollReportController::class, 'getBatch']);
+    // Route::post('nominalRoll/getCenter', [NominalRollReportController::class, 'getCenter']);
+    // Route::post('nominalRoll/getTerm', [NominalRollReportController::class, 'getTerm']);
+    // Route::post('nominalRoll/getSquad', [NominalRollReportController::class, 'getSquad']);
+    // Route::post('nominalRoll/getBattery', [NominalRollReportController::class, 'getBattery']);
 
     //instructor Grade
-
-    Route::get('instructor-grade-report', [instructorGradeAnalysisController::class, 'index']);
-    Route::post('instructor-grade-report/filter', [instructorGradeAnalysisController::class, 'filter']);
-    Route::post('instructor-grade-report/getBatch', [instructorGradeAnalysisController::class, 'getBatch']);
-
-    Route::get('instructor-trait-report', [InstructorTraitReportController::class, 'index']);
-    Route::post('instructor-trait-report/getBatch', [InstructorTraitReportController::class, 'getBatch']);
-    Route::post('instructor-trait-report/filter', [InstructorTraitReportController::class, 'filter']);
+    // Route::get('instructor-grade-report', [instructorGradeAnalysisController::class, 'index']);
+    // Route::post('instructor-grade-report/filter', [instructorGradeAnalysisController::class, 'filter']);
+    // Route::post('instructor-grade-report/getBatch', [instructorGradeAnalysisController::class, 'getBatch']);
+    // Route::get('instructor-trait-report', [InstructorTraitReportController::class, 'index']);
+    // Route::post('instructor-trait-report/getBatch', [InstructorTraitReportController::class, 'getBatch']);
+    // Route::post('instructor-trait-report/filter', [InstructorTraitReportController::class, 'filter']);
 
     //dashboard setup
     Route::get('dashboardSetup', [DashboardSetupController::class, 'index']);

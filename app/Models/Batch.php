@@ -23,6 +23,10 @@ class Batch extends Model
         return $this->hasMany(Recruit::class);
     }
 
+    public function trainingYear(){
+        return $this->belongsTo(TrainingYear::class);
+    }
+
     public function paradeStateParameters(){
         return $this->belongsToMany(ParadeStateParameter::class, ParadeStateParameterToBatch::class)->withPivot('absent_period_count')->withTimestamps();
     }

@@ -223,8 +223,7 @@ class RecruitController extends Controller {
 
     public function edit(Request $request, $id) {
 
-        // dd(Recruit::find($id)->batchTrainingYear);
-
+        // dd(Recruit::find($id)->isPlanned());
         $qpArr = $request->all();
         $target = Recruit::find($id);
 
@@ -235,8 +234,9 @@ class RecruitController extends Controller {
 
         $qpArr = $request->all();
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::orderBy('id', 'asc')
-                                                                    // ->when
-                                                                    ->where('status', '1')
+                                                                    ->when($target->isPlanned(), fn($query) => $query->where('status', '0'),
+                                                                    fn($query) => $query->where('status', '1'))
+                                                                    // ->where('status', '1')
                                                                     ->pluck('name', 'id')->toArray();
 
         $bruArr = ['0' => __('label.SELECT_BRU_OPT')] + Bru::orderBy('order')->pluck('name', 'id')->toArray();

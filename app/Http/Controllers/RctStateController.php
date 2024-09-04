@@ -77,7 +77,7 @@ class RctStateController extends Controller {
                                     // ->where()
                                     ->where('recruit_to_squad.squad_id', $request->squad_id)
                                     ->where('recruit.status', '1')
-                                    ->where('recruit.drop_status', '0')
+                                    // ->where('recruit.drop_status', '0')
                                     ->get(['recruit.id', 'recruit.recruit_no', 'recruit.army_no','recruit.full_name', 'recruit.photo'])
                                     ->transform(function($value, $index) use($prevDataInfo){
                                         $paradeState = json_decode(optional($prevDataInfo)->info);
