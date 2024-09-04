@@ -91,7 +91,7 @@
                                                         ' .
                                         Auth::user()->full_name }}
                                 </td>
-                                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
                             </tr>
                         </table>
                     </div>
@@ -117,7 +117,7 @@
                     <th colspan="8" style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
                        <span>@lang('label.TRAINING_YEAR') :{{!empty($request->training_year_id)?$trainingYearList[$request->training_year_id]:__('label.ALL')}}</span> |
                             <span>@lang('label.BATCH') :{{!empty($request->batch_id)?$batchList[$request->batch_id]:__('label.ALL')}}</span> |
-                           
+
                             <span>@lang('label.PROFESSION') :{{!empty($request->profession_id)?$professionList[$request->profession_id]:__('label.ALL')}}</span> |
                             <span>@lang('label.RELATION') :{{!empty($request->relation_family_id)?$relationList[$request->relation_family_id]:__('label.ALL')}}</span>
                     </th>
@@ -186,7 +186,7 @@
                 Auth::user()->full_name }}
         </td>
 
-        <td   style="text-align : right; vertical-align: middle; " colspan="4" rowspan="2">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+        <td   style="text-align : right; vertical-align: middle; " colspan="4" rowspan="2">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
             &nbsp;<b>@lang('label.SWAPNOLOKE')</b>
         </td>
     </tr>

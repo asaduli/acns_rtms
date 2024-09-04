@@ -517,36 +517,6 @@ INSERT INTO `character_assmt_wt_distr` VALUES (1,1,14,1,NULL,8.000000,'2024-03-1
 UNLOCK TABLES;
 
 --
--- Table structure for table `ci_observation_marking_lock`
---
-
-DROP TABLE IF EXISTS `ci_observation_marking_lock`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `ci_observation_marking_lock` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
-  `status` enum('1','2') DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
-  `unlock_message` text DEFAULT NULL,
-  `locked_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `locked_by` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `batch_id` (`batch_id`),
-  KEY `center_id` (`center_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `ci_observation_marking_lock`
---
-
-LOCK TABLES `ci_observation_marking_lock` WRITE;
-/*!40000 ALTER TABLE `ci_observation_marking_lock` DISABLE KEYS */;
-/*!40000 ALTER TABLE `ci_observation_marking_lock` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `configuration`
 --
 
@@ -1260,6 +1230,7 @@ CREATE TABLE `observation_marking` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `batch_id_recruit_id_observer_id` (`batch_id`,`recruit_id`,`observer_id`),
   KEY `batch_id` (`batch_id`),
   KEY `recruit_id` (`recruit_id`),
   KEY `observer_id` (`observer_id`)
@@ -1291,6 +1262,7 @@ CREATE TABLE `observation_marking_lock` (
   `locked_at` datetime NOT NULL,
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `batch_id_observer_id` (`batch_id`,`observer_id`),
   KEY `batch_id` (`batch_id`) USING BTREE,
   KEY `platoon_id` (`observer_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci ROW_FORMAT=COMPACT;
@@ -3477,4 +3449,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-09-04 10:40:40
+-- Dump completed on 2024-09-04 10:53:14

@@ -13,5 +13,8 @@ class CharacterAssessmentMarking extends Model
     protected $table = 'character_assessment_marking';
     public $timestamps = false;
 
+    // Define fillable attributes for mass assignment
+    protected $fillable = ['batch_id', 'role_id', 'recruit_id', 'mark', 'weight', 'updated_at', 'updated_by'];
+
 
 }

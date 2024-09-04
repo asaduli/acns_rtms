@@ -178,19 +178,19 @@
                                                             <td class=" bold">18. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.COVID_VACCINE')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{ !empty($recruitProfile->covid_vac_id) ?  $covidVaccineList[$recruitProfile->covid_vac_id] : ''}}</td>
-        
+
                                                         </tr>
                                                         <tr>
                                                             <td class=" bold">19. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.BRU_NAME')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{ !empty($recruitProfile->bru_id) ?  $bruList[$recruitProfile->bru_id] : '' }}</td>
-        
+
                                                         </tr>
                                                         <tr>
                                                             <td class=" bold">20. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.APPOINMENT')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{!empty($recruitProfile->appointment_id) ?  $battalionAppointmentList[$recruitProfile->appointment_id] : ''}}</td>
-        
+
                                                         </tr>
 
                                                         <tr>
@@ -530,7 +530,7 @@
                                     <div class="row margin-top-20">
                                         <div class="col-md-12">
                                             <div class="portlet-body">
-                                           
+
                                                 <div class="row">
                                                     <div class="col-md-6 margin-bottom-10">
                                                         <span class="bold">27. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold" >@lang('label.FAMILY_INFORMATION') (@lang('label.GENERAL')).</span>
@@ -1101,7 +1101,7 @@
                                 <td class="borderless text-left ">@lang('label.REPORT_GENERATED_ON') {{ Helper::printDateTime(date('Y-m-d H:i:s')).' by '.Auth::user()->rank->code.'
                                     '.Auth::user()->full_name }}
                                 </td>
-                                <td class="borderless text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                                <td class="borderless text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
                             </tr>
                         </table>
                         <script type="text/javascript">

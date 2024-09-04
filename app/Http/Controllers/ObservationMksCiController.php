@@ -5,23 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\Batch;
 use App\Models\Battery;
 use App\Models\BatteryToSquad;
-use App\Models\BranchToSubject;
+use App\Models\CharacterAssessment;
+use App\Models\CharacterAssessmentMarking;
+use App\Models\CharacterAssessmentMarkingLock;
 use App\Models\Event;
-use App\Models\EventMarkingLock;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\ObservationMarking;
 use App\Models\ObservationMarkingLock;
 use App\Models\ObservationWtDistr;
-use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Squad;
 use App\Models\SquadToBatch;
 use App\Models\TermToBatch;
-use App\Models\TermToEvent;
-use App\Models\TermToParticular;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +29,6 @@ use Illuminate\Support\Facades\Validator;
 
 class ObservationMksCiController extends Controller
 {
-    //
 
     public function index(Request $request)
     {
@@ -61,21 +58,6 @@ class ObservationMksCiController extends Controller
         }
         return view('observationMksCi.index')->with(compact('activeTrainingYearInfo', 'batchInfo', 'termInfo', 'batchList', 'msg', 'squadList', 'batteryList'));
     }
-    private function getSquad($batchId = null)
-    {
-        $squadArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
-            ->where('squad_to_batch.center_id', 1)
-            ->where('squad_to_batch.batch_id', $batchId)
-            ->where('squad.status', '1')
-            ->get()->toArray();
-        if (!empty($squadArr)) {
-            foreach ($squadArr as $squad) {
-                $squadList[$squad['id']] = $squad['name'];
-            }
-            $squadList = ['0' => __('label.ALL_SQUAD')] + $squadList;
-            return $squadList;
-        }
-    }
 
     public function getBattery($batchId = null)
     {
@@ -91,13 +73,34 @@ class ObservationMksCiController extends Controller
 
     }
 
+    private function getSquad($batchId = null, $batteryId = null)
+    {
+        $squadList = [];
+        if ($batchId != null) {
+            $squadList = ['0' => __('label.ALL_SQUAD')] +
+            SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
+                ->join('battery_to_squad', 'battery_to_squad.squad_id', 'squad.id')
+                ->where('squad_to_batch.batch_id', $batchId)
+                ->when($batteryId, function ($query, $batteryId) {
+                    return $query->where('battery_to_squad.battery_id', $batteryId);
+                })
+                ->pluck('squad.name', 'squad.id')->toArray();
+        }
+
+        return $squadList;
+    }
+
     public function getRecruit(Request $request)
     {
         $termId = $request->term_id;
         $batchId = $request->batch_id;
-        $html = $errorMsg = '';
-        $recruitArr = $termArr = [];
-        $totalMark = [];
+        $html = $errorMsg = $viewSquad = '';
+        $recruitArr = $termArr = $totalMark = $squadList = [];
+
+        //get Squad View
+        $squadList = $this->getSquad($request->batch_id, $request->battery_id ?? null);
+        $viewSquad = view('observationMksCi.showSquad', compact('squadList'))->render();
+
         $squadCountList = RecruitToSquad::join('squad', 'recruit_to_squad.squad_id', 'squad.id')
             ->where('recruit_to_squad.center_id', 1)
             ->where('recruit_to_squad.batch_id', $batchId)
@@ -110,11 +113,6 @@ class ObservationMksCiController extends Controller
 
         $eventList = Event::pluck('name', 'id')->toArray();
 
-        // $termArr = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-        //     ->where('term_to_batch.center_id', 1)
-        //     ->where('term_to_batch.batch_id', $batchId)
-        //     ->select('term.name', 'term.id')->get();
-
         $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
             ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
 
@@ -125,7 +123,6 @@ class ObservationMksCiController extends Controller
             ->where('recruit_to_squad.batch_id', $batchId)
             ->where('recruit_to_squad.center_id', 1)
             ->where('recruit.drop_status', '0')
-        // ->where('recruit_to_squad.term_id', $activeTermermInfo->term_id)
             ->distinct('recruit_to_squad.recruit_id')
             ->when($request->battery_id, function ($collection, $batteryId) {
                 $collection->where('battery_to_squad.battery_id', $batteryId);
@@ -143,7 +140,6 @@ class ObservationMksCiController extends Controller
             ->join('term_to_event', 'term_to_event.event_id', 'event.id')
             ->where('term_to_event.batch_id', $batchId)
             ->where('event_wt_distr.batch_id', $batchId)
-        // ->where('term_to_event.term_id',$termId)
             ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
             ->orderBy('order', 'asc')
             ->get();
@@ -159,7 +155,6 @@ class ObservationMksCiController extends Controller
         $particularArr = ParticularWtDistr::join('term_to_particular', 'term_to_particular.particular_id', 'particular_wt_distr.particular_id')
             ->where('term_to_particular.batch_id', $batchId)
             ->where('particular_wt_distr.batch_id', $batchId)
-        // ->where('term_to_particular.term_id',$termId)
             ->where('particular_wt_distr.center_id', 1)
             ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
             ->groupBy('particular_wt_distr.event_id')
@@ -195,7 +190,6 @@ class ObservationMksCiController extends Controller
 
         //get assigned mark data
         $markArr = Marking::where('batch_id', $batchId)
-        //  ->where('term_id',$termId)
             ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get();
 
         $markData = [];
@@ -221,18 +215,71 @@ class ObservationMksCiController extends Controller
             }
         }
 
-        $characterAssmtAchievedWtArr = [];
+        /*Start:Character Assessment  */
+        //get CharacterAssessment Info
+        $characterAssessmentInfo = CharacterAssessment::join('character_assmt_wt_distr', 'character_assessment.id', 'character_assmt_wt_distr.character_assessment_id')
+            ->where('character_assmt_wt_distr.batch_id', $request->batch_id)
+            ->orderBy('character_assessment.order', 'asc')
+            ->select('character_assessment.id as id', 'character_assessment.name as name', 'character_assmt_wt_distr.mark as mark', 'character_assmt_wt_distr.weight as weight')
+            ->get();
 
-        // if (!empty($muaDataArr) || !empty($allInstrMksArr)) {
-        //     foreach ($recruitArr as $recruit) {
-        //         $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id] = (isset($totalMark[$recruit->id]['event_total_weight']) ? $totalMark[$recruit->id]['event_total_weight'] : 0)
-        //              + (isset($muaDataArr['term_weight'][$recruit->id]) ? $muaDataArr['term_weight'][$recruit->id] : 0)
-        //              + (isset($allInstrMksArr['total_instr_weight'][$recruit->id]) ? $allInstrMksArr['total_instr_weight'][$recruit->id] : 0);
-        //         //converting number to string for rsort
-        //         $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id] = (string) $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id];
-        //     }
+        $characterAssessmentList = [];
+        $characterAssessmentWeightMarkRange = [];
+        $characterAssessmentTotalMarkRange = 0;
+        $characterAssessmentTotalWeightRange = 0;
+        $characMarkWtRangeRowCount = 0;
 
-        // }
+        if (!empty($characterAssessmentInfo)) {
+            foreach ($characterAssessmentInfo as $assessment) {
+                $characterAssessmentList[$assessment['id']] = $assessment['name'];
+                $characterAssessmentWeightMarkRange[] = [
+                    'weight' => $assessment['weight'],
+                    'mark' => $assessment['mark'],
+                ];
+
+                // Calculate CharacterAssessment total mark and total weight range
+                $characterAssessmentTotalMarkRange += $assessment['mark'];
+                $characterAssessmentTotalWeightRange += $assessment['weight'];
+                $characMarkWtRangeRowCount++;
+            }
+
+        }
+
+        $characterAssessmentData = CharacterAssessmentMarking::where('batch_id', $request->batch_id)
+            ->select('role_id', 'recruit_id', 'weight', 'mark')->get();
+
+        $characterAssessmentDataArr = [];
+        $recruitTotalCharacMark = [];
+        $recruitTotalCharacWeight = [];
+
+        if (!empty($characterAssessmentData)) {
+            foreach ($characterAssessmentData as $item) {
+                $characterAssessmentDataArr['mark'][$item->role_id][$item->recruit_id] = isset($item->mark) ? $item->mark : null;
+                $characterAssessmentDataArr['weight'][$item->role_id][$item->recruit_id] = isset($item->weight) ? $item->weight : null;
+
+                // Calculate charac total mark and weight for each recruit (recruit_id)
+                if (isset($item->mark)) {
+                    if (!isset($recruitTotalCharacMark[$item->recruit_id])) {
+                        $recruitTotalCharacMark[$item->recruit_id] = 0;
+                    }
+                    $recruitTotalCharacMark[$item->recruit_id] += $item->mark;
+                }
+
+                if (isset($item->weight)) {
+                    if (!isset($recruitTotalCharacWeight[$item->recruit_id])) {
+                        $recruitTotalCharacWeight[$item->recruit_id] = 0;
+                    }
+                    $recruitTotalCharacWeight[$item->recruit_id] += $item->weight;
+                }
+            }
+        }
+
+        $characterAssessmentLockCount = CharacterAssessmentMarkingLock::where('batch_id', $request->batch_id)->count();
+
+        // dd($characterAssessmentList, $characterAssessmentWeightMarkRange, $characterAssessmentTotalMarkRange, $characterAssessmentTotalWeightRange, $characMarkWtRangeRowCount, $characterAssessmentLockCount);
+        // dd($characterAssessmentDataArr, $recruitTotalCharacMark, $recruitTotalCharacWeight);
+
+        /*End:Character Assessment  */
 
         //get observation mark and wt
         $observationWtDisArr = ObservationWtDistr::where('batch_id', $request->batch_id)
@@ -294,6 +341,7 @@ class ObservationMksCiController extends Controller
         if (!empty($recruitArr)) {
             foreach ($recruitArr as $data) {
                 $totalWeightArrForPosition['total_weight'][$data->id] = (isset($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$data->id]['event_total_weight'] : 0)
+                     + (isset($recruitTotalCharacWeight[$data->id]) ? $recruitTotalCharacWeight[$data->id] : 0)
                      + (isset($rectOicObsnDataArr['weight'][$data->id]) ? $rectOicObsnDataArr['weight'][$data->id] : 0)
                      + (isset($siObsnDataArr['weight'][$data->id]) ? $siObsnDataArr['weight'][$data->id] : 0)
                      + (isset($obsnDataArr['weight'][$data->id]) ? $obsnDataArr['weight'][$data->id] : 0);
@@ -354,22 +402,28 @@ class ObservationMksCiController extends Controller
             'lockInfo',
             'lockInfoForReactOic',
             'lockInfoForSi',
-            'characterAssmtAchievedWtArr',
+            'characterAssessmentList',
+            'characterAssessmentWeightMarkRange',
+            'characterAssessmentTotalMarkRange',
+            'characterAssessmentTotalWeightRange',
+            'characterAssessmentDataArr',
+            'recruitTotalCharacMark',
+            'recruitTotalCharacWeight',
+            'characMarkWtRangeRowCount',
+            'characterAssessmentLockCount',
             'positionArr',
             'termArr',
             'obsnDataArr',
             'rectOicObsnDataArr',
             'siObsnDataArr',
         ))->render();
-        return response()->json(['html' => $html, 'errorMsg' => $errorMsg]);
+        return response()->json(['html' => $html, 'squad_view' => $viewSquad, 'errorMsg' => $errorMsg]);
     }
 
     public function save(Request $request)
     {
         // dd($request->all());
         $recruitNoArr = $request->recruit_number;
-        $achievedEvenMarkArr = $request->achieved_event_mark;
-        $achievedEventWeightArr = $request->achieved_event_wt;
         $obsnMksArr = $request->obs_mks;
         $obsnWtArr = $request->obs_wt;
 
@@ -420,7 +474,7 @@ class ObservationMksCiController extends Controller
             DB::beginTransaction();
             $insertedOrUpdated = false;
 
-            //obsn mark and wt save here
+            // Observation mark and weight save here
             if (!empty($obsnWtArr)) {
                 foreach ($obsnWtArr as $recruitId => $value) {
                     $data = [
@@ -433,25 +487,24 @@ class ObservationMksCiController extends Controller
                         'updated_by' => Auth::user()->id,
                     ];
 
-                    $prevData = ObservationMarking::where('batch_id', $request->batch_id)
-                        ->where('observer_id', 3)
-                        ->where('recruit_id', $recruitId)
-                        ->first();
+                    // Use updateOrCreate to either update or insert the data
+                    $observationMarking = ObservationMarking::updateOrCreate(
+                        [
+                            'batch_id' => $request->batch_id,
+                            'recruit_id' => $recruitId,
+                            'observer_id' => 3, // for CI
+                        ],
+                        $data
+                    );
 
-                    if ($prevData) {
-                        $update = $prevData->update($data);
-                        $insertedOrUpdated = $insertedOrUpdated || $update;
-                    } else {
-                        $insert = ObservationMarking::create($data);
-                        $insertedOrUpdated = $insertedOrUpdated || $insert;
-                    }
+                    // If an insertion or update occurred, mark the flag
+                    $insertedOrUpdated = $insertedOrUpdated || $observationMarking->wasRecentlyCreated || $observationMarking->wasChanged();
                 }
             }
 
-            //obsn marking lock data save here
+            // Observation marking lock data save here
             if ($insertedOrUpdated) {
                 if (isset($request->lock_and_forward)) {
-
                     $attributes = [
                         'batch_id' => $request->batch_id,
                         'observer_id' => 3,
@@ -472,6 +525,7 @@ class ObservationMksCiController extends Controller
                     return Response::json(['save_as_draft' => '1', 'success' => true], 200);
                 }
             } else {
+                DB::rollBack();
                 return Response::json(['success' => false, 'message' => __('label.MKS_NOT_PUT')], 401);
             }
 

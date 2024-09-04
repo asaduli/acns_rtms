@@ -157,7 +157,7 @@ ini_set("pcre.backtrack_limit", "30000000");
                         ' ' .
                         Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                     <b>@lang('label.SWAPNOLOKE')</b>
                 </td>
             </tr>
@@ -376,7 +376,7 @@ ini_set("pcre.backtrack_limit", "30000000");
                 </td>
                 <td></td>
                 <td class="no-border  text-right" style="text-align : center; vertical-align: middle;" colspan="5" rowspan="2">
-                    @lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+                    @lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                     &nbsp; <b>@lang('label.SWAPNOLOKE')</b>
                 </td>
             </tr>

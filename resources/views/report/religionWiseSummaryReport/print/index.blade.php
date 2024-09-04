@@ -2,7 +2,7 @@
    @php
        if ($request->view == 'pdf' || $request->view == 'excel') {
            ini_set('memory_limit', '2000M');
-       } 
+       }
    @endphp
 
 
@@ -170,7 +170,7 @@
                            ' ' .
                            Auth::user()->full_name }}
                    </td>
-                   <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b>
+                   <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b>
                    </td>
                </tr>
            </table>
@@ -382,7 +382,7 @@
                    </td>
                    <td></td>
                    <td class="no-border" style="vertical-align: middle;" colspan="6" rowspan="2">
-                       @lang('label.PRINTED_FROM_RTMS_SOFTWARE')
+                       @lang('label.PRINTED_FROM_ACNS_SOFTWARE')
                        @lang('label.POWERED_BY')
                        @lang('label.SWAPNOLOKE')
                    </td>

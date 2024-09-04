@@ -384,7 +384,7 @@
         <table class="table borderless margin-top-20">
             <tr>
                 <td class="borderless text-left ">@lang('label.REPORT_GENERATED_ON') {{ Helper::printDateTime(date('Y-m-d H:i:s')).' by '.Auth::user()->rank->code.' '.Auth::user()->full_name }}</td>
-                <td class="borderless text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="borderless text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table> --}}
 

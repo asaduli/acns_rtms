@@ -8,7 +8,7 @@
         <link href="{{ base_path().'/public/assets/layouts/layout/css/downloadPdfPrint/print.css'}}" rel="stylesheet" type="text/css"
         />
         <link href="{{ base_path().'/public/assets/layouts/layout/css/downloadPdfPrint/pdf.css'}}" rel="stylesheet" type="text/css"
-        /> 
+        />
         @endif
     </head>
     <body>
@@ -82,7 +82,7 @@
                                 @endif
                             </td>
                             <td class="vcenter">{!! $target['name'] !!}</td>
-                        
+
                             <!-- show mark and weight -->
                             @if(is_array($target['mark']))
                                 @foreach ($target['mark'] as $eventId => $val)
@@ -110,7 +110,7 @@
                 <td class="no-border text-left ">@lang('label.REPORT_GENERATED_ON') {{ Helper::printDateTime(date('Y-m-d H:i:s')).' by '.Auth::user()->rank->code.'
                     '.Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
         <script type="text/javascript">

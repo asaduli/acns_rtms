@@ -162,7 +162,7 @@
                                         ' .
                         Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
     @else
@@ -188,7 +188,7 @@
                         |
                         <span>@lang('label.BATCH')
                             :{{ !empty($request->batch_id) ? $batchList[$request->batch_id] : __('label.ALL') }}</span> |
-                        
+
                         <span>@lang('label.PROFESSION')
                             :{{ !empty($request->profession_id) ? $professionList[$request->profession_id] : __('label.ALL') }}</span>
                         |
@@ -290,7 +290,7 @@
                             Auth::user()->full_name }}
                     </td>
 
-                    <td   style="text-align : right; display: inline-block; vertical-align: middle; " colspan="4" rowspan="2">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+                    <td   style="text-align : right; display: inline-block; vertical-align: middle; " colspan="4" rowspan="2">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                    <b>@lang('label.SWAPNOLOKE')</b>
                     </td>
                 </tr>
@@ -347,7 +347,7 @@
                             Auth::user()->full_name }}
                     </td>
 
-                    <td   style="text-align : right; vertical-align: middle; " colspan="6" rowspan="2">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+                    <td   style="text-align : right; vertical-align: middle; " colspan="6" rowspan="2">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                    &nbsp;<b>@lang('label.SWAPNOLOKE')</b>
                     </td>
                 </tr>

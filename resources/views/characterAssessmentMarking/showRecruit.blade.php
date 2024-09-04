@@ -5,12 +5,12 @@
         @endif
     </div>
     @if (!empty($termArr))
-    <div class="col-md-12 margin-bottom-10">   
+    <div class="col-md-12 margin-bottom-10">
             @foreach ($termArr as $term)
                 <button class='btn btn-primary btn-circle' href="#showStatusModal" id="forwardedStatus"
                     data-id="{!! $term->id !!}" data-toggle="modal" title="">@lang('label.EVENT_STATUS')
                     {!! $term->name !!}</button>
-            @endforeach    
+            @endforeach
     </div>
     @endif
     <div class="col-md-12">
@@ -218,14 +218,14 @@
                                                 'total_mark[' . $target->id . ']', isset($total_mark) ? Helper::numberFormat ($total_mark) : null,
                                                 ['id' => 'totalMark-' . $target->id, 'class' => 'form-control text-right donation-mark-wt ', 'readonly','disabled'],
                                             ) !!}
-                                         
+
                                         @else
                                             {!! Form::text(
                                                 'total_mark[' . $target->id . ']',
                                                 isset($eventTotal[$target->id]['total_mark']) ? Helper::numberFormat($eventTotal[$target->id]['total_mark']) : null,
                                                 ['id' => 'totalMark-' . $target->id, 'class' => 'form-control text-right width-100', 'readonly','disabled'],
                                             ) !!}
-                                          
+
                                         @endif
 
                                     </td>
@@ -243,7 +243,7 @@
                                             {!! Form::text('total_weight[' . $target->id . ']',isset($total_weight) ? Helper::numberFormat($total_weight): null,
                                                 ['id' => 'totalWeight-' . $target->id, 'class' => 'form-control text-right donation-mark-wt', 'readonly' ,'disabled'],
                                             ) !!}
-                                        
+
                                         @else
                                             {!! Form::text(
                                                 'total_weight[' . $target->id . ']',
@@ -252,7 +252,7 @@
                                                     : null,
                                                 ['id' => 'totalWeight-' . $target->id, 'class' => 'form-control text-right donation-mark-wt', 'readonly','disabled'],
                                             ) !!}
-                                       
+
                                         @endif
 
                                     </td>
@@ -260,9 +260,9 @@
 
 
                                 <td class="vcenter text-center">
-   
+
                                         {{ isset($positionArr[$target->id]) ? $positionArr[$target->id]: '' }}
-                                  
+
                                 </td>
                                 <td class="vcenter text-center">
                                     @if (!empty($target->photo))
@@ -300,7 +300,7 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
 
-                
+
                             @if (empty($request->squad_id) && empty($request->battery_id))
                                 <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
                                     @lang('label.LOCK_AND_FORWARD')</button>

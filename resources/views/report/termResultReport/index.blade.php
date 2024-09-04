@@ -27,8 +27,7 @@
 
                             <div class="col-md-8">
                                 {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), [
-                                    'class' => 'form-control
-                                                            js-source-states',
+                                    'class' => 'form-control js-source-states',
                                     'id' => 'trainingYearId',
                                 ]) !!}
                                 <span class="text-danger">{{ $errors->first('training_year_id') }}</span>
@@ -141,24 +140,16 @@
                                     <tr class="header-color">
                                         <th class="vcenter" rowspan="3">@lang('label.SL_NO')</th>
                                         <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
-                                        <th class="text-center vcenter" rowspan="3">@lang('label.CHEST_NO')</th>
+                                        <th class="text-center vcenter" rowspan="3">@lang('label.ARMY_NO')</th>
                                         <th class="text-center vcenter" rowspan="3">@lang('label.RECRUIT_NO')</th>
                                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
                                         <th class=" vcenter text-center" rowspan="3">@lang('label.BATTERY')</th>
                                         <th class=" vcenter text-center" rowspan="3">@lang('label.SQUAD')</th>
                                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
-                                        <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 + 2 !!}">
+                                        <th class=" vcenter text-center" colspan="{!! count($eventMksWtArr) * 2 !!}">
                                             @lang('label.EVENT')</th>
-                                        <th class=" vcenter text-center" colspan="{{ count($instructorList) + 2 }}">
-                                            @lang('label.CHARACTER_ASSESSMENT') </th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.BN_COMD_OBSN')</th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.DY_COMDT_OBSN')</th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.COMDT_OBSN')</th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.TOTAL')</th>
-                                        <th class=" vcenter text-center" rowspan="3">@lang('label.BONUS')</th>
-                                        <th class=" vcenter text-center" rowspan="3">@lang('label.PENALTY')</th>
-                                        <th class=" vcenter text-center" rowspan="3">@lang('label.ADDL_WT')</th>
-                                        <th class=" vcenter text-center" rowspan="3">@lang('label.TERM_TOTAL_WT')</th>
+                                        <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.TERM_TOTAL')
+                                        </th>
                                         <th class="vcenter text-center" rowspan="3">@lang('label.POSITION')</th>
 
                                     </tr>
@@ -173,25 +164,14 @@
                                                 </th>
                                             @endforeach
                                             <!-- end foreach eventMksWtArr -->
-                                            <th class="vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
                                         @endif
                                         <!-- end check eventMksWtArr -->
-
-                                        @foreach ($instructorList as $instructor)
-                                            <th>{{ $instructor }}</th>
-                                        @endforeach
-                                        <th class=" vcenter text-center">@lang('label.MUTUAL_ASSESSMENT')</th>
-                                        <th class=" vcenter text-center">@lang('label.TOTAL')</th>
-
                                     </tr>
                                     <tr>
                                         <?php
                                         //calculation grand total mks and wt
-                                        $gTotalMks = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (isset($observationInfo->oic_mark) ? $observationInfo->oic_mark : 0);
-                                        $afterCharacterAssmtTotal = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + $instructorTotalWt + (isset($mutualAssessmentInfo->weight) ? $mutualAssessmentInfo->weight : 0);
-                                        $afterBnComdAssmtTotal = $afterCharacterAssmtTotal + (isset($bnComdObservationInfo->bn_comd_weight) ? $bnComdObservationInfo->bn_comd_weight : 0);
-                                        $afterDyComdtAssmtTotal = $afterBnComdAssmtTotal + (isset($dyComdtObservationInfo->dy_comdt_weight) ? $dyComdtObservationInfo->dy_comdt_weight : 0);
-                                        $gTotalWt = $afterDyComdtAssmtTotal + (isset($comdtObservationInfo->comdt_weight) ? $comdtObservationInfo->comdt_weight : 0);
+                                        $gTotalMks = isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0;
+                                        $gTotalWt = isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0;
                                         ?>
                                         <!--show event wise distributed mark and weight-->
                                         @if (!empty($eventMksWtArr))
@@ -206,44 +186,15 @@
                                                 </th>
                                             @endforeach
                                             <!-- end foreach eventMksWtArr -->
-                                            <!-- event wise total mark and weight header-->
-                                            <th class="vcenter text-center">@lang('label.MKS')
-                                                <span>({!! isset($headerMksWtTotalArr['total_mark']) ? Helper::numberFormat($headerMksWtTotalArr['total_mark']) : 0 !!})</span>
-                                            </th>
-                                            <th class="vcenter text-center">@lang('label.WT')
-                                                <span>({!! isset($headerMksWtTotalArr['total_weight']) ? Helper::numberFormat($headerMksWtTotalArr['total_weight']) : 0 !!})</span>
-                                            </th>
-                                            <!-- oic observation mark and weight header-->
-
 
                                             <!-- show grand total mark and weight header-->
-                                            {{-- <th class="vcenter text-center">@lang('label.MKS') <span>({!! Helper::numberFormat($gTotalMks)
-                                        !!})</span></th> --}}
-
-
-                                            @foreach ($instructorList as $roleId => $roleName)
-                                                <th class="vcenter text-center">@lang('label.WT') <span
-                                                        id="instructorWt-"{{ $roleId }}>({{ isset($instructorAssessmentInfo[$roleId])?  Helper::numberFormat($instructorAssessmentInfo[$roleId]) : 0 }})</span>
-                                                </th>
-                                            @endforeach
-
-
-                                            <th class="vcenter text-center">@lang('label.WT') <span
-                                                    id="muaWt">({{ isset($mutualAssessmentInfo->weight) ? Helper::numberFormat($mutualAssessmentInfo->weight) : 0 }})</span>
+                                            <th class="vcenter text-center">@lang('label.MKS')
+                                                <span>({!! Helper::numberFormat($gTotalMks) !!})</span>
                                             </th>
+
                                             <th class="vcenter text-center">@lang('label.WT')
-                                                <span>({!! Helper::numberFormat($afterCharacterAssmtTotal) !!})</span> </th>
-                                            <th class="vcenter text-center">@lang('label.WT') <span
-                                                    id="bnComdObsnWt">({{ isset($bnComdObservationInfo->bn_comd_weight) ? Helper::numberFormat($bnComdObservationInfo->bn_comd_weight) : 0 }})</span>
+                                                <span>({!! Helper::numberFormat($gTotalWt) !!})</span>
                                             </th>
-                                            <th class="vcenter text-center">@lang('label.WT') <span
-                                                    id = "dyComdtObsnWt">({{ isset($dyComdtObservationInfo->dy_comdt_weight) ? Helper::numberFormat($dyComdtObservationInfo->dy_comdt_weight) : 0 }})</span>
-                                            </th>
-                                            <th class="vcenter text-center">@lang('label.WT') <span
-                                                    id = "comdtObsnWt">({{ isset($comdtObservationInfo->comdt_weight) ? Helper::numberFormat($comdtObservationInfo->comdt_weight) : 0 }})</span>
-                                            </th>
-                                            <th class="vcenter text-center">@lang('label.WT')
-                                                <span>({!! Helper::numberFormat($gTotalWt) !!})</span></th>
 
                                         @endif
                                         <!-- end check eventMksWtArr -->
@@ -267,11 +218,11 @@
                                                             alt="{!! $target['name'] !!}" />
                                                     @endif
                                                 </td>
-                                                <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
+                                                <td class="vcenter text-center">{!! $target['army_no'] !!}</td>
                                                 <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                                                 <td class="vcenter">{!! $target['name'] !!}</td>
-                                                <td class="vcenter text-center">{!! $batteryList[ $target['battery_id']] !!}</td>
-                                                <td class="vcenter text-center">{!! $squadList [$target['squad_id']] !!}</td>
+                                                <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
+                                                <td class="vcenter text-center">{!! $squadList[$target['squad_id']] !!}</td>
                                                 <td class="vcenter text-center">{!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
                                                 <!-- show mark-->
                                                 @if (!empty($target['marking']))
@@ -287,54 +238,20 @@
                                                     @endforeach
                                                 @endif
                                                 <!-- show mark-->
-                                                {{-- show achieved total event mark & wt --}}
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['total_event_mark'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_event_mark'])
-                                                    : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['total_event_wt'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_event_wt'])
-                                                    : '--' !!}</td>
-                                                {{-- end show achieved total event mark & wt  --}}
 
-                                                @foreach ($instructorList as $reoleId => $roleName)
-                                                    <td class="vcenter text-right"> {!! !empty($allInstrMksArr[$reoleId][$recruitId])
-                                                        ? Helper::numberFormat($allInstrMksArr[$reoleId][$recruitId])
-                                                        : '--' !!}</td>
-                                                @endforeach
-
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['mutual_assmt_wt'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['mutual_assmt_wt'])
-                                                    : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['total_character_assmt_wt'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_character_assmt_wt'])
-                                                    : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['bn_comd_wt'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['bn_comd_wt'])
-                                                    : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['dy_comdt_weight'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['dy_comdt_weight'])
-                                                    : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['comdt_wt']) ? Helper::numberFormat($targetArr[$recruitId]['comdt_wt']) : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['obsn_total_wt'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['obsn_total_wt'])
-                                                    : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['bonus_weight'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['bonus_weight'])
-                                                    : '--' !!}</td>
-                                                <td class="vcenter text-right"> {!! !empty($targetArr[$recruitId]['penalty_weight'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['penalty_weight'])
-                                                    : '--' !!}</td>
+                                                <td class="vcenter text-right">{!! isset($target['total_mark']) ? Helper::numberFormat($target['total_mark']) : '--' !!}</td>
                                                 <td class="vcenter text-right">
-                                                    {{ !empty($targetArr[$recruitId]['addl_wt']) ? Helper::numberFormat($targetArr[$recruitId]['addl_wt']) : '0.00' }}
+                                                    <span class="tooltips" title="{!! isset($target['total_weight']) ? $target['total_weight'] : '--' !!}">
+                                                        {!! isset($target['total_weight']) ? Helper::numberFormat($target['total_weight']) : '--' !!}
+                                                    </span>
                                                 </td>
-                                                <td class="vcenter text-right">{!! !empty($target['total_weight']) ? Helper::numberFormat($target['total_weight']) : '--' !!}</td>
-                                                <td class="vcenter text-center">{!! !empty($target['position']) ? $target['position'] : 0 !!}</td>
+                                                <td class="vcenter text-center">{!! isset($target['position']) ? $target['position'] : '--' !!}</td>
                                             </tr>
                                         @endforeach
                                         <!-- end foreach targetArr -->
                                     @else
                                         <tr>
-                                            <td colspan="88" class="vcenter">@lang('label.RECRUIT_NOT_AVAILABLE')</td>
+                                            <td colspan="40" class="vcenter">@lang('label.RECRUIT_NOT_AVAILABLE')</td>
                                         </tr>
                                     @endif
                                     <!-- end check targetArr -->

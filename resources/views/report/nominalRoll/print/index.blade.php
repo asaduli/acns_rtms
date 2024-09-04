@@ -191,7 +191,7 @@
                                                                                                                                                                                                                                                                                       ' .
                            Auth::user()->full_name }}
                    </td>
-                   <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b>
+                   <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b>
                    </td>
                </tr>
            </table>
@@ -429,7 +429,7 @@
                 </td>
 
                 <td class="no-border  text-right" style="text-align : right;vertical-align: middle;" colspan="5" rowspan="2">
-                    @lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') &nbsp;
+                    @lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') &nbsp;
                     <b>@lang('label.SWAPNOLOKE')</b>
                 </td>
             </tr>

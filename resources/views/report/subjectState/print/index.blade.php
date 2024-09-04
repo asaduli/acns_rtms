@@ -184,7 +184,7 @@
                                                                                                                                                                                                                             ' .
                         Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY')
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                     <b>@lang('label.SWAPNOLOKE')</b>
                 </td>
             </tr>
@@ -226,7 +226,7 @@
                     <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
                         rowspan="{{ $rowspan }}">@lang('label.PHOTO')</th>
                     <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
-                    rowspan="{{ $rowspan }}">@lang('label.CHEST_NO')</th>    
+                    rowspan="{{ $rowspan }}">@lang('label.CHEST_NO')</th>
                     <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
                         rowspan="{{ $rowspan }}">@lang('label.RECRUIT_NO')</th>
                     <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
@@ -365,7 +365,7 @@
                         Auth::user()->full_name }}
                 </td>
                 <td colspan="{{ count($subjectNameList) }} "
-                    style="border:1px solid #000; text-align : right; vertical-align: middle;">@lang('label.PRINTED_FROM_RTMS_SOFTWARE')
+                    style="border:1px solid #000; text-align : right; vertical-align: middle;">@lang('label.PRINTED_FROM_ACNS_SOFTWARE')
                     @lang('label.POWERED_BY')
                     &nbsp;<b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>

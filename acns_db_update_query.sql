@@ -1615,3 +1615,8 @@ CREATE TABLE IF NOT EXISTS `observation_marking_lock` (
 ALTER TABLE `event_marking_lock` DROP COLUMN `center_id`;	
 
 ALTER TABLE `particular_marking_lock` DROP COLUMN `center_id`;
+
+ALTER TABLE `observation_marking`
+	ADD UNIQUE INDEX `batch_id_recruit_id_observer_id` (`batch_id`, `recruit_id`, `observer_id`);
+ALTER TABLE `observation_marking_lock`
+	ADD UNIQUE INDEX `batch_id_observer_id` (`batch_id`, `observer_id`);

@@ -314,7 +314,7 @@ class CharacterAssessmentMarkingController extends Controller
                 $data_to_insert = $insertionData->chunk(250);
                 foreach ($data_to_insert as $key => $data)
                 {
-                  $updateOrInsert =  CharacterAssessmentMarking::upsert($data->toArray(),['batch_id','role_id','recruit_id'],['mark','weight','updated_at','updated_by']);         
+                  $updateOrInsert =  CharacterAssessmentMarking::upsert($data->toArray(),['batch_id','role_id','recruit_id'],['mark','weight','updated_at','updated_by']);
                 }
                */
             //end chunk wise updateOrInsert

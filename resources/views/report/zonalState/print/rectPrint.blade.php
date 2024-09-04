@@ -115,7 +115,7 @@
                         ' ' .
                         Auth::user()->full_name }}
                 </td>
-                <td class="no-border  text-right">@lang('label.PRINTED_FROM_RTMS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
+                <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
         </table>
     @else
@@ -159,7 +159,7 @@
                         {!! !empty($request->batch_id) ? $batchList[$request->batch_id] : __('label.ALL') !!}
                     </th>
 
-                   
+
 
                     <th class="text-left" style="text-align : center; display: inline-block; vertical-align: middle;">
                         {!! !empty($request->permanent_division_id) ? $divisionList[$request->permanent_division_id] : __('label.ALL') !!}
@@ -186,7 +186,7 @@
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
                         @lang('label.PHOTO')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
-                        @lang('label.CHEST_NO')</th>    
+                        @lang('label.CHEST_NO')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
                         @lang('label.RECRUIT_NO')</th>
                     <th class="vcenter text-center" style="border:1px solid #000; text-align : center;">
@@ -286,7 +286,7 @@
                 <td></td>
                 <td class="no-border text-right" style="text-align : center; vertical-align: middle;" colspan="3"
                 rowspan="2">
-                @lang('label.PRINTED_FROM_RTMS_SOFTWARE')
+                @lang('label.PRINTED_FROM_ACNS_SOFTWARE')
                 @lang('label.POWERED_BY')
                 @lang('label.SWAPNOLOKE')
             </td>
