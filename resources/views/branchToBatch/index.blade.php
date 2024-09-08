@@ -116,23 +116,10 @@
 
                             success: function(res) {
                                 toastr.success(res, '@lang('label.BRANCH_HAS_BEEN_ASSIGNED_TO_BATCH')', options);
-                                // var batchId = $("#batchId").val();
-                                // var termId = $("#termId").val();
-                                // if (termId == '0') {
-                                //     $('#showSquad').html('');
-                                //     return false;
-                                // }
-                                var options = {
-                                    closeButton: true,
-                                    debug: false,
-                                    positionClass: "toast-bottom-right",
-                                    onclick: null
-                                };
-
-                                // reload the page
                                 setTimeout(function() {
-                                    location.reload();
-                                }, 500);
+                                $('#batchId').trigger('change');
+                                },
+                               500);
 
                             },
                             error: function(jqXhr, ajaxOptions, thrownError) {

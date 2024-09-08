@@ -17,9 +17,17 @@ class ModuleWtDistrController extends Controller
 
     public function index(Request $request)
     {
-        $trainingYearArr = ['0' => __('label.SELECT_TRAINING_YEAR')] + TrainingYear::where('status', '1')->orderBy('id', 'asc')->pluck('name', 'id')->toArray();
-        $batchArr = ['0' => __('label.SELECT_BATCH_OPT')];
-        return view('moduleWtDistr.index')->with(compact('trainingYearArr', 'batchArr'));
+        $activeTrainingYear = TrainingYear::where('status', '1')->first();
+        if (empty($activeTrainingYear)) {
+            $void['header'] = __('label.EVENT_TO_SUBJECT');
+            $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
+            return view('layouts.void', compact('void'));
+        }
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $activeTrainingYear->id)
+                                                                    ->orderBy('id', 'desc')
+                                                                    ->pluck('name', 'id')
+                                                                    ->toArray();
+        return view('moduleWtDistr.index')->with(compact('activeTrainingYear', 'batchList'));
     }
 
     public function getBatch(Request $request)

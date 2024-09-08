@@ -272,7 +272,6 @@ class AssessmentController extends Controller
                                  })->when($squadId, function ($collection, $squadId) {
                                         $collection->where('recruit_to_squad.squad_id', $squadId);
                                  })->where('recruit.status', '1')
-                                    ->where('recruit.drop_status', '0')
                                     ->select('recruit.*', 'arms_service.code as arms_service')
                                     ->orderBy('recruit.army_no')
                                     ->distinct()

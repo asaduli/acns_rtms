@@ -17,18 +17,19 @@ use Illuminate\Http\Request;
 class ObservationWtDistrController extends Controller {
 
     public function index(Request $request) {
-        $trainingYearList = TrainingYear::where('status', '1')->orderBy('id', 'asc')->pluck('name', 'id')->toArray();
-        //if no active training year, get an message
-        $moduleList=null;
-        if (empty($trainingYearList)) {
-            $void['header'] = __('label.OBSERVATION_WT_DISTR');
+        $activeTrainingYear = TrainingYear::where('status', '1')->first();
+        if (empty($activeTrainingYear)) {
+            $void['header'] = __('label.CHARACTER_ASSESSMENT_WT_DISTR');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
-        } else {
-            $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR')] + $trainingYearList;
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
-        return view('observationWtDistr.index')->with(compact('trainingYearList', 'batchList', 'moduleList'));
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $activeTrainingYear->id)
+                                                                    ->orderBy('id', 'desc')
+                                                                    ->pluck('name', 'id')
+                                                                    ->toArray();
+        
+        $moduleList=[];
+        return view('observationWtDistr.index')->with(compact('activeTrainingYear', 'batchList', 'moduleList'));
     }
 
     public function getBatch(Request $request) {
