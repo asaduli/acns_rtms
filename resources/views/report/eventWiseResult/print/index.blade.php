@@ -1,5 +1,5 @@
 @if ($request->view == 'print' || $request->view == 'pdf')
-{{--
+    {{--
 @php
 if(($request->view == 'pdf'))
 ini_set('memory_limit', '10000000M');
@@ -29,40 +29,41 @@ ini_set("pcre.backtrack_limit", "30000000");
     <body>
         <div class="header">
             @if (Request::get('view') == 'pdf')
-                <img src="{!! base_path() !!}/public/img/logo_small_print.png" alt="DSCSC Logo" />
+                <img src="{!! base_path() !!}/public/img/logo_small_print.png" alt="ACNS Logo" />
             @else
-                <img src="{!! asset('public/img/logo_small_print.png') !!}" alt="RTMS Logo" />
+                <img src="{!! asset('public/img/logo_small_print.png') !!}" alt="ACNS Logo" />
             @endif
             <p>@lang('label.EVENT_WISE_RESULT_REPORT')</p>
         </div>
         <div class="report-title"></div>
-        @if(!empty($remarksCount))
-        <p class="bold bg-green-haze font-purple" style="padding: 10px;">
+        @if (!empty($remarksCount))
+            <p class="bold bg-green-haze font-purple" style="padding: 10px;">
 
-            <span>@lang('label.TOTAL_RECRUIT') : {{ sizeof($targetArr) }}</span> |
-            @foreach ($remarksCount as $remarksId => $countValue)
-                <span>{{ $remarksList[$remarksId] }} : {{ $countValue }}</span>
-                @if (!$loop->last)
-                    |
-                @endif
-            @endforeach
-        </p>
+                <span>@lang('label.TOTAL_RECRUIT') : {{ sizeof($targetArr) }}</span> |
+                @foreach ($remarksCount as $remarksId => $countValue)
+                    <span>{{ $remarksList[$remarksId] }} : {{ $countValue }}</span>
+                    @if (!$loop->last)
+                        |
+                    @endif
+                @endforeach
+            </p>
 
         @endif
         <p class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
             <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[$request->training_year_id] }}</span> |
             <span>@lang('label.BATCH'): {{ $batchList[$request->batch_id] }}</span> |
-            <span>@lang('label.BATTERY'): {{ !empty($request->battery_id)? $batteryList[$request->battery_id]: __('label.ALL')}}</span> |
+            <span>@lang('label.BATTERY'):
+                {{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
             <span>@lang('label.MODULE'): {!! $moduleInfo->name ?? '' !!} </span> |
             <span>@lang('label.SUBJECT'): {!! $subjectInfo->name ?? '' !!}</span> |
             <span>@lang('label.EVENT'): {{ $eventList[$request->event_id] }}</span>
         </p>
         <table class="table table-bordered table-hover">
             <thead>
-                <tr class="bold" >
-                    <th class="vcenter " rowspan="2" >@lang('label.SL_NO')</th>
+                <tr class="bold">
+                    <th class="vcenter " rowspan="2">@lang('label.SL_NO')</th>
                     <th class="text-center vcenter" rowspan="2">@lang('label.PHOTO')</th>
-                    <th class="text-center vcenter" rowspan="2">@lang('label.CHEST_NO')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.ARMY_NO')</th>
                     <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
                     <th class=" vcenter" rowspan="2">@lang('label.NAME')</th>
                     <th class="text-center vcenter" rowspan="2">@lang('label.BATTERY')</th>
@@ -87,9 +88,9 @@ ini_set("pcre.backtrack_limit", "30000000");
                         <!-- check eventMksWtArr -->
                         @foreach ($eventMksWtArr as $eventId => $mks_wt)
                             <!-- foreach eventMksWtArr -->
-                            <th class="vcenter text-center">@lang('label.MKS') <span>({!! Helper::numberFormat($mks_wt['mark']) ?? 0 !!})</span>
+                            <th class="vcenter text-center">@lang('label.MKS') <span>({!! isset($mks_wt['mark']) ? Helper::numberformat($mks_wt['mark']) : 0 !!})</span>
                             </th>
-                            <th class="vcenter text-center">@lang('label.WT') <span>({!! $mks_wt['weight'] ?? 0 !!})</span>
+                            <th class="vcenter text-center">@lang('label.WT') <span>({!! isset($mks_wt['weight']) ? Helper::numberFormat($mks_wt['weight']) : 0 !!})</span>
                             </th>
                         @endforeach
                         <!-- end foreach eventMksWtArr -->
@@ -118,24 +119,24 @@ ini_set("pcre.backtrack_limit", "30000000");
                                         alt="{{ $target['name'] }}" />
                                 @endif
                             </td>
-                            <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
+                            <td class="vcenter text-center">{!! $target['army_no'] !!}</td>
                             <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                             <td class="vcenter">{!! $target['name'] !!}</td>
-                            <td class="vcenter text-center">{!! $batteryList [$target['battery_id']]  !!}</td>
-                            <td class="vcenter text-center">{!! !empty( $target['trade']) ?  $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
+                            <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
+                            <td class="vcenter text-center">{!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
                             <!-- show mark and weight -->
                             @if (is_array($target['mark']))
                                 @foreach ($target['mark'] as $eventId => $val)
-                                    <td class="vcenter text-center">{!! !empty($val) ? Helper::numberFormat($val) : Helper::numberFormat(0) !!}
+                                    <td class="vcenter text-center">{!! isset($val) ? Helper::numberFormat($val) : '--' !!}
                                     </td>
-                                    <td class="vcenter text-center">{!! Helper::numberFormat($target['weight'][$eventId]) !!}</td>
+                                    <td class="vcenter text-center">{!! isset($target['weight'][$eventId]) ? Helper::numberFormat($target['weight'][$eventId]) : '--' !!}</td>
                                 @endforeach
                             @endif
-                            <td class="vcenter text-center">{!! isset($target['total_mark']) ? Helper::numberFormat($target['total_mark']) : Helper::numberFormat(0) !!}</td>
-                            <td class="vcenter text-center">{!! Helper::numberFormat($target['total_weight']) !!}</td>
+                            <td class="vcenter text-center">{!! isset($target['total_mark']) ? Helper::numberFormat($target['total_mark']) : '--' !!}</td>
+                            <td class="vcenter text-center">{!! isset($target['total_weight']) ? Helper::numberFormat($target['total_weight']) : '--' !!}</td>
                             <!-- show mark and weight -->
                             <td class="vcenter text-center">
-                                {!! $target['position'] !!}
+                                {!! isset($target['position']) ? $target['position'] : '--' !!}
                             </td>
                         </tr>
                     @endforeach
@@ -163,27 +164,27 @@ ini_set("pcre.backtrack_limit", "30000000");
             </tr>
         </table>
     @else
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="12" rowspan="2"
+                        style="text-align : center; vertical-align: middle; font-size:15px;font-weight:bold;">
+                        @lang('label.EVENT_WISE_RESULT_REPORT')
+                    </th>
+                </tr>
+                <tr>
 
-    <table>
-        <thead>
-            <tr>
-                <th colspan="12" rowspan="2"
-                    style="text-align : center; vertical-align: middle; font-size:15px;font-weight:bold;">
-                    @lang('label.EVENT_WISE_RESULT_REPORT')
-                </th>
-            </tr>
-            <tr>
-
-            </tr>
-        </thead>
-    </table>
+                </tr>
+            </thead>
+        </table>
 
         <table class="table table-bordered table-hover">
 
             <thead>
                 <tr>
-                    <th colspan="13" rowspan="2" style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
-                        @if(!empty($remarksCount))
+                    <th colspan="13" rowspan="2"
+                        style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
+                        @if (!empty($remarksCount))
                             <span>@lang('label.TOTAL_RECRUIT') : {{ sizeof($targetArr) }}</span> |
                             @foreach ($remarksCount as $remarksId => $countValue)
                                 <span>{{ $remarksList[$remarksId] }} : {{ $countValue }}</span>
@@ -200,8 +201,9 @@ ini_set("pcre.backtrack_limit", "30000000");
                         style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
                         <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[$request->training_year_id] }}</span> |
                         <span>@lang('label.BATCH'): {{ $batchList[$request->batch_id] }}</span> |
-                        <span>@lang('label.BATTERY'): {{ !empty($request->battery_id)?$batteryList[$request->battery_id]:__('label.ALL') }}</span>|
-                        <span>@lang('label.MODULE'): {{ $moduleInfo->name ?? ''  }}</span>|
+                        <span>@lang('label.BATTERY'):
+                            {{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span>|
+                        <span>@lang('label.MODULE'): {{ $moduleInfo->name ?? '' }}</span>|
                         <span>@lang('label.SUBJECT'): {{ $subjectInfo->name ?? '' }}</span>|
                         <span>@lang('label.EVENT'): {{ $eventList[$request->event_id] }}</span>
 
@@ -215,25 +217,33 @@ ini_set("pcre.backtrack_limit", "30000000");
             <thead>
                 <tr>
                     <th class="vcenter text-center"
-                        style="border:1px solid #000; text-align : center; vertical-align: middle; font-weight: bold" rowspan="2">
+                        style="border:1px solid #000; text-align : center; vertical-align: middle; font-weight: bold"
+                        rowspan="2">
                         @lang('label.SL_NO')</th>
                     <th class="vcenter text-center"
-                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold" rowspan="2">
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold"
+                        rowspan="2">
                         @lang('label.PHOTO')</th>
                     <th class="vcenter text-center"
-                    style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold " rowspan="2">
-                    {{ __('label.CHEST_NO') }}</th>
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold "
+                        rowspan="2">
+                        {{ __('label.ARMY_NO') }}</th>
                     <th class="vcenter text-center"
-                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold" rowspan="2">
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold"
+                        rowspan="2">
                         @lang('label.RECRUIT_NO')</th>
 
                     <th class="vcenter text-center"
-                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold" rowspan="2">
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold"
+                        rowspan="2">
                         @lang('label.NAME')</th>
                     <th class="vcenter text-center"
-                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold " rowspan="2">
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold "
+                        rowspan="2">
                         {{ __('label.BATTERY') }}</th>
-                    <th class="vcenter text-center"  style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold " rowspan="2">
+                    <th class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold "
+                        rowspan="2">
                         {{ __('label.TRADE') }}</th>
 
 
@@ -241,16 +251,19 @@ ini_set("pcre.backtrack_limit", "30000000");
                         <!-- check eventMksWtArr -->
                         @foreach ($eventMksWtArr as $eventId => $val)
                             <!-- foreach eventMksWtArr -->
-                            <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold"
-                                colspan="2">{{ $eventList[$eventId] ?? null }}</th>
+                            <th class="vcenter text-center"
+                                style="border:1px solid #000; text-align : center;font-weight: bold" colspan="2">
+                                {{ $eventList[$eventId] ?? null }}</th>
                         @endforeach
                         <!-- end foreach eventMksWtArr -->
-                        <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold"
-                            colspan="2">@lang('label.TOTAL')</th>
+                        <th class="vcenter text-center"
+                            style="border:1px solid #000; text-align : center;font-weight: bold" colspan="2">
+                            @lang('label.TOTAL')</th>
                     @endif
                     <!-- end check eventMksWtArr -->
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold"
-                        rowspan="2">@lang('label.POSITION')</th>
+                    <th class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center;font-weight: bold" rowspan="2">
+                        @lang('label.POSITION')</th>
                 </tr>
 
                 <tr>
@@ -259,18 +272,22 @@ ini_set("pcre.backtrack_limit", "30000000");
                         <!-- check eventMksWtArr -->
                         @foreach ($eventMksWtArr as $eventId => $mks_wt)
                             <!-- foreach eventMksWtArr -->
-                            <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold">
-                                @lang('label.MKS') <span>({!! Helper::numberFormat($mks_wt['mark']) ?? 0 !!})</span>
+                            <th class="vcenter text-center"
+                                style="border:1px solid #000; text-align : center;font-weight: bold">
+                                @lang('label.MKS') <span>({!! isset($mks_wt['mark']) ? Helper::numberformat($mks_wt['mark']) : 0 !!})</span>
                             </th>
-                            <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold">
-                                @lang('label.WT') <span>({!! Helper::numberFormat($mks_wt['weight']) ?? 0 !!})</span>
+                            <th class="vcenter text-center"
+                                style="border:1px solid #000; text-align : center;font-weight: bold">
+                                @lang('label.WT') <span>({!! isset($mks_wt['weight']) ? Helper::numberFormat($mks_wt['weight']) : 0 !!})</span>
                             </th>
                         @endforeach
                         <!-- end foreach eventMksWtArr -->
                         <!-- event wise total mark and weight header-->
-                        <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold">
+                        <th class="vcenter text-center"
+                            style="border:1px solid #000; text-align : center;font-weight: bold">
                             @lang('label.MKS') <span>({!! isset($headerMksWtTotalArr['total_mark']) ? Helper::numberFormat($headerMksWtTotalArr['total_mark']) : 0 !!})</span></th>
-                        <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold">
+                        <th class="vcenter text-center"
+                            style="border:1px solid #000; text-align : center;font-weight: bold">
                             @lang('label.WT') <span>({!! isset($headerMksWtTotalArr['total_weight']) ? Helper::numberFormat($headerMksWtTotalArr['total_weight']) : 0 !!})</span></th>
                     @endif
                     <!-- end check eventMksWtArr -->
@@ -304,8 +321,8 @@ ini_set("pcre.backtrack_limit", "30000000");
 
                             </td>
                             <td class="vcenter text-center"
-                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                            {!! $target['chest_no']!!}
+                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                                {!! $target['army_no'] !!}
                             </td>
 
                             <td class="vcenter text-center"
@@ -320,23 +337,23 @@ ini_set("pcre.backtrack_limit", "30000000");
 
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! $batteryList [$target['battery_id']]  !!}
+                                {!! $batteryList[$target['battery_id']] !!}
                             </td>
                             <td class="vcenter text-center"
-                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                            {!! !empty( $target['trade']) ?  $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}
-                           </td>
+                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                                {!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}
+                            </td>
 
                             <!-- show mark and weight -->
                             @if (is_array($target['mark']))
                                 @foreach ($target['mark'] as $eventId => $val)
                                     <td class="vcenter text-center"
                                         style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                        {!! !empty($val) ? Helper::numberFormat($val) : '--' !!}
+                                        {!! isset($val) ? Helper::numberFormat($val) : '--' !!}
                                     </td>
                                     <td class="vcenter text-center"
                                         style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                        {!! Helper::numberFormat($target['weight'][$eventId]) !!}</td>
+                                        {!! isset($target['weight'][$eventId]) ? Helper::numberFormat($target['weight'][$eventId]) : '--' !!}</td>
                                 @endforeach
                             @endif
                             <td class="vcenter text-center"
@@ -344,11 +361,11 @@ ini_set("pcre.backtrack_limit", "30000000");
                                 {!! isset($target['total_mark']) ? Helper::numberFormat($target['total_mark']) : '--' !!}</td>
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! Helper::numberFormat($target['total_weight']) !!}</td>
+                                {!! isset($target['total_weight']) ? Helper::numberFormat($target['total_weight']) : '--' !!}</td>
                             <!-- show mark and weight -->
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! !empty($target['position']) ? $target['position'] : '0' !!}
+                                {!! isset($target['position']) ? $target['position'] : '--' !!}
                             </td>
 
                         </tr>
@@ -375,7 +392,8 @@ ini_set("pcre.backtrack_limit", "30000000");
                         Auth::user()->full_name }}
                 </td>
                 <td></td>
-                <td class="no-border  text-right" style="text-align : center; vertical-align: middle;" colspan="5" rowspan="2">
+                <td class="no-border  text-right" style="text-align : center; vertical-align: middle;" colspan="5"
+                    rowspan="2">
                     @lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY')
                     &nbsp; <b>@lang('label.SWAPNOLOKE')</b>
                 </td>

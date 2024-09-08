@@ -53,6 +53,8 @@
                     rowspan="4">@lang('label.BATTERY')</th>
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
                     rowspan="4">@lang('label.TRADE')</th>
+                <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
+                    rowspan="4">@lang('label.SQUAD')</th>
                 <!-- show subject -->
                 @if (!empty($eventList))<!-- check eventList -->
                     @foreach ($eventList as $subjectId => $values)
@@ -71,17 +73,19 @@
                 <!-- check eventList -->
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
                     colspan="2" rowspan="3">@lang('label.EVENT_TOTAL')</th>
-                <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
-                    colspan="{{ count($characterAssessmentList) * 2 + 2 }}" rowspan="2">
-                    @lang('label.CHARACTER_ASSESSMENT')
-                </th>
+                @if (!empty($characterAssessmentList))
+                    <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
+                        colspan="{{ count($characterAssessmentList) * 2 + 2 }}" rowspan="2">
+                        @lang('label.CHARACTER_ASSESSMENT')
+                    </th>
+                @endif
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
                     colspan="8" rowspan="2">@lang('label.OBSERVATION_MARKS')</th>
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
                     colspan="2" rowspan="3">@lang('label.GRAND_TOTAL')
                 </th>
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;"
-                     rowspan="3">@lang('label.POSITION')
+                    colspan="3" rowspan="3">@lang('label.POSITION')
                 </th>
             </tr>
             <!-- show event -->
@@ -228,20 +232,22 @@
 
 
                 {{-- characterAssessment start --}}
-                @if (!empty($characterAssessmentWeightMarkRange))
-                    @foreach ($characterAssessmentWeightMarkRange as $data)
-                        <th
-                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
-                            @lang('label.MKS')
-                            <span>({{ !empty($data['mark']) ? Helper::numberFormat($data['mark']) : 0 }})</span>
-                        </th>
+                @if (!empty($characterAssessmentList))
+                    @if (!empty($characterAssessmentWeightMarkRange))
+                        @foreach ($characterAssessmentWeightMarkRange as $data)
+                            <th
+                                style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                                @lang('label.MKS')
+                                <span>({{ !empty($data['mark']) ? Helper::numberFormat($data['mark']) : 0 }})</span>
+                            </th>
 
-                        <th
-                            style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
-                            @lang('label.WT')
-                            <span>({{ !empty($data['weight']) ? Helper::numberFormat($data['weight']) : 0 }})</span>
-                        </th>
-                    @endforeach
+                            <th
+                                style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                                @lang('label.WT')
+                                <span>({{ !empty($data['weight']) ? Helper::numberFormat($data['weight']) : 0 }})</span>
+                            </th>
+                        @endforeach
+                    @endif
                 @endif
 
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
@@ -330,12 +336,12 @@
                 {{-- geand total mks & wt range --}}
 
                 {{-- position title --}}
-                {{-- <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
+                <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                     @lang('label.SQUAD')
                 </th>
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                     @lang('label.BATTERY')
-                </th> --}}
+                </th>
                 <th style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                     @lang('label.OVERALL')
                 </th>
@@ -371,6 +377,8 @@
                             {{ $batteryList[$target['battery_id']] }}</td>
                         <td style="border:1px solid #000; text-align : center;  vertical-align: middle;">
                             {{ !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') }}</td>
+                        <td style="border:1px solid #000; text-align : center;  vertical-align: middle;">
+                            {{ isset($squadList[$target['squad_id']]) ? $squadList[$target['squad_id']] : '' }}</td>
                         <!-- show mark-->
                         @if (!empty($eventList))
                             <!-- check eventList -->
@@ -533,12 +541,12 @@
 
                         {{-- position --}}
 
-                        {{-- <td
+                        <td
                             style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {!! isset($target['squad_position']) ? $target['squad_position'] : '--' !!}</td>
                         <td
                             style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
-                            {!! isset($target['battery_position']) ? $target['battery_position'] : '--' !!}</td> --}}
+                            {!! isset($target['battery_position']) ? $target['battery_position'] : '--' !!}</td>
                         <td
                             style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;">
                             {!! isset($target['position']) ? $target['position'] : '--' !!}</td>
@@ -565,7 +573,7 @@
                     ' by ' .
                     Auth::user()->rank->code .
                     '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ' .
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ' .
                     Auth::user()->full_name }}
             </td>
 

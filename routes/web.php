@@ -1153,7 +1153,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('eventWiseResultCom', [EventWiseResultComController::class, 'index']);
     Route::post('eventWiseResultCom/filter', [EventWiseResultComController::class, 'filter']);
     Route::post('eventWiseResultCom/getBatch', [EventWiseResultComController::class, 'getBatch']);
-    Route::post('eventWiseResultCom/getCenter', [EventWiseResultComController::class, 'getCenter']);
     Route::post('eventWiseResultCom/getEvent', [EventWiseResultComController::class, 'getEvent']);
     Route::post('eventWiseResultCom/getBattery', [EventWiseResultComController::class, 'getBattery']);
 

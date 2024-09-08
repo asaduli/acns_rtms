@@ -141,7 +141,7 @@
                             <tr>
                                 <th class="vcenter" rowspan="2">@lang('label.SL_NO')</th>
                                 <th class="text-center vcenter" rowspan="2">@lang('label.PHOTO')</th>
-                                <th class="text-center vcenter" rowspan="2">@lang('label.CHEST_NO')</th>
+                                <th class="text-center vcenter" rowspan="2">@lang('label.ARMY_NO')</th>
                                 <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
                                 <th class=" vcenter" rowspan="2">@lang('label.NAME')</th>
                                 <th class="text-center vcenter" rowspan="2">@lang('label.BATTERY')</th>
@@ -198,7 +198,7 @@
                                          alt="{!! $target['name'] !!}" />
                                     @endif
                                 </td>
-                                <td class="vcenter text-center">{!! $target['chest_no']  !!}</td>
+                                <td class="vcenter text-center">{!! $target['army_no']  !!}</td>
                                 <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                                 <td class="vcenter">{!! $target['name'] !!}</td>
                                 <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>

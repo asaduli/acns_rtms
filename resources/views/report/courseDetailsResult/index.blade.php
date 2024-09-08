@@ -105,7 +105,7 @@
                                         <th class=" vcenter" rowspan="4">@lang('label.NAME')</th>
                                         <th class=" vcenter" rowspan="4">@lang('label.BATTERY')</th>
                                         <th class="text-center vcenter" rowspan="4">@lang('label.TRADE')</th>
-                                        {{-- <th class=" vcenter text-center" rowspan="4">@lang('label.SQUAD')</th> --}}
+                                        <th class=" vcenter text-center" rowspan="4">@lang('label.SQUAD')</th>
                                         <!-- show subject -->
                                         @if (!empty($eventList))
                                             <!-- check eventList -->
@@ -124,11 +124,14 @@
                                         <!-- check eventList -->
                                         <th class=" vcenter text-center" colspan="2" rowspan="3">@lang('label.EVENT_TOTAL')
                                         </th>
-                                        <th class=" vcenter text-center"
-                                            colspan="{{ count($characterAssessmentList) * 2 + 2 }}" rowspan="2">
-                                            @lang('label.CHARACTER_ASSESSMENT')
+                                        @if (!empty($characterAssessmentList))
+                                            <th class=" vcenter text-center"
+                                                colspan="{{ count($characterAssessmentList) * 2 + 2 }}" rowspan="2">
+                                                @lang('label.CHARACTER_ASSESSMENT')
+                                            </th>
+                                        @endif
+                                        <th class=" vcenter text-center" colspan="8" rowspan="2">@lang('label.OBSERVATION_MARKS')
                                         </th>
-                                        <th class=" vcenter text-center" colspan="8" rowspan="2">@lang('label.OBSERVATION_MARKS')</th>
                                         <th class=" vcenter text-center" colspan="2" rowspan="3">@lang('label.GRAND_TOTAL')
                                         </th>
                                         <th class="vcenter text-center" colspan="3" rowspan="3">@lang('label.POSITION')
@@ -195,8 +198,8 @@
                                             @foreach ($characterAssessmentList as $name)
                                                 <th class="vcenter text-center" colspan="2">{{ $name }}</th>
                                             @endforeach
+                                            <th class=" vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
                                         @endif
-                                        <th class=" vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
 
                                         {{-- obsn list --}}
                                         <th class=" vcenter text-center" colspan="2">@lang('label.RECTOIC_OBSN')</th>
@@ -266,27 +269,28 @@
 
 
                                         {{-- characterAssessment start --}}
-                                        @if (!empty($characterAssessmentWeightMarkRange))
-                                            @foreach ($characterAssessmentWeightMarkRange as $data)
-                                                <th class="vcenter text-center">@lang('label.MKS')
-                                                    <span>({{ !empty($data['mark']) ? Helper::numberFormat($data['mark']) : 0 }})</span>
-                                                </th>
 
-                                                <th class="vcenter text-center">@lang('label.WT')
-                                                    <span>({{ !empty($data['weight']) ? Helper::numberFormat($data['weight']) : 0 }})</span>
-                                                </th>
-                                            @endforeach
+                                        @if (!empty($characterAssessmentList))
+                                            @if (!empty($characterAssessmentWeightMarkRange))
+                                                @foreach ($characterAssessmentWeightMarkRange as $data)
+                                                    <th class="vcenter text-center">@lang('label.MKS')
+                                                        <span>({{ !empty($data['mark']) ? Helper::numberFormat($data['mark']) : 0 }})</span>
+                                                    </th>
+
+                                                    <th class="vcenter text-center">@lang('label.WT')
+                                                        <span>({{ !empty($data['weight']) ? Helper::numberFormat($data['weight']) : 0 }})</span>
+                                                    </th>
+                                                @endforeach
+                                            @endif
+                                            <th class="vcenter text-center">@lang('label.MKS')
+                                                <span>({{ !empty($characterAssessmentTotalMarkRange) ? Helper::numberFormat($characterAssessmentTotalMarkRange) : 0 }})</span>
+                                            </th>
+
+                                            <th class="vcenter text-center">@lang('label.WT')
+                                                <span>({{ !empty($characterAssessmentTotalWeightRange) ? Helper::numberFormat($characterAssessmentTotalWeightRange) : 0 }})</span>
+                                            </th>
+                                            {{-- characterAssessment end --}}
                                         @endif
-
-                                        <th class="vcenter text-center">@lang('label.MKS')
-                                            <span>({{ !empty($characterAssessmentTotalMarkRange) ? Helper::numberFormat($characterAssessmentTotalMarkRange) : 0 }})</span>
-                                        </th>
-
-                                        <th class="vcenter text-center">@lang('label.WT')
-                                            <span>({{ !empty($characterAssessmentTotalWeightRange) ? Helper::numberFormat($characterAssessmentTotalWeightRange) : 0 }})</span>
-                                        </th>
-                                        {{-- characterAssessment end --}}
-
                                         <?php
 
                                         //grand total wt and mks range calculation here
@@ -333,10 +337,10 @@
 
 
                                         <th class="vcenter text-right">@lang('label.MKS')
-                                            <span>({!! !empty($obsnTotalMksRange) ?  Helper::numberFormat($obsnTotalMksRange) : 0 !!})</span>
+                                            <span>({!! !empty($obsnTotalMksRange) ? Helper::numberFormat($obsnTotalMksRange) : 0 !!})</span>
                                         </th>
                                         <th class="vcenter text-right">@lang('label.WT')
-                                            <span>({!! !empty($obsnTotalWtRange) ? Helper::numberFormat($obsnTotalWtRange) : 0!!})</span>
+                                            <span>({!! !empty($obsnTotalWtRange) ? Helper::numberFormat($obsnTotalWtRange) : 0 !!})</span>
                                         </th>
 
 
@@ -351,10 +355,10 @@
                                         {{-- geand total mks & wt range --}}
 
                                         {{-- position title --}}
-                                        {{-- <th class="vcenter text-right">@lang('label.SQUAD')
+                                        <th class="vcenter text-right">@lang('label.SQUAD')
                                         </th>
                                         <th class="vcenter text-right">@lang('label.BATTERY')
-                                        </th> --}}
+                                        </th>
                                         <th class="vcenter text-right">@lang('label.OVERALL')
                                         </th>
                                         {{-- position title --}}
@@ -365,7 +369,6 @@
                                     @if (!empty($targetArr))
                                         <?php $sl = 0; ?>
                                         @foreach ($targetArr as $recruitId => $target)
-
                                             <tr>
                                                 <td class="vcenter">{!! ++$sl !!}</td>
                                                 <td class="vcenter text-center">
@@ -384,7 +387,7 @@
                                                 <td class="vcenter">{!! $target['name'] !!}</td>
                                                 <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
                                                 <td class="vcenter text-center">{!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
-                                                {{-- <td class="vcenter text-center">{!! $target['squad !!}</td> --}}
+                                                <td class="vcenter text-center">{!! isset($squadList[$target['squad_id']]) ? $squadList[$target['squad_id']] : '' !!}</td>
                                                 <!-- show mark-->
                                                 @if (!empty($eventList))
                                                     <!-- check eventList -->
@@ -449,7 +452,7 @@
 
 
                                                 {{-- characterAssmt start --}}
-                                                @if (!empty($characterAssessmentList))
+                                                @if (isset($characterAssessmentList))
                                                     @foreach ($characterAssessmentList as $characId => $name)
                                                         <td class="vcenter text-right">{!! isset($characterAssessmentDataArr['mark'][$characId][$recruitId])
                                                             ? Helper::numberFormat($characterAssessmentDataArr['mark'][$characId][$recruitId])
@@ -524,8 +527,8 @@
                                                 {{-- end grand total mark & wt --}}
 
                                                 {{-- position --}}
-                                                {{-- <td class="vcenter text-center">{!! isset($target['squad_position']) ? $target['squad_position'] : 0 !!}</td>
-                                                <td class="vcenter text-center">{!! isset($target['battery_position']) ? $target['battery_position'] : 0 !!}</td> --}}
+                                                <td class="vcenter text-center">{!! isset($target['squad_position']) ? $target['squad_position'] : 0 !!}</td>
+                                                <td class="vcenter text-center">{!! isset($target['battery_position']) ? $target['battery_position'] : 0 !!}</td>
                                                 <td class="vcenter text-center">{!! isset($target['position']) ? $target['position'] : 0 !!}</td>
                                             </tr>
                                         @endforeach

@@ -96,7 +96,6 @@ class TermWiseResultReportController extends Controller
                     $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
                 })
                 ->where('recruit_to_squad.batch_id', $request->batch_id)
-                ->where('recruit.drop_status', '0')
                 ->where('recruit_to_squad.term_id', $request->term_id)
                 ->when($request->battery_id, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);

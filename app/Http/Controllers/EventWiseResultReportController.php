@@ -3,24 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Exports\ExcelExport;
+use App\Models\Batch;
 use App\Models\Battery;
 use App\Models\BatteryToSquad;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
-use App\Models\ParticularWtDistr;
-use App\Models\Recruit;
-use App\Models\Batch;
-use App\Models\RecruitToTrade;
-use App\Models\TrainingYear;
-use App\Models\TermToEvent;
 use App\Models\Module;
-use App\Models\Subject;
+use App\Models\ParticularWtDistr;
 use App\Models\RecruitToSquad;
-use App\Models\TradeEventMksDistr;
-use Auth;
+use App\Models\RecruitToTrade;
+use App\Models\Subject;
+use App\Models\TermToEvent;
+use App\Models\TrainingYear;
 use Helper;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
@@ -30,7 +26,7 @@ class EventWiseResultReportController extends Controller
 {
 
     private $remarksArr = [
-        1 => ['remarks' => 'Pass', 'label' => 'success', 'primary' => 'text-white'], 2 => ['remarks' => 'Fail', 'label' => 'danger', 'primary' => 'text-white'], 3 => ['remarks' => 'Absent', 'label' => 'primary', 'primary' => 'text-white'], 4 => ['remarks' => 'Hospitalized', 'label' => 'warning', 'primary' => 'text-white']
+        1 => ['remarks' => 'Pass', 'label' => 'success', 'primary' => 'text-white'], 2 => ['remarks' => 'Fail', 'label' => 'danger', 'primary' => 'text-white'], 3 => ['remarks' => 'Absent', 'label' => 'primary', 'primary' => 'text-white'], 4 => ['remarks' => 'Hospitalized', 'label' => 'warning', 'primary' => 'text-white'],
     ];
 
     public function index(Request $request)
@@ -38,122 +34,95 @@ class EventWiseResultReportController extends Controller
         $recruitIdList = [];
 
         //get training year list
-        $trainingYearList =  TrainingYear::where('status', '!=', '0')
-                                        ->orderBy('id', 'desc')
-                                        ->pluck('name', 'id')
-                                        ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')->toArray();
-          //get empty batchList for dropdown option
-         $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
+        $trainingYearList = TrainingYear::where('status', '!=', '0')
+            ->orderBy('id', 'desc')
+            ->pluck('name', 'id')
+            ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'), '0')->toArray();
+        //get empty batchList for dropdown option
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
 
         //get empty subjectList for drop down option
-         $subjectList = array('0' => __('label.SELECT_SUBJECT_OPT'));
+        $subjectList = array('0' => __('label.SELECT_SUBJECT_OPT'));
 
-         //get empty event list
-         $eventList = array('0' => __('label.SELECT_EVENT_OPT'));
+        //get empty event list
+        $eventList = array('0' => __('label.SELECT_EVENT_OPT'));
 
-         //get empty batteryList
+        //get empty batteryList
 
-         $batteryList = array('0' => __('label.SELECT_BATTERY_OPT'));
-
-
+        $batteryList = array('0' => __('label.ALL_BATTERY'));
 
         if ($request->generate == 'true') {
 
-            $sortByList = ['chest_no' => __('label.CHEST_NO'),'recruit_no' => __('label.RECRUIT_NO'),  'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
+            $sortByList = ['army_no' => __('label.ARMY_NO'), 'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
-
-             $batchList = Batch::where('training_year_id', $request->training_year_id)
-                                        ->where('batches.status', '!=', '0')
-                                        ->orderBy('id', 'desc')
-                                        ->pluck('name', 'id')
-                                        ->prepend(__('label.SELECT_BATCH_OPT'),'0')->toArray();
+            $batchList = Batch::where('training_year_id', $request->training_year_id)
+                ->where('batches.status', '!=', '0')
+                ->orderBy('id', 'desc')
+                ->pluck('name', 'id')
+                ->prepend(__('label.SELECT_BATCH_OPT'), '0')->toArray();
 
             $subjectList = EventWtDistr::join('subject', 'subject.id', '=', 'event_wt_distr.subject_id')
-                                                                            ->where('event_wt_distr.batch_id', $request->batch_id)
-                                                                            ->orderBy('subject.order', 'asc')
-                                                                            ->pluck('subject.name', 'subject.id')
-                                                                            ->prepend(__('label.SELECT_SUBJECT_OPT'),'0')->toArray();
+                ->where('event_wt_distr.batch_id', $request->batch_id)
+                ->orderBy('subject.order', 'asc')
+                ->pluck('subject.name', 'subject.id')
+                ->prepend(__('label.SELECT_SUBJECT_OPT'), '0')->toArray();
 
-         //get event List  after generate report
+            //get event List  after generate report
 
-        $eventArr = TermToEvent::join('event_wt_distr', 'event_wt_distr.event_id', '=', 'term_to_event.event_id')
-                                    ->join('event', 'event.id', '=', 'term_to_event.event_id')
-                                    ->where('term_to_event.batch_id', $request->batch_id)
-                                    ->where('term_to_event.center_id', 1)
-                                    ->when($request->subject_id,function($query,$subjectId){
-                                            return $query->where('event_wt_distr.subject_id',$subjectId);
-                                    })->pluck('event.name', 'event.id')->toArray();
+            $eventArr = TermToEvent::join('event_wt_distr', 'event_wt_distr.event_id', '=', 'term_to_event.event_id')
+                ->join('event', 'event.id', '=', 'term_to_event.event_id')
+                ->where('term_to_event.batch_id', $request->batch_id)
+                ->when($request->subject_id, function ($query, $subjectId) {
+                    return $query->where('event_wt_distr.subject_id', $subjectId);
+                })->pluck('event.name', 'event.id')->toArray();
 
             if (empty($eventArr)) {
                 Session::flash('error', __('label.TERM_TO_EVENT_NOT_ASSIGNED'));
                 return redirect('eventWiseResult?training_year_id='
-                    . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id
+                    . $request->training_year_id . '&batch_id=' . $request->batch_id
                     . '&event_id=' . $request->event_id);
             }
 
             $eventList = array('0' => __('label.SELECT_EVENT_OPT')) + $eventArr;
 
-             //get battery list
-          $batteryList =  BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
-                                             ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
-                                             ->distinct('battery_to_squad.battery_id')
-                                             ->pluck('battery.name', 'battery.id')->prepend(__('label.ALL_BATTERY'),'0')->toArray();
+            //get battery list
+            $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
+                ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->distinct('battery_to_squad.battery_id')
+                ->pluck('battery.name', 'battery.id')->prepend(__('label.ALL_BATTERY'), '0')->toArray();
 
-          //get trade list
-          $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-                                            ->where('trade.status', '1')
-                                            ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
-
+            //get trade list
+            $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
+                ->where('trade.status', '1')
+                ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
 
             $moduleSubjectInfo = EventWtDistr::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)->first();
 
             $moduleInfo = Module::find($moduleSubjectInfo->module_id);
             $subjectInfo = Subject::find($moduleSubjectInfo->subject_id);
-
-
-            //get recruit data
-            // $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            //     ->where('recruit.batch_id', $request->batch_id)->where('recruit.center_id', 1);
-            // if (!empty($recruitIdList)) {
-            //     $recruitArr = $recruitArr->whereIn('recruit.id', $recruitIdList);
-            // }
-            // $recruitArr = $recruitArr->where('recruit.drop_status', '0')
-            //     ->where('recruit.status', '1')
-            //     ->select('recruit.*', 'arms_service.code as arms_service');
-            // if ($request->sort == 'recruit_no' || empty($request->sort)) {
-            //     $recruitArr = $recruitArr->orderBy('recruit.recruit_no', 'asc');
-            // } else if ($request->sort == 'chest_no') {
-            //     $recruitArr = $recruitArr->orderBy('recruit.army_no', 'asc');
-            // }
-            // $recruitArr = $recruitArr->get();
-
-
-            //new method
-
+            $batchId = $request->batch_id;
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                                            ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-                                            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                            ->where('recruit_to_squad.batch_id', $request->batch_id)
-                                            ->where('recruit_to_squad.center_id', 1)
-                                            ->where('recruit.drop_status', '0')
-                                            ->distinct('recruit_to_squad.recruit_id')
-                                            ->when($request->battery_id, function ($query, $batteryId) {
-                                                return $query->where('battery_to_squad.battery_id', $batteryId);
-                                            })->when($request->squad_id, function ($query, $squadId) {
-                                                return $query->where('recruit_to_squad.squad_id', $squadId);
-                                            })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id','battery_to_squad.battery_id')
-                                            ->when(($request->sort == 'recruit_no'),function($query){
-                                                return $query->orderBy('recruit.recruit_no', 'asc');
-                                            })->when(($request->sort == 'chest_no'|| empty($request->sort)),function($query){
-                                                return $query->orderBy('recruit.army_no', 'asc');
-                                            })->get();
+                ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
+                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
+                })
+                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                ->distinct('recruit_to_squad.recruit_id')
+                ->when($request->battery_id, function ($query, $batteryId) {
+                    return $query->where('battery_to_squad.battery_id', $batteryId);
+                })->when($request->squad_id, function ($query, $squadId) {
+                return $query->where('recruit_to_squad.squad_id', $squadId);
+            })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                ->when(($request->sort == 'recruit_no'), function ($query) {
+                    return $query->orderBy('recruit.recruit_no', 'asc');
+                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
+                return $query->orderBy('recruit.army_no', 'asc');
+            })->get();
 
             //get recruitId Array
-            $recruitIdArr =   $recruitArr->map(function($item){
+            $recruitIdArr = $recruitArr->map(function ($item) {
                 return $item->id;
             });
-
-
 
             //get event and particular mark / wt
             $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
@@ -164,13 +133,10 @@ class EventWiseResultReportController extends Controller
                 ->orderBy('order', 'asc')
                 ->get();
 
-         //for generating remarks summary
-         //we need those event that has no detail event
+            //for generating remarks summary
+            //we need those event that has no detail event
 
-         $checkDetailEvent = EventWtDistr::where('batch_id',$request->batch_id)->where('event_id',$request->event_id)->where('particular','0')->first();
-
-
-
+            $checkDetailEvent = EventWtDistr::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)->where('particular', '0')->first();
 
             $eventData = [];
             if (!empty($eventArr)) {
@@ -180,27 +146,23 @@ class EventWiseResultReportController extends Controller
                 }
             }
 
-
-
             $particularArr = ParticularWtDistr::where('particular_wt_distr.batch_id', $request->batch_id)
-                                                ->where('particular_wt_distr.center_id', 1)
-                                                ->where('particular_wt_distr.event_id', $request->event_id)
-                                                ->select(
-                                                    DB::raw('sum(particular_wt_distr.mark) as mark'),
-                                                    DB::raw('sum(particular_wt_distr.weight) as weight'),
-                                                    'particular_wt_distr.event_id',
-                                                    'particular_wt_distr.trade_id'
-                                                )
-                                                ->groupBy('particular_wt_distr.event_id')
-                                                ->groupBy('particular_wt_distr.trade_id')
-                                                ->get();
-
+                ->where('particular_wt_distr.event_id', $request->event_id)
+                ->select(
+                    DB::raw('sum(particular_wt_distr.mark) as mark'),
+                    DB::raw('sum(particular_wt_distr.weight) as weight'),
+                    'particular_wt_distr.event_id',
+                    'particular_wt_distr.trade_id'
+                )
+                ->groupBy('particular_wt_distr.event_id')
+                ->groupBy('particular_wt_distr.trade_id')
+                ->get();
 
             $particularData = [];
             if (!empty($particularArr)) {
                 foreach ($particularArr as $particular) {
 
-                        $particularData[$particular->event_id]['mark'] = $particular->mark;
+                    $particularData[$particular->event_id]['mark'] = $particular->mark;
                 }
             }
 
@@ -211,7 +173,6 @@ class EventWiseResultReportController extends Controller
                     $eventMksWtArr[$eventId]['weight'] = $item['weight'];
                 }
             }
-
 
             $headerMksWtTotalArr = [];
             if (!empty($eventData)) {
@@ -224,36 +185,26 @@ class EventWiseResultReportController extends Controller
                 }
             }
 
-
-
-
-
             //end get event and particular mark / wt
             //get assigned mark data
             $markArr = Marking::where('batch_id', $request->batch_id)
-                                ->where('marking.center_id', 1)
-                                ->where('marking.event_id', $request->event_id)
-                                ->whereIn('marking.recruit_id',$recruitIdArr)
-                                ->select('marking.*')->get();
+                ->where('marking.event_id', $request->event_id)
+                ->whereIn('marking.recruit_id', $recruitIdArr)
+                ->select('marking.*')->get();
 
-
-
-             //for generating remarks summary we need to count remarks_id only for those event has details event
+            //for generating remarks summary we need to count remarks_id only for those event has details event
             //if user select details event then we should count remarks id for reduce duplicity
             $remarksCount = 0;
-            if(isset($checkDetailEvent)){
+            if (isset($checkDetailEvent)) {
 
                 //for count remarks we use countBy() method with custom function
                 //this function will return an array which contain remarksId as key & counting as value.
                 $remarksCount = $markArr->countBy(function ($marking) {
                     return $marking['remarks_id'];
-                        });
+                });
 
-                    //   dd($remarksCount);
+                //   dd($remarksCount);
             }
-
-
-
 
             //ACHIEVE TOTAL MKS & WT
             $achieveParticularId = $achieveEventId = [];
@@ -267,23 +218,17 @@ class EventWiseResultReportController extends Controller
                 }
             }
 
-
             $achieveParticularMksWt = ParticularWtDistr::where('particular_wt_distr.batch_id', $request->batch_id);
-            if (!empty($request->center_id)) {
-                $achieveParticularMksWt = $achieveParticularMksWt->where('particular_wt_distr.center_id', $request->center_id);
-            } else {
-                $achieveParticularMksWt = $achieveParticularMksWt->where('particular_wt_distr.center_id', 1);
-            }
+
             $achieveParticularMksWt = $achieveParticularMksWt->where('particular_wt_distr.event_id', $request->event_id)
-                ->select(  DB::raw('sum(particular_wt_distr.mark) as mark'),
-                           DB::raw('sum(particular_wt_distr.weight) as weight'),
-                            'particular_wt_distr.event_id',
-                            'particular_wt_distr.particular_id'
+                ->select(DB::raw('sum(particular_wt_distr.mark) as mark'),
+                    DB::raw('sum(particular_wt_distr.weight) as weight'),
+                    'particular_wt_distr.event_id',
+                    'particular_wt_distr.particular_id'
                 )
                 ->groupBy('particular_wt_distr.particular_id')
                 ->groupBy('particular_wt_distr.event_id')
                 ->get();
-
 
             $achievePartArr = $totalAchieveEventArr = [];
             if (!empty($achieveParticularId)) {
@@ -313,8 +258,6 @@ class EventWiseResultReportController extends Controller
                 }
             }
 
-
-
             //ENDOF ACHIEVE TOTAL MKS & WT
 
             $markData = [];
@@ -340,7 +283,7 @@ class EventWiseResultReportController extends Controller
             if (!empty($recruitArr)) {
                 foreach ($recruitArr as $recruit) {
                     $targetArr[$recruit->id]['recruit_no'] = $recruit->recruit_no;
-                    $targetArr[$recruit->id]['chest_no'] = $recruit->army_no;
+                    $targetArr[$recruit->id]['army_no'] = $recruit->army_no;
                     $targetArr[$recruit->id]['trade'] = isset($tradeList[$recruit->id]) ? $tradeList[$recruit->id] : null;
                     $targetArr[$recruit->id]['battery_id'] = $recruit->battery_id;
                     $targetArr[$recruit->id]['photo'] = $recruit->photo;
@@ -361,9 +304,6 @@ class EventWiseResultReportController extends Controller
             $remarksList = Helper::remarksArray();
             $remarksArr = $this->remarksArr;
 
-
-
-
             $positionArr = [];
             foreach ($targetArr as $target) {
                 if (!in_array($target['total_weight'], $positionArr)) {
@@ -375,15 +315,14 @@ class EventWiseResultReportController extends Controller
             $positionArr2 = [];
             if (!empty($positionArr)) {
                 foreach ($positionArr as $ptn => $value) {
-                    if (!empty($value)) {
+                    // if (!empty($value)) {
                         if (!array_key_exists(strval($value), $positionArr2)) {
                             $positionArr2[strval($value)] = ++$ptn2;
                         }
-                    }
+                    // }
                 }
             }
             $positionArr = $positionArr2;
-
 
             foreach ($targetArr as $key => $target) {
                 $targetArr[$key]['position'] = isset($positionArr["$target[total_weight]"]) ? $positionArr["$target[total_weight]"] : null;
@@ -411,146 +350,145 @@ class EventWiseResultReportController extends Controller
                 }
             }
 
-
             //end pos
             //end position
 
-        if ($request->view == 'print') {
-            return view('report.eventWiseResult.print.index')->with(compact(
-                'request',
-                'trainingYearList',
-                'batchList',
-                'subjectList',
-                'eventList',
-                'recruitArr',
-                'eventData',
-                'headerMksWtTotalArr',
-                'targetArr',
-                'remarksArr',
-                'remarksList',
-                'positionArr',
-                'eventMksWtArr',
-                'sortByList',
-                'moduleInfo',
-                'subjectInfo',
-                'totalAchieveEventArr',
-                'batteryList',
-                'remarksCount'
-            ));
-        } elseif ($request->view == 'pdf') {
-            // $pdf = Pdf::loadView('report.eventWiseResult.print.index', compact(
-            //     'request',
-            //     'trainingYearList',
-            //     'trainingYearInfo',
-            //     'batchList',
-            //     'subjectList',
-            //     'eventList',
-            //     'centerList',
-            //     'recruitArr',
-            //     'eventData',
-            //     'headerMksWtTotalArr',
-            //     'targetArr',
-            //     'remarksArr',
-            //     'remarksList',
-            //     'positionArr',
-            //     'eventMksWtArr',
-            //     'sortByList',
-            //     'moduleInfo',
-            //     'subjectInfo',
-            //     'totalAchieveEventArr'
-            // ))
-            //     ->setPaper('a4', 'landscape')
-            //     ->setOption(['defaultFont' => 'sans-serif']);
-            // return $pdf->download('Event_Wise_Result.pdf');
-            $mpdf = new \Mpdf\Mpdf([
+            if ($request->view == 'print') {
+                return view('report.eventWiseResult.print.index')->with(compact(
+                    'request',
+                    'trainingYearList',
+                    'batchList',
+                    'subjectList',
+                    'eventList',
+                    'recruitArr',
+                    'eventData',
+                    'headerMksWtTotalArr',
+                    'targetArr',
+                    'remarksArr',
+                    'remarksList',
+                    'positionArr',
+                    'eventMksWtArr',
+                    'sortByList',
+                    'moduleInfo',
+                    'subjectInfo',
+                    'totalAchieveEventArr',
+                    'batteryList',
+                    'remarksCount'
+                ));
+            } elseif ($request->view == 'pdf') {
+                // $pdf = Pdf::loadView('report.eventWiseResult.print.index', compact(
+                //     'request',
+                //     'trainingYearList',
+                //     'trainingYearInfo',
+                //     'batchList',
+                //     'subjectList',
+                //     'eventList',
+                //     'centerList',
+                //     'recruitArr',
+                //     'eventData',
+                //     'headerMksWtTotalArr',
+                //     'targetArr',
+                //     'remarksArr',
+                //     'remarksList',
+                //     'positionArr',
+                //     'eventMksWtArr',
+                //     'sortByList',
+                //     'moduleInfo',
+                //     'subjectInfo',
+                //     'totalAchieveEventArr'
+                // ))
+                //     ->setPaper('a4', 'landscape')
+                //     ->setOption(['defaultFont' => 'sans-serif']);
+                // return $pdf->download('Event_Wise_Result.pdf');
+                $mpdf = new \Mpdf\Mpdf([
 
-                'default_font' => 'nikosh',
-                'mode' => 'utf-8',
-            ]);
+                    'default_font' => 'nikosh',
+                    'mode' => 'utf-8',
+                ]);
 
-            $html = view('report.eventWiseResult.print.index', compact(
-                'request',
-                'trainingYearList',
-                'batchList',
-                'subjectList',
-                'eventList',
-                'recruitArr',
-                'eventData',
-                'headerMksWtTotalArr',
-                'targetArr',
-                'remarksArr',
-                'remarksList',
-                'positionArr',
-                'eventMksWtArr',
-                'sortByList',
-                'moduleInfo',
-                'subjectInfo',
-                'totalAchieveEventArr',
-                'batteryList',
-                'remarksCount'
-            ))->render();
-            $mpdf->defaultfooterfontsize = 7;
-            $mpdf->defaultfooterfontstyle = 'R';
-            $mpdf->defaultfooterline = 0;
-            $mpdf->setFooter('Page {PAGENO} of {nbpg}');
-            $mpdf->AddPage();
-            $mpdf->WriteHTML($html);
-            $mpdf->OutputHttpDownload('Event_Wise_Result.pdf');
-        } elseif ($request->view == 'excel') {
+                $html = view('report.eventWiseResult.print.index', compact(
+                    'request',
+                    'trainingYearList',
+                    'batchList',
+                    'subjectList',
+                    'eventList',
+                    'recruitArr',
+                    'eventData',
+                    'headerMksWtTotalArr',
+                    'targetArr',
+                    'remarksArr',
+                    'remarksList',
+                    'positionArr',
+                    'eventMksWtArr',
+                    'sortByList',
+                    'moduleInfo',
+                    'subjectInfo',
+                    'totalAchieveEventArr',
+                    'batteryList',
+                    'remarksCount'
+                ))->render();
+                $mpdf->defaultfooterfontsize = 7;
+                $mpdf->defaultfooterfontstyle = 'R';
+                $mpdf->defaultfooterline = 0;
+                $mpdf->setFooter('Page {PAGENO} of {nbpg}');
+                $mpdf->AddPage();
+                $mpdf->WriteHTML($html);
+                $mpdf->OutputHttpDownload('Event_Wise_Result.pdf');
+            } elseif ($request->view == 'excel') {
 
-            $viewFile = 'report.eventWiseResult.print.index';
-            $downLoadFileName = 'Event_Wise_Result.xlsx';
+                $viewFile = 'report.eventWiseResult.print.index';
+                $downLoadFileName = 'Event_Wise_Result.xlsx';
 
-            $data['request'] = $request;
-            $data['trainingYearList'] = $trainingYearList;
-            $data['eventList'] = $eventList;
-            $data['batchList'] = $batchList;
-            $data['recruitArr'] = $recruitArr;
-            $data['eventData'] = $eventData;
-            $data['headerMksWtTotalArr'] = $headerMksWtTotalArr;
-            $data['targetArr'] = $targetArr;
-            $data['remarksArr'] = $remarksArr;
-            $data['remarksList'] = $remarksList;
-            $data['positionArr'] = $positionArr;
-            $data['eventMksWtArr'] = $eventMksWtArr;
-            $data['moduleInfo'] = $moduleInfo;
-            $data['subjectInfo'] = $subjectInfo;
-            $data['totalAchieveEventArr'] = $totalAchieveEventArr;
-            $data['batteryList'] = $batteryList;
-            $data['remarksCount'] = $remarksCount;
+                $data['request'] = $request;
+                $data['trainingYearList'] = $trainingYearList;
+                $data['eventList'] = $eventList;
+                $data['batchList'] = $batchList;
+                $data['recruitArr'] = $recruitArr;
+                $data['eventData'] = $eventData;
+                $data['headerMksWtTotalArr'] = $headerMksWtTotalArr;
+                $data['targetArr'] = $targetArr;
+                $data['remarksArr'] = $remarksArr;
+                $data['remarksList'] = $remarksList;
+                $data['positionArr'] = $positionArr;
+                $data['eventMksWtArr'] = $eventMksWtArr;
+                $data['moduleInfo'] = $moduleInfo;
+                $data['subjectInfo'] = $subjectInfo;
+                $data['totalAchieveEventArr'] = $totalAchieveEventArr;
+                $data['batteryList'] = $batteryList;
+                $data['remarksCount'] = $remarksCount;
 
-            return Excel::download(new ExcelExport($viewFile, $data), $downLoadFileName);
+                return Excel::download(new ExcelExport($viewFile, $data), $downLoadFileName);
 
-            // $this->downloadExcel($request, $trainingYearList, $batchList, $eventList, $centerList, $recruitArr, $eventData
-            //         , $headerMksWtTotalArr, $targetArr, $remarksArr, $remarksList, $positionArr
-            //         , $eventMksWtArr, $moduleInfo, $subjectInfo, $totalAchieveEventArr);
+                // $this->downloadExcel($request, $trainingYearList, $batchList, $eventList, $centerList, $recruitArr, $eventData
+                //         , $headerMksWtTotalArr, $targetArr, $remarksArr, $remarksList, $positionArr
+                //         , $eventMksWtArr, $moduleInfo, $subjectInfo, $totalAchieveEventArr);
+            } else {
+                return view('report.eventWiseResult.index')->with(compact(
+                    'request',
+                    'trainingYearList',
+                    'batchList',
+                    'subjectList',
+                    'eventList',
+                    'recruitArr',
+                    'eventData',
+                    'headerMksWtTotalArr',
+                    'targetArr',
+                    'remarksArr',
+                    'remarksList',
+                    'positionArr',
+                    'eventMksWtArr',
+                    'sortByList',
+                    'moduleInfo',
+                    'subjectInfo',
+                    'subjectList',
+                    'batteryList',
+                    'totalAchieveEventArr',
+                    'remarksCount'
+                ));
+            }
         } else {
-            return view('report.eventWiseResult.index')->with(compact(
-                'request',
-                'trainingYearList',
-                'batchList',
-                'subjectList',
-                'eventList',
-                'recruitArr',
-                'eventData',
-                'headerMksWtTotalArr',
-                'targetArr',
-                'remarksArr',
-                'remarksList',
-                'positionArr',
-                'eventMksWtArr',
-                'sortByList',
-                'moduleInfo',
-                'subjectInfo',
-                'subjectList',
-                'batteryList',
-                'totalAchieveEventArr',
-                'remarksCount'
-            ));
+            return view('report.eventWiseResult.index')->with(compact('trainingYearList', 'batchList', 'subjectList', 'eventList', 'batteryList'));
         }
-    } else{
-        return view('report.eventWiseResult.index')->with(compact('trainingYearList','batchList','subjectList','eventList','batteryList'));
-    }
 
     }
 
@@ -568,32 +506,15 @@ class EventWiseResultReportController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function getCenterSubject(Request $request)
+    public function getBattery(Request $request)
     {
-        $center = $subject = '';
-
-        $subjectList = EventWtDistr::join('subject', 'subject.id', '=', 'event_wt_distr.subject_id')
-            ->where('event_wt_distr.batch_id', $request->batch_id)
-            ->orderBy('subject.order', 'asc')
-            ->pluck('subject.name', 'subject.id')->toArray();
-
-        if (!empty($subjectList)) {
-            $subjectList = array('0' => __('label.SELECT_SUBJECT_OPT')) + $subjectList;
-            $subject = view('report.eventWiseResult.showSubject', compact('subjectList'))->render();
+        $batteryView = '';
+        //get battery list
+        $batteryList = ['0' => __('label.ALL_BATTERY')] + Battery::pluck('battery.name', 'battery.id')->toArray();
+        if (!empty($batteryList)) {
+            $batteryView = view('report.eventWiseResult.showBattery', compact('batteryList'))->render();
         }
-
-        return response()->json(['center' => $center, 'subject' => $subject]);
-    }
-
-    public function getBattery(Request $request){
-        $batteryView='';
-           //get battery list
-       $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::where('battery.center_id', 1)
-                                                             ->pluck('battery.name', 'battery.id')->toArray();
-       if(!empty($batteryList)){
-        $batteryView = view('report.squadWiseResultReport.showBattery', compact('batteryList'))->render();
-       }
-       return response()->json(['battery' => $batteryView]);
+        return response()->json(['battery' => $batteryView]);
     }
 
     public function getEvent(Request $request)
@@ -602,11 +523,6 @@ class EventWiseResultReportController extends Controller
         $eventList = TermToEvent::join('event_wt_distr', 'event_wt_distr.event_id', '=', 'term_to_event.event_id')
             ->join('event', 'event.id', '=', 'term_to_event.event_id')
             ->where('term_to_event.batch_id', $request->batch_id);
-        if (!empty($request->center_id)) {
-            $eventList = $eventList->where('term_to_event.center_id', $request->center_id);
-        } else {
-            $eventList = $eventList->where('term_to_event.center_id', 1);
-        }
 
         if (!empty($request->subject_id)) {
             $eventList = $eventList->where('event_wt_distr.subject_id', $request->subject_id);
@@ -646,11 +562,11 @@ class EventWiseResultReportController extends Controller
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             return redirect('eventWiseResult?training_year_id=' . $request->training_year_id . '&batch_id=' . $request->batch_id
-                . '&subject_id=' . $request->subject_id . '&event_id=' . $request->event_id .'&battery_id='.$request->battery_id. '&sort=' . $request->sort)
+                . '&subject_id=' . $request->subject_id . '&event_id=' . $request->event_id . '&battery_id=' . $request->battery_id . '&sort=' . $request->sort)
                 ->withInput()
                 ->withErrors($validator);
         }
 
-        return redirect('eventWiseResult?generate=true&training_year_id=' . $request->training_year_id . '&batch_id=' . $request->batch_id  . '&subject_id=' . $request->subject_id . '&event_id=' . $request->event_id .'&battery_id='.$request->battery_id. '&sort=' . $request->sort);
+        return redirect('eventWiseResult?generate=true&training_year_id=' . $request->training_year_id . '&batch_id=' . $request->batch_id . '&subject_id=' . $request->subject_id . '&event_id=' . $request->event_id . '&battery_id=' . $request->battery_id . '&sort=' . $request->sort);
     }
 }
