@@ -14,10 +14,11 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="form-group">
-                        <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR') :<span class="text-danger"> *</span></label>
-                        <div class="col-md-4" id="preTerm">
-                            {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), ['class' => 'form-control js-source-states', 'id' => 'trainingYearId']) !!}
-                            <span class="text-danger">{{ $errors->first('training_year_id') }}</span>
+                        <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR') :</label>
+                        <div class="col-md-8">
+                            <div class="control-label pull-left"> <strong> {{$activeTrainingYear->name}} </strong>
+                                {!! Form::hidden('training_year_id', $activeTrainingYear->id,['id'=>'trainingYearId']) !!}
+                            </div>
                         </div>
                     </div>
 
@@ -41,31 +42,7 @@
 </div>
 <script type="text/javascript">
     $(function () {
-        $(document).on("change", "#trainingYearId", function () {
-            var trainingYearId = $("#trainingYearId").val();
-            $.ajax({
-                url: "{{ URL::to('/moduleToBatch/getBatch')}}",
-                type: "POST",
-                dataType: "json",
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: {
-                    training_year_id: trainingYearId
-                },
-                beforeSend: function () {
-                    App.blockUI({boxed: true});
-                },
-                success: function (res) {
-                    $('#showBatch').html(res.html);
-                    if (trainingYearId === '0') {
-                        $('#showModule').html('');
-                    }
-                    $(".js-source-states").select2();
-                    App.unblockUI();
-                },
-            });//ajax
-        });
+     
 
         //get module
         $(document).on("change", "#batchId", function () {

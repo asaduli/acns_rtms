@@ -14,9 +14,20 @@ use Illuminate\Http\Request;
 class ModuleToBatchController extends Controller {
 
     public function index(Request $request) {
-        $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR')] + TrainingYear::where('status', '1')->orderBy('id', 'asc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
-        return view('moduleToBatch.index')->with(compact('trainingYearList', 'batchList'));
+
+        $activeTrainingYear = TrainingYear::where('status', '1')->first();
+        if (empty($activeTrainingYear)) {
+            $void['header'] = __('label.MODULE_TO_BATCH');
+            $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
+            return view('layouts.void', compact('void'));
+        }
+
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $activeTrainingYear->id)
+                                                                ->orderBy('id', 'desc')
+                                                                ->pluck('name', 'id')
+                                                                ->toArray();
+
+        return view('moduleToBatch.index')->with(compact('activeTrainingYear', 'batchList'));
     }
 
     public function getBatch(Request $request) {

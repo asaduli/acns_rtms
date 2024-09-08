@@ -14,9 +14,11 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="form-group">
-                        <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR') :<span class="text-danger"> *</span></label>
-                        <div class="col-md-4" id="preTerm">
-                            {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), ['class' => 'form-control js-source-states', 'id' => 'trainingYearId']) !!}
+                        <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR') :</label>
+                        <div class="col-md-8">
+                            <div class="control-label pull-left"> <strong> {{$activeTrainingYear->name}} </strong>
+                                {!! Form::hidden('training_year_id', $activeTrainingYear->id,['id'=>'trainingYearId']) !!}
+                            </div>
                         </div>
                     </div>
 
@@ -36,52 +38,7 @@
 <script type="text/javascript">
     $(function () {
 
-        //get batch
-        $(document).on("change", "#trainingYearId", function () {
-            var trainingYearId = $("#trainingYearId").val();
-            $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
-            $('#showCharacterAssessment').html('');
-            $('#showObsnWt').html('');
-            $(".js-source-states").select2();
-			var options = {
-                closeButton: true,
-                debug: false,
-                positionClass: "toast-bottom-right",
-                onclick: null
-            };
-            $.ajax({
-                url: "{{ URL::to('characterAssmtWtDistr/getBatch')}}",
-                type: "POST",
-                dataType: "json",
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: {
-                    training_year_id: trainingYearId
-                },
-                beforeSend: function () {
-                    App.blockUI({boxed: true});
-                },
-                success: function (res) {
-					if (res.html != '') {
-						$('#batchId').html(res.html);
-						$(".js-source-states").select2();
-					} else {
-						 $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
-					}
-                    App.unblockUI();
-                },
-                error: function (jqXhr, ajaxOptions, thrownError) {
-					if (jqXhr.status == 404) {
-						toastr.error(jqXhr.responseJSON.message, options);
-					}else{
-						toastr.error('@lang("label.SOMETHING_WENT_WRONG")', 'Error', options);
-					}
-                 App.unblockUI();
-                }
-            });//ajax
-        });
-
+    
         //get module
         $(document).on("change", "#batchId", function () {
             var batchId = $("#batchId").val();

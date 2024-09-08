@@ -79,7 +79,9 @@ class ObservationMksSiController extends Controller
         if ($batchId != null) {
             $squadList = ['0' => __('label.ALL_SQUAD')] +
             SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
-                ->join('battery_to_squad', 'battery_to_squad.squad_id', 'squad.id')
+                ->join('battery_to_squad', function($join)use($batchId){
+                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id',$batchId);
+                })
                 ->where('squad_to_batch.batch_id', $batchId)
                 ->when($batteryId, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
@@ -122,7 +124,6 @@ class ObservationMksSiController extends Controller
             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
             ->where('recruit_to_squad.batch_id', $batchId)
             ->where('recruit_to_squad.center_id', 1)
-            ->where('recruit.drop_status', '0')
             ->distinct('recruit_to_squad.recruit_id')
             ->when($request->battery_id, function ($collection, $batteryId) {
                 $collection->where('battery_to_squad.battery_id', $batteryId);

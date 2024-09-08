@@ -16,10 +16,18 @@ use Illuminate\Http\Request;
 class SubjectToModuleController extends Controller {
 
     public function index(Request $request) {
-        $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR')] + TrainingYear::where('status', '1')->orderBy('id', 'asc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
+        $activeTrainingYear = TrainingYear::where('status', '1')->first();
+        if (empty($activeTrainingYear)) {
+            $void['header'] = __('label.SUBJECT_TO_MODULE');
+            $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
+            return view('layouts.void', compact('void'));
+        }
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $activeTrainingYear->id)
+                                                                    ->orderBy('id', 'desc')
+                                                                    ->pluck('name', 'id')
+                                                                    ->toArray();
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];
-        return view('subjectToModule.index')->with(compact('trainingYearList', 'batchList', 'moduleList'));
+        return view('subjectToModule.index')->with(compact('activeTrainingYear', 'batchList', 'moduleList'));
     }
 
     public function getBatch(Request $request) {

@@ -97,8 +97,6 @@ class CharacterAssessmentMarkingController extends Controller
             ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
             ->where('recruit_to_squad.batch_id', $request->batch_id)
-            ->where('recruit.drop_status', '0')
-
             ->distinct('recruit_to_squad.recruit_id')
             ->when($request->battery_id, function ($collection, $batteryId) {
                 $collection->where('battery_to_squad.battery_id', $batteryId);

@@ -65,9 +65,7 @@ class ParticularWtDistrController extends Controller {
         $eventWtInfo = EventWtDistr::where('event_wt_distr.batch_id', $request->batch_id)
                         ->where('event_wt_distr.event_id', $request->event_id)->first();
 
-        $tradeEventMksInfo = TradeEventMksDistr::where('batch_id', $request->batch_id)
-                ->where('event_id', $request->event_id)
-                ->first();
+
 
         if (empty($eventWtInfo->weight)) {
             return Response::json(array('success' => false, 'message' => __('label.MARK_AND_WEIGHT_NOT_SET')), 401);
@@ -116,7 +114,7 @@ class ParticularWtDistrController extends Controller {
         }
         $html = view('particularWtDistr.showParticular', compact('targetArr', 'eventInfo', 'tradeList', 'tradeId', 'eventWtInfo'
                         , 'particularWt', 'msg', 'disabled'))->render();
-        $eventWt = view('particularWtDistr.showEventWt', compact('eventWtInfo', 'tradeEventMksInfo'))->render();
+        $eventWt = view('particularWtDistr.showEventWt', compact('eventWtInfo'))->render();
         return response()->json(['html' => $html, 'eventWt' => $eventWt]);
     }
 
@@ -129,17 +127,12 @@ class ParticularWtDistrController extends Controller {
         $eventWtInfo = EventWtDistr::where('event_wt_distr.batch_id', $request->batch_id)
                         ->where('event_wt_distr.event_id', $request->event_id)->first();
 
-        $tradeEventMksInfo = TradeEventMksDistr::where('batch_id', $request->batch_id)
-                ->where('event_id', $request->event_id)
-                ->first();
 
         if (empty($eventWtInfo->weight)) {
             return Response::json(array('success' => false, 'message' => __('label.WEIGHT_NOT_SET')), 401);
         }
 
-        if (empty($tradeEventMksInfo)) {
-            return Response::json(array('success' => false, 'message' => __('label.TRADE_EVENT_MKS_NOT_SET')), 401);
-        }
+      
 
         //checked
         $targetArr = ParticularWtDistr::select('particular_wt_distr.particular_id', 'particular_wt_distr.id', 'particular_wt_distr.trade_id'

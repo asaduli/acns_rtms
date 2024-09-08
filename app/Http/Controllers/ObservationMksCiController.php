@@ -79,7 +79,9 @@ class ObservationMksCiController extends Controller
         if ($batchId != null) {
             $squadList = ['0' => __('label.ALL_SQUAD')] +
             SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
-                ->join('battery_to_squad', 'battery_to_squad.squad_id', 'squad.id')
+                ->join('battery_to_squad', function($join) use($batchId){
+                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id',$batchId); 
+                })
                 ->where('squad_to_batch.batch_id', $batchId)
                 ->when($batteryId, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
@@ -121,8 +123,6 @@ class ObservationMksCiController extends Controller
             ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
             ->where('recruit_to_squad.batch_id', $batchId)
-            ->where('recruit_to_squad.center_id', 1)
-            ->where('recruit.drop_status', '0')
             ->distinct('recruit_to_squad.recruit_id')
             ->when($request->battery_id, function ($collection, $batteryId) {
                 $collection->where('battery_to_squad.battery_id', $batteryId);
@@ -155,7 +155,6 @@ class ObservationMksCiController extends Controller
         $particularArr = ParticularWtDistr::join('term_to_particular', 'term_to_particular.particular_id', 'particular_wt_distr.particular_id')
             ->where('term_to_particular.batch_id', $batchId)
             ->where('particular_wt_distr.batch_id', $batchId)
-            ->where('particular_wt_distr.center_id', 1)
             ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
             ->groupBy('particular_wt_distr.event_id')
             ->get();
