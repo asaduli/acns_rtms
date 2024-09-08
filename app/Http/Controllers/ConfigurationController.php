@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Validator;
 use App\Models\CenterToBatch;
 use App\Models\TrainingYear;
 use App\Models\Batch;
-use App\Models\Center;
 use App\Models\EventWtDistr;
 use App\Models\Subject;
 use App\Models\Configuration;
-use Response;
-use Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Response;
 
 class ConfigurationController extends Controller {
 
@@ -22,9 +20,9 @@ class ConfigurationController extends Controller {
         $centerList = [];
         //get center List before and after generate
         if (in_array(Auth::user()->group_id, ['1', '2', '3'])) {
-            $centerList = CenterToBatch::where('batch_id', $request->batch_id)
-                            ->join('center', 'center.id', '=', 'center_to_batch.center_id')
-                            ->pluck('center.name', 'center.id')->toArray();
+            // $centerList = CenterToBatch::where('batch_id', $request->batch_id)
+            //                 ->join('center', 'center.id', '=', 'center_to_batch.center_id')
+            //                 ->pluck('center.name', 'center.id')->toArray();
             $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + $centerList;
         }
         return view('configuration.index')->with(compact('trainingYearList', 'batchList', 'centerList'));
@@ -46,9 +44,9 @@ class ConfigurationController extends Controller {
         $eventList = array('0' => __('label.SELECT_EVENT_OPT'));
         if (empty($request->center_id)) {
             if (in_array(Auth::user()->group_id, ['1', '2', '3'])) {
-                $centerList = ['0' => __('label.SELECT_CENTER_OPT')] + CenterToBatch::where('batch_id', $request->batch_id)
-                                ->join('center', 'center.id', '=', 'center_to_batch.center_id')
-                                ->pluck('center.name', 'center.id')->toArray();
+                // $centerList = ['0' => __('label.SELECT_CENTER_OPT')] + CenterToBatch::where('batch_id', $request->batch_id)
+                //                 ->join('center', 'center.id', '=', 'center_to_batch.center_id')
+                //                 ->pluck('center.name', 'center.id')->toArray();
                 if (!empty($centerList)) {
                     $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + $centerList;
                     $center = view('configuration.showCenter', compact('centerList'))->render();

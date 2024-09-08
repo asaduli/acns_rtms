@@ -1777,15 +1777,18 @@ INSERT INTO `trades` (`id`, `name`, `name_bn`, `type`, `order`, `status`, `creat
 	(14, 'Tailor', NULL, '2', 14, '1', '2019-07-12 08:23:53', 1, '2024-09-02 12:24:02', 1),
 	(15, 'Carpenter', NULL, '2', 15, '1', '2019-07-12 08:23:53', 1, '2024-09-02 12:24:02', 1);
 
-ALTER TABLE `event_marking_lock` DROP COLUMN `center_id`;	
+ALTER TABLE `event_marking_lock` DROP COLUMN `center_id`;
 
 ALTER TABLE `particular_marking_lock` DROP COLUMN `center_id`;
 
 ALTER TABLE `observation_marking`
 	ADD UNIQUE INDEX `batch_id_recruit_id_observer_id` (`batch_id`, `recruit_id`, `observer_id`);
-	
+
 ALTER TABLE `observation_marking_lock`
 	ADD UNIQUE INDEX `batch_id_observer_id` (`batch_id`, `observer_id`);
 
 	ALTER TABLE `branch_to_batch`
 	ADD UNIQUE INDEX `batch_id_branch_id` (`batch_id`, `branch_id`);
+
+ALTER TABLE `batches`
+	CHANGE COLUMN `status` `status` ENUM('0','1','2') NOT NULL DEFAULT '0' COMMENT '0 = InActive,1 = Active 2=Close' COLLATE 'utf8_unicode_ci' AFTER `short_info`;

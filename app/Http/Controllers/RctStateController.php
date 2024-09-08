@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AbsentRecord;
-use App\Models\PenaltyWtDistr;
 use App\Models\TrainingYear;
 use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\RecruitToSquad;
 use App\Models\RctState;
 use App\Models\SquadToBatch;
-use Helper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;

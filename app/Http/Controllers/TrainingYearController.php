@@ -2,17 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Validator;
 use App\Models\TrainingYear;
-use App\Models\Rank;
-use Redirect;
-use Session;
-use App;
-use View;
-use PDF;
-use Auth;
-use Response;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
 class TrainingYearController extends Controller {
 
@@ -48,11 +43,11 @@ class TrainingYearController extends Controller {
         }
 
         if ($request->download == 'pdf') {
-            $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
+            // $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
 
-            $pdf = PDF::loadView('trainingYear.printTrainingYear', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
-                    ->setOptions(['defaultFont' => 'sans-serif']);
-            return $pdf->download('trainingYearList.pdf');
+            // $pdf = PDF::loadView('trainingYear.printTrainingYear', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
+            //         ->setOptions(['defaultFont' => 'sans-serif']);
+            // return $pdf->download('trainingYearList.pdf');
         } else {
             return view('trainingYear.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
         }
