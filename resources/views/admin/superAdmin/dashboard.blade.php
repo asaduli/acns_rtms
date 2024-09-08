@@ -116,7 +116,7 @@
                         <h3>
                             <small class="font-white">Term-1</small>
                         </h3>
-                        <small class="font-white">Progress 58%</small>
+                        <span class="font-white font-13">Progress 58%</span>
                     </div>
                     <div class="">
                         <svg id="animated-1" class="count-svg" data-svg-val="1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120" style="width: 80px;
@@ -153,7 +153,7 @@
                         <h3>
                             <small class="font-white">Term-2</small>
                         </h3>
-                        <small class="font-white">Progress 36%</small>
+                        <span class="font-white font-13">Progress 36%</span>
                     </div>
                     <div class="">
                         <svg id="animated-2" class="count-svg" data-svg-val="2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120" style="width: 80px;
@@ -190,7 +190,7 @@
                         <h3>
                             <small class="font-white">Term-3</small>
                         </h3>
-                        <small class="font-white">Progress 96%</small>
+                        <span class="font-white font-13">Progress 96%</span>
                     </div>
                     <div class="">
                         <svg id="animated-3" class="count-svg" data-svg-val="3" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120" style="width: 80px;
@@ -241,19 +241,19 @@
                     </marquee>
                 </div>
             </div>
-        </div>    
+        </div>
         <!--END: major events-->
     </div>
     <!-- END:TERM & Major Events Block -->
     <!--START CHART-->
     <div class="row margin-top-10">
-      
+
         <div class="col-md-6">
             <div class="dashboard-stat-v2 dashboard-stat">
                 <!--        <div class="font-white dashboard-title-back-style">
                     <h4 class="text-center bold">@lang('label.RECRUIT_STATISTICS') (@lang('label.ALL_BATCHES'))</h4>
                 </div>-->
-                
+
                 <div class="font-white dashboard-title-back-style">
                     <h4 class="text-center bold font-13">@lang('label.RECRUIT_STATISTICS') (@lang('label.ACTIVE_TRAINING_YEAR'))</h4>
                 </div>
@@ -315,57 +315,45 @@
 
     <!--data count-->
     <div class="row margin-top-10">
-        <?php
-        $colMd = '8';
-        ?>
-        @if ($recruitDropStatus->isEmpty())
-        <?php
-        $colMd = '12';
-        ?>
-        @endif
-        <div class="col-md-{{ $colMd }}">
-            <div class="">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="col-md-3">
+        <div class="col-md-8">
+                <div class="row my-auto">
+                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
                             <div class="text-center">
-                                <div class="dot bg-white rounded dashboard-dots">
-                                    <span class="wt-bold text-center display-block font-green-steel">0{{ $countCurrentBatch }}</span>
+                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
+                                    <span class="wt-bold text-center display-block font-green-steel">01</span>
                                     <span class="bold text-center display-block font-12 font-green-steel">@lang('label.CURRENT_BATCHES')</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
                             <div style="text-align:center">
-                                <div class="dot bg-white rounded dashboard-dots">
-                                    <span class="wt-bold text-center font-red-steel display-block">{{ count($countTotalEvent) }}</span>
-                                    <span class="font-12 text-center font-red-steel display-block">@lang('label.TOTAL_EVENT')</span>
+                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
+                                    <span class="wt-bold text-center font-red-steel display-block">01</span>
+                                    <span class="font-12 text-center font-red-steel display-block">@lang('label.TOTAL_CENTERS')</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
                             <div style="text-align:center">
-                                <div class="dot bg-white rounded dashboard-dots">
-                                    <span class="wt-bold text-center font-blue-steel display-block">{{ $recruitJoint }}</span>
-                                    <span class="font-12 text-center font-blue-steel display-block">@lang('label.TOTAL_STRENGTH')</span>
+                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
+                                    <span class="wt-bold text-center font-blue-steel display-block">48</span>
+                                    <span class="font-12 text-center font-blue-steel display-block">@lang('label.TOTAL_GRADED_EVENTS')</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
                             <div style="text-align:center">
-                                <div class="dot bg-white rounded dashboard-dots">
-                                    <span class="wt-bold text-center font-purple-steel display-block">{{ $recruitJoint }}</span>
+                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
+                                    <span class="wt-bold text-center font-purple-steel display-block">1461</span>
                                     <span class="font-12 text-center font-purple-steel display-block">@lang('label.TOTAL_STRENGTH')</span>
                                 </div>
                             </div>
                         </div>
-                    </div>
                 </div>
-            </div>
         </div>
         <!--drop chart center wise-->
-        @if (!$recruitDropStatus->isEmpty())
+
         <div class="col-md-4">
             <div class="dashboard-stat-v2 dashboard-stat">
                 <div class="font-white dashboard-title-back-style">
@@ -374,7 +362,6 @@
                 <div id="pieChartDiv" style="min-width: 50%; height:100px; margin: 0 auto;"></div>
             </div>
         </div>
-        @endif
     </div>
     <!--data count-->
     <!--Active year START CHART-->
@@ -595,7 +582,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 red-soft tooltips"
                        href="{{ URL::to('eventWiseResult') }}" title="@lang('label.REPORT')">
@@ -610,7 +597,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips"
                        href="{{ URL::to('courseResult') }}" title="@lang('label.REPORT')">
@@ -625,7 +612,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 green   tooltips"
                        href="{{ URL::to('courseDetailsResult') }}" title="@lang('label.REPORT')">
@@ -640,7 +627,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 dashboard-card-bg-1 tooltips"
                        href="{{ URL::to('markWtDistr') }}" title="@lang('label.REPORT')">
@@ -659,7 +646,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 green-seagreen tooltips"
                        href="{{ URL::to('recruitList') }}" title="@lang('label.REPORT')">
@@ -774,9 +761,9 @@
                                 title: {
                                 text: '',
                                 },
-                                       
+
                                 },
- 
+
                                 fill: {
                                 type: 'gradient',
                                         gradient: {
@@ -1183,12 +1170,14 @@ $attn_c = !empty($otherAbsentArr[10]) ? count($otherAbsentArr[10]) : 0;
                         var s1 = Snap('#animated-1');
                         var s2 = Snap('#animated-2');
                         var s3 = Snap('#animated-3');
+
                         var progress1 = $('svg#animated-1 path#progress-1');
                         var progress2 = $('svg#animated-2 path#progress-2');
                         var progress3 = $('svg#animated-3 path#progress-3');
                         progress1.attr({strokeDasharray: '0, 251.2'});
                         progress2.attr({strokeDasharray: '0, 251.2'});
                         progress3.attr({strokeDasharray: '0, 251.2'});
+
                         s1.animate(0, 251.2, function (value) {
                         progress1.attr({'stroke-dasharray': value + ',251.2'});
                         }, 2000);

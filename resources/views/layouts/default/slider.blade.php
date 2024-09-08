@@ -1,5 +1,5 @@
-<div id='sliderDashboard' class="dashboard-stat-v2 dashboard-stat">
-<div id="myCarousel" class="carousel slide" data-ride="carousel" max-height="500px">
+<div id='sliderDashboard' class="dashboard-stat-v2 dashboard-stat carousel-slider">
+<div id="myCarousel" class="carousel slide " data-ride="carousel">
     <!-- Indicators -->
     <ol class="carousel-indicators">
         <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
@@ -8,7 +8,18 @@
     </ol>
 
     <!-- Wrapper for slides -->
-    <div class="carousel-inner" style="height:350px">
+    @php
+    $height = '350px';
+        if(Helper::isMobileDevice() == true){
+            $height = '130px';
+        }
+    @endphp
+
+
+
+
+
+    <div class="carousel-inner" style="height:{{ $height }}">
         @php
         $activeClass = '';
         @endphp

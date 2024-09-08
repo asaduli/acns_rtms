@@ -6,44 +6,33 @@
             <a href="{{url('/dashboard')}}">
                 <img src="{{URL::to('/')}}/public/img/rtms_logo.png"  height="80" alt="logo" />
             </a>
-            <div class="menu-toggler sidebar-toggler">
-                <!--<span></span>-->
+             <!--<div class="menu-toggler sidebar-toggler">
+               <span></span>-->
             <!--<a title="" data-container="body" class="btn-show-hide-link">
                 <i class="btn">
                     <span id="fullMenu" data-fullMenu="1"><i class="fa fa-bars" style="font-size: 20px;"></i></span>
                 </i>
-            </a>-->
-        </div>
+            </a>
+        </div>-->
         </div>
         <!-- END LOGO -->
         <!-- BEGIN RESPONSIVE MENU TOGGLER -->
-        <a href="javascript:;" class="menu-toggler responsive-toggler" data-toggle="collapse" data-target=".navbar-collapse">
-            <span></span>
-        </a>
+        {{-- <ul class="nav navbar-nav pull-right ">
+            <li> --}}
+                <a href="javascript:;" class="menu-toggler responsive-toggler" data-toggle="collapse" data-target=".navbar-collapse">
+                    <i class="fa fa-list" style="font-size: 14px;font-weight: bold"></i>
+                </a>
+            {{-- </li>
+        </ul> --}}
         <!-- END RESPONSIVE MENU TOGGLER -->
         <!-- BEGIN TOP NAVIGATION MENU -->
-        <div class="top-menu top-menu-style-1">
+        <div class="top-menu mt-10">
             <ul class="nav navbar-nav pull-right">
-
                 <li class="show-hide-side-menu">
-                    <!--<a title="" data-container="body" class="show-tooltip" data-original-title="{!! (Session::has('hideMenu')) ? __('label.SHOW_MENU') : __('label.HIDE_MENU') !!}" data-toggle="tooltip" data-placement="bottom"  href="{{ URL::to('changeMenuView') }}">
-                        <i class="fa fa-exchange"></i>
-                    </a>-->
-                    <a title="" data-container="body" class="btn-show-hide-link">
-                        <i class="btn">
-                            <span id="fullMenu" data-fullMenu="1"><i class="fa fa-bars" style="font-size: 20px;"></i></span>
-                        </i>
-                    </a>
+                        <span id="fullMenu" data-fullMenu="1">
+                            <i class="fa fa-list" style="font-size: 14px;"></i>
+                        </span>
                 </li>
-
-                <!--                <li class="show-hide-side-menu">
-                                    <a title="" data-container="body" class="btn-show-hide-link">
-                                        <i class="btn">
-                                            <span id="fullMenu" data-fullMenu="1">{!! __('label.FULL_SCREEN') !!}</span>
-                                        </i>
-                                    </a>
-                                </li>-->
-
                 <!-- DOC: Apply "dropdown-dark" class after below "dropdown-extended" to change the dropdown styte -->
                 <li class="dropdown dropdown-user">
                     <?php $user = Auth::user(); //get current user all information?>
