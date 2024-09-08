@@ -1,5 +1,4 @@
 @extends('layouts.default.master')
-
 @section('data_count')
 <div class="col-md-12">
     <div class="portlet box green">
@@ -61,7 +60,8 @@
                                 integer-only', 'autocomplete'=>'off']) !!}
                                 <span class="text-danger">{{ $errors->first('daily_period') }}</span>
                                 <div class="clearfix margin-top-10">
-                                    <span class="label label-info">Note!</span> This value will be used in parade state entry.
+                                    <span class="label label-info"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+                                    @lang('label.DAILY_PERIOD_IS_REQUIRED_FOR_PARADE_STATE')
                                 </div>
                             </div>
                         </div>
@@ -131,14 +131,14 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
+                        {{-- <div class="form-group">
                             <label class="control-label col-md-4" for="status">@lang('label.STATUS') :</label>
                             <div class="col-md-8">
                                 {!! Form::select('status', ['1' => __('label.ACTIVE'), '0' => __('label.INACTIVE')],
                                 '1', ['class' => 'form-control', 'id' => 'status']) !!}
                                 <span class="text-danger">{{ $errors->first('status') }}</span>
                             </div>
-                        </div>
+                        </div> --}}
 
                     </div>
                 </div>

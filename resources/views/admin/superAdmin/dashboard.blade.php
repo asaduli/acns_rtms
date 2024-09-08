@@ -241,19 +241,19 @@
                     </marquee>
                 </div>
             </div>
-        </div>    
+        </div>
         <!--END: major events-->
     </div>
     <!-- END:TERM & Major Events Block -->
     <!--START CHART-->
     <div class="row margin-top-10">
-      
+
         <div class="col-md-6">
             <div class="dashboard-stat-v2 dashboard-stat">
                 <!--        <div class="font-white dashboard-title-back-style">
                     <h4 class="text-center bold">@lang('label.RECRUIT_STATISTICS') (@lang('label.ALL_BATCHES'))</h4>
                 </div>-->
-                
+
                 <div class="font-white dashboard-title-back-style">
                     <h4 class="text-center bold font-13">@lang('label.RECRUIT_STATISTICS') (@lang('label.ACTIVE_TRAINING_YEAR'))</h4>
                 </div>
@@ -595,7 +595,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 red-soft tooltips"
                        href="{{ URL::to('eventWiseResult') }}" title="@lang('label.REPORT')">
@@ -610,7 +610,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips"
                        href="{{ URL::to('courseResult') }}" title="@lang('label.REPORT')">
@@ -625,7 +625,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 green   tooltips"
                        href="{{ URL::to('courseDetailsResult') }}" title="@lang('label.REPORT')">
@@ -640,7 +640,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 dashboard-card-bg-1 tooltips"
                        href="{{ URL::to('markWtDistr') }}" title="@lang('label.REPORT')">
@@ -659,7 +659,7 @@
                         </div>
                     </a>
                 </div>
-        
+
                 <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                     <a class="dashboard-stat dashboard-stat-v2 green-seagreen tooltips"
                        href="{{ URL::to('recruitList') }}" title="@lang('label.REPORT')">
@@ -774,9 +774,9 @@
                                 title: {
                                 text: '',
                                 },
-                                       
+
                                 },
- 
+
                                 fill: {
                                 type: 'gradient',
                                         gradient: {

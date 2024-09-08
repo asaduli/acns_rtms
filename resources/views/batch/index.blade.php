@@ -88,7 +88,6 @@
                             </td>
                             <td class="text-center vcenter">
                                 <div class="recruit-batch-action">
-                                    @if ($target->status !='2' )
                                     {{ Form::open(array('url' => 'batch/' . $target->id.'/'.Helper::queryPageStr($qpArr))) }}
                                     {{ Form::hidden('_method', 'DELETE') }}
                                     <a class="btn btn-xs btn-primary tooltips" title="Edit"
@@ -101,17 +100,38 @@
                                         <i class="fa fa-trash"></i>
                                     </button>
                                     {{ Form::close() }}
-                                    @if ($target->status =='1')
 
-                                    <button class="btn btn-xs btn-warning close-btn tooltips"
-                                        title="@lang('label.CLOSE_THIS_BATCH')" type=" button" data-placement="top"
-                                        data-rel="tooltip" data-id="{!! $target->id !!}"
-                                        data-original-title="@lang('label.CLOSE_THIS_BATCH')">
-                                        <i class="fa fa-close"></i>
-                                    </button>
+                                    @if ($target->status != '2')
+                                        @php
+                                            if ($target->status == '0') {
+                                                $icon = 'play';
+                                                $title = __('label.ACTIVATE_THIS_BATCH');
+                                                $actionTitle = __('label.YES_ACTIVATE');
+                                                $status = 1;
+                                            } elseif ($target->status == '1') {
+                                                $icon = 'stop';
+                                                $title = __('label.CLOSE_THIS_BATCH');
+                                                $actionTitle = __('label.YES_CLOSE');
+                                                $status = 2;
+                                            }
+                                            // elseif ($target->status == '2') {
+                                            //     $icon = 'fast-forward';
+                                            //     $title = __('label.REACTIVATE_THIS_BATCH');
+                                            //     $actionTitle = __('label.YES_REACTIVATE');
+                                            //     $status = 1;
+                                            // }
+                                        @endphp
+                                        @if ($target->status < '2')
+                                            <button class="btn btn-xs btn-success change-status tooltips"
+                                                title="{!! $title !!}" type="button" data-placement="top"
+                                                data-rel="tooltip" data-id="{!! $target->id !!}"
+                                                data-status="{!! $status !!}"
+                                                data-original-title="{!! $title !!}"
+                                                data-action="{!! $actionTitle !!}">
+                                                <i class="fa fa-{!! $icon !!}"></i>
+                                            </button>
+                                        @endif
                                     @endif
-                                    @endif
-
                                 </div>
                             </td>
                         </tr>
@@ -128,13 +148,80 @@
         </div>
     </div>
 </div>
-
-
 <script type="text/javascript">
     $(function () {
-        $(document).on('click', '.close-btn', function (e) {
+        // $(document).on('click', '.close-btn', function (e) {
+        //     e.preventDefault();
+        //     var id = $(this).data('id');
+        //     var options = {
+        //         closeButton: true,
+        //         debug: false,
+        //         positionClass: "toast-bottom-right",
+        //         onclick: null,
+        //     };
+
+        //     swal({
+        //         title: 'Are you sure,You want to Close?',
+        //         type: 'warning',
+        //         showCancelButton: true,
+        //         confirmButtonColor: '#DD6B55',
+        //         confirmButtonText: 'Yes, Close',
+        //         cancelButtonText: 'No, Cancel',
+        //         closeOnConfirm: true,
+        //         closeOnCancel: true
+        //     }, function (isConfirm) {
+        //         if (isConfirm) {
+        //             $.ajax({
+        //                 url: "{{URL::to('batch/close')}}",
+        //                 type: "POST",
+        //                 datatype: 'json',
+        //                 headers: {
+        //                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        //                 },
+        //                 data: {
+        //                     id: id,
+        //                 },
+
+        //                 success: function (res) {
+        //                     toastr.success(res.message, 'Success', options);
+        //                     //setTimeout(location.reload.bind(location), 1000);
+        //                 },
+
+        //                 error: function (jqXhr, ajaxOptions, thrownError) {
+        //                     if (jqXhr.status == 400) {
+        //                         var errorsHtml = '';
+        //                         var errors = jqXhr.responseJSON.message;
+        //                         $.each(errors, function (key, value) {
+        //                             errorsHtml += '<li>' + value + '</li>';
+        //                         });
+        //                         toastr.error(errorsHtml, jqXhr.responseJSON.heading, options);
+        //                     } else if (jqXhr.status == 401) {
+        //                        //toastr.error(jqXhr.responseJSON.message, '', options);
+        //                         var errors = jqXhr.responseJSON.message;
+        //                         var errorsHtml = 'SI Impr Mks have not been Locked for following Wing :';
+        //                         if (typeof (errors) === 'object') {
+        //                             $.each(errors, function (key, value) {
+        //                                 errorsHtml += '<li>' + value + '</li>';
+        //                             });
+        //                             toastr.error(errorsHtml, '', options);
+        //                         } else {
+        //                             toastr.error(jqXhr.responseJSON.message, '', options);
+        //                         }
+        //                     } else {
+        //                         toastr.error('Error', 'Something went wrong', options);
+        //                     }
+        //                     App.unblockUI();
+        //                 }
+        //             });
+        //         }
+        //     });
+        // });
+
+        $(document).on('click', '.change-status', function(e) {
             e.preventDefault();
             var id = $(this).data('id');
+            var status = $(this).data('status');
+            var actionTitle = $(this).data('action');
             var options = {
                 closeButton: true,
                 debug: false,
@@ -143,18 +230,18 @@
             };
 
             swal({
-                title: 'Are you sure,You want to Close?',
+                title: 'Are you sure?',
                 type: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#DD6B55',
-                confirmButtonText: 'Yes, Close',
+                confirmButtonText: actionTitle,
                 cancelButtonText: 'No, Cancel',
                 closeOnConfirm: true,
                 closeOnCancel: true
-            }, function (isConfirm) {
+            }, function(isConfirm) {
                 if (isConfirm) {
                     $.ajax({
-                        url: "{{URL::to('batch/close')}}",
+                        url: "{{ URL::to('batch/changeStatus') }}",
                         type: "POST",
                         datatype: 'json',
                         headers: {
@@ -162,35 +249,29 @@
                         },
                         data: {
                             id: id,
+                            status: status,
                         },
 
-                        success: function (res) {
+                        success: function(res) {
                             toastr.success(res.message, 'Success', options);
-                            //setTimeout(location.reload.bind(location), 1000);
+                            setTimeout(location.reload.bind(location), 1000);
                         },
 
-                        error: function (jqXhr, ajaxOptions, thrownError) {
+                        error: function(jqXhr, ajaxOptions, thrownError) {
                             if (jqXhr.status == 400) {
                                 var errorsHtml = '';
                                 var errors = jqXhr.responseJSON.message;
-                                $.each(errors, function (key, value) {
+                                $.each(errors, function(key, value) {
                                     errorsHtml += '<li>' + value + '</li>';
                                 });
-                                toastr.error(errorsHtml, jqXhr.responseJSON.heading, options);
+                                toastr.error(errorsHtml, jqXhr.responseJSON.heading,
+                                    options);
                             } else if (jqXhr.status == 401) {
-                               //toastr.error(jqXhr.responseJSON.message, '', options);
-                                var errors = jqXhr.responseJSON.message;
-                                var errorsHtml = 'SI Impr Mks have not been Locked for following Wing :';
-                                if (typeof (errors) === 'object') {
-                                    $.each(errors, function (key, value) {
-                                        errorsHtml += '<li>' + value + '</li>';
-                                    });
-                                    toastr.error(errorsHtml, '', options);
-                                } else {
-                                    toastr.error(jqXhr.responseJSON.message, '', options);
-                                }
+                                toastr.error(jqXhr.responseJSON.message, '',
+                                    options);
                             } else {
-                                toastr.error('Error', 'Something went wrong', options);
+                                toastr.error('Error', 'Something went wrong',
+                                    options);
                             }
                             App.unblockUI();
                         }
@@ -200,77 +281,4 @@
         });
     });
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @stop

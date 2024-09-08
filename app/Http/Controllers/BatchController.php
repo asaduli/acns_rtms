@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
-use View;
 
 class BatchController extends Controller
 {
@@ -22,18 +21,7 @@ class BatchController extends Controller
         //passing param for custom function
         $qpArr = $request->all();
         $targetArr = Batch::join('training_year', 'training_year.id', '=', 'batches.training_year_id')
-            ->select(
-                'batches.id',
-                'batches.name',
-                'batches.total_wt',
-                'batches.daily_period',
-                'batches.initial_date',
-                'batches.termination_date',
-                'batches.no_of_weeks',
-                'batches.short_info',
-                'batches.status',
-                'training_year.name as training_year_name'
-            )
+            ->select('batches.*', 'training_year.name as training_year_name')
             ->orderBy('batches.id', 'asc');
 
         //begin filtering
@@ -99,7 +87,6 @@ class BatchController extends Controller
         $target->termination_date = $request->termination_date;
         $target->no_of_weeks = $request->no_of_weeks;
         $target->short_info = $request->short_info;
-        $target->status = $request->status;
 
         if ($target->save()) {
             Session::flash('success', __('label.RECRUIT_BATCH_CREATED_SUCCESSFULLY'));
@@ -163,7 +150,6 @@ class BatchController extends Controller
         $target->termination_date = $request->termination_date;
         $target->no_of_weeks = $request->no_of_weeks;
         $target->short_info = $request->short_info;
-        $target->status = $request->status;
 
         if ($target->save()) {
             Session::flash('success', __('label.RECRUIT_BATCH_UPDATED_SUCCESSFULLY'));
@@ -223,33 +209,59 @@ class BatchController extends Controller
         return Redirect::to('batch?' . $url);
     }
 
-    public function close(Request $request)
-    {
+    // public function close(Request $request)
+    // {
 
-        $target = Batch::find($request->id);
-        if (empty($target)) {
-            return Response::json(array('success' => false, 'message' => __('label.INVALID_DATA_ID')), 401);
-        }
-        //dependency check
+    //     $target = Batch::find($request->id);
+    //     if (empty($target)) {
+    //         return Response::json(array('success' => false, 'message' => __('label.INVALID_DATA_ID')), 401);
+    //     }
+    //     //dependency check
 
-         $closeTermInfo = TermToBatch::where('batch_id',$request->id)->where('center_id',1)->where('status','2')->select(DB::raw('count(*) as term_count'))->pluck('term_count')->first();
+    //      $closeTermInfo = TermToBatch::where('batch_id',$request->id)->where('center_id',1)->where('status','2')->select(DB::raw('count(*) as term_count'))->pluck('term_count')->first();
 
-        //end dependency check
+    //     //end dependency check
 
-        if($closeTermInfo != 2){
-            return Response::json(array('success' => false, 'message' => __('label.SINCE_TERM_NOT_CLOSED_YET_BATCH_COULD_NOT_BE_CLOSED')), 401);
-        }
-        else{
-            $target->status = '2';
+    //     if($closeTermInfo != 2){
+    //         return Response::json(array('success' => false, 'message' => __('label.SINCE_TERM_NOT_CLOSED_YET_BATCH_COULD_NOT_BE_CLOSED')), 401);
+    //     }
+    //     else{
+    //         $target->status = '2';
 
-            if ($target->save()) {
-                return Response::json(['success' => true, 'message' => $target->name . ' ' . __('label.HAS_BEEN_CLOSED')], 200);
+    //         if ($target->save()) {
+    //             return Response::json(['success' => true, 'message' => $target->name . ' ' . __('label.HAS_BEEN_CLOSED')], 200);
+    //         } else {
+    //             return Response::json(array('success' => false, 'message' => __('label.BATCH_COULD_NOT_BE_CLOSED')), 401);
+    //         }
+
+    //     }
+
+
+    // }
+
+    public function changeStatus(Request $request) {
+
+        $batch = Batch::where('id', $request->id)->first();
+
+        if ($request->status == '1') {
+            $activeBatch = Batch::where('status', '1')->first();
+            if ($activeBatch) {
+                return Response::json(array('success' => false, 'message' => $activeBatch->name . ' ' . __('label.IS_ALREADY_ACTIVE')), 401);
             } else {
-                return Response::json(array('success' => false, 'message' => __('label.BATCH_COULD_NOT_BE_CLOSED')), 401);
+                $batch->status = $request->status;
+                if ($batch->save()) {
+                    return Response::json(['success' => true, 'message' => $batch->name . ' ' . __('label.HAS_BEEN_ACTIVATED')], 200);
+                } else {
+                    return Response::json(['success' => false, 'message' => __('label.COULD_NOT_BE_ACTIVATED')], 401);
+                }
             }
-
+        } else {
+            $batch->status = $request->status;
+            if ($batch->save()) {
+                return Response::json(['success' => true, 'message' => $batch->name . ' ' . __('label.HAS_BEEN_CLOSED')], 200);
+            } else {
+                return Response::json(['success' => false, 'message' => __('label.COURSE_COULD_NOT_BE_CLOSED')], 401);
+            }
         }
-
-
     }
 }

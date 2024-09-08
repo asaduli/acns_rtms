@@ -106,7 +106,7 @@
                                             <div>
                                                 {{ Form::open(['url' => 'trainingYear/' . $target->id . '/' . Helper::queryPageStr($qpArr)]) }}
                                                 {{ Form::hidden('_method', 'DELETE') }}
-                                                <?php
+                                                @php
                                                 if ($target->status == '0') {
                                                     $icon = 'play';
                                                     $title = __('label.ACTIVATE_THIS_COURSE');
@@ -124,7 +124,7 @@
                                                 //                                        $actionTitle = __('label.YES_REACTIVATE');
                                                 //                                        $status = 1;
                                                 //                                    }
-                                                ?>
+                                                @endphp
                                                 @if ($target->status < '2')
                                                     <button class="btn btn-xs btn-success change-status tooltips"
                                                         title="{!! $title !!}" type="button" data-placement="top"
@@ -201,7 +201,7 @@
 
                             success: function(res) {
                                 toastr.success(res.message, 'Success', options);
-                                //setTimeout(location.reload.bind(location), 1000);
+                                setTimeout(location.reload.bind(location), 1000);
                             },
 
                             error: function(jqXhr, ajaxOptions, thrownError) {
