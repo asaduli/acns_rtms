@@ -5,7 +5,7 @@
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-line-chart"></i>@lang('label.TERM_SCHEDULING_ACTIVATION_CLOSING')
+                <i class="fa fa-line-chart"></i>@lang('label.TERM_ACTIVATION_CLOSING')
             </div>
         </div>
         <div class="portlet-body">

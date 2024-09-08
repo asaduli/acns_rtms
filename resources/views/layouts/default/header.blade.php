@@ -59,7 +59,7 @@
         <link href="{{asset('public/assets/global/plugins/fullcalendar/fullcalendar.min.css')}}" rel="stylesheet" type="text/css" />
         <link href="{{asset('public/assets/global/plugins/bootstrap-fileinput/bootstrap-fileinput.css')}}" rel="stylesheet" type="text/css" />
         <link href="{{asset('public/assets/global/plugins/amcharts4/export.css')}}" rel="stylesheet" type="text/css"/>
-        <link rel="shortcut icon" href="{{URL::to('/')}}/public/img/favicon.ico" />
+        <link rel="shortcut icon" type="image/x-icon" href="{{URL::to('/')}}/public/img/favicon.png" />
 
 
         <script src="{{asset('public/assets/global/plugins/jquery.min.js')}}" type="text/javascript"></script>

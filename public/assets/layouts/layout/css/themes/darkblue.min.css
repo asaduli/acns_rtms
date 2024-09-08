@@ -399,7 +399,7 @@
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu>li.open>a,
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu>li:hover>a {
     /*    background: #0c4075;*/
-    background: #1b2487 !important;
+    background: #0a8ab7 !important;
     opacity: .8;
     color: #fff;
 }
@@ -433,7 +433,7 @@
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu>li.active.open>a:hover,
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu>li.active>a:hover {
     /*background: #0c4075;*/
-    background: #1b2487 !important;
+    background: #0a8ab7 !important;
     opacity: .8;
 }
 
@@ -517,7 +517,7 @@
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu .sub-menu>li.active>a,
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu .sub-menu>li.open>a,
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu .sub-menu>li:hover>a {
-    background: #1b2487!important;
+    background: #0a8ab7 !important;
     opacity: .8
 }
 

@@ -2196,6 +2196,8 @@ return [
     'RECRUIT_GROUPING' => 'Recruit Grouping',
     'CHARACTER_ASSESSMENT_CONFIGURATION' => 'Character Assessment<br> Configuration',
     'USER_PARAMETERS' => 'User Parameters',
-    'ASSESSMENT_SETUP' => 'Assessment Setup'
+    'ASSESSMENT_SETUP' => 'Assessment Setup',
+    'TOTAL_CENTERS' => 'Total Centers',
+    'TOTAL_GRADED_EVENTS' => 'Total Graded Events',
 
 ];

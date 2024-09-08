@@ -48,8 +48,8 @@
     margin: 0;
     border: 0;
     padding: 0;
-    height: 100px;
-    min-height: 100px;
+    height: 70px;
+    min-height: 70px;
     filter: none;
     background-image: none
 }
@@ -1007,7 +1007,6 @@
     margin: 0;
     padding: 0;
     border: 0;
-
 }
 
 .page-sidebar .page-sidebar-menu>li.sidebar-search-wrapper,
@@ -1049,7 +1048,7 @@
     text-decoration: none;
     font-size: 12px;
     font-weight: bold;
-    color:#ffffff !important;
+    color: #ffffff !important;
 }
 
 .page-sidebar .page-sidebar-menu>li>a>i,
@@ -1208,7 +1207,6 @@
     font-size: 12px !important;
     font-weight: bold;
     background: 0 0;
-
 }
 
 .page-sidebar .page-sidebar-menu .sub-menu li>a>i,
@@ -1456,7 +1454,7 @@
     .page-sidebar.collapse {
         display: block;
         max-height: none!important;
-/*        background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;*/
+        /*        background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;*/
         background-size: cover !important;
     }
     .page-sidebar-reversed .page-sidebar {
@@ -2102,12 +2100,11 @@
     .page-sidebar-closed.page-sidebar-reversed.page-sidebar-hide .page-content-wrapper .page-content {
         margin-right: 0!important
     }
-
     .page-footer .page-footer-inner {
-/*    margin-left: 235px !important;*/
-/*    padding: 8px 20px 5px;*/
-    color: #ffffff !important;
-}
+        /* margin-left: 235px !important;
+        padding: 8px 20px 5px; */
+        color: #ffffff !important;
+    }
 }
 
 @media (max-width:991px) {
@@ -2179,10 +2176,11 @@
 }
 
 .page-footer {
-/*    padding: 8px 20px 5px;*/
+    /*    padding: 8px 20px 5px;*/
     font-size: 13px;
     height: 33px;
-    background: #d2d2d2 url(../img/rtms-footer.png) center center;
+    background: #d2d2d2 url(../img/rtms-footer.png) center center no-repeat;
+    ;
 }
 
 .page-footer:after,
@@ -2195,7 +2193,6 @@
     float: left;
     display: inline-block;
 }
-
 
 .page-footer-fixed.page-footer-fixed-mobile .page-footer {
     position: fixed;
