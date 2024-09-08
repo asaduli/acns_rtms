@@ -26,57 +26,60 @@
                 <!-- Begin Filter-->
                 {!! Form::open(['group' => 'form', 'url' => 'courseResult/filter', 'class' => 'form-horizontal']) !!}
 
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR'):<span
-                                            class="text-danger">*</span></label>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR'):<span
+                                        class="text-danger">*</span></label>
 
-                                        <div class="col-md-8">
-                                            {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), [
-                                                'class' => 'form-control js-source-states',
-                                                'id' => 'trainingYearId',
-                                            ]) !!}
-                                            <span class="text-danger">{{ $errors->first('training_year_id') }}</span>
-                                        </div>
+                                <div class="col-md-8">
+                                    {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), [
+                                        'class' => 'form-control js-source-states',
+                                        'id' => 'trainingYearId',
+                                    ]) !!}
+                                    <span class="text-danger">{{ $errors->first('training_year_id') }}</span>
+                                </div>
 
-                                    <!--check auth -->
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label class="control-label col-md-4" for="batchId">@lang('label.BATCH'):<span
-                                            class="text-danger"> *</span></label>
-                                    <div class="col-md-8">
-                                        {!! Form::select('batch_id', $batchList, Request::get('batch_id'), [
-                                            'class' => 'form-control js-source-states',
-                                            'id' => 'batchId',
-                                        ]) !!}
-                                        <span class="text-danger">{{ $errors->first('batch_id') }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div  class="col-md-3">
-                                <div class="form-group">
-                                  <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY') : </label>
-                                  <div class="col-md-8">
-                                      {!! Form::select('battery_id', $batteryList,Request::get('battery_id'), ['class' => 'form-control js-source-states', 'id' => 'batteryId']) !!}
-                                      <span class="text-danger">{{ $errors->first('battery_id') }}</span>
-                                  </div>
-                                </div>
-                              </div>
-                            <div class="col-md-3 text-center">
-                                <button type="submit" class="btn btn-md green filter-submit margin-bottom-20">
-                                    <i class="fa fa-search"></i> @lang('label.GENERATE')
-                                </button>
+                                <!--check auth -->
                             </div>
                         </div>
-
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="batchId">@lang('label.BATCH'):<span
+                                        class="text-danger"> *</span></label>
+                                <div class="col-md-8">
+                                    {!! Form::select('batch_id', $batchList, Request::get('batch_id'), [
+                                        'class' => 'form-control js-source-states',
+                                        'id' => 'batchId',
+                                    ]) !!}
+                                    <span class="text-danger">{{ $errors->first('batch_id') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY') : </label>
+                                <div class="col-md-8">
+                                    {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [
+                                        'class' => 'form-control js-source-states',
+                                        'id' => 'batteryId',
+                                    ]) !!}
+                                    <span class="text-danger">{{ $errors->first('battery_id') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <button type="submit" class="btn btn-md green filter-submit margin-bottom-20">
+                                <i class="fa fa-search"></i> @lang('label.GENERATE')
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="row">
-                        @if (request()->generate == 'true')
+                </div>
+
+                <div class="row">
+                    @if (request()->generate == 'true')
                         <div class="text-right col-md-4 col-md-offset-8">
                             <label class="control-label" for="sortBy">@lang('label.SORT_BY') :</label>&nbsp;
                             <label class="control-label" for="sortBy">
@@ -87,7 +90,7 @@
                             </button>
                         </div>
                     @endif
-                    </div>
+                </div>
 
 
                 <!-- End Filter -->
@@ -97,74 +100,131 @@
                         <h5 class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
                             <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[request()->training_year_id] }}</span> |
                             <span>@lang('label.BATCH'): {{ $batchList[request()->batch_id] }}</span> |
-                            <span>@lang('label.BATTERY'): {{ !empty(request()->battery_id)? $batteryList[request()->battery_id] : __('label.ALL')}}</span>
+                            <span>@lang('label.BATTERY'):
+                                {{ !empty(request()->battery_id) ? $batteryList[request()->battery_id] : __('label.ALL') }}</span>
 
                         </h5>
                         <div class="sample webkit-scrollbar" style="max-height: 550px;">
                             <table class="table table-bordered table-hover table-head-fixer-color" id="fixTable">
                                 <thead>
-                                    <?php
-                                    $gTotalMks = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0);
-                                    $gTotalWt = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (isset($totalAllInstrAssessmentWt) ? $totalAllInstrAssessmentWt : 0) + (isset($totalMutualAssessmentWt) ? $totalMutualAssessmentWt : 0) + (isset($totalObsnWeight) ? $totalObsnWeight : 0);
-                                    ?>
+
                                     <tr>
-                                        <th class="vcenter" rowspan="2">@lang('label.SL_NO')</th>
-                                        <th class="text-center vcenter" rowspan="2">@lang('label.PHOTO')</th>
-                                        <th class="text-center vcenter" rowspan="2">@lang('label.CHEST_NO')</th>
-                                        <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
-                                        <th class=" vcenter" rowspan="2">@lang('label.NAME')</th>
-                                        <th class=" vcenter" rowspan="2">@lang('label.BATTERY')</th>
-                                        <th class="text-center vcenter" rowspan="2">@lang('label.TRADE')</th>
+                                        <th class="vcenter" rowspan="3">@lang('label.SL_NO')</th>
+                                        <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
+                                        <th class="text-center vcenter" rowspan="3">@lang('label.ARMY_NO')</th>
+                                        <th class="text-center vcenter" rowspan="3">@lang('label.RECRUIT_NO')</th>
+                                        <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
+                                        <th class=" vcenter" rowspan="3">@lang('label.BATTERY')</th>
+                                        <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
 
-                                        <th class="text-center vcenter" colspan="2">@lang('label.EVENT_TOTAL')</th>
-
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.ALL_INSTR_ASSESSMENT')
-                                            <span>
-                                                ({!! Helper::numberFormat($totalAllInstrAssessmentWt) ?? null !!})
-                                            </span>
+                                        <th class="text-center vcenter" colspan="2" rowspan="2">@lang('label.EVENT_TOTAL')
                                         </th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.MUTUAL_ASSESSMENT')
-                                            <span>
-                                                ({!! Helper::numberFormat($totalMutualAssessmentWt) ?? null !!})
-                                            </span>
+                                        @if (!empty($characterAssessmentList))
+                                            <th class=" vcenter text-center" colspan="2" rowspan="2">
+                                                @lang('label.CHARACTER_ASSESSMENT') @lang('label.TOTAL')
+                                            </th>
+                                        @endif
+                                        <th class=" vcenter text-center" colspan="8">@lang('label.OBSERVATION_MARKS')
                                         </th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.BN_COMD_OBSN')
-                                            <span>
-                                                ({!! Helper::numberFormat($totalBnComdWt) ?? null !!})
-                                            </span>
+                                        <th class=" vcenter text-center" colspan="2" rowspan="2">@lang('label.GRAND_TOTAL')
                                         </th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.DY_COMDT_OBSN')
-                                            <span>
-                                                ({!! Helper::numberFormat($totalDyComdtWt) ?? null !!})
-                                            </span>
-                                        </th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.COMDT_OBSN')
-                                            <span>
-                                                ({!! Helper::numberFormat($totalComdtWt) ?? null !!})
-                                            </span>
-                                        </th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.ADDL_WT')
-
-                                        </th>
-                                        <th class=" vcenter text-center" rowspan="2">@lang('label.G_TOTAL')
-                                            <span>({!! isset($gTotalWt) ? Helper::numberFormat($gTotalWt) : null !!})</span>
-                                        </th>
-                                        <th class="vcenter text-center" rowspan="2">@lang('label.POSITION')</th>
+                                        <th class="vcenter text-center" rowspan="3">@lang('label.POSITION')</th>
                                     </tr>
+
+                                    <tr>
+                                        {{-- obsn list --}}
+                                        <th class=" vcenter text-center" colspan="2">@lang('label.RECTOIC_OBSN')</th>
+                                        <th class=" vcenter text-center" colspan="2">@lang('label.SI_OBSN')</th>
+                                        <th class=" vcenter text-center" colspan="2">@lang('label.CI_OBSN')</th>
+                                        <th class=" vcenter text-center" colspan="2">@lang('label.TOTAL')</th>
+                                    </tr>
+                                    <?php
+
+                                    //grand total wt and mks range calculation here
+                                    $grandTotalMksRange = $grandTotalWtRange = $obsnTotalMksRange = $obsnTotalWtRange = 0;
+
+                                    $obsnTotalMksRange = (isset($rectOicObservationWtDisInfo['mark']) ? $rectOicObservationWtDisInfo['mark'] : 0) + (isset($siObservationWtDisInfo['mark']) ? $siObservationWtDisInfo['mark'] : 0) + (isset($ciObservationWtDisInfo['mark']) ? $ciObservationWtDisInfo['mark'] : 0);
+
+                                    $obsnTotalWtRange = (isset($rectOicObservationWtDisInfo['weight']) ? $rectOicObservationWtDisInfo['weight'] : 0) + (isset($siObservationWtDisInfo['weight']) ? $siObservationWtDisInfo['weight'] : 0) + (isset($ciObservationWtDisInfo['weight']) ? $ciObservationWtDisInfo['weight'] : 0);
+
+                                    $grandTotalMksRange = (isset($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0) + (!empty($characterAssessmentTotalMarkRange) ? $characterAssessmentTotalMarkRange : 0) + $obsnTotalMksRange;
+
+                                    $grandTotalWtRange = (isset($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0) + (!empty($characterAssessmentTotalWeightRange) ? $characterAssessmentTotalWeightRange : 0) + $obsnTotalWtRange;
+                                    ?>
+
                                     <tr>
                                         <th class="vcenter text-right">@lang('label.MKS')
-                                            <span>({!! !empty($headerMksWtTotalArr['total_mark']) ? Helper::numberFormat($headerMksWtTotalArr['total_mark']) : null !!})</span>
+                                            <span>({!! isset($headerMksWtTotalArr['total_mark']) ? Helper::numberFormat($headerMksWtTotalArr['total_mark']) : null !!})</span>
                                         </th>
                                         <th class="vcenter text-right">@lang('label.WT')
-                                            <span>({!! $headerMksWtTotalArr['total_weight'] ?? null !!})</span>
+                                            <span>({!! isset($headerMksWtTotalArr['total_weight'])
+                                                ? Helper::numberFormat($headerMksWtTotalArr['total_weight'])
+                                                : null !!})</span>
                                         </th>
+
+                                        <th class="vcenter text-center">@lang('label.MKS')
+                                            <span>({{ !empty($characterAssessmentTotalMarkRange) ? Helper::numberFormat($characterAssessmentTotalMarkRange) : 0 }})</span>
+                                        </th>
+
+                                        <th class="vcenter text-center">@lang('label.WT')
+                                            <span>({{ !empty($characterAssessmentTotalWeightRange) ? Helper::numberFormat($characterAssessmentTotalWeightRange) : 0 }})</span>
+                                        </th>
+
+                                        {{-- Obsn mks and wt range --}}
+                                        <th class="vcenter text-right">@lang('label.MKS')
+                                            <span>({!! isset($rectOicObservationWtDisInfo['mark'])
+                                                ? Helper::numberFormat($rectOicObservationWtDisInfo['mark'])
+                                                : null !!})</span>
+                                        </th>
+                                        <th class="vcenter text-right">@lang('label.WT')
+                                            <span>({!! isset($rectOicObservationWtDisInfo['weight'])
+                                                ? Helper::numberFormat($rectOicObservationWtDisInfo['weight'])
+                                                : null !!})</span>
+                                        </th>
+
+
+                                        <th class="vcenter text-right">@lang('label.MKS')
+                                            <span>({!! isset($siObservationWtDisInfo['mark']) ? Helper::numberFormat($siObservationWtDisInfo['mark']) : null !!})</span>
+                                        </th>
+                                        <th class="vcenter text-right">@lang('label.WT')
+                                            <span>({!! isset($siObservationWtDisInfo['weight']) ? Helper::numberFormat($siObservationWtDisInfo['weight']) : null !!})</span>
+                                        </th>
+
+
+
+                                        <th class="vcenter text-right">@lang('label.MKS')
+                                            <span>({!! isset($ciObservationWtDisInfo['mark']) ? Helper::numberFormat($ciObservationWtDisInfo['mark']) : null !!})</span>
+                                        </th>
+                                        <th class="vcenter text-right">@lang('label.WT')
+                                            <span>({!! isset($ciObservationWtDisInfo['weight']) ? Helper::numberFormat($ciObservationWtDisInfo['weight']) : null !!})</span>
+                                        </th>
+
+
+                                        <th class="vcenter text-right">@lang('label.MKS')
+                                            <span>({!! !empty($obsnTotalMksRange) ? Helper::numberFormat($obsnTotalMksRange) : 0 !!})</span>
+                                        </th>
+                                        <th class="vcenter text-right">@lang('label.WT')
+                                            <span>({!! !empty($obsnTotalWtRange) ? Helper::numberFormat($obsnTotalWtRange) : 0 !!})</span>
+                                        </th>
+
+
+
+                                        {{-- geand total mks & wt range --}}
+                                        <th class="vcenter text-right">@lang('label.MKS')
+                                            <span>({!! !empty($grandTotalMksRange) ? Helper::numberFormat($grandTotalMksRange) : null !!})</span>
+                                        </th>
+                                        <th class="vcenter text-right">@lang('label.WT')
+                                            <span>({!! !empty($grandTotalWtRange) ? Helper::numberFormat($grandTotalWtRange) : null !!})</span>
+                                        </th>
+                                        {{-- geand total mks & wt range --}}
+
 
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @if (!empty($targetArr))
                                         <?php $sl = 0; ?>
-                                        @foreach ($targetArr as $target)
+                                        @foreach ($targetArr as $recruitId => $target)
                                             <tr>
                                                 <td class="vcenter">{!! ++$sl !!}</td>
                                                 <td class="vcenter text-center">
@@ -178,27 +238,82 @@
                                                             alt="{!! $target['name'] !!}" />
                                                     @endif
                                                 </td>
-                                                <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
+                                                <td class="vcenter text-center">{!! $target['army_no'] !!}</td>
                                                 <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                                                 <td class="vcenter">{!! $target['name'] !!}</td>
-                                                <td class="vcenter text-center">{!! $batteryList [$target['battery_id'] ]!!}</td>
-                                                <td class="vcenter text-center" >{!!  !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
+                                                <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
+                                                <td class="vcenter text-center">{!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
                                                 <td class="vcenter text-right">{!! isset($target['achieved_event_mark']) ? Helper::numberFormat($target['achieved_event_mark']) : '--' !!}</td>
                                                 <td class="vcenter text-right">{!! isset($target['achieved_event_wt']) ? Helper::numberFormat($target['achieved_event_wt']) : '--' !!}</td>
-                                                <td class="vcenter text-right">{!! isset($target['all_instr_wt']) ? Helper::numberFormat($target['all_instr_wt']) : '--' !!}</td>
-                                                <td class="vcenter text-right">{!! isset($target['mutual_assmt_wt']) ? Helper::numberFormat($target['mutual_assmt_wt']) : '--' !!}</td>
-                                                <td class="vcenter text-right">{!! isset($target['bn_comd_wt']) ? Helper::numberFormat($target['bn_comd_wt']) : '--' !!}</td>
-                                                <td class="vcenter text-right">{!! isset($target['dy_comdt_weight']) ? Helper::numberFormat($target['dy_comdt_weight']) : '--' !!}</td>
-                                                <td class="vcenter text-right">{!! isset($target['comdt_wt']) ? Helper::numberFormat($target['comdt_wt']) : '--' !!}</td>
-                                                <td class="vcenter text-right">{!! isset($target['addl_wt']) ? Helper::numberFormat($target['addl_wt']) : '--' !!}</td>
-                                                <td class="vcenter text-right">{!! isset($target['total_weight']) ? Helper::numberFormat($target['total_weight']) : '--' !!}</td>
-                                                <td class="vcenter text-center"> {!! isset($target['position']) ? $target['position'] : 0 !!}</td>
+
+                                                {{-- total character assessment mark & wt --}}
+                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_mark'])
+                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_mark'])
+                                                    : 0 !!}</td>
+                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_weight'])
+                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_weight'])
+                                                    : 0 !!}</td>
+                                                {{-- end total character assessment mark & wt --}}
+
+
+                                                {{-- RectOic Obsn recruit mark --}}
+                                                <td class="vcenter text-right">
+                                                    {{ isset($rectOicObsnDataArr['mark'][$recruitId]) ? Helper::numberFormat($rectOicObsnDataArr['mark'][$recruitId]) : '--' }}
+                                                </td>
+
+                                                {{-- RectOic Obsn recruit wt --}}
+                                                <td class="vcenter text-right">
+                                                    {{ isset($rectOicObsnDataArr['weight'][$recruitId]) ? Helper::numberFormat($rectOicObsnDataArr['weight'][$recruitId]) : '--' }}
+                                                </td>
+
+                                                {{-- Si Obsn recruit mark --}}
+                                                <td class="vcenter text-right">
+                                                    {{ isset($siObsnDataArr['mark'][$recruitId]) ? Helper::numberFormat($siObsnDataArr['mark'][$recruitId]) : '--' }}
+                                                </td>
+
+                                                {{-- Si Obsn recruit wt --}}
+                                                <td class="vcenter text-right">
+                                                    {{ isset($siObsnDataArr['weight'][$recruitId]) ? Helper::numberFormat($siObsnDataArr['weight'][$recruitId]) : '--' }}
+                                                </td>
+
+                                                {{-- Ci Obsn recruit mark --}}
+                                                <td class="vcenter text-right">
+                                                    {{ isset($ciObsnDataArr['mark'][$recruitId]) ? Helper::numberFormat($ciObsnDataArr['mark'][$recruitId]) : '--' }}
+                                                </td>
+
+                                                {{-- Ci Obsn recruit wt --}}
+                                                <td class="vcenter text-right">
+                                                    {{ isset($ciObsnDataArr['weight'][$recruitId]) ? Helper::numberFormat($ciObsnDataArr['weight'][$recruitId]) : '--' }}
+                                                </td>
+
+                                                {{-- total obsn mark & wt --}}
+                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_obsn_mark'])
+                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_obsn_mark'])
+                                                    : 0 !!}</td>
+                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_obsn_weight'])
+                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_obsn_weight'])
+                                                    : 0 !!}</td>
+                                                {{-- end total obsn mark & wt --}}
+
+                                                {{-- grand total mark & wt --}}
+                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_mark']) ? Helper::numberFormat($targetArr[$recruitId]['total_mark']) : 0 !!}</td>
+                                                <td class="vcenter text-right">
+                                                    <span class="tooltips" title="{!! isset($targetArr[$recruitId]['total_weight']) ? $targetArr[$recruitId]['total_weight'] : 0 !!}">
+                                                        {!! isset($targetArr[$recruitId]['total_weight'])
+                                                            ? Helper::numberFormat($targetArr[$recruitId]['total_weight'])
+                                                            : 0 !!}
+                                                    </span>
+                                                </td>
+                                                {{-- end grand total mark & wt --}}
+
+                                                {{-- position --}}
+                                                <td class="vcenter text-center">{!! isset($target['position']) ? $target['position'] : 0 !!}</td>
                                             </tr>
                                         @endforeach
                                         <!-- end foreach targetArr -->
                                     @else
                                         <tr>
-                                            <td colspan="20" class="vcenter">@lang('label.RECRUIT_NOT_AVAILABLE')</td>
+                                            <td colspan="28" class="vcenter">@lang('label.RECRUIT_NOT_AVAILABLE')</td>
                                         </tr>
                                     @endif
                                     <!-- end check targetArr -->
@@ -284,7 +399,7 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: {
-                      //no request value nedded for getting battery
+                        //no request value nedded for getting battery
                     },
                     beforeSend: function() {
                         App.blockUI({
@@ -296,7 +411,8 @@
                             $('#batteryId').html(res.battery);
                             $('.js-source-states').select2();
                         } else {
-                            $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+                            $('#batteryId').html(
+                                '<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
                         }
                         App.unblockUI();
                     },

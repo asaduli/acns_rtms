@@ -166,10 +166,11 @@
     {{-- @dump($assignedCmdrInfo) --}}
 
     <div class="row margin-top-10">
-        @if (!empty($assignedCmdrInfo))
+        {{-- @if (!empty($assignedCmdrInfo)) --}}
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 blue-hoki tooltips"
-                    href="{{ URL::to('rctState') }}" title="@lang('label.RCT_STATE')">
+                    href="{{ URL::to('#') }}" title="@lang('label.RCT_STATE')">
+                    {{-- href="{{ URL::to('rctState') }}" title="@lang('label.RCT_STATE')"> --}}
                     <div class="visual">
                         <i class="fa fa-check"></i>
                     </div>
@@ -181,20 +182,32 @@
                     </div>
                 </a>
             </div>
-            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-                <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips"
-                    href="{{ URL::to('assessment') }}" title="@lang('label.ASSIGN_MKS')">
-                    <div class="visual">
-                        <i class="fa fa-pencil"></i>
-                    </div>
-                    <div class="details">
-                        <div class="number">
+            @canAny(['rect_oic', 'si', 'ci'])
+                <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                    @can('rect_oic')
+                        <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips"
+                            href="{{ URL::to('observationMksRectOic') }}" title="@lang('label.OBSN_MKS')">
+                    @endcan
+                    @can('si')
+                        <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips"
+                           href="{{ URL::to('observationMksSi') }}" title="@lang('label.OBSN_MKS')">
+                            @endcan
+                    @can('ci')
+                         <a class="dashboard-stat dashboard-stat-v2 blue-madison tooltips"
+                          href="{{ URL::to('observationMksCi') }}" title="@lang('label.OBSN_MKS')">
+                    @endcan
+                        <div class="visual">
                             <i class="fa fa-pencil"></i>
                         </div>
-                        <div class="desc">@lang('label.ASSIGN_MKS')</div>
-                    </div>
-                </a>
-            </div>
+                         <div class="details">
+                             <div class="number">
+                                    <i class="fa fa-pencil"></i>
+                            </div>
+                            <div class="desc">@lang('label.OBSN_MKS')</div>
+                            </div>
+                        </a>
+                </div>
+            @endcanAny
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 green tooltips"
                     href="{{ URL::to('changePassword') }}" title="@lang('label.CHANGE_PASSWORD')">
@@ -209,10 +222,11 @@
                     </div>
                 </a>
             </div>
-        @endif
+        {{-- @endif --}}
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 yellow-gold tooltips"
-                href="{{ URL::to('squadWiseResult') }}" title="@lang('label.REPORT')">
+                href="{{ URL::to('#') }}" title="@lang('label.SQUAD_WISE_RESULT')">
+                {{-- href="{{ URL::to('squadWiseResult') }}" title="@lang('label.SQUAD_WISE_RESULT')"> --}}
                 <div class="visual">
                     <i class="fa fa-file-text-o"></i>
                 </div>
@@ -227,7 +241,7 @@
 
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 green-seagreen tooltips"
-                href="{{ URL::to('eventWiseResult') }}" title="@lang('label.REPORT')">
+                href="{{ URL::to('eventWiseResult') }}" title="@lang('label.EVENT_WISE_RESULT')">
                 <div class="visual">
                     <i class="fa fa-list-alt"></i>
                 </div>
@@ -241,7 +255,7 @@
         </div>
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 blue-hoki  tooltips"
-                href="{{ URL::to('courseResult') }}" title="@lang('label.REPORT')">
+                href="{{ URL::to('courseResult') }}" title="@lang('label.COURSE_RESULT')">
                 <div class="visual">
                     <i class="fa fa-file-text-o"></i>
                 </div>
@@ -256,7 +270,7 @@
 
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 red tooltips"
-                href="{{ URL::to('courseDetailsResult') }}" title="@lang('label.REPORT')">
+                href="{{ URL::to('courseDetailsResult') }}" title="@lang('label.COURSE_DETAILS_RESULT')">
                 <div class="visual">
                     <i class="fa fa-list-alt"></i>
                 </div>
@@ -268,10 +282,11 @@
                 </div>
             </a>
         </div>
-        @if (!empty($assignedCmdrInfo))
+        {{-- @if (!empty($assignedCmdrInfo)) --}}
             <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
                 <a class="dashboard-stat dashboard-stat-v2 green tooltips"
-                    href="{{ URL::to('stateWiseDetails') }}" title="@lang('label.REPORT')">
+                    href="{{ URL::to('#') }}" title="@lang('label.STATE_WISE_DETAILS')">
+                    {{-- href="{{ URL::to('stateWiseDetails') }}" title="@lang('label.STATE_WISE_DETAILS')"> --}}
                     <div class="visual">
                         <i class="fa fa-th-large"></i>
                     </div>
@@ -283,7 +298,7 @@
                     </div>
                 </a>
             </div>
-        @endif
+        {{-- @endif --}}
     </div>
 
     <!--Ets Summary modal-->

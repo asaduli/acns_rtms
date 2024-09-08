@@ -220,8 +220,8 @@ class CourseDetailsResultReportController extends Controller
                 })
                 ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                 ->where('recruit_to_squad.batch_id', $request->batch_id)
-                ->where('recruit.drop_status', '0')
-                ->distinct('recruit_to_squad.recruit_id')
+                ->where('recruit_to_squad.term_id', $termId)
+                // ->distinct('recruit_to_squad.recruit_id')
                 ->when($request->battery_id, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
                 })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
@@ -583,7 +583,7 @@ class CourseDetailsResultReportController extends Controller
                 }
             });
 
-            // dd($targetArr);
+            // dd($characterAssessmentList);
 
             //end position
             if ($request->view == 'excel') {
@@ -612,6 +612,7 @@ class CourseDetailsResultReportController extends Controller
                 $data['markData'] = $markData;
                 $data['totalMark'] = $totalMark;
                 $data['batteryList'] = $batteryList;
+                $data['squadList'] = $squadList;
 
                 $data['rectOicObservationWtDisInfo'] = $rectOicObservationWtDisInfo;
                 $data['siObservationWtDisInfo'] = $siObservationWtDisInfo;
@@ -652,6 +653,7 @@ class CourseDetailsResultReportController extends Controller
                     'totalMark',
                     'sortByList',
                     'batteryList',
+                    'squadList',
 
                     'rectOicObservationWtDisInfo',
                     'siObservationWtDisInfo',

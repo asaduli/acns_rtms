@@ -280,7 +280,7 @@ class DashboardController extends Controller {
         // , 'otherAbsentArr', 'userDashboard', 'dashboardLayout'));
 
         // center pl cmdr
-        if (in_array(Auth::user()->group_id, [6])) {
+        if (in_array(Auth::user()->group_id, [3, 4, 6])) {
 
             $batchList=null;
             $lastFiveYearArr=null;

@@ -26,8 +26,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             @if (in_array(Auth::user()->group_id, ['2']))
                 <!-- start administrative menu -->
                 <li <?php
-                    $current = in_array($controllerName, ['user', 'rank', 'appointment', 'armsservice']) ? 'start active open' : '';
-                    ?>class="nav-item {{ $current }}">
+                $current = in_array($controllerName, ['user', 'rank', 'appointment', 'armsservice']) ? 'start active open' : '';
+                ?>class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-user"></i>
                         <span class="title">@lang('label.USER_MANAGEMENT')</span>
@@ -61,8 +61,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </li>
 
                 <li <?php
-                    $current = in_array($controllerName, ['trainingyear', 'batch', 'term', 'termtobatch', 'module', 'subject', 'branch', 'event', 'particular', 'characterassessment']) ? 'start active open' : '';
-                    ?>class="nav-item {{ $current }}">
+                $current = in_array($controllerName, ['trainingyear', 'batch', 'term', 'termtobatch', 'module', 'subject', 'branch', 'event', 'particular', 'characterassessment']) ? 'start active open' : '';
+                ?>class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-cogs"></i>
                         <span class="title">@lang('label.ASSESSMENT_SETUP')</span>
@@ -71,7 +71,17 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     <ul class="sub-menu">
 
                         @php
-                            $current = in_array($controllerName, ['trainingyear', 'batch', 'term', 'termtobatch', 'module', 'subject', 'branch', 'event', 'particular'])
+                            $current = in_array($controllerName, [
+                                'trainingyear',
+                                'batch',
+                                'term',
+                                'termtobatch',
+                                'module',
+                                'subject',
+                                'branch',
+                                'event',
+                                'particular',
+                            ])
                                 ? 'start active open'
                                 : '';
                         @endphp
@@ -299,8 +309,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </li>
 
                 <li <?php
-                    $current = in_array($controllerName, ['modulewtdistr', 'subjectwtdistr', 'eventwtdistr', 'observationwtdistr', 'characterassmtwtdistr', 'instructorwtdistr', 'mutualassmtwtdistr', 'tradeeventmksdistr', 'particularwtdistr', 'instructortraitwtsetup', 'bonuswtdistr', 'penaltywtdistr', 'bonuspenaltywtdistr']) ? 'start active open' : '';
-                    ?> class="nav-item {{ $current }}">
+                $current = in_array($controllerName, ['modulewtdistr', 'subjectwtdistr', 'eventwtdistr', 'observationwtdistr', 'characterassmtwtdistr', 'instructorwtdistr', 'mutualassmtwtdistr', 'tradeeventmksdistr', 'particularwtdistr', 'instructortraitwtsetup', 'bonuswtdistr', 'penaltywtdistr', 'bonuspenaltywtdistr']) ? 'start active open' : '';
+                ?> class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-check"></i>
                         <span class="title">@lang('label.MKS_WT_DISTR')</span>
@@ -319,11 +329,11 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </a>
                         </li>
 
-                    <li <?php $current = in_array($controllerName, ['eventwtdistr']) ? 'start active open' : ''; ?>class="nav-item {{ $current }} nav-item ">
-                        <a href="{{ url('/eventWtDistr') }}" class="nav-link ">
-                            <span class="title">@lang('label.EVENT_WT_DISTR')</span>
-                        </a>
-                    </li>
+                        <li <?php $current = in_array($controllerName, ['eventwtdistr']) ? 'start active open' : ''; ?>class="nav-item {{ $current }} nav-item ">
+                            <a href="{{ url('/eventWtDistr') }}" class="nav-link ">
+                                <span class="title">@lang('label.EVENT_WT_DISTR')</span>
+                            </a>
+                        </li>
 
                         <li <?php $current = in_array($controllerName, ['particularwtdistr']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/particularWtDistr') }}" class="nav-link ">
@@ -383,8 +393,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
             @if (in_array(Auth::user()->group_id, ['2']))
                 <li <?php
-                    $current = in_array($controllerName, ['recruit', 'squad', 'battery', 'recruittosquad']) ? 'start active open' : '';
-                    ?> class="nav-item {{ $current }}">
+                $current = in_array($controllerName, ['recruit', 'squad', 'battery', 'recruittosquad']) ? 'start active open' : '';
+                ?> class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-users"></i>
                         <span class="title">@lang('label.RECRUIT_MANAGEMENT')</span>
@@ -450,8 +460,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </li>
 
                 <li <?php
-                    $current = in_array($controllerName, ['trade', 'unit', 'punishment', 'paradestateparameter', 'paradeparameterconfiguration', 'skill']) ? 'start active open' : '';
-                    ?>class="nav-item {{ $current }}">
+                $current = in_array($controllerName, ['trade', 'unit', 'punishment', 'paradestateparameter', 'paradeparameterconfiguration', 'skill']) ? 'start active open' : '';
+                ?>class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-bars"></i>
                         <span class="title">@lang('label.RECRUIT_PARAMETERS')</span>
@@ -477,7 +487,10 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </li>
 
                         @php
-                            $current = in_array($controllerName, ['paradestateparameter', 'paradeparameterconfiguration'])
+                            $current = in_array($controllerName, [
+                                'paradestateparameter',
+                                'paradeparameterconfiguration',
+                            ])
                                 ? 'start active open'
                                 : '';
                         @endphp
@@ -637,12 +650,12 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
             @canAny(['rect_oic', 'br_oic'])
 
-            <li <?php $current = in_array($controllerName, ['characterassessmentmarking']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                <a href="{{ url('/characterAssessmentMarking') }}" class="nav-link ">
-                    <i class="fa fa-pencil-square-o"></i>
-                    <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
-                </a>
-            </li>
+                <li <?php $current = in_array($controllerName, ['characterassessmentmarking']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/characterAssessmentMarking') }}" class="nav-link ">
+                        <i class="fa fa-pencil-square-o"></i>
+                        <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
+                    </a>
+                </li>
 
                 @cannot('br_oic')
                     <li <?php $current = in_array($controllerName, ['observationmksrectoic']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
@@ -732,38 +745,38 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             @endif --}}
 
             <?php
-                $iconArr = [
-                    '1' => 'fa fa-search',
-                    '2' => 'fa fa-file-text-o',
-                    '3' => 'fa fa-adjust',
-                    '4' => 'fa fa-asterisk',
-                    '5' => 'fa fa-certificate',
-                    '6' => 'fa fa-check-circle',
-                    '7' => 'fa fa-cube',
-                    '8' => 'fa fa-dot-circle-o',
-                    '9' => 'fa fa-external-link-square',
-                    '10' => 'fa fa-gear',
-                    '11' => 'fa fa-globe',
-                    '12' => 'fa fa-hdd-o',
-                    '13' => 'fa fa-industry',
-                    '14' => 'fa fa-inbox',
-                    '15' => 'fa fa-life-bouy',
-                    '16' => 'fa fa-square',
-                    '17' => 'fa fa-sun-o',
-                    '18' => 'fa fa-tachometer',
-                    '19' => 'fa fa-tasks',
-                    '20' => 'fa fa-university',
-                    '21' => 'fa fa-tag',
-                    '22' => 'fa fa-clone',
-                    '23' => 'fa fa-circle',
-                    '24' => 'fa fa-gg',
-                    '25' => 'fa fa-users',
-                    '26' => 'fa fa-heartbeat',
-                ];
+            $iconArr = [
+                '1' => 'fa fa-search',
+                '2' => 'fa fa-file-text-o',
+                '3' => 'fa fa-adjust',
+                '4' => 'fa fa-asterisk',
+                '5' => 'fa fa-certificate',
+                '6' => 'fa fa-check-circle',
+                '7' => 'fa fa-cube',
+                '8' => 'fa fa-dot-circle-o',
+                '9' => 'fa fa-external-link-square',
+                '10' => 'fa fa-gear',
+                '11' => 'fa fa-globe',
+                '12' => 'fa fa-hdd-o',
+                '13' => 'fa fa-industry',
+                '14' => 'fa fa-inbox',
+                '15' => 'fa fa-life-bouy',
+                '16' => 'fa fa-square',
+                '17' => 'fa fa-sun-o',
+                '18' => 'fa fa-tachometer',
+                '19' => 'fa fa-tasks',
+                '20' => 'fa fa-university',
+                '21' => 'fa fa-tag',
+                '22' => 'fa fa-clone',
+                '23' => 'fa fa-circle',
+                '24' => 'fa fa-gg',
+                '25' => 'fa fa-users',
+                '26' => 'fa fa-heartbeat',
+            ];
             ?>
             <li <?php
-                $current = in_array($controllerName, ['squadwiseresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom']) ? 'start active open' : '';
-                ?> class="nav-item {{ $current }}">
+            $current = in_array($controllerName, ['squadwiseresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom']) ? 'start active open' : '';
+            ?> class="nav-item {{ $current }}">
                 <a href="javascript:;" class="nav-link nav-toggle">
                     <i class="fa fa-file-text-o"></i>
                     <span class="title">@lang('label.REPORT')</span>
@@ -772,7 +785,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 <ul class="sub-menu">
 
                     <li <?php $current = in_array($controllerName, ['squadwiseresultreport', 'eventwiseresultreport', 'eventwiseresultcom', 'coursedetailsresultreport', 'coywiseresultreport', 'termwiseresultreport', 'courseresultreport', 'detaileventwiseresultcom']) ? 'start active open' : '';
-                        ?> class="nav-item {{ $current }}">
+                    ?> class="nav-item {{ $current }}">
                         <a href="javascript:;" class="nav-link nav-toggle">
                             <i class="fa fa-edit"></i>
                             <span class="title">@lang('label.RESULT')</span>
@@ -784,15 +797,15 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                     <i class="{{ !empty($iconArr[15]) ? $iconArr[15] : '' }}"></i>
                                     <span class="title">@lang('label.SQUAD_WISE_RESULT')</span>
                                 </a>
-                            </li>
+                            </li> --}}
 
-                            <li <?php $current = in_array($controllerName, ['detaileventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            {{-- <li <?php $current = in_array($controllerName, ['detaileventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('detailEventWiseResultCom') }}" class="nav-link ">
                                     <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
                                     <span class="title">@lang('label.PARTICULAR')
                                         (@lang('label.COMB'))</span>
                                 </a>
-                            </li>
+                            </li> --}}
 
                             <li <?php $current = in_array($controllerName, ['eventwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('eventWiseResult') }}" class="nav-link ">
@@ -804,10 +817,10 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <li <?php $current = in_array($controllerName, ['eventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('eventWiseResultCom') }}" class="nav-link ">
                                     <i class="{{ !empty($iconArr[7]) ? $iconArr[7] : '' }}"></i>
-                                    <span class="title">@lang('label.EVENT_WISE_RESULT')
+                                    <span class="title">@lang('label.EVENT_WISE_RESULT') (@lang('label.COMBINATION'))
                                         (@lang('label.COMB'))</span>
                                 </a>
-                            </li> --}}
+                            </li>
 
                             <li <?php $current = in_array($controllerName, ['termwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('termWiseResult') }}" class="nav-link ">
@@ -823,6 +836,13 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 </a>
                             </li>
 
+                            <li <?php $current = in_array($controllerName, ['courseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                                <a href="{{ url('courseResult') }}" class="nav-link ">
+                                    <i class="{{ !empty($iconArr[22]) ? $iconArr[22] : '' }}"></i>
+                                    <span class="title">@lang('label.COURSE_RESULT')</span>
+                                </a>
+                            </li>
+
                             {{-- <li <?php $current = in_array($controllerName, ['coywiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('coyWiseResult') }}" class="nav-link ">
                                     <i class="{{ !empty($iconArr[19]) ? $iconArr[19] : '' }}"></i>
@@ -832,16 +852,10 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </ul>
                     </li>
 
-                    {{-- <li <?php $current = in_array($controllerName, ['courseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('courseResult') }}" class="nav-link ">
-                            <i class="{{ !empty($iconArr[22]) ? $iconArr[22] : '' }}"></i>
-                            <span class="title">@lang('label.COURSE_RESULT')</span>
-                        </a>
-                    </li> --}}
 
                     {{-- <li <?php
-                        $current = in_array($controllerName, ['recruithealthprofilereport']) ? 'start active open' : '';
-                        ?> class="nav-item {{ $current }}">
+                    $current = in_array($controllerName, ['recruithealthprofilereport']) ? 'start active open' : '';
+                    ?> class="nav-item {{ $current }}">
                         <a href="javascript:;" class="nav-link nav-toggle">
                             <i class="fa fa-line-chart"></i>
                             <span class="title">@lang('label.RCT_STATE')</span>
@@ -858,8 +872,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </li> --}}
 
                     {{-- <li <?php
-                        $current = in_array($controllerName, ['droprecruitlist', 'recruitlistreport', 'nominalrollreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'borderdistancereport', 'subjectstate', 'recruithealthprofilereport']) ? 'start active open' : '';
-                        ?> class="nav-item {{ $current }}">
+                    $current = in_array($controllerName, ['droprecruitlist', 'recruitlistreport', 'nominalrollreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'borderdistancereport', 'subjectstate', 'recruithealthprofilereport']) ? 'start active open' : '';
+                    ?> class="nav-item {{ $current }}">
                         <a href="javascript:;" class="nav-link nav-toggle">
                             <i class="fa fa-line-chart"></i>
                             <span class="title">@lang('label.RCT_STATE')</span>
@@ -1016,8 +1030,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </li> --}}
 
                     {{-- <li <?php
-                        $current = in_array($controllerName, ['squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'querybuilderreport', 'instructorgradeanalysis', 'instructortraitreport']) ? 'start active open' : '';
-                        ?>class="nav-item {{ $current }}">
+                    $current = in_array($controllerName, ['squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'querybuilderreport', 'instructorgradeanalysis', 'instructortraitreport']) ? 'start active open' : '';
+                    ?>class="nav-item {{ $current }}">
                         <a href="javascript:;" class="nav-link nav-toggle">
                             <i class="fa fa-bar-chart-o"></i>
                             <span class="title">@lang('label.TREND_ANALYSIS')</span>
