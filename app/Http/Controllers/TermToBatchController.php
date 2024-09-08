@@ -130,7 +130,7 @@ class TermToBatchController extends Controller {
     public function activationOrClosing() {
         $activeTrainingYear = TrainingYear::select('id', 'name')->where('status', '1')->first();
         if (empty($activeTrainingYear)) {
-            $void['header'] = __('label.TERM_SCHEDULING_ACTIVATION_CLOSING');
+            $void['header'] = __('label.TERM_ACTIVATION_CLOSING');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }

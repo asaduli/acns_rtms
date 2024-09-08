@@ -19,7 +19,7 @@ class ObservationWtDistrController extends Controller {
     public function index(Request $request) {
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYear)) {
-            $void['header'] = __('label.CHARACTER_ASSESSMENT_WT_DISTR');
+            $void['header'] = __('label.OBSERVATION_WT_DISTR');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }

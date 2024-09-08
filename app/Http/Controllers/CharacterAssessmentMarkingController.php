@@ -44,7 +44,7 @@ class CharacterAssessmentMarkingController extends Controller
         //get only active training year
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYearInfo)) {
-            $void['header'] = __('label.EVENT_ASSESSMENT');
+            $void['header'] = __('label.CHARACTER_ASSESSMENT');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }

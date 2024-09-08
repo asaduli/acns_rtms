@@ -22,7 +22,7 @@ class ParticularWtDistrController extends Controller {
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYear)) {
-            $void['header'] = __('label.RELATE_PARTICULAR_TO_EVENT');
+            $void['header'] = __('label.PARTICULAR_WT_DISTR');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }

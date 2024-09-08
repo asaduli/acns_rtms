@@ -18,7 +18,7 @@ class SubjectWtDistrController extends Controller {
     public function index(Request $request) {
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYear)) {
-            $void['header'] = __('label.EVENT_TO_SUBJECT');
+            $void['header'] = __('label.SUBJECT_WT_DISTR');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }

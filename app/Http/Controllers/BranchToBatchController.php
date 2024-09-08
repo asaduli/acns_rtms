@@ -23,7 +23,7 @@ class BranchToBatchController extends Controller
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
         if (empty($activeTrainingYearInfo)) {
-            $void['header'] = __('label.TERM_TO_PARTICULAR');
+            $void['header'] = __('label.BRANCH_TO_BATCH');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }

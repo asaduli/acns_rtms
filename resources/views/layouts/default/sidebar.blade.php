@@ -695,12 +695,14 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             @endcan
 
             @can(['super_admin'])
-                <li <?php $current = in_array($controllerName, ['recruitpunishment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                    <a href="{{ url('/recruitPunishment') }}" class="nav-link ">
-                        <i class="fa fa-exclamation-triangle"></i>
-                        <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
-                    </a>
-                </li>
+                @if (\App\Models\Recruit::all()->isNotEmpty())
+                    <li <?php $current = in_array($controllerName, ['recruitpunishment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('/recruitPunishment') }}" class="nav-link ">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
+                        </a>
+                    </li>
+                @endif
             @endcan
 
             {{-- @if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]))

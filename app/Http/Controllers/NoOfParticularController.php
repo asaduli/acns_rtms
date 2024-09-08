@@ -18,7 +18,7 @@ class NoOfParticularController extends Controller {
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
         //if no active training year, get an message
         if (empty($activeTrainingYearInfo)) {
-            $void['header'] = __('label.ASSIGN_MKS');
+            $void['header'] = __('label.NO_OF_PARTICULAR');
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
