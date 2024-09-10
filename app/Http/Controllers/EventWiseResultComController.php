@@ -289,7 +289,8 @@ class EventWiseResultComController extends Controller
                     'positionArr',
                     'eventMksWtArr',
                     'sortByList',
-                    'eventIdArr'
+                    'eventIdArr',
+                    'batteryList'
                 ))
                     ->setPaper('a3', 'landscape')
                     ->setOption(['defaultFont' => 'sans-serif']);

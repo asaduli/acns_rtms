@@ -4,7 +4,7 @@
         <div class="portlet box green">
             <div class="portlet-title">
                 <div class="caption">
-                    <i class="fa fa-line-chart"></i>@lang('label.SQUAD_WISE_RESULT') (@lang('label.COMBINATION'))
+                    <i class="fa fa-line-chart"></i>@lang('label.DETAIL_EVENT_RESULT') (@lang('label.COMBINATION'))
                 </div>
                 @if (!empty($targetArr))
                     <div class="actions">
@@ -194,7 +194,7 @@
                                         <th class="text-center vcenter" rowspan="3">
                                             @lang('label.PHOTO')</th>
                                         <th class="text-center vcenter" rowspan="3">
-                                            @lang('label.CHEST_NO')</th>
+                                            @lang('label.ARMY_NO')</th>
                                         <th class="text-center vcenter" rowspan="3">
                                             @lang('label.RECRUIT_NO')</th>
                                         <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
@@ -292,7 +292,7 @@
                                                     @endif
                                                 </td>
                                                 <td class="vcenter text-center">
-                                                    {!! $target['chest_no'] !!}</td>
+                                                    {!! $target['army_no'] !!}</td>
                                                 <td class="vcenter text-center">
                                                     {!! $target['recruit_no'] !!}</td>
                                                 <td class="vcenter">{!! $target['name'] !!}</td>

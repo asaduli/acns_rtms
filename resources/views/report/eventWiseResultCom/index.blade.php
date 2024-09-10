@@ -9,10 +9,10 @@
             @if(!empty($targetArr))
             <div class="actions">
                 <?php $oparator = (count($_GET)) ? '&' : '?'; ?>
-                <a class="btn btn-md green-seagreen vcenter" target="_blank"
+                {{-- <a class="btn btn-md green-seagreen vcenter" target="_blank"
                    href="{!! URL::full().$oparator.'view=print' !!}">
                     <span class="tooltips" title="@lang('label.PRINT')"><i class="fa fa-print"></i> </span>
-                </a>
+                </a> --}}
                 {{-- <a class="btn btn-warning vcenter" href="{!! URL::full().$oparator.'view=pdf' !!}">
                     <span class="tooltips" title="@lang('label.PDF_DOWNLOAD')"><i
                             class="fa fa-file-pdf-o"></i></span>

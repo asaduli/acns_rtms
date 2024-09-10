@@ -118,7 +118,7 @@ use App\Http\Controllers\SquadController;
 use App\Http\Controllers\SquadListReportController;
 use App\Http\Controllers\SquadToBatchController;
 use App\Http\Controllers\SquadWiseGradingSystemController;
-use App\Http\Controllers\SquadWiseResultReportController;
+use App\Http\Controllers\DetailEventResultReportController;
 use App\Http\Controllers\SscHscComReportController;
 use App\Http\Controllers\StateWiseDetailsReportController;
 use App\Http\Controllers\SubjectController;
@@ -231,13 +231,13 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('user/getServiceWiseRankAppPnp', [UserController::class, 'getServiceWiseRankAppPnp']);
     Route::resource('user', UserController::class);
 
-    Route::get('squadWiseResult', [SquadWiseResultReportController::class, 'index']);
-    Route::post('squadWiseResult/filter', [SquadWiseResultReportController::class, 'filter']);
-    Route::post('squadWiseResult/getBatch', [SquadWiseResultReportController::class, 'getBatch']);
-    Route::post('squadWiseResult/getCenterTerm', [SquadWiseResultReportController::class, 'getCenterTerm']);
-    Route::post('squadWiseResult/getEvent', [SquadWiseResultReportController::class, 'getEvent']);
-    Route::post('squadWiseResult/getBatteryParticular', [SquadWiseResultReportController::class, 'getBatteryParticular']);
-    Route::post('squadWiseResult/getSquad', [SquadWiseResultReportController::class, 'getSquad']);
+    Route::get('detailEventResult', [DetailEventResultReportController::class, 'index']);
+    Route::post('detailEventResult/filter', [DetailEventResultReportController::class, 'filter']);
+    Route::post('detailEventResult/getBatch', [DetailEventResultReportController::class, 'getBatch']);
+    Route::post('detailEventResult/getTerm', [DetailEventResultReportController::class, 'getTerm']);
+    Route::post('detailEventResult/getEvent', [DetailEventResultReportController::class, 'getEvent']);
+    Route::post('detailEventResult/getBatteryParticular', [DetailEventResultReportController::class, 'getBatteryParticular']);
+    Route::post('detailEventResult/getSquad', [DetailEventResultReportController::class, 'getSquad']);
 
     Route::get('eventWiseResult', [EventWiseResultReportController::class, 'index']);
     Route::post('eventWiseResult/filter', [EventWiseResultReportController::class, 'filter']);
@@ -1038,13 +1038,13 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('eventWiseResultCom/getBattery', [EventWiseResultComController::class, 'getBattery']);
 
     /* Detail event result combined */
-    // Route::prefix('detailEventWiseResultCom')->group(function () {
-    //     Route::get('/', [DetailEventWiseResultComController::class, 'index']);
-    //     Route::post('/filter', [DetailEventWiseResultComController::class, 'filter']);
-    //     Route::post('/getBatch', [DetailEventWiseResultComController::class, 'getBatch']);
-    //     Route::post('/getEvent', [DetailEventWiseResultComController::class, 'getEvent']);
-    //     Route::post('/getBatteryParticular', [DetailEventWiseResultComController::class, 'getBatteryParticular']);
-    // });
+    Route::prefix('detailEventWiseResultCom')->group(function () {
+        Route::get('/', [DetailEventWiseResultComController::class, 'index']);
+        Route::post('/filter', [DetailEventWiseResultComController::class, 'filter']);
+        Route::post('/getBatch', [DetailEventWiseResultComController::class, 'getBatch']);
+        Route::post('/getEvent', [DetailEventWiseResultComController::class, 'getEvent']);
+        Route::post('/getBatteryParticular', [DetailEventWiseResultComController::class, 'getBatteryParticular']);
+    });
 
     // Route::get('districtSummary', [DistrictSummaryController::class, 'index']);
     // Route::post('districtSummary/filter', [DistrictSummaryController::class, 'filter']);

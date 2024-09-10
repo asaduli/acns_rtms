@@ -777,7 +777,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             ];
             ?>
             <li <?php
-            $current = in_array($controllerName, ['squadwiseresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom']) ? 'start active open' : '';
+            $current = in_array($controllerName, ['detaileventresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom']) ? 'start active open' : '';
             ?> class="nav-item {{ $current }}">
                 <a href="javascript:;" class="nav-link nav-toggle">
                     <i class="fa fa-file-text-o"></i>
@@ -786,7 +786,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </a>
                 <ul class="sub-menu">
 
-                    <li <?php $current = in_array($controllerName, ['squadwiseresultreport', 'eventwiseresultreport', 'eventwiseresultcom', 'coursedetailsresultreport', 'coywiseresultreport', 'termwiseresultreport', 'courseresultreport', 'detaileventwiseresultcom']) ? 'start active open' : '';
+                    <li <?php $current = in_array($controllerName, ['detaileventresultreport', 'eventwiseresultreport', 'eventwiseresultcom', 'coursedetailsresultreport', 'coywiseresultreport', 'termwiseresultreport', 'courseresultreport', 'detaileventwiseresultcom']) ? 'start active open' : '';
                     ?> class="nav-item {{ $current }}">
                         <a href="javascript:;" class="nav-link nav-toggle">
                             <i class="fa fa-edit"></i>
@@ -794,20 +794,6 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <span class="arrow"></span>
                         </a>
                         <ul class="sub-menu">
-                            {{-- <li <?php $current = in_array($controllerName, ['squadwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('squadWiseResult') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[15]) ? $iconArr[15] : '' }}"></i>
-                                    <span class="title">@lang('label.SQUAD_WISE_RESULT')</span>
-                                </a>
-                            </li> --}}
-
-                            {{-- <li <?php $current = in_array($controllerName, ['detaileventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('detailEventWiseResultCom') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
-                                    <span class="title">@lang('label.PARTICULAR')
-                                        (@lang('label.COMB'))</span>
-                                </a>
-                            </li> --}}
 
                             <li <?php $current = in_array($controllerName, ['eventwiseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('eventWiseResult') }}" class="nav-link ">
@@ -819,8 +805,22 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <li <?php $current = in_array($controllerName, ['eventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('eventWiseResultCom') }}" class="nav-link ">
                                     <i class="{{ !empty($iconArr[7]) ? $iconArr[7] : '' }}"></i>
-                                    <span class="title">@lang('label.EVENT_WISE_RESULT') (@lang('label.COMBINATION'))
-                                        (@lang('label.COMB'))</span>
+                                    <span class="title">@lang('label.EVENT_WISE_RESULT') (@lang('label.COMBINATION'))</span>
+                                </a>
+                            </li>
+
+                            <li <?php $current = in_array($controllerName, ['detaileventresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                                <a href="{{ url('detailEventResult') }}" class="nav-link ">
+                                    <i class="{{ !empty($iconArr[15]) ? $iconArr[15] : '' }}"></i>
+                                    <span class="title">@lang('label.SQUAD_WISE_RESULT')</span>
+                                </a>
+                            </li>
+
+                            <li <?php $current = in_array($controllerName, ['detaileventwiseresultcom']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                                <a href="{{ url('detailEventWiseResultCom') }}" class="nav-link ">
+                                    <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
+                                    <span class="title">@lang('label.DETAIL_EVENT')
+                                        (@lang('label.COMBINATION'))</span>
                                 </a>
                             </li>
 
@@ -831,17 +831,17 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 </a>
                             </li>
 
-                            <li <?php $current = in_array($controllerName, ['coursedetailsresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                                <a href="{{ url('courseDetailsResult') }}" class="nav-link ">
-                                    <i class="{{ !empty($iconArr[2]) ? $iconArr[2] : '' }}"></i>
-                                    <span class="title">@lang('label.COURSE_DETAILS_RESULT')</span>
-                                </a>
-                            </li>
-
                             <li <?php $current = in_array($controllerName, ['courseresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                                 <a href="{{ url('courseResult') }}" class="nav-link ">
                                     <i class="{{ !empty($iconArr[22]) ? $iconArr[22] : '' }}"></i>
                                     <span class="title">@lang('label.COURSE_RESULT')</span>
+                                </a>
+                            </li>
+
+                            <li <?php $current = in_array($controllerName, ['coursedetailsresultreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                                <a href="{{ url('courseDetailsResult') }}" class="nav-link ">
+                                    <i class="{{ !empty($iconArr[2]) ? $iconArr[2] : '' }}"></i>
+                                    <span class="title">@lang('label.COURSE_DETAILS_RESULT')</span>
                                 </a>
                             </li>
 

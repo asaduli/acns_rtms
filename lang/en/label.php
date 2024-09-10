@@ -2199,5 +2199,6 @@ return [
     'ASSESSMENT_SETUP' => 'Assessment Setup',
     'TOTAL_CENTERS' => 'Total Centers',
     'TOTAL_GRADED_EVENTS' => 'Total Graded Events',
+    'DETAIL_EVENT_RESULT' => 'Detail Event Result',
 
 ];

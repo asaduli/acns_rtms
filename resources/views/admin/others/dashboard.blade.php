@@ -225,8 +225,7 @@
         {{-- @endif --}}
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 yellow-gold tooltips"
-                href="{{ URL::to('#') }}" title="@lang('label.SQUAD_WISE_RESULT')">
-                {{-- href="{{ URL::to('squadWiseResult') }}" title="@lang('label.SQUAD_WISE_RESULT')"> --}}
+                href="{{ URL::to('detailEventResult') }}" title="@lang('label.DETAIL_EVENT_RESULT')">
                 <div class="visual">
                     <i class="fa fa-file-text-o"></i>
                 </div>
@@ -234,7 +233,7 @@
                     <div class="number">
                         <i class="fa fa-file-text-o"></i>
                     </div>
-                    <div class="desc">@lang('label.SQUAD_WISE_RESULT')</div>
+                    <div class="desc">@lang('label.DETAIL_EVENT_RESULT')</div>
                 </div>
             </a>
         </div>
