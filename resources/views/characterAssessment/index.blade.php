@@ -5,7 +5,7 @@
     <div class="portlet box green">
         <div class="portlet-title">
             <div class="caption">
-                <i class="fa fa-cubes"></i>@lang('label.CHARACTER_ASSESSMENT')
+                <i class="fa fa-cubes"></i>@lang('label.CHARACTER_ASSESSMENT_CONFIGURATION')
             </div>
 
             <div class="actions">

@@ -35,7 +35,7 @@ use App\Models\CivilCaseCategory;
 use App\Models\RelationCloseRelative;
 use App\Models\ArmsService;
 use App\Models\BattalionAppointment;
-use App\Models\BRU;
+use App\Models\Bru;
 use App\Models\Trade;
 use App\Models\VerificaitonInformation;
 use App\Models\RecDivision;
@@ -242,7 +242,7 @@ class RecruitBioDataReportController extends Controller
 
 
         $covidVaccineList = CovidVaccineDose::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-        $bruList = BRU::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
+        $bruList = Bru::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $battalionAppointmentList = BattalionAppointment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
 
         $recruitProfile = Recruit::select(

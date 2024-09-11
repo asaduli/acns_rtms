@@ -2,19 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ArmsService;
-use App\Models\Battery;
-use App\Models\DropStatus; //model class
-use App\Models\Recruit; //model class
-use App\Models\Batch; //model class
-use App\Models\DropCategory; //model class
-use Auth; //model class
-use Helper;
-use Illuminate\Http\Request; //model class
-use Redirect;
-use Response;
-use Session;
-use Validator;
+use App\Models\Recruit;
+use App\Models\Batch;
+use App\Models\DropCategory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
 class DropRecruitController extends Controller {
 
@@ -22,84 +17,31 @@ class DropRecruitController extends Controller {
 
     public function index(Request $request) {
 
-        $nameArr = Recruit::select('full_name')->where('status', '1')->orderBy('id', 'asc')->get();
-
         //passing param for custom function
-
         $qpArr = $request->all();
 
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::orderBy('id', 'asc')
-                        ->where('status', '1')
-                        ->pluck('name', 'id')->toArray();
-        $armsServiceList = array('0' => __('label.SELECT_ARMS_AND_SVC')) + ArmsService::orderBy('order', 'asc')
-                        ->where('status', '1')
-                        ->pluck('code', 'id')->toArray();
-        $batteryList =  array('0' => __('label.SELECT_BATTERY_OPT')) + Battery::where('battery.center_id', '1') ->pluck('battery.name', 'battery.id')->toArray();
-        $chestNo = '';
-        if (!empty($request->chest_no)) {
-            $chestNo = explode(',', $request->chest_no);
-        }
-        $recruitNo = '';
-        if (!empty($request->temp_no)) {
-            $recruitNo = explode(',', $request->temp_no);
-        }
+        $activeBatch = Batch::active()->first();
 
-        $targetArr = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
-                            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                            ->leftJoin('recruit_to_squad',function($join){
-                                $join->on('recruit_to_squad.recruit_id','recruit.id')
-                                ->join('squad','squad.id','recruit_to_squad.squad_id');
-                            })
-                            ->leftJoin('battery_to_squad', function ($join) {
-                                $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-                                ->join('battery','battery.id','battery_to_squad.battery_id');
+        $targetArr = $activeBatch->recruits()
+                                // ->leftJoin('recruit_to_squad',function($join){
+                                //     $join->on('recruit_to_squad.recruit_id','recruit.id')
+                                //     ->join('squad','squad.id','recruit_to_squad.squad_id');
+                                // })
+                                // ->leftJoin('battery_to_squad', function ($join) {
+                                //     $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                                //     ->join('battery','battery.id','battery_to_squad.battery_id');
 
-                            })
-                            ->distinct('recruit_to_squad.recruit_id')
-                            ->select('arms_service.code as arms_service_code', 'batches.name as batch_name','recruit.*','battery.name AS battery','squad.name As squad')
-                            ->orderBy('recruit.army_no', 'asc');
+                                // })
+                                // ->when($request->batch_id, fn($query, $batchId) => $query->where('army_no', $batchId))
+                                // ->when($request->battery_id, fn($query, $batteryId) => $query->where('battery.id', $batteryId))
+                                ->when($request->name, fn($query, $name) => $query->where('full_name', 'LIKE', "%$name%"))
+                                ->when($request->army_no, fn($query, $armyNo) => $query->whereIn('army_no', explode(',', $armyNo)))
+                                ->when($request->recruit_no, fn($query, $recruitNo) => $query->whereIn('recruit_no', explode(',', $recruitNo)))
 
-
-
-
-                            //begin filtering
-        $searchText = $request->fil_search;
-
-        if (!empty($searchText)) {
-            $targetArr->where(function ($query) use ($searchText) {
-                $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');
-            });
-        }
-
-        if (!empty($recruitNo)) {
-            $targetArr = $targetArr->whereIn('recruit.recruit_no', $recruitNo);
-        }
-        if (!empty($chestNo)) {
-            $targetArr = $targetArr->whereIn('recruit.army_no', $chestNo);
-        }
-        if (!empty($request->fil_batch_id)) {
-            $targetArr = $targetArr->where('recruit.batch_id', '=', $request->fil_batch_id);
-        }
-
-        // if (!empty($request->fil_arms_svc_id)) {
-        //     $targetArr = $targetArr->where('recruit.arms_svc_id', '=', $request->fil_arms_svc_id);
-        // }
-        if (!empty($request->battery_id)) {
-            $targetArr = $targetArr->where('battery.id', $request->battery_id);
-        }
-
-        // if (!empty($request->fil_recruit_trade)) {
-        //     $targetArr = $targetArr->where('recruit.recruit_trade', '=', $request->fil_recruit_trade);
-        // }
-
-        //end filtering
-
-
-
-        $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
-
-
-
+                                // ->distinct('recruit_to_squad.recruit_id')
+                                ->select('recruit.*')
+                                ->orderBy('recruit.army_no', 'asc')
+                                ->paginate(Session::get('paginatorCount'));
 
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
@@ -107,8 +49,7 @@ class DropRecruitController extends Controller {
             return redirect('/dropRecruit?page=' . $page);
         }
 
-        return view('dropRecruit.index')->with(compact('qpArr', 'targetArr', 'batchList'
-                                , 'armsServiceList','batteryList', 'nameArr'));
+        return view('dropRecruit.index')->with(compact('qpArr', 'targetArr', 'activeBatch'));
     }
 
     public function getDropRecruit(Request $request) {
@@ -120,7 +61,7 @@ class DropRecruitController extends Controller {
                         ->join('center', 'center.id', '=', 'recruit.center_id')
                         ->select('arms_service.code as arms_service_code', 'batches.name as batch_name', 'center.name as center_name','recruit.*')->first();
 
-        $dropStatus = DropStatus::orderBy('id', 'asc')->pluck('name', 'id')->toArray();
+        // $dropStatus = DropStatus::orderBy('id', 'asc')->pluck('name', 'id')->toArray();
 
         $dropCategoryArr = DropCategory::with('subCategory')->select('name', 'id')->where('parent_id', '0')->get();
 
@@ -184,9 +125,7 @@ class DropRecruitController extends Controller {
     }
 
     public function filter(Request $request) {
-        $recruitNo = Helper::arrayToStringUseComma($request->recruit_no);
-        $chestNo = Helper::arrayToStringUseComma($request->chest_no);
-        $url ='fil_search=' . $request->fil_search . '&fil_batch_id=' . $request->fil_batch_id. '&temp_no=' . $recruitNo.'&chest_no='.$chestNo . '&battery_id=' .$request->battery_id ;
+        $url ="name=$request->name&recruit_no=$request->recruit_no&army_no=$request->army_no";
         return Redirect::to('dropRecruit?' . $url);
     }
 

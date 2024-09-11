@@ -1792,3 +1792,26 @@ ALTER TABLE `observation_marking_lock`
 
 ALTER TABLE `batches`
 	CHANGE COLUMN `status` `status` ENUM('0','1','2') NOT NULL DEFAULT '0' COMMENT '0 = InActive,1 = Active 2=Close' COLLATE 'utf8_unicode_ci' AFTER `short_info`;
+
+DROP TABLE `drop_status`;
+
+DROP TABLE IF EXISTS `drop_category`;
+CREATE TABLE IF NOT EXISTS `drop_category` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `order` int(11) unsigned NOT NULL,
+  `status` enum('0','1') NOT NULL DEFAULT '1' COMMENT ' ''0'' => ''inactive'', ''1'' => ''active''',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC;
+
+DELETE FROM `drop_category`;
+
+INSERT INTO `drop_category` (`id`, `name`, `order`, `status`, `created_at`, `created_by`, `updated_at`, `updated_by`) VALUES
+	(1, 'Runaway', 1, '1', '2024-09-11 12:08:47', 1, '2024-09-11 12:08:47', 1),
+	(2, 'Exemption', 2, '1', '2024-09-11 12:11:56', 1, '2024-09-11 12:11:57', 1),
+	(3, 'Dismissed', 3, '1', '2024-09-11 12:12:24', 1, '2024-09-11 12:12:25', 1),
+	(4, 'Religate', 4, '1', '2024-09-11 12:12:46', 1, '2024-09-11 12:12:50', 1);

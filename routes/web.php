@@ -143,6 +143,7 @@ use App\Http\Controllers\UnlockRctPositionRequestController;
 use App\Http\Controllers\UnlockRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ZonalStateController;
+use App\Http\Middleware\ActiveBatch;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -727,10 +728,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitToUnit/saveRecruitToUnit', [RecruitToUnitController::class, 'saveRecruitToUnit']);
     Route::post('recruitToUnit/assignedRecruit', [RecruitToUnitController::class, 'assignedRecruitDetails']);
 
-    Route::post('dropRecruit/getDropRecruit', [DropRecruitController::class, 'getDropRecruit']);
-    Route::post('dropRecruit/savevDropRecruit', [DropRecruitController::class, 'savevDropRecruit']);
-    Route::post('dropRecruit/filter/', [DropRecruitController::class, 'filter']);
-    Route::get('dropRecruit', [DropRecruitController::class, 'index']);
+    Route::group(['middleware' => ['active.batch']], function(){
+        Route::get('dropRecruit', [DropRecruitController::class, 'index']);
+        Route::post('dropRecruit/filter/', [DropRecruitController::class, 'filter']);
+        Route::post('dropRecruit/getDropRecruit', [DropRecruitController::class, 'getDropRecruit']);
+        Route::post('dropRecruit/savevDropRecruit', [DropRecruitController::class, 'savevDropRecruit']);
+    });
 });
 
 Route::group(['middleware' => ['auth', 'centerci']], function () {
@@ -755,18 +758,22 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
     Route::post('unlockPlInstrRequest/deny', [UnlockInstructorRequestController::class, 'denyPlInstrReq']);
 });
 
-Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], function () {
+Route::group(['middleware' => ['auth', 'canAny:batch_nco', 'active.batch']], function(){
     Route::get('rctState', [RctStateController::class, 'index']);
     Route::post('rctState/stateSave', [RctStateController::class, 'stateSave']);
     Route::post('rctState/getRecruitState', [RctStateController::class, 'getRecruitState']);
     Route::post('rctState/unlockRequest', [RctStateController::class, 'unlockRequest']);
+});
 
+Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], function () {
     Route::resource('punishments', PunishmentController::class);
     Route::post('punishments/filter', [PunishmentController::class, 'filter']);
 
-    Route::get('recruitPunishment/getPunishment', [RecruitPunishmentController::class, 'getPunishment']);
-    Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
-    Route::resource('recruitPunishment', RecruitPunishmentController::class);
+    Route::middleware(ActiveBatch::class)->group(function(){
+        Route::get('recruitPunishment/getPunishment', [RecruitPunishmentController::class, 'getPunishment']);
+        Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
+        Route::resource('recruitPunishment', RecruitPunishmentController::class);
+    });
     // Route::get('recruitPunishment', [RecruitPunishmentController::class, 'index']);
     // Route::get('recruitPunishment/create', [RecruitPunishmentController::class, 'create']);
     // Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);

@@ -6,13 +6,6 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
 class Kernel extends HttpKernel {
 
-    /**
-     * The application's global HTTP middleware stack.
-     *
-     * These middleware are run during every request to your application.
-     *
-     * @var array
-     */
     protected $middleware = [
         \Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
@@ -21,11 +14,6 @@ class Kernel extends HttpKernel {
         \App\Http\Middleware\TrustProxies::class,
     ];
 
-    /**
-     * The application's route middleware groups.
-     *
-     * @var array
-     */
     protected $middlewareGroups = [
         'web' => [
             \App\Http\Middleware\EncryptCookies::class,
@@ -39,20 +27,9 @@ class Kernel extends HttpKernel {
         'api' => [
             //'throttle:60,1',
             'bindings',
-        ],
-        'HqArtdocAllUser' => [
-            //'throttle:60,1',
-            \App\Http\Middleware\HqArtdocAllUser::class, //group id = 1 2 3
-        ],
+        ]
     ];
 
-    /**
-     * The application's route middleware.
-     *
-     * These middleware may be assigned to groups or used individually.
-     *
-     * @var array
-     */
     protected $routeMiddleware = [
         'auth' => \Illuminate\Auth\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
@@ -61,19 +38,16 @@ class Kernel extends HttpKernel {
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
-        //add security middleware
-        'superadmin' => \App\Http\Middleware\SuperAdmin::class, //group id = 2
-        'rectOic' => \App\Http\Middleware\RectOic::class, //group id = 6
-        'brOic' => \App\Http\Middleware\BrOic::class, //group id = 7
-        'centerci' => \App\Http\Middleware\centerCi::class, //group id = 6
-        'centeroic' => \App\Http\Middleware\centerOic::class, //group id = 7
-        'trgncoclerk' => \App\Http\Middleware\trgNcoClerk::class, //group id = 10
-        'cellclerk' => \App\Http\Middleware\cellClerk::class, //group id = 11
-        'comdt' => \App\Http\Middleware\comdt::class, //group id = 1
-        'dyComdt' => \App\Http\Middleware\dyComdt::class, //group id = 12
-        'recordObserver' => \App\Http\Middleware\recordObserver::class, //group id = 13
-        'allusersreport' => \App\Http\Middleware\allUsersReport::class, //group id = 1,2,3,5
-        'documentuser' => \App\Http\Middleware\documentUser::class, //group id = 3,4,5,6,7,8
+
+        'active.trainingYear' => \App\Http\Middleware\ActiveTrainingYear::class,
+        'active.batch' => \App\Http\Middleware\ActiveBatch::class,
+        'configure.paradeParameter' => \App\Http\Middleware\ParadeParameterConfigured::class,
+
+        'superadmin' => \App\Http\Middleware\SuperAdmin::class,
+        'rectOic' => \App\Http\Middleware\RectOic::class,
+        'brOic' => \App\Http\Middleware\BrOic::class,
+        'allusersreport' => \App\Http\Middleware\allUsersReport::class,
+        'documentuser' => \App\Http\Middleware\documentUser::class,
         'canAny'=>\App\Http\Middleware\AuthorizeCanAny::class,
     ];
 

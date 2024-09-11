@@ -21,11 +21,11 @@ class RctStateController extends Controller {
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
 
-        if (blank($activeTrainingYear)) {
-            $void['header'] = __('label.RCT_STATE');
-            $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
-            return view('layouts.void', compact('void'));
-        }
+        // if (blank($activeTrainingYear)) {
+        //     $void['header'] = __('label.RCT_STATE');
+        //     $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
+        //     return view('layouts.void', compact('void'));
+        // }
 
         $activeBatch = Batch::where('status', '1')
                                         ->where('training_year_id', $activeTrainingYear->id)->first();
@@ -67,7 +67,6 @@ class RctStateController extends Controller {
                                 });
         // dd($prevDataInfo);
         $prevDataInfo->info = RecruitToSquad::join('recruit', 'recruit.id', 'recruit_to_squad.recruit_id')
-                                    ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
                                     ->where([['recruit_to_squad.batch_id', $request->batch_id], ['recruit_to_squad.term_id', $activeTerm->id]])
                                     // ->where('recruit_to_squad.center_id', 1)
                                     // ->where()

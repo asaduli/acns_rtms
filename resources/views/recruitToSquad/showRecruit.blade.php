@@ -82,7 +82,7 @@
                     </td>
 
 
-                    <td class="vcenter">{!! $target->full_name .' ('. $target->nick_name .')' !!}</td>
+                    <td class="vcenter">{!! $target->full_name !!}</td>
                     {{-- <td class="vcenter text-center">{!! $target->arms_service !!}</td> --}}
 
                     <td class="vcenter text-center">{!! isset($previousDataList['squad_id'][$target->id]) ? $squadList[$previousDataList['squad_id'][$target->id]] : null !!}</td>
@@ -129,7 +129,7 @@
             "order": false
         });
         }
-      
+
         $('#checkAll').change(function () {  //'check all' change
             $('.student-check').prop('checked', $(this).prop('checked')); //change all 'checkbox' checked status
         });
