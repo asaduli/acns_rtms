@@ -2194,7 +2194,7 @@ return [
     'CHARACTER_ASSESSMENT_ROLE_IS_NOT_ASSIGNED'=>'Character Assessment Role is not assigned',
     'MARK_CAN_NOT_SAVED_OR_LOCKED'=>'Mark can not saved or locked',
     'RECRUIT_GROUPING' => 'Recruit Grouping',
-    'CHARACTER_ASSESSMENT_CONFIGURATION' => 'Character Assessment<br> Configuration',
+    'CHARACTER_ASSESSMENT_CONFIGURATION' => 'Character Assessment Configuration',
     'USER_PARAMETERS' => 'User Parameters',
     'ASSESSMENT_SETUP' => 'Assessment Setup',
     'TOTAL_CENTERS' => 'Total Centers',

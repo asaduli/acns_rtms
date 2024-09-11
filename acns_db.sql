@@ -749,17 +749,16 @@ DROP TABLE IF EXISTS `drop_category`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `drop_category` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
-  `parent_id` int(11) DEFAULT 0,
-  `description` varchar(255) DEFAULT NULL,
-  `status` int(11) NOT NULL,
+  `order` int(11) unsigned NOT NULL,
+  `status` enum('0','1') NOT NULL DEFAULT '1' COMMENT ' ''0'' => ''inactive'', ''1'' => ''active''',
   `created_at` datetime NOT NULL,
-  `created_by` int(11) NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
   `updated_at` datetime NOT NULL,
-  `updated_by` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -768,33 +767,8 @@ CREATE TABLE `drop_category` (
 
 LOCK TABLES `drop_category` WRITE;
 /*!40000 ALTER TABLE `drop_category` DISABLE KEYS */;
-INSERT INTO `drop_category` VALUES (2,'Disciplinary Action',7,NULL,1,'2019-10-16 19:34:46',1,'2019-12-23 13:13:44',1),(4,'MBO',7,NULL,1,'2019-10-30 22:04:43',1,'2019-12-23 13:13:53',1),(7,'Drop Category',0,NULL,1,'2019-12-23 13:13:15',1,'2024-05-07 16:02:27',1),(8,'Unwilling',7,NULL,1,'2024-05-07 16:07:39',1,'2024-05-07 16:07:48',1),(9,'Self-Withdraw',7,NULL,1,'2024-05-07 16:08:20',1,'2024-05-07 16:08:20',1);
+INSERT INTO `drop_category` VALUES (1,'Runaway',1,'1','2024-09-11 12:08:47',1,'2024-09-11 12:08:47',1),(2,'Exemption',2,'1','2024-09-11 12:11:56',1,'2024-09-11 12:11:57',1),(3,'Dismissed',3,'1','2024-09-11 12:12:24',1,'2024-09-11 12:12:25',1),(4,'Religate',4,'1','2024-09-11 12:12:46',1,'2024-09-11 12:12:50',1);
 /*!40000 ALTER TABLE `drop_category` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `drop_status`
---
-
-DROP TABLE IF EXISTS `drop_status`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `drop_status` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `drop_status`
---
-
-LOCK TABLES `drop_status` WRITE;
-/*!40000 ALTER TABLE `drop_status` DISABLE KEYS */;
-INSERT INTO `drop_status` VALUES (1,'Withdrawn','Withdrawn');
-/*!40000 ALTER TABLE `drop_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -3180,7 +3154,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,2,1,8,34,'8760','Shafiur Rahman','Maj Shafiur','superadmin','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243448','65e76c8ce3ae0_1.jpeg','1','vWUwthz91LeJ4l7zVDpYSwQCHGUjEoq0YcL4DCIzYfn3qR9RAF0w5qDN4mgw','2018-03-29 05:44:05',3,'2024-04-17 12:16:02',1),(2,1,1,5,7,'12315','Acns Observer','Observer','observer','$2y$10$JjMGHrdShfHCKL5wtH7JV.mmIT7MywJhRdEMtdY7lvcaNn6DmarhS',NULL,NULL,'','1',NULL,'2024-07-28 15:57:56',1,'2024-07-28 15:57:56',1),(3,7,1,10,21,'2154564','PT Branch OIC','PT OIC','ptbroic','$2y$10$etuTR7gsHkwW7i28b4L5VO3OWzYD60kEWTZ2nPX/6.21azxxMbceG',NULL,NULL,'','1',NULL,'2024-07-30 13:44:01',1,'2024-07-30 13:44:01',1),(4,6,1,8,21,'54253453','Rect OIC','Rect OIC','rectoic','$2y$10$ZIq7c4OV423BqcPESKXXaOyCIwEj/oYUIwJz7YITy.nI.ICAlg6f2',NULL,NULL,'','1',NULL,'2024-07-30 13:53:24',1,'2024-07-30 13:53:24',1),(5,7,1,11,21,'32121521','Drill Branch OIC','Drill Oic','drilloic','$2y$10$kuGtK0/seM5pG76yz6YanOGr0jvvCAaydvfwaMNrE00yqh6tax6Cq',NULL,NULL,'','1',NULL,'2024-07-31 13:58:33',1,'2024-07-31 13:58:33',1),(6,7,1,11,21,'5444455','Firing Branch Oic','Frining Oic','firingoic','$2y$10$egRxs2hkRXaXWaSsldcj6u8WNiwSSB9UCd9vnPh8xScSo5HwUGntm',NULL,NULL,'','1',NULL,'2024-07-31 14:07:52',1,'2024-07-31 14:07:52',1),(7,7,1,10,21,'565544584','Wpn Trg Branch Oic','Wpn Oic','wpntrgoic','$2y$10$Basyo3pOhyFKzMcaOP4TeOzIpD8zjaLnLxwAJVNoFfxhTOyFapuh2',NULL,NULL,'','1',NULL,'2024-07-31 14:11:20',1,'2024-07-31 14:11:20',1),(8,7,1,11,28,'564564564','TAC Branch Oic','Tac Oic','tacoic','$2y$10$QS0MbRrOZTn/M/haIQ6GruzdkP60s/5uqbR93pxuSgWKtN99Dvgq.',NULL,NULL,'','1',NULL,'2024-07-31 14:12:38',1,'2024-07-31 14:12:38',1),(9,7,1,11,21,'6455','GMT Branch Oic','GMT Oic','gmtoic','$2y$10$njtOMMj9vA.o1OVVJoskVOpDsEkc5xFuvFcWX07hIjbFyJvH1HfCS',NULL,NULL,'','1',NULL,'2024-07-31 14:29:00',1,'2024-07-31 14:29:00',1),(10,7,1,11,28,'251251','Education Branch Oic','Education Oic','educationoic','$2y$10$4dltRbQL4lrtTK.AgNOnq.5InQLC5ZamA0MvNn6eaIEqshj6v/edC',NULL,NULL,'','1',NULL,'2024-07-31 14:35:54',1,'2024-07-31 14:35:54',1);
+INSERT INTO `users` VALUES (1,2,1,8,34,'8760','Shafiur Rahman','Maj Shafiur','superadmin','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769243448','65e76c8ce3ae0_1.jpeg','1','eoUTkkO5TQ0ST0Zx1BbxQUHFh86NaJkuG08VTe1xX0CwhXMBZstmhIYPEopV','2018-03-29 05:44:05',3,'2024-04-17 12:16:02',1),(2,1,1,5,7,'12315','Acns Observer','Observer','observer','$2y$10$JjMGHrdShfHCKL5wtH7JV.mmIT7MywJhRdEMtdY7lvcaNn6DmarhS',NULL,NULL,'','1',NULL,'2024-07-28 15:57:56',1,'2024-07-28 15:57:56',1),(3,7,1,10,21,'2154564','PT Branch OIC','PT OIC','ptbroic','$2y$10$etuTR7gsHkwW7i28b4L5VO3OWzYD60kEWTZ2nPX/6.21azxxMbceG',NULL,NULL,'','1',NULL,'2024-07-30 13:44:01',1,'2024-07-30 13:44:01',1),(4,6,1,8,21,'54253453','Rect OIC','Rect OIC','rectoic','$2y$10$olGEXnxQ2zTWiwJogPutQOfkujIYdE3oMMjr3WDDvKs9j6YvR10Tu',NULL,NULL,'','1',NULL,'2024-07-30 13:53:24',1,'2024-09-08 19:17:47',1),(5,7,1,11,21,'32121521','Drill Branch OIC','Drill Oic','drilloic','$2y$10$kuGtK0/seM5pG76yz6YanOGr0jvvCAaydvfwaMNrE00yqh6tax6Cq',NULL,NULL,'','1',NULL,'2024-07-31 13:58:33',1,'2024-07-31 13:58:33',1),(6,7,1,11,21,'5444455','Firing Branch Oic','Frining Oic','firingoic','$2y$10$egRxs2hkRXaXWaSsldcj6u8WNiwSSB9UCd9vnPh8xScSo5HwUGntm',NULL,NULL,'','1',NULL,'2024-07-31 14:07:52',1,'2024-07-31 14:07:52',1),(7,7,1,10,21,'565544584','Wpn Trg Branch Oic','Wpn Oic','wpntrgoic','$2y$10$Basyo3pOhyFKzMcaOP4TeOzIpD8zjaLnLxwAJVNoFfxhTOyFapuh2',NULL,NULL,'','1',NULL,'2024-07-31 14:11:20',1,'2024-07-31 14:11:20',1),(8,7,1,11,28,'564564564','TAC Branch Oic','Tac Oic','tacoic','$2y$10$QS0MbRrOZTn/M/haIQ6GruzdkP60s/5uqbR93pxuSgWKtN99Dvgq.',NULL,NULL,'','1',NULL,'2024-07-31 14:12:38',1,'2024-07-31 14:12:38',1),(9,7,1,11,21,'6455','GMT Branch Oic','GMT Oic','gmtoic','$2y$10$njtOMMj9vA.o1OVVJoskVOpDsEkc5xFuvFcWX07hIjbFyJvH1HfCS',NULL,NULL,'','1',NULL,'2024-07-31 14:29:00',1,'2024-07-31 14:29:00',1),(10,7,1,11,28,'251251','Education Branch Oic','Education Oic','educationoic','$2y$10$4dltRbQL4lrtTK.AgNOnq.5InQLC5ZamA0MvNn6eaIEqshj6v/edC',NULL,NULL,'','1',NULL,'2024-07-31 14:35:54',1,'2024-07-31 14:35:54',1);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -3193,4 +3167,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-09-08 18:16:50
+-- Dump completed on 2024-09-11 13:31:54

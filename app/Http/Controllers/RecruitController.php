@@ -17,7 +17,7 @@ use App\Models\GovtJobExperience;
 use App\Models\SpecialSkill;
 use App\Models\AcademicActivity;
 use App\Models\Appointment;
-use App\Models\BRU;
+use App\Models\Bru;
 use App\Models\Battery;
 use App\Models\Board;
 use App\Models\District;
@@ -36,7 +36,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
@@ -75,14 +74,15 @@ class RecruitController extends Controller {
                             })
                             // ->leftJoin('recruit_to_squad', 'recruit_to_squad.squad_id', 'recruit_to_squad.squad_id')
                             ->when($request->fil_batch_id, fn($query, $batchId) => $query->where('army_no', $batchId))
-                            ->when($request->battery_id, fn($query, $batteryId) => $query->whereIn('battery.id', $batteryId))
+                            ->when($request->battery_id, fn($query, $batteryId) => $query->where('battery.id', $batteryId))
                             ->when($request->fil_search, fn($query, $name) => $query->where('full_name', 'LIKE', "%$name%"))
 
                             ->when($request->army_no, fn($query, $armyNo) => $query->whereIn('army_no', explode(',', $armyNo)))
                             ->when($request->recruit_no, fn($query, $recruitNo) => $query->whereIn('recruit_no', explode(',', $recruitNo)))
 
-                            ->select('batches.name as batch_name','recruit.*','battery.name as battery','squad.name as squad')
+                            ->select('batches.name as batch_name','recruit.*')
                             ->orderBy('recruit.army_no', 'asc')
+                            ->distinct()
                             ->paginate(Session::get('paginatorCount'));
 
         //change page number after delete if no data has current page

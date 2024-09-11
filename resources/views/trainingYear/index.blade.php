@@ -25,12 +25,10 @@
                                 <label class="control-label col-md-4" for="filSearch">@lang('label.SEARCH')</label>
                                 <div class="col-md-8">
                                     {!! Form::text('fil_search', Request::get('fil_search'), [
-                                        'class' => 'form-control
-                                                                    tooltips',
+                                        'class' => 'form-control tooltips',
                                         'id' => 'filSearch',
                                         'title' => 'Name / Year',
-                                        'placeholder' => 'Name /
-                                                                    Year',
+                                        'placeholder' => 'Name / Year',
                                         'list' => 'tyName',
                                         'autocomplete' => 'off',
                                     ]) !!}

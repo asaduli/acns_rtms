@@ -162,12 +162,6 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </a>
                         </li>
 
-                        {{-- <li <?php $current = in_array($controllerName, ['dropcategory']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/dropCategory') }}" class="nav-link ">
-                                <span class="title">@lang('label.DROP_CATEGORY')</span>
-                            </a>
-                        </li> --}}
-
                         {{-- <li <?php $current = in_array($controllerName, ['postcode']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/postCode') }}" class="nav-link ">
                                 <span class="title">@lang('label.POST_CODE')</span>
@@ -393,7 +387,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
 
             @if (in_array(Auth::user()->group_id, ['2']))
                 <li <?php
-                $current = in_array($controllerName, ['recruit', 'squad', 'battery', 'recruittosquad']) ? 'start active open' : '';
+                $current = in_array($controllerName, ['recruit', 'squad', 'battery', 'recruittosquad', 'dropcategory', 'droprecruit']) ? 'start active open' : '';
                 ?> class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-users"></i>
@@ -439,6 +433,18 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </ul>
                         </li>
 
+                        {{-- <li <?php $current = in_array($controllerName, ['dropcategory']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('/dropCategory') }}" class="nav-link ">
+                                <span class="title">@lang('label.DROP_CATEGORY')</span>
+                            </a>
+                        </li>
+
+                        <li <?php $current = in_array($controllerName, ['droprecruit']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('/dropRecruit') }}" class="nav-link ">
+                                <span class="title">@lang('label.DROP_RECRUIT')</span>
+                            </a>
+                        </li> --}}
+
                         {{-- <li <?php $current = in_array($controllerName, ['recruittotrade']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/recruitToTrade') }}" class="nav-link ">
                                 <span class="title">@lang('label.RECRUIT_TO_TRADE')</span>
@@ -448,12 +454,6 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         <li <?php $current = in_array($controllerName, ['recruittounit']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/recruitToUnit') }}" class="nav-link ">
                                 <span class="title">@lang('label.ASSIGN_POSTED_UNIT')</span>
-                            </a>
-                        </li>
-
-                        <li <?php $current = in_array($controllerName, ['droprecruit']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('/dropRecruit') }}" class="nav-link ">
-                                <span class="title">@lang('label.DROP_RECRUIT')</span>
                             </a>
                         </li> --}}
                     </ul>
@@ -695,14 +695,12 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             @endcan
 
             @can(['super_admin'])
-                @if (\App\Models\Recruit::all()->isNotEmpty())
-                    <li <?php $current = in_array($controllerName, ['recruitpunishment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                        <a href="{{ url('/recruitPunishment') }}" class="nav-link ">
-                            <i class="fa fa-exclamation-triangle"></i>
-                            <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
-                        </a>
-                    </li>
-                @endif
+                <li <?php $current = in_array($controllerName, ['recruitpunishment']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/recruitPunishment') }}" class="nav-link ">
+                        <i class="fa fa-exclamation-triangle"></i>
+                        <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
+                    </a>
+                </li>
             @endcan
 
             {{-- @if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]))

@@ -90,7 +90,7 @@ class RecruitDetailsController extends Controller
          //Covid Vaccine List
 
         //  $covidVaccineList = CovidVaccineDose::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-        //  $bruList = BRU::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
+        //  $bruList = Bru::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         //  $battalionAppointmentList = BattalionAppointment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
 
         $recruitUnitArr = RecruitToUnit::join('unit', 'unit.id', '=', 'recruit_to_unit.unit_id')

@@ -25,4 +25,8 @@ class TrainingYear extends Model
     public function batches() {
         return $this->hasMany(Batch::class);
     }
+
+    public function scopeActive($query){
+        $query->where('status', '1');
+    }
 }
