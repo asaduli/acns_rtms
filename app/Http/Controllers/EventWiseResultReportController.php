@@ -91,11 +91,7 @@ class EventWiseResultReportController extends Controller
                 ->distinct('battery_to_squad.battery_id')
                 ->pluck('battery.name', 'battery.id')->prepend(__('label.ALL_BATTERY'), '0')->toArray();
 
-            //get trade list
-            $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-                ->where('trade.status', '1')
-                ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
-
+         
             $moduleSubjectInfo = EventWtDistr::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)->first();
 
             $moduleInfo = Module::find($moduleSubjectInfo->module_id);
@@ -105,14 +101,14 @@ class EventWiseResultReportController extends Controller
                 ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
                     $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
                 })
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                 ->where('recruit_to_squad.batch_id', $request->batch_id)
                 ->distinct('recruit_to_squad.recruit_id')
                 ->when($request->battery_id, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
                 })->when($request->squad_id, function ($query, $squadId) {
                 return $query->where('recruit_to_squad.squad_id', $squadId);
-            })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+            })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
                 ->when(($request->sort == 'recruit_no'), function ($query) {
                     return $query->orderBy('recruit.recruit_no', 'asc');
                 })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {

@@ -7,12 +7,13 @@ use Validator;
 use App\Models\TrainingYear;
 use App\Models\Batch;
 use App\Models\ModuleWtDistr;
+use App\Models\ObservationMarking;
 use App\Models\ObservationWtDistr;
 use App\Models\Observer;
-use Response;
 use Auth;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Response;
 
 class ObservationWtDistrController extends Controller {
 
@@ -32,72 +33,48 @@ class ObservationWtDistrController extends Controller {
         return view('observationWtDistr.index')->with(compact('activeTrainingYear', 'batchList', 'moduleList'));
     }
 
-    public function getBatch(Request $request) {
-        $batchList = Batch::where('status', '!=', '0')
-                        ->where('training_year_id', $request->training_year_id)
-                        ->orderBy('id', 'desc')
-                        ->pluck('name', 'id')->toArray();
-        if (!empty($batchList)) {
-            $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + $batchList;
-            $view = view('eventWtDistr.getBatch', compact('batchList'))->render();
-            return response()->json(['html' => $view]);
-        } else {
-            return Response::json(array('success' => false, 'message' => __('label.THERE_IS_NO_ACTIVE_BATCH')), 404);
-        }
-    }
 
     public function getData(Request $request) {
 
         $observerList = Observer::where('status','1')->orderBy('order','asc')->pluck('name','id');
         $moduleInfo = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
-                ->where('module_wt_distr.batch_id', $request->batch_id)
-                ->where('module.observation_type', '1')
-                ->select('module.id', 'module.name', 'module_wt_distr.weight')
-                ->first();
-
-         $totalDstrWt  = [];      
-        // $totalDstrWt = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
-        //         ->select(DB::raw('sum(module_wt_distr.weight) as total_dstr_wt'))
-        //         ->where('module_wt_distr.batch_id', $request->batch_id)
-        //         ->where('module.observation_type', '0')
-        //         ->first();
+                                    ->where('module_wt_distr.batch_id', $request->batch_id)
+                                    ->where('module.observation_type', '1')
+                                    ->select('module.id', 'module.name', 'module_wt_distr.weight')
+                                    ->first();
 
         //dependency check Mark input
+        $observationMarking = ObservationMarking::where('batch_id',$request->batch_id)->get();
 
         $msg = '';
         $disabled = '';
-        // if (!empty($bnComdObsnMarkingLock) || !empty($dyComdtObsnMarkingLock) || !empty($comdtObservationMarkingLock)) {
-        //     $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.OBSERVATION_WT_DISTR') . '.';
-        //     $disabled = 'disabled';
-        // }
+        if ($observationMarking->isNotEmpty()) {
+            $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.OBSERVATION_WT_DISTR') . '.';
+            $disabled = 'disabled';
+        }
         //End dependency check Mark input
 
-        $totalWt = Batch::select('total_wt')->where('id', $request->batch_id)->first();
         $previousData = ObservationWtDistr::where('batch_id', $request->batch_id)->get()->keyBy('observer_id')->map(function($item, $key){
                                                 return ['marks'=>$item->mark,'weight'=>$item->weight];
                                             });
-
-                             
-
-        $view = view('observationWtDistr.getModule', compact('observerList','moduleInfo', 'totalDstrWt', 'totalWt', 'previousData'
-                        , 'msg', 'disabled'))->render();
+               
+        $view = view('observationWtDistr.getModule', compact('observerList','moduleInfo', 'previousData', 'msg', 'disabled'))->render();
         return response()->json(['html' => $view]);
     }
 
     public function save(Request $request) {
 
 
-        // $obsnTotalWt = $request->obsn_total_wt;
-        // $totalWt = $request->total_wt;
+        $obsnTotalWt = (float) $request->module_weight;
 
         $observerList = Observer::where('status','1')->orderBy('order','asc')->pluck('name','id');
-   
-
         $markArr = $request->mark;
         $weightArr = $request->weight;
 
-        
-
+          if ($obsnTotalWt != array_sum($weightArr)) {
+            return Response::json(array('success' => false, 'message' => __('label.OBSERVATION_TOTAL_WT_SHOULD_BE') . $obsnTotalWt), 401);
+        }
+       
           // Start error msg
           $error = [];
           foreach ($weightArr as $observerId=> $weight) {
@@ -109,15 +86,10 @@ class ObservationWtDistrController extends Controller {
                   $error[$observerId] = $observerList[$observerId] . ' ' . __('label.MKS_NOT_PUT');
               }
           }
-        // if ($obsnTotalWt != $totalWt) {
-        //     return Response::json(array('success' => false, 'message' => __('label.OBSERVATION_TOTAL_WT_SHOULD_BE') . $obsnTotalWt), 401);
-        // }
-       
+      
         if (!empty($error)) {
             return Response::json(array('success' => false, 'message' => $error), 400);
         }
-
-
         //End error msg
 
         ObservationWtDistr::where(['batch_id' => $request->batch_id, 'module_id' => $request->module_id])->delete();
@@ -147,12 +119,11 @@ class ObservationWtDistrController extends Controller {
 
     public function remove(Request $request) {
 
-        $target = ObservationWtDistr::where('batch_id', $request->batch_id)->first();
-        if (empty($target)) {
-            return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
-        }
+        $update = ObservationWtDistr::where('batch_id', $request->batch_id)
+                                        ->where('module_id', $request->module_id)
+                                        ->update(['weight' => null ,'mark'=>null]);
 
-        if ($target->delete()) {
+        if ($update) {
             return Response::json(['success' => true], 200);
         } else {
             return Response::json(array('success' => false, 'message' => __('label.OBSERVATION_MKS_AND_WT_DISTR_COULD_NOT_DELETED')), 401);

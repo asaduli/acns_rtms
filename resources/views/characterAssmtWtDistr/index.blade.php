@@ -37,8 +37,6 @@
 </div>
 <script type="text/javascript">
     $(function () {
-
-    
         //get module
         $(document).on("change", "#batchId", function () {
             var batchId = $("#batchId").val();

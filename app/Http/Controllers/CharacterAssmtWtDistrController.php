@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\CharacterAssessment;
 use App\Models\CharacterAssmtWtDistr;
 use App\Models\ModuleWtDistr;
-use App\Models\MutualAssessmentMarkingLock;
 use App\Models\Batch;
+use App\Models\CharacterAssessmentMarking;
 use App\Models\TrainingYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,78 +32,64 @@ class CharacterAssmtWtDistrController extends Controller
         return view('characterAssmtWtDistr.index')->with(compact('activeTrainingYear', 'batchList', 'moduleList'));
     }
 
-    public function getBatch(Request $request) {
-        $batchList = Batch::where('status', '!=', '0')
-                        ->where('training_year_id', $request->training_year_id)
-                        ->orderBy('id', 'desc')
-                        ->pluck('name', 'id')->toArray();
-        if (!empty($batchList)) {
-            $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + $batchList;
-            $view = view('characterAssmtWtDistr.getBatch', compact('batchList'))->render();
-            return response()->json(['html' => $view]);
-        } else {
-            return Response::json(array('success' => false, 'message' => __('label.THERE_IS_NO_ACTIVE_BATCH')), 404);
-        }
-    }
-
     public function getCharacter(Request $request) {
 
-
-
-
         $moduleInfo = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
-                ->where('module_wt_distr.batch_id', $request->batch_id)
-                ->where('module.observation_type', '2')
-                ->select('module.id', 'module.name', 'module_wt_distr.weight')
-                ->first();
+                                    ->where('module_wt_distr.batch_id', $request->batch_id)
+                                    ->where('module.observation_type', '2')
+                                    ->select('module.id', 'module.name', 'module_wt_distr.weight')
+                                    ->first();                        
 
             if (empty($moduleInfo->weight)) {
                 return Response::json(array('success' => false, 'message' => __('label.MODULE_WT_NOT_SET')), 401);
             }
 
-           $CharacterAssessmentList = CharacterAssessment::where('status','1')->orderBy('order','asc')->pluck('name','id');
-           
+        $CharacterAssessmentList = CharacterAssessment::where('status','1')->orderBy('order','asc')->pluck('name','id');
 
-
-        $totalDstrWt = ModuleWtDistr::join('module', 'module.id', '=', 'module_wt_distr.module_id')
-                ->select(DB::raw('sum(module_wt_distr.weight) as total_dstr_wt'))
-                ->where('module_wt_distr.batch_id', $request->batch_id)
-                ->where('module.observation_type', '0')
-                ->first();
+        $characterAssessmentMarking = CharacterAssessmentMarking::where('batch_id', $request->batch_id)->get();
 
         //dependency check Mark input
         $msg = '';
         $disabled = '';
-        if (!empty($mutualAssmtMarkingLock)) {
+        if ($characterAssessmentMarking->isNotEmpty()) {
             $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.CHARACTER_ASSESSMENT_WT_DISTR') . '.';
             $disabled = 'disabled';
         }
         // //End dependency check Mark input
-
-        $totalWt = Batch::select('total_wt')->where('id', $request->batch_id)->first();
 
         $previousData = CharacterAssmtWtDistr::where('batch_id', $request->batch_id)->select('mark','weight','character_assessment_id')->get()
                                                 ->keyBy('character_assessment_id')->map(function($item){
                                                     return ['mark'=>$item->mark,'weight'=>$item->weight];
                                                 });
 
-        $view = view('characterAssmtWtDistr.getCharacter', compact('moduleInfo', 'totalDstrWt', 'totalWt','CharacterAssessmentList', 'previousData' , 'msg', 'disabled'))->render();
+        $view = view('characterAssmtWtDistr.getCharacter', compact('moduleInfo','CharacterAssessmentList', 'previousData' , 'msg', 'disabled'))->render();
         return response()->json(['html' => $view]);
     }
 
     public function save(Request $request) {
-        $characterAssmtTotalWt = $request->character_assessment_total_wt;
-        $totalWt = $request->total_wt;
+        $characterAssmtTotalWt =(float)$request->module_weight;
         $weightArr=$request->weight;
         $markArr = $request->mark;
 
-
         // Start error msg
-        $error = [];
-        if ($characterAssmtTotalWt != $totalWt) {
+       
+        if ($characterAssmtTotalWt != array_sum($weightArr)) {
             return Response::json(array('success' => false, 'message' => __('label.CHARACTER_ASSMT_TOTAL_WT_SHOULD_BE') . $characterAssmtTotalWt), 401);
         }
 
+
+        // provide error message for empty mark & weight
+        $error = [];
+        $CharacterAssessmentList = CharacterAssessment::where('status','1')->orderBy('order','asc')->pluck('name','id');
+        foreach ($weightArr as $roleId=> $weight) {
+            if (empty($weight) && empty($markArr[$roleId])) {
+                $error[$roleId] = $CharacterAssessmentList[$roleId] . ' ' . __('label.MKS_AND_WT_NOT_PUT');
+            } else if (empty($weight)) {
+                $error[$roleId] = $CharacterAssessmentList[$roleId] . ' ' . __('label.WT_NOT_PUT');
+            } else if (empty($markArr[$roleId])) {
+                $error[$roleId] = $CharacterAssessmentList[$roleId] . ' ' . __('label.MKS_NOT_PUT');
+            }
+        }
 
         if (!empty($error)) {
             return Response::json(array('success' => false, 'message' => $error), 400);
@@ -140,8 +126,8 @@ class CharacterAssmtWtDistrController extends Controller
     public function remove(Request $request) {
 
         $update = CharacterAssmtWtDistr::where('batch_id', $request->batch_id)
-        ->where('module_id', $request->module_id)
-        ->update(['weight' => null]);
+                                        ->where('module_id', $request->module_id)
+                                        ->update(['weight' => null ,'mark'=>null]);
 
         if ($update) {
             return Response::json(['success' => true], 200);

@@ -43,16 +43,8 @@ class RecruitToSquadController extends Controller
             ->where('term_to_batch.center_id', 1)
             ->pluck('term.name', 'term.id')->toArray();
 
-        // $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
-        //     ->where('pl_cmdr_to_squad.batch_id', $request->batch_id)
-        //     ->where('pl_cmdr_to_squad.center_id', 1)
-        //     ->where('pl_cmdr_to_squad.term_id', $request->term_id)
-        //     ->pluck('squad.name', 'squad.id')->toArray();
-
-
         $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
             ->where('squad_to_batch.batch_id', $request->batch_id)
-            ->where('squad_to_batch.center_id', 1)
             ->pluck('squad.name', 'squad.id')->toArray();
 
         return view('recruitToSquad.index')->with(compact(
@@ -68,7 +60,6 @@ class RecruitToSquadController extends Controller
     {
         $termList = ['0' => __('label.SELECT_TERM_OPT')] + TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
             ->where('term_to_batch.batch_id', $request->batch_id)
-            ->where('term_to_batch.center_id', 1)
             ->pluck('term.name', 'term.id')->toArray();
         $html = view('recruitToSquad.showTerm', compact('termList'))->render();
         return response()->json(['html' => $html]);
@@ -76,17 +67,9 @@ class RecruitToSquadController extends Controller
 
     public function getSquad(Request $request)
     {
-        // $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
-        //     ->where('pl_cmdr_to_squad.batch_id', $request->batch_id)
-        //     ->where('pl_cmdr_to_squad.center_id', 1)
-        //     ->where('pl_cmdr_to_squad.term_id', $request->term_id)
-        //     ->pluck('squad.name', 'squad.id')->toArray();
-
-
         $squadList = ['0' => __('label.SELECT_SQUAD_OPT')] + SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
-            ->where('squad_to_batch.batch_id', $request->batch_id)
-            ->where('squad_to_batch.center_id', 1)
-            ->pluck('squad.name', 'squad.id')->toArray();
+                                                                            ->where('squad_to_batch.batch_id', $request->batch_id)
+                                                                            ->pluck('squad.name', 'squad.id')->toArray();
 
         $html = view('recruitToSquad.showSquad', compact('squadList'))->render();
         return response()->json(['html' => $html]);
@@ -95,33 +78,23 @@ class RecruitToSquadController extends Controller
     public function getRecruit(Request $request)
     {
         // get recruit data
-        $targetArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit.batch_id', $request->batch_id)
-            ->where('recruit.status', '1')
-            ->where('recruit.drop_status', '0')
-            ->select('recruit.*', 'arms_service.code as arms_service')
-            ->orderBy('recruit.army_no','asc')
-            ->get();
-
+        $targetArr = Recruit::where('recruit.batch_id', $request->batch_id)
+                            ->where('recruit.status', '1')
+                            ->select('recruit.*')
+                            ->orderBy('recruit.army_no','asc')
+                            ->get();
 
         // list of squad
 
         $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
-            ->where('squad_to_batch.batch_id', $request->batch_id)
-            // ->where('squad_to_batch.term_id', $request->term_id)
-            ->pluck('squad.name', 'squad.id');
-
-        // $squadList = PlCmdrToSquad::join('squad', 'squad.id', '=', 'pl_cmdr_to_squad.squad_id')
-        //     ->where('pl_cmdr_to_squad.batch_id', $request->batch_id)
-        //     ->where('pl_cmdr_to_squad.center_id', 1)
-        //     ->where('pl_cmdr_to_squad.term_id', $request->term_id)
-        //     ->pluck('squad.name', 'squad.id');
-        // list of recruit assigned in the selected squad
+                                    ->where('squad_to_batch.batch_id', $request->batch_id)
+                                    // ->where('squad_to_batch.term_id', $request->term_id)
+                                    ->pluck('squad.name', 'squad.id');
+                                    
         $previousDataArr = RecruitToSquad::where('batch_id', $request->batch_id)
-            ->where('center_id', 1)
-            ->where('term_id', $request->term_id)
-            //                ->where('squad_id', $request->squad_id)
-            ->get();
+                                        ->where('term_id', $request->term_id)
+                                        //                ->where('squad_id', $request->squad_id)
+                                        ->get();
         $previousDataList = [];
         if (!empty($previousDataArr)) {
             foreach ($previousDataArr as $item) {
@@ -131,12 +104,10 @@ class RecruitToSquadController extends Controller
         }
         // number of assigned recruit selected squad
         $numberOfRecruit = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-            ->where('recruit_to_squad.batch_id', $request->batch_id)
-            ->where('recruit_to_squad.term_id', $request->term_id)
-            ->where('recruit_to_squad.center_id', 1)
-            ->where('recruit_to_squad.squad_id', $request->squad_id)
-            ->where('recruit.drop_status', '0')
-            ->count();
+                                            ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                            ->where('recruit_to_squad.term_id', $request->term_id)
+                                            ->where('recruit_to_squad.squad_id', $request->squad_id)
+                                            ->count();
 
 
 
@@ -213,13 +184,13 @@ class RecruitToSquadController extends Controller
         $squadInfo = Squad::where('id', $request->squad_id)->first();
 
         $targetArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->select('recruit.*', 'arms_service.code as arms_service')
-            ->where('recruit_to_squad.batch_id', $request->batch_id)
-            ->where('recruit_to_squad.term_id', $request->term_id)
-            ->where('recruit_to_squad.squad_id', $request->squad_id)
-            ->where('recruit.drop_status', '0')
-            ->get();
+                                    // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                    ->select('recruit.*')
+                                    // ->select('recruit.*', 'arms_service.code as arms_service')
+                                    ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                    ->where('recruit_to_squad.term_id', $request->term_id)
+                                    ->where('recruit_to_squad.squad_id', $request->squad_id)
+                                    ->get();
 
         $html = view('recruitToSquad.showAssignedRecruit', compact(
             'targetArr',

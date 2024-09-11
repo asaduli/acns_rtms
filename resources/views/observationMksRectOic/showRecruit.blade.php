@@ -595,11 +595,11 @@
             var obsnMarkRange = $("#ObsnMarkRange").val();
             var obsnWtRange = $("#ObsnWtRange").val();
 
-            // console.log(
-            //     "commonMark:" + commonMark + " ,totalMksRangeBeforeObsMks:" +
-            //     totalMksRangeBeforeObsMks +
-            //     " ,obsnMarkRange:" + obsnMarkRange, " ,obsnWtRange:" + obsnWtRange
-            // );
+            console.log(
+                "commonMark:" + commonMark + " ,totalMksRangeBeforeObsMks:" +
+                totalMksRangeBeforeObsMks +
+                " ,obsnMarkRange:" + obsnMarkRange, " ,obsnWtRange:" + obsnWtRange
+            );
 
             // console.log('start here');
             //ui block start here
@@ -652,15 +652,15 @@
                     App.unblockUI();
                     // console.log('stop here');
                 }
-                // console.log((index+1) +'/'+ recruitArr.length)
-                // console.log(
-                //     "markDependOnHundredPercent:" + markDependOnHundredPercent +
-                //     " ,markDependOnDefaultPercent:" + markDependOnDefaultPercent +
-                //     " ,defaultObsnMark:" + defaultObsnMark + " ,defaultObsnWt:" +
-                //     defaultObsnWt, " ,totalMksBeforeObsMks:" + totalMksBeforeObsMks +
-                //     " ,totalWtBeforeObsMks:" + totalWtBeforeObsMks + " ,gTotalMarks:" +
-                //     gTotalMarks + " ,gTotalWeight:" + gTotalWeight
-                // )
+                        console.log((index+1) +'/'+ recruitArr.length)
+                        console.log(
+                     "markDependOnHundredPercent:" + markDependOnHundredPercent +
+                    " ,markDependOnDefaultPercent:" + markDependOnDefaultPercent +
+                     " ,defaultObsnMark:" + defaultObsnMark + " ,defaultObsnWt:" +
+                     defaultObsnWt, " ,totalMksBeforeObsMks:" + totalMksBeforeObsMks +
+                     " ,totalWtBeforeObsMks:" + totalWtBeforeObsMks + " ,gTotalMarks:" +
+                    gTotalMarks + " ,gTotalWeight:" + gTotalWeight
+                 )
             });
 
         });

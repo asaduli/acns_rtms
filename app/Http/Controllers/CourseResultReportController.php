@@ -62,10 +62,6 @@ class CourseResultReportController extends Controller
                 }
             }
 
-            $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-                ->where('trade.status', '1')
-                ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
-
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
                 ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
@@ -78,12 +74,11 @@ class CourseResultReportController extends Controller
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                 ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
                     $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
-                })->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                })->where('recruit_to_squad.batch_id', $request->batch_id)
                 ->distinct('recruit_to_squad.recruit_id')
                 ->when($request->battery_id, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
-                })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                })->select('recruit.*','recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
                 ->when(($request->sort == 'recruit_no'), function ($query) {
                     return $query->orderBy('recruit.recruit_no', 'asc');
                 })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {

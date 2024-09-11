@@ -1,7 +1,7 @@
 <div class="row">
     <div class="col-md-offset-3 col-md-6">
         @if (!empty($pendingStatus))
-            <span class='label label-danger'>@lang('label.COY_INSTR_PENDING_STATUS_MESSAGE') </span>
+            <span class='label label-danger'>@lang('label.CHARACTER_ASSESSMENT_PENDING_STATUS_MESSAGE') </span>
         @endif
     </div>
     @if (!empty($termArr))
