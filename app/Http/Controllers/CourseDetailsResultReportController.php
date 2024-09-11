@@ -183,10 +183,6 @@ class CourseDetailsResultReportController extends Controller
             //get recruit data
             $squadList = Squad::where('status', '1')->pluck('name', 'id')->toArray();
 
-            $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-                ->where('trade.status', '1')
-                ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
-
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
                 ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
@@ -215,21 +211,21 @@ class CourseDetailsResultReportController extends Controller
 
             // get recruit data
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
-                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
-                })
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_squad.batch_id', $request->batch_id)
-                ->where('recruit_to_squad.term_id', $termId)
-                // ->distinct('recruit_to_squad.recruit_id')
-                ->when($request->battery_id, function ($query, $batteryId) {
-                    return $query->where('battery_to_squad.battery_id', $batteryId);
-                })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                ->when(($request->sort == 'recruit_no'), function ($query) {
-                    return $query->orderBy('recruit.recruit_no', 'asc');
-                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                return $query->orderBy('recruit.army_no', 'asc');
-            })->get();
+                                            ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
+                                                $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
+                                            })
+                                            // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                            ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                            ->where('recruit_to_squad.term_id', $termId)
+                                            // ->distinct('recruit_to_squad.recruit_id')
+                                            ->when($request->battery_id, function ($query, $batteryId) {
+                                                return $query->where('battery_to_squad.battery_id', $batteryId);
+                                            })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                                            ->when(($request->sort == 'recruit_no'), function ($query) {
+                                                return $query->orderBy('recruit.recruit_no', 'asc');
+                                            })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
+                                            return $query->orderBy('recruit.army_no', 'asc');
+                                        })->get();
 
             //get assigned mark data
             $markArr = Marking::where('batch_id', $request->batch_id)->select('marking.*')->get();
@@ -602,7 +598,6 @@ class CourseDetailsResultReportController extends Controller
                 $data['particularList'] = $particularList;
                 $data['particularData'] = $particularData;
                 $data['totalParticular'] = $totalParticular;
-                $data['tradeList'] = $tradeList;
                 $data['targetArr'] = $targetArr;
                 $data['countEventList'] = $countEventList;
                 $data['countParticularList'] = $countParticularList;
@@ -613,7 +608,6 @@ class CourseDetailsResultReportController extends Controller
                 $data['totalMark'] = $totalMark;
                 $data['batteryList'] = $batteryList;
                 $data['squadList'] = $squadList;
-
                 $data['rectOicObservationWtDisInfo'] = $rectOicObservationWtDisInfo;
                 $data['siObservationWtDisInfo'] = $siObservationWtDisInfo;
                 $data['ciObservationWtDisInfo'] = $ciObservationWtDisInfo;
@@ -642,7 +636,6 @@ class CourseDetailsResultReportController extends Controller
                     'particularList',
                     'particularData',
                     'totalParticular',
-                    'tradeList',
                     'targetArr',
                     'countEventList',
                     'countParticularList',
@@ -654,7 +647,6 @@ class CourseDetailsResultReportController extends Controller
                     'sortByList',
                     'batteryList',
                     'squadList',
-
                     'rectOicObservationWtDisInfo',
                     'siObservationWtDisInfo',
                     'ciObservationWtDisInfo',

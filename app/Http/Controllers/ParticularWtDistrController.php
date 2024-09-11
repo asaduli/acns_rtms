@@ -10,15 +10,16 @@ use App\Models\Trade;
 use App\Models\TrainingYear;
 use App\Models\ParticularMarkingLock;
 use App\Models\Batch;
-use App\Models\TradeEventMksDistr;
 use Auth;
 use Helper;
 use Illuminate\Http\Request;
 use Response;
 
-class ParticularWtDistrController extends Controller {
+class ParticularWtDistrController extends Controller
+{
 
-    public function index(Request $request) {
+    public function index(Request $request)
+    {
 
         $activeTrainingYear = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYear)) {
@@ -28,42 +29,38 @@ class ParticularWtDistrController extends Controller {
         }
 
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batches.training_year_id', $activeTrainingYear->id)
-                                                                    ->orderBy('batches.id', 'desc')
-                                                                    ->pluck('batches.name', 'batches.id')->toArray();
+            ->orderBy('batches.id', 'desc')
+            ->pluck('batches.name', 'batches.id')->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];
         $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')];
         $eventList = ['0' => __('label.SELECT_EVENT_OPT')];
-        return view('particularWtDistr.index')->with(compact('activeTrainingYear', 'batchList', 'moduleList'
-                                , 'subjectList', 'eventList'));
+        return view('particularWtDistr.index')->with(compact(
+            'activeTrainingYear',
+            'batchList',
+            'moduleList',
+            'subjectList',
+            'eventList'
+        ));
     }
-    public function getEvent(Request $request) {
-        $eventArr = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
-                        ->where('event_wt_distr.batch_id', $request->batch_id)
-                        ->where('event_wt_distr.particular', '1') // 1= particular event
-                        ->orderBy('event.order', 'asc')
-                        ->select('event.name', 'event.id', 'event.trade')->get();
-        $eventList = ['0' => __('label.SELECT_EVENT_OPT')];
-        foreach ($eventArr as $event) {
-            $tradeEvent = '';
-            if ($event->trade == '1') {
-                $tradeEvent = ' (Trade Event)';
-            }
-            $eventList[$event->id] = $event->name . $tradeEvent;
-        }
+    public function getEvent(Request $request)
+    {
+        $eventList = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
+            ->where('event_wt_distr.batch_id', $request->batch_id)
+            ->where('event_wt_distr.particular', '1') // 1= particular event
+            ->orderBy('event.order', 'asc')
+            ->pluck('event.name', 'event.id')->prepend(__('label.SELECT_EVENT_OPT'), 0);
 
         $view = view('particularWtDistr.getEvent', compact('eventList'))->render();
         return response()->json(['html' => $view]);
     }
+    public function getParticular(Request $request)
+    {
 
-    public function getParticular(Request $request) {
-        $tradeId = $request->trade_id;
         $eventInfo = Event::where('id', $request->event_id)->first();
-        $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] + Trade::where('status', '1')->orderBy('order', 'asc')
-                        ->pluck('name', 'id')->toArray();
 
         $eventWtInfo = EventWtDistr::where('event_wt_distr.batch_id', $request->batch_id)
-                        ->where('event_wt_distr.event_id', $request->event_id)->first();
+            ->where('event_wt_distr.event_id', $request->event_id)->first();
 
 
 
@@ -73,18 +70,19 @@ class ParticularWtDistrController extends Controller {
 
 
         //checked
-        $targetArr = ParticularWtDistr::select('particular_wt_distr.particular_id', 'particular_wt_distr.id', 'particular_wt_distr.trade_id'
-                        , 'particular.name as particular_name', 'particular_wt_distr.weight'
-                        , 'particular_wt_distr.mark')
-                ->join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
-                ->where('particular_wt_distr.batch_id', $request->batch_id)
-                ->where('particular_wt_distr.event_id', $request->event_id);
-        if ($eventInfo->trade == '1') {
-            $targetArr = $targetArr->orderBy('particular_wt_distr.trade_id', 'asc');
-        } else {
-            $targetArr = $targetArr->orderBy('particular.order', 'asc');
-        }
-        $targetArr = $targetArr->get();
+        $targetArr = ParticularWtDistr::select(
+            'particular_wt_distr.particular_id',
+            'particular_wt_distr.id',
+            'particular_wt_distr.trade_id',
+            'particular.name as particular_name',
+            'particular_wt_distr.weight',
+            'particular_wt_distr.mark'
+        )
+            ->join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
+            ->where('particular_wt_distr.batch_id', $request->batch_id)
+            ->where('particular_wt_distr.event_id', $request->event_id)
+            ->orderBy('particular.order', 'asc')
+            ->get();
 
         //checked
         //dependency chcek
@@ -94,10 +92,10 @@ class ParticularWtDistrController extends Controller {
                 $particularId[] = $item->particular_id;
             }
 
-            $markingData =Marking::where('batch_id',$request->batch_id)->where('event_id',$request->event_id)->whereIn('particular_id',$particularId)->get();
+            $markingData = Marking::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)->whereIn('particular_id', $particularId)->get();
 
             $particularMarkingLock = ParticularMarkingLock::where('batch_id', $request->batch_id)
-                            ->whereIn('particular_id', $particularId)->first();
+                ->whereIn('particular_id', $particularId)->first();
 
             $msg = '';
             $disabled = '';
@@ -112,82 +110,12 @@ class ParticularWtDistrController extends Controller {
         } else {
             $msg = __('label.THERE_IS_NO_RELATION_PARTICULAR_TO_EVENT');
         }
-        $html = view('particularWtDistr.showParticular', compact('targetArr', 'eventInfo', 'tradeList', 'tradeId', 'eventWtInfo'
-                        , 'particularWt', 'msg', 'disabled'))->render();
+        $html = view('particularWtDistr.showParticular', compact('targetArr', 'eventInfo', 'eventWtInfo', 'particularWt', 'msg', 'disabled'))->render();
         $eventWt = view('particularWtDistr.showEventWt', compact('eventWtInfo'))->render();
         return response()->json(['html' => $html, 'eventWt' => $eventWt]);
     }
-
-    public function getTradeParticular(Request $request) {
-        $tradeId = $request->trade_id;
-        $eventInfo = Event::where('id', $request->event_id)->first();
-        $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] + Trade::where('status', '1')->orderBy('order', 'asc')
-                        ->pluck('name', 'id')->toArray();
-
-        $eventWtInfo = EventWtDistr::where('event_wt_distr.batch_id', $request->batch_id)
-                        ->where('event_wt_distr.event_id', $request->event_id)->first();
-
-
-        if (empty($eventWtInfo->weight)) {
-            return Response::json(array('success' => false, 'message' => __('label.WEIGHT_NOT_SET')), 401);
-        }
-
-      
-
-        //checked
-        $targetArr = ParticularWtDistr::select('particular_wt_distr.particular_id', 'particular_wt_distr.id', 'particular_wt_distr.trade_id'
-                        , 'particular.name as particular_name', 'particular_wt_distr.weight'
-                        , 'particular_wt_distr.mark')
-                ->join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
-                ->where('particular_wt_distr.batch_id', $request->batch_id)
-                ->where('particular_wt_distr.event_id', $request->event_id)
-                ->where('particular_wt_distr.trade_id', $request->trade_id);
-
-        if ($eventInfo->trade == '1') {
-            $targetArr = $targetArr->orderBy('particular_wt_distr.trade_id', 'asc');
-        } else {
-            $targetArr = $targetArr->orderBy('particular.order', 'asc');
-        }
-        $targetArr = $targetArr->get();
-        //checked
-        //dependency chcek
-
-
-        if (!$targetArr->isEmpty()) {
-            $particularId = [];
-            foreach ($targetArr as $key => $item) {
-                $particularId[] = $item->particular_id;
-            }
-
-            $particularMarkingLock = ParticularMarkingLock::where('batch_id', $request->batch_id)
-               
-                            ->whereIn('particular_id', $particularId)->first();
-            $msg = '';
-            $disabled = '';
-            if (!empty($particularMarkingLock)) {
-                $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.PARTICULAR_WT_DISTR') . '.';
-                $disabled = 'disabled';
-            }
-        }
-        //end check
-        $particularWt = 0;
-
-        if (!empty(count($targetArr))) {
-            $particularWt = Helper::numberformatThreeDigit($eventWtInfo->weight / count($targetArr));
-        }
-        $particularMks = 0;
-
-        if (!empty(count($targetArr))) {
-            $particularMks = Helper::numberformat($tradeEventMksInfo->marks / count($targetArr));
-        }
-
-
-        $html = view('particularWtDistr.showTradeParticular', compact('targetArr', 'eventInfo', 'tradeList', 'tradeId', 'eventWtInfo'
-                        , 'particularWt', 'particularMks', 'tradeEventMksInfo', 'disabled', 'msg'))->render();
-        return response()->json(['html' => $html]);
-    }
-
-    public function saveParticular(Request $request) {
+    public function saveParticular(Request $request)
+    {
 
         $particularArr = $request->weight;
         $markArr = $request->mark;
@@ -197,15 +125,15 @@ class ParticularWtDistrController extends Controller {
         $eventMks = $request->event_mks;
 
         // next time needed this function and this condition
-//        $particularTotalWt = Helper::numberformat($request->particular_total_wt);
-//        if ($eventWT < $particularTotalWt) {
-//            $particularTotalWt = Helper::numberformat(floor($request->particular_total_wt));
-//        }
+        //        $particularTotalWt = Helper::numberformat($request->particular_total_wt);
+        //        if ($eventWT < $particularTotalWt) {
+        //            $particularTotalWt = Helper::numberformat(floor($request->particular_total_wt));
+        //        }
 
         $particularList = ParticularWtDistr::join('particular', 'particular.id', '=', 'particular_wt_distr.particular_id')
-                        ->where('particular_wt_distr.batch_id', $request->batch_id)
-                        ->where('particular_wt_distr.event_id', $request->event_id)
-                        ->pluck('particular.name', 'particular_wt_distr.id')->toArray();
+            ->where('particular_wt_distr.batch_id', $request->batch_id)
+            ->where('particular_wt_distr.event_id', $request->event_id)
+            ->pluck('particular.name', 'particular_wt_distr.id')->toArray();
 
         // Start error msg
         $error = [];
@@ -246,7 +174,8 @@ class ParticularWtDistrController extends Controller {
         }
     }
 
-    public function removeMksAndWt(Request $request) {
+    public function removeMksAndWt(Request $request)
+    {
         $markArr = $request->mark;
         if (!empty($markArr)) {
             foreach ($markArr as $id => $val) {
@@ -262,5 +191,4 @@ class ParticularWtDistrController extends Controller {
             return Response::json(array('success' => false, 'message' => __('label.DETAILS_EVENT_MKS_WT_COULD_NOT_REMOVED')), 401);
         }
     }
-
 }

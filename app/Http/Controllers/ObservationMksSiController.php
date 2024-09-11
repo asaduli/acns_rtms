@@ -94,20 +94,24 @@ class ObservationMksSiController extends Controller
 
     public function getRecruit(Request $request)
     {
-        $termId = $request->term_id;
         $batchId = $request->batch_id;
         $html = $errorMsg = $viewSquad = '';
         $recruitArr = $termArr = $totalMark = $squadList = [];
 
+        
+        //last term 
+        $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+                                    ->where('term_to_batch.batch_id', $batchId)
+                                    ->pluck('term.id')->last();
+                      
         //get Squad View
         $squadList = $this->getSquad($request->batch_id, $request->battery_id ?? null);
         $viewSquad = view('observationMksSi.showSquad', compact('squadList'))->render();
 
         $squadCountList = RecruitToSquad::join('squad', 'recruit_to_squad.squad_id', 'squad.id')
-            ->where('recruit_to_squad.center_id', 1)
-            ->where('recruit_to_squad.batch_id', $batchId)
-            ->where('squad.status', '1')
-            ->distinct()->get('squad.id')->toArray();
+                                            ->where('recruit_to_squad.batch_id', $batchId)
+                                            ->where('squad.status', '1')
+                                            ->distinct()->get('squad.id')->toArray();
 
         $squadList = Squad::pluck('name', 'id')->toArray();
 
@@ -115,35 +119,32 @@ class ObservationMksSiController extends Controller
 
         $eventList = Event::pluck('name', 'id')->toArray();
 
-        $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-            ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
-
+  
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-            ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit_to_squad.batch_id', $batchId)
-            ->where('recruit_to_squad.center_id', 1)
-            ->distinct('recruit_to_squad.recruit_id')
-            ->when($request->battery_id, function ($collection, $batteryId) {
-                $collection->where('battery_to_squad.battery_id', $batteryId);
-            })
-            ->when($request->squad_id, function ($collection, $squadId) {
-                $collection->where('recruit_to_squad.squad_id', $squadId);
-            })
-            ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
-            ->orderBy('recruit_to_squad.squad_id', 'asc')
-            ->orderBy('recruit.army_no', 'asc')
-            ->get();
+                                    ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+                                    // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                    ->where('recruit_to_squad.batch_id', $batchId)
+                                    ->where('recruit_to_squad.term_id', $termId)
+                                    ->when($request->battery_id, function ($collection, $batteryId) {
+                                        $collection->where('battery_to_squad.battery_id', $batteryId);
+                                    })
+                                    ->when($request->squad_id, function ($collection, $squadId) {
+                                        $collection->where('recruit_to_squad.squad_id', $squadId);
+                                    })
+                                    ->select('recruit.*', 'recruit_to_squad.squad_id')
+                                    ->orderBy('recruit_to_squad.squad_id', 'asc')
+                                    ->orderBy('recruit.army_no', 'asc')
+                                    ->get();
 
         //get event and particular mark / wt
         $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
-            ->join('term_to_event', 'term_to_event.event_id', 'event.id')
-            ->where('term_to_event.batch_id', $batchId)
-            ->where('event_wt_distr.batch_id', $batchId)
-            ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
-            ->orderBy('order', 'asc')
-            ->get();
+                                ->join('term_to_event', 'term_to_event.event_id', 'event.id')
+                                ->where('term_to_event.batch_id', $batchId)
+                                ->where('event_wt_distr.batch_id', $batchId)
+                                ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
+                                ->orderBy('order', 'asc')
+                                ->get();
         $eventData = [];
         if (!empty($eventArr)) {
             foreach ($eventArr as $event) {
@@ -154,12 +155,12 @@ class ObservationMksSiController extends Controller
 
         //details event
         $particularArr = ParticularWtDistr::join('term_to_particular', 'term_to_particular.particular_id', 'particular_wt_distr.particular_id')
-            ->where('term_to_particular.batch_id', $batchId)
-            ->where('particular_wt_distr.batch_id', $batchId)
-            ->where('particular_wt_distr.center_id', 1)
-            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
-            ->groupBy('particular_wt_distr.event_id')
-            ->get();
+                                            ->where('term_to_particular.batch_id', $batchId)
+                                            ->where('particular_wt_distr.batch_id', $batchId)
+                                            ->where('particular_wt_distr.center_id', 1)
+                                            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
+                                            ->groupBy('particular_wt_distr.event_id')
+                                            ->get();
 
         $particularData = [];
         if (!empty($particularArr)) {
@@ -386,7 +387,6 @@ class ObservationMksSiController extends Controller
             'recruitArr',
             'eventMksWtArr',
             'squadList',
-            'tradeList',
             'eventList',
             'headerMksWtTotalArr',
             'markData',

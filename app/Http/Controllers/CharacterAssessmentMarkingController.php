@@ -91,20 +91,26 @@ class CharacterAssessmentMarkingController extends Controller
         //get Battery View
         $viewBattery = $this->getBattery($request->batch_id);
 
+        //get last term
+                $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+                ->where('term_to_batch.batch_id',  $request->batch_id)
+                ->pluck('term.id')->last();
+
 
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
             ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+            // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
             ->where('recruit_to_squad.batch_id', $request->batch_id)
-            ->distinct('recruit_to_squad.recruit_id')
+            ->where('recruit_to_squad.term_id', $termId)
             ->when($request->battery_id, function ($collection, $batteryId) {
                 $collection->where('battery_to_squad.battery_id', $batteryId);
             })
             ->when($request->squad_id, function ($collection, $squadId) {
                 $collection->where('recruit_to_squad.squad_id', $squadId);
             })
-            ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+            // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+            ->select('recruit.*','recruit_to_squad.squad_id')
             ->orderBy('recruit_to_squad.squad_id', 'asc')
             ->orderBy('recruit.army_no', 'asc')
             ->get();
@@ -349,6 +355,8 @@ class CharacterAssessmentMarkingController extends Controller
 
         $totalEventList  =  EventWtDistr::where('batch_id', $batchId)->where('particular', '0')->count('event_id');
 
+
+
    
         $totalDetailEventList = ParticularWtDistr::where('batch_id', $batchId)->count('particular_id');
 
@@ -356,7 +364,6 @@ class CharacterAssessmentMarkingController extends Controller
         $totalLockedEventList = EventMarkingLock::where('batch_id', $batchId)->count('event_id');
    
         $totalLockedDetailEventList = ParticularMarkingLock::where('batch_id', $batchId)->count('particular_id');
-        
 
         if ($totalEventList != $totalLockedEventList || $totalDetailEventList != $totalLockedDetailEventList) {
             $pendingMessage = 'pending';

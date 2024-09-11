@@ -5,11 +5,11 @@
             <div class="col-md-4">
 
                 <div class="control-label pull-left"> <strong> {!! $moduleInfo->name !!} <span
-                            class="text-danger">(@lang('label.TOTAL_WT') : {!! $moduleInfo->weight  !!})</span> </strong></div>
+                            class="text-danger">(@lang('label.TOTAL_WT') : {!! $moduleInfo->weight !!})</span> </strong></div>
                 {!! Form::hidden('module_id', $moduleInfo->id, ['id' => 'moduleId']) !!}
                 {!! Form::hidden('module_weight', $moduleInfo->weight, ['id' => 'moduleWt']) !!}
 
-           
+
 
             </div>
         </div>
@@ -42,44 +42,48 @@
                         <th class="vcenter">@lang('label.ROLE')</th>
                         <th class="text-center vcenter">@lang('label.MARKS')</th>
                         <th class="text-center vcenter">@lang('label.WT')</th>
-           
+
                     </tr>
                 </thead>
                 <tbody>
                     @isset($observerList)
-
-                    @php
-                     $totalMark =0;
-                     $totalWeight=0;
-                    @endphp
-
-                    @foreach ($observerList as $id=>$observerName )
-
-                    <tr>
-
-                        <td class="vcenter">{{ $observerName }}<span class="text-danger"> *</span></td>
-
-                        <td class="vcenter ">
-                            <div>
-                                {!! Form::text('mark['.$id.']', !empty($previousData[$id]['marks']) ? Helper::numberFormat($previousData[$id]['marks']) : null, ['id'=> 'wt-'.$id,'class' => 'form-control integer-decimal-only mark text-center',$disabled]) !!} 
-                            </div>
-                        </td>  
-                        <td class="vcenter ">
-                            <div>
-                                {!! Form::text('weight['.$id.']', !empty($previousData[$id]['weight']) ? $previousData[$id]['weight'] : null, ['id'=> 'wt-'.$id,'class' => 'form-control integer-decimal-only weight text-center',$disabled]) !!} 
-                            </div>
                         @php
-                            $totalMark +=  $previousData[$id]['marks'] ?? 0;   
-                            $totalWeight +=  $previousData[$id]['weight'] ?? 0;   
+                            $totalMark = 0;
+                            $totalWeight = 0;
                         @endphp
-                        
-                     
-                    </tr>
-                        
-                    @endforeach
-                        
+
+                        @foreach ($observerList as $id => $observerName)
+                            <tr>
+
+                                <td class="vcenter">{{ $observerName }}<span class="text-danger"> *</span></td>
+
+                                <td class="vcenter ">
+                                    <div>
+                                        {!! Form::text(
+                                            'mark[' . $id . ']',
+                                            !empty($previousData[$id]['marks']) ? Helper::numberFormat($previousData[$id]['marks']) : null,
+                                            ['id' => 'wt-' . $id, 'class' => 'form-control integer-decimal-only mark text-center', $disabled],
+                                        ) !!}
+                                    </div>
+                                </td>
+                                <td class="vcenter ">
+                                    <div>
+                                        {!! Form::text(
+                                            'weight[' . $id . ']',
+                                            !empty($previousData[$id]['weight']) ? $previousData[$id]['weight'] : null,
+                                            ['id' => 'wt-' . $id, 'class' => 'form-control integer-decimal-only weight text-center', $disabled],
+                                        ) !!}
+                                    </div>
+                                    @php
+                                        $totalMark += $previousData[$id]['marks'] ?? 0;
+                                        $totalWeight += $previousData[$id]['weight'] ?? 0;
+                                    @endphp
+
+
+                            </tr>
+                        @endforeach
                     @endisset
-                  
+
                     <tr>
                         <td class="vcenter text-right">
                             <div class="bold"> @lang('label.TOTAL') :</div>
@@ -88,9 +92,10 @@
                             <strong><span id="totalMark"> {{ Helper::numberFormat($totalMark) }}</span></strong>
                         </td>
                         <td class="vcenter text-center">
-                            <strong><span id="totalWt"> {{ Helper::numberFormatSpecial($totalWeight,6) }}</span></strong>
-                         </td>
-                
+                            <strong><span id="totalWt">
+                                    {{ Helper::numberFormatSpecial($totalWeight, 6) }}</span></strong>
+                        </td>
+
                     </tr>
                 </tbody>
             </table>
@@ -115,36 +120,20 @@
     </div>
 @endif
 <script type="text/javascript">
-
-$('.mark').keyup(function(e) {
-
-       var sum = 0;
-        $.each($('.mark'), function () {
+    $('.mark').keyup(function(e) {
+        var sum = 0;
+        $.each($('.mark'), function() {
             sum += +$(this).val();
         });
 
         $('#totalMark').html(sum.toFixed(2));
-
-
-        // if (obsnTotalWt < total) {
-        //     swal({
-        //         title: '',
-        //         text: '<?php echo __('label.OBSERVATION_TOTAL_WT_SHOULD_BE'); ?>' + obsnTotalWt,
-        //     });
-        //     $(this).val('');
-        //     $('#total').val('');
-        //     $('#divInstructorTotalWt').html('');
-        //     return false;
-        // }
     });
 
-            
-        $('.weight').keyup(function(e) {
 
-
-         var moduleWt  = $('#moduleWt').val();
+    $('.weight').keyup(function(e) {
+        var moduleWt = $('#moduleWt').val();
         var sum = 0;
-        $.each($('.weight'), function () {
+        $.each($('.weight'), function() {
             sum += +$(this).val();
         });
 
@@ -160,7 +149,6 @@ $('.mark').keyup(function(e) {
             $('#totalWt').html('');
             return false;
         }
-        });
-
+    });
 </script>
 <script src="{{ asset('public/js/custom.js') }}" type="text/javascript"></script>

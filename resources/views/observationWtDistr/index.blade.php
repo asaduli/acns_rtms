@@ -38,57 +38,17 @@
 <script type="text/javascript">
     $(function () {
 		
-        //get batch
-        $(document).on("change", "#trainingYearId", function () {
-            var trainingYearId = $("#trainingYearId").val();
-            $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
-            $('#showModule').html('');
-            $('#showObsnWt').html('');
-            $(".js-source-states").select2();
-			var options = {
-                closeButton: true,
-                debug: false,
-                positionClass: "toast-bottom-right",
-                onclick: null
-            };
-            $.ajax({
-                url: "{{ URL::to('observationWtDistr/getBatch')}}",
-                type: "POST",
-                dataType: "json",
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: {
-                    training_year_id: trainingYearId
-                },
-                beforeSend: function () {
-                    App.blockUI({boxed: true});
-                },
-                success: function (res) {
-					if (res.html != '') {
-						$('#batchId').html(res.html);
-						$(".js-source-states").select2();
-					} else {
-						 $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
-					}
-                    App.unblockUI();
-                },
-                error: function (jqXhr, ajaxOptions, thrownError) {
-					if (jqXhr.status == 404) {
-						toastr.error(jqXhr.responseJSON.message, options);
-					}else{
-						toastr.error('@lang("label.SOMETHING_WENT_WRONG")', 'Error', options);
-					}
-                 App.unblockUI();
-                }
-            });//ajax
-        });
-
         //get module
         $(document).on("change", "#batchId", function () {
             var batchId = $("#batchId").val();
             $('#showModule').html('');
 			$('#showObsnWt').html('');
+            var options = {
+                closeButton: true,
+                debug: false,
+                positionClass: "toast-bottom-right",
+                onclick: null
+            };
 			if(batchId != '0'){
 				$.ajax({
 					url: "{{ URL::to('observationWtDistr/getData')}}",
@@ -148,29 +108,8 @@
                         success: function (res) {
                             toastr.success(res, '@lang("label.OBSERVATION_MKS_AND_WT_DISTR_SUCCESSFULLY")', options);
 							//recall get data
-                            var batchId = $("#batchId").val();
-                            $.ajax({
-								url: "{{ URL::to('observationWtDistr/getData')}}",
-								type: "POST",
-								dataType: "json",
-								headers: {
-									'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-								},
-								data: {
-									batch_id: batchId
-								},
-								beforeSend: function () {
-									App.blockUI({boxed: true});
-								},
-								success: function (res) {
-									$('#showModule').html(res.html);
-									App.unblockUI();
-								},
-								error: function (jqXhr, ajaxOptions, thrownError) {
-									toastr.error('@lang("label.SOMETHING_WENT_WRONG")', 'Error', options);
-									App.unblockUI();
-								}
-							});//ajax
+                            $('#batchId').trigger('change');
+                         
                         },
                         error: function (jqXhr, ajaxOptions, thrownError) {
                             if (jqXhr.status == 400) {
@@ -194,6 +133,7 @@
 
         $(document).on('click', '#removeBtn', function (e) {
            var batchId = $("#batchId").val();
+           var moduleId =$('#moduleId').val();
 
             var options = {
                 closeButton: true,
@@ -201,6 +141,7 @@
                 positionClass: "toast-bottom-right",
                 onclick: null
             };
+        
             swal({
                 title: 'Are you sure?',
                 text: 'You want to remove?',
@@ -221,7 +162,8 @@
 							'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 						},
 						data: {
-							batch_id: batchId
+							batch_id: batchId,
+                            module_id: moduleId,
 						},
 						beforeSend: function () {
 							App.blockUI({boxed: true});
@@ -229,30 +171,8 @@
 						success: function (res) {
 							toastr.success('@lang("label.OBSERVATION_MKS_AND_WT_HAS_BEEN_REMOVED")', options);
 							//recall gat data
-							var batchId = $("#batchId").val();
-                            $.ajax({
-								url: "{{ URL::to('observationWtDistr/getData')}}",
-								type: "POST",
-								dataType: "json",
-								headers: {
-									'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-								},
-								data: {
-									batch_id: batchId
-								},
-								beforeSend: function () {
-									App.blockUI({boxed: true});
-								},
-								success: function (res) {
-									$('#showModule').html(res.html);
-									App.unblockUI();
-								},
-								error: function (jqXhr, ajaxOptions, thrownError) {
-									toastr.error('@lang("label.SOMETHING_WENT_WRONG")', 'Error', options);
-									App.unblockUI();
-								}
-							});//ajax
-							App.unblockUI();
+
+                            $('#batchId').trigger('change');
 						},
 						error: function (jqXhr, ajaxOptions, thrownError) {
 							if(jqXhr.status == 404){

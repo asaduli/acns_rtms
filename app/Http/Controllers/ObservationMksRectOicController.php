@@ -97,8 +97,13 @@ class ObservationMksRectOicController extends Controller
 
     public function getRecruit(Request $request)
     {
-        $termId = $request->term_id;
         $batchId = $request->batch_id;
+
+        //last term 
+        $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+                                    ->where('term_to_batch.batch_id', $batchId)
+                                    ->pluck('term.id')->last();
+                      
         $html = $errorMsg = $viewSquad = '';
         $recruitArr = $termArr = $totalMark = $squadList = [];
 
@@ -117,34 +122,36 @@ class ObservationMksRectOicController extends Controller
 
         $eventList = Event::pluck('name', 'id')->toArray();
 
-        $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-            ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+        // $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
+        //     ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
 
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-            ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit_to_squad.batch_id', $batchId)
-            ->distinct('recruit_to_squad.recruit_id')
-            ->when($request->battery_id, function ($collection, $batteryId) {
-                $collection->where('battery_to_squad.battery_id', $batteryId);
-            })
-            ->when($request->squad_id, function ($collection, $squadId) {
-                $collection->where('recruit_to_squad.squad_id', $squadId);
-            })
-            ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
-            ->orderBy('recruit_to_squad.squad_id', 'asc')
-            ->orderBy('recruit.army_no', 'asc')
-            ->get();
+                                    ->join('recruit', 'recruit.id','recruit_to_squad.recruit_id')
+                                    // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                    ->where('recruit_to_squad.batch_id', $batchId)
+                                    ->where('recruit_to_squad.term_id', $termId)
+                                    ->distinct('recruit_to_squad.recruit_id')
+                                    ->when($request->battery_id, function ($collection, $batteryId) {
+                                        $collection->where('battery_to_squad.battery_id', $batteryId);
+                                    })
+                                    ->when($request->squad_id, function ($collection, $squadId) {
+                                        $collection->where('recruit_to_squad.squad_id', $squadId);
+                                    })
+                                    // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+                                    ->select('recruit.*','recruit_to_squad.squad_id')
+                                    ->orderBy('recruit_to_squad.squad_id', 'asc')
+                                    ->orderBy('recruit.army_no', 'asc')
+                                    ->get();
 
         //get event and particular mark / wt
         $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
-            ->join('term_to_event', 'term_to_event.event_id', 'event.id')
-            ->where('term_to_event.batch_id', $batchId)
-            ->where('event_wt_distr.batch_id', $batchId)
-            ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
-            ->orderBy('order', 'asc')
-            ->get();
+                                ->join('term_to_event', 'term_to_event.event_id', 'event.id')
+                                ->where('term_to_event.batch_id', $batchId)
+                                ->where('event_wt_distr.batch_id', $batchId)
+                                ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
+                                ->orderBy('order', 'asc')
+                                ->get();
         $eventData = [];
         if (!empty($eventArr)) {
             foreach ($eventArr as $event) {
@@ -347,7 +354,7 @@ class ObservationMksRectOicController extends Controller
             'recruitArr',
             'eventMksWtArr',
             'squadList',
-            'tradeList',
+            // 'tradeList',
             'eventList',
             'headerMksWtTotalArr',
             'markData',

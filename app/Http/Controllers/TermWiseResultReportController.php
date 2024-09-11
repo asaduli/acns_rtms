@@ -54,10 +54,7 @@ class TermWiseResultReportController extends Controller
                 ->where('status', '!=', '0')
                 ->orderBy('id', 'desc')
                 ->pluck('name', 'id')->prepend(__('label.SELECT_BATCH_OPT'), '0')->toArray();
-            //get trade list
-            $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-                ->where('recruit_to_trade.batch_id', $request->batch_id)
-                ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+
 
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
@@ -91,24 +88,23 @@ class TermWiseResultReportController extends Controller
             //get recruit data
 
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
-                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
-                })
-                ->where('recruit_to_squad.batch_id', $request->batch_id)
-                ->where('recruit_to_squad.term_id', $request->term_id)
-                ->when($request->battery_id, function ($query, $batteryId) {
-                    return $query->where('battery_to_squad.battery_id', $batteryId);
-                })->when($request->squad_id, function ($query, $squadId) {
-                return $query->where('recruit_to_squad.squad_id', $squadId);
-            })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                ->when(($request->sort == 'recruit_no'), function ($query) {
-                    return $query->orderBy('recruit.recruit_no', 'asc');
-                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                return $query->orderBy('recruit.army_no', 'asc');
-            })->get();
+                                        ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
+                                            $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
+                                        })
+                                        ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                        ->where('recruit_to_squad.term_id', $request->term_id)
+                                        ->when($request->battery_id, function ($query, $batteryId) {
+                                            return $query->where('battery_to_squad.battery_id', $batteryId);
+                                        })->when($request->squad_id, function ($query, $squadId) {
+                                        return $query->where('recruit_to_squad.squad_id', $squadId);
+                                    })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                                        ->when(($request->sort == 'recruit_no'), function ($query) {
+                                            return $query->orderBy('recruit.recruit_no', 'asc');
+                                        })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
+                                        return $query->orderBy('recruit.army_no', 'asc');
+                                    })->get();
 
-            //get event and particular mark / wt
+                                    //get event and particular mark / wt
             $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
                 ->join('term_to_event', 'term_to_event.event_id', 'event.id')
                 ->where('term_to_event.batch_id', $request->batch_id)
@@ -304,7 +300,6 @@ class TermWiseResultReportController extends Controller
                 $data['batchList'] = $batchList;
                 $data['eventList'] = $eventList;
                 $data['squadList'] = $squadList;
-                $data['tradeList'] = $tradeList;
                 $data['recruitArr'] = $recruitArr;
                 $data['eventData'] = $eventData;
                 $data['eventMksWtArr'] = $eventMksWtArr;
@@ -329,7 +324,6 @@ class TermWiseResultReportController extends Controller
                     'eventMksWtArr',
                     'headerMksWtTotalArr',
                     'squadList',
-                    'tradeList',
                     'recruitArr',
                     'eventData',
                     'targetArr',

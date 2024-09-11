@@ -264,7 +264,7 @@ class AssessmentController extends Controller
         $recruitArr = RecruitToSquad::join('battery_to_squad', function($join) use($batchId){
                                      $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id',$batchId);
                                   })->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                                    ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
+                                    // ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
                                     ->where('recruit_to_squad.batch_id', $batchId)
                                     ->where('recruit_to_squad.term_id', $termId)
                                     ->when($batteryId, function ($collection, $batteryId) {
@@ -272,7 +272,8 @@ class AssessmentController extends Controller
                                  })->when($squadId, function ($collection, $squadId) {
                                         $collection->where('recruit_to_squad.squad_id', $squadId);
                                  })->where('recruit.status', '1')
-                                    ->select('recruit.*', 'arms_service.code as arms_service')
+                                    // ->select('recruit.*', 'arms_service.code as arms_service')
+                                    ->select('recruit.*')
                                     ->orderBy('recruit.army_no')
                                     ->distinct()
                                     ->get();

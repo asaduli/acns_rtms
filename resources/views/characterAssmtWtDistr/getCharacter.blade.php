@@ -6,6 +6,7 @@
 
             <div class="control-label pull-left"> <strong> {!! $moduleInfo->name !!} <span class="text-danger">(@lang('label.TOTAL_WT') : {!!$moduleInfo->weight !!})</span> </strong></div>
             {!! Form::hidden('module_id', $moduleInfo->id,['id'=>'moduleId']) !!}
+            {!! Form::hidden('module_weight', $moduleInfo->weight,['id'=>'moduleWeight']) !!}
 
         </div>
     </div>
@@ -61,11 +62,11 @@
                     </td>
                     <td class="vcenter text-left">
                         <div class="col-md-12 text-right">
-                            <input type="hidden" name="character_assessment_total_wt" id="obsnTotalWt" value="{!! $moduleInfo->weight !!}">
-                            <input type="hidden" name="total_wt" id="total" value=""/>
                             <strong><span id="totalMark">{{ Helper::numberFormat( $previousData->sum('mark')) }}</span></strong>
                         </div>
                     </td>
+
+                    <input type="hidden" name="total_wt" id="total" value="{{ Helper::numberFormatSpecial($previousData->sum('weight'),6) }}"/>
                     <td class="vcenter text-right">
                         <strong><span id="totalWeight">{{ Helper::numberFormatSpecial($previousData->sum('weight'),6) }}</span></strong>
                     </td>
@@ -109,7 +110,7 @@ $('.mark').keyup(function (e) {
     // show onkeyup total weight
     $('.weight').keyup(function (e) {
         var sum = 0;
-        var obsnTotalWt = $('#obsnTotalWt').val();
+        var obsnTotalWt = $('#moduleWeight').val();
 
         $.each($('.weight'), function () {
             sum += +$(this).val();

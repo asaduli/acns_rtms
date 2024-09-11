@@ -956,7 +956,7 @@ return [
     'EVENT_STATUS' => 'Event Status',
     'PENDING_STATUS_MESSAGE' => 'Since all events not have been forwarded yet, Obsn mks can not put',
     'CI_PENDING_STATUS_MESSAGE' => 'Since Coy Comd/OIC Obsn Mks not have been forwarded by the Coy Comd/OIC yet, CI Obsn mks can not put',
-    'COY_INSTR_PENDING_STATUS_MESSAGE' => 'Since all events not have been forwarded yet, Battery Instructor mks can not put',
+    'CHARACTER_ASSESSMENT_PENDING_STATUS_MESSAGE' => 'Since all events not have been forwarded yet, Character Assessment mks can not put',
     'PL_INSTR_PENDING_STATUS_MESSAGE' => 'Since all events not have been forwarded yet, Squad Instructor mks can not put',
     'DURATION_TIME' => 'Duration Time',
     'REASON_LEAVING_JOB' => '(Reasons for leaving the job etc)',
