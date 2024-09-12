@@ -5,7 +5,7 @@
         <div class="portlet box green">
             <div class="portlet-title">
                 <div class="caption">
-                    <i class="fa fa-line-chart"></i>@lang('label.SQUAD_WISE_RESULT_REPORT')
+                    <i class="fa fa-line-chart"></i>@lang('label.DETAIL_EVENT_RESULT')
                 </div>
                 @if (!empty($targetArr))
                     <div class="actions">
@@ -25,7 +25,7 @@
             <div class="portlet-body">
 
                 <!-- Begin Filter-->
-                {!! Form::open(['group' => 'form', 'url' => 'squadseResult/filter', 'class' => 'form-horizontal']) !!}
+                {!! Form::open(['group' => 'form', 'url' => 'detailEventResult/filter', 'class' => 'form-horizontal']) !!}
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
@@ -146,7 +146,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="squad">@lang('label.SQUAD'):</label>
                             <div class="col-md-8">
-                                {!! Form::select('squadd', $sqsquad, Request::get('squasquad [
+                                {!! Form::select('squad_id', $squadList, Request::get('squad_id'), [
                                     'class' => 'form-control js-source-states',
                                     'id' => 'squad',
                                 ]) !!}
@@ -200,7 +200,7 @@
                                 {{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span>
                             |
                             <span>@lang('label.SQUAD'):
-                                {{ !empty($request->squadd) ? $sqsquad[$request->squasquad __('label.ALL') }}</span>
+                                {{ !empty($request->squad_id) ? $squadList[$request->squad_id] :  __('label.ALL') }}</span>
                             |
                             <span>@lang('label.MODULE'): {!! $moduleInfo->name ?? '' !!} </span> |
                             <span>@lang('label.SUBJECT'): {!! $subjectInfo->name ?? '' !!}</span> |
@@ -222,7 +222,7 @@
                                     <tr class="header-color">
                                         <th class=" vcenter" rowspan="3">@lang('label.SL_NO')</th>
                                         <th class="vcenter text-center" rowspan="3">@lang('label.PHOTO')</th>
-                                        <th class="text-center vcenter" rowspan="3">@lang('label.CHEST_NO')</th>
+                                        <th class="text-center vcenter" rowspan="3">@lang('label.ARMY_NO')</th>
                                         <th class="vcenter text-center" rowspan="3">@lang('label.RECRUIT_NO')</th>
                                         <th class="vcenter" rowspan="3">@lang('label.NAME')</th>
                                         <th class=" vcenter text-center" rowspan="3">@lang('label.BATTERY')</th>
@@ -245,12 +245,12 @@
                                         @elseif(!empty($eventData))
                                             <th class="vcenter text-center" rowspan="2">@lang('label.MKS')
                                                 <span>
-                                                    ({!! $eventData[$eventInfo->id]['mark'] ?? 0 !!})
+                                                    ({!! isset($eventData[$eventInfo->id]['mark']) ? Helper::numberFormat($eventData[$eventInfo->id]['mark']) : 0 !!})
                                                 </span>
                                             </th>
                                             <th class="vcenter text-center" rowspan="2">@lang('label.WT')
                                                 <span>
-                                                    ({!! $eventData[$eventInfo->id]['weight'] ?? 0 !!})
+                                                    ({!! isset($eventData[$eventInfo->id]['weight']) ? Helper::numberFormat($eventData[$eventInfo->id]['weight']) : 0 !!})
                                                 </span>
                                             </th>
                                         @endif
@@ -265,12 +265,12 @@
                                                 <!-- foreach particularData -->
                                                 <th class="vcenter text-center">@lang('label.MKS')
                                                     <span>
-                                                        ({!! $mks_wt['mark'] ?? 0 !!})
+                                                        ({!! isset($mks_wt['mark']) ? Helper::numberFormat($mks_wt['mark']) : 0 !!})
                                                     </span>
                                                 </th>
                                                 <th class="vcenter text-center">@lang('label.WT')
                                                     <span>
-                                                        ({!! $mks_wt['weight'] ?? 0 !!})
+                                                        ({!! isset($mks_wt['weight']) ? Helper::numberFormat($mks_wt['weight']) : 0 !!})
                                                     </span>
                                                 </th>
                                             @endforeach
@@ -310,14 +310,14 @@
                                                             alt="{!! $target['name'] !!}" />
                                                     @endif
                                                 </td>
-                                                <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
-                                                {{-- <td class="vcenter text-center">{!! Helper::getBanNum($target['chest_no'])!!}</td> --}}
+                                                <td class="vcenter text-center">{!! $target['army_no'] !!}</td>
+                                                {{-- <td class="vcenter text-center">{!! Helper::getBanNum($target['army_no'])!!}</td> --}}
                                                 <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                                                 {{-- <td class="vcenter text-center">{!! Helper::getBanNum($target['recruit_no'])!!}</td> --}}
                                                 <td class="vcenter">{!! $target['name'] !!}</td>
                                                 <td class="vcenter text-center" rowspan="">{!! $batteryList[$target['battery_id']] !!}
                                                 </td>
-                                                <td class="vcenter text-center" rowspan="">{!! $squadst[$target['sqsquad]] !!}
+                                                <td class="vcenter text-center" rowspan="">{!! $squadList[$target['squad_id']] !!}
                                                 </td>
                                                 <td class="vcenter text-center">{!! !empty($target['trade']) ? $target['trade'] : __('label.NOT_ASSIGNED_YET') !!}</td>
                                                 <!-- show mark and weight -->
@@ -384,7 +384,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('squadseResult/getBatch') }}",
+                    url: "{{ URL::to('detailEventResult/getBatch') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -432,7 +432,7 @@
                     onclick: null
                 };
                 $.ajax({
-                    url: "{{ URL::to('squadseResult/getCenterTerm') }}",
+                    url: "{{ URL::to('detailEventResult/getTerm') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -491,7 +491,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('squadseResult/getEvent') }}",
+                    url: "{{ URL::to('detailEventResult/getEvent') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -544,7 +544,7 @@
                 };
 
                 $.ajax({
-                    url: "{{ URL::to('squadseResult/getBatteryParticular') }}",
+                    url: "{{ URL::to('detailEventResult/getBatteryParticular') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -602,7 +602,7 @@
 
 
                 $.ajax({
-                    url: "{{ URL::to('squadseResult/getSquad') }}",
+                    url: "{{ URL::to('detailEventResult/getSquad') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -620,8 +620,8 @@
                     },
                     success: function(res) {
 
-                        if (res.squad= '') {
-                            $('#squad').html(res.sqsquad
+                        if (res.squad != '') {
+                            $('#squad').html(res.squad);
                             $('.js-source-states').select2();
                         } else {
                             $('#squad').html(

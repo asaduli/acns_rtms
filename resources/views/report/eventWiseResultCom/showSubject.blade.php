@@ -12,7 +12,7 @@
         var allSelected = false;
         $('#subjectId').multiselect({
             numberDisplayed: 0,
-            buttonWidth: '300px',
+            buttonWidth: '100%',
             enableCaseInsensitiveFiltering: true,
             includeSelectAllOption: true,
             onSelectAll: function () {

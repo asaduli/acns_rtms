@@ -50,7 +50,7 @@
                 <tr>
                     <th class="vcenter" rowspan="3">@lang('label.SL_NO')</th>
                     <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
-                    <th class="text-center vcenter" rowspan="3">@lang('label.CHEST_NO')</th>
+                    <th class="text-center vcenter" rowspan="3">@lang('label.ARMY_NO')</th>
                     <th class="text-center vcenter" rowspan="3">@lang('label.RECRUIT_NO')</th>
                     <th class=" vcenter" rowspan="3">@lang('label.NAME')</th>
                     <th class="text-center vcenter" rowspan="3">@lang('label.BATTERY')</th>
@@ -141,7 +141,7 @@
                                         alt="{{ $target['name'] }}" />
                                 @endif
                             </td>
-                            <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
+                            <td class="vcenter text-center">{!! $target['army_no'] !!}</td>
                             <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
                             <td class="vcenter">{!! $target['name'] !!}</td>
                             <td class="vcenter text-center">{!! $batteryList[$target['battery_id']] !!}</td>
@@ -235,7 +235,7 @@
                         @lang('label.PHOTO')</th>
                     <th rowspan="3"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;">
-                        {{ __('label.CHEST_NO') }}</th>
+                        {{ __('label.ARMY_NO') }}</th>
                     <th rowspan="3"
                         style="border:1px solid #000; text-align : center; vertical-align: middle; font-weight:bold;">
                         @lang('label.RECRUIT_NO')</th>
@@ -362,7 +362,7 @@
                             </td>
                             <td class="vcenter text-center"
                                 style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! $target['chest_no'] !!}
+                                {!! $target['army_no'] !!}
                             </td>
 
                             <td class="vcenter text-center"

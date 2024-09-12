@@ -77,7 +77,7 @@
                      <th class=" vcenter" rowspan="{{ $rowspan }}">@lang('label.SL_NO')</th>
                      <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.PHOTO')</th>
                      <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.RECRUIT_NO')</th>
-                     <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.CHEST_NO')</th>
+                     <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.ARMY_NO')</th>
                      <th class="vcenter" rowspan="{{ $rowspan }}">@lang('label.NAME')</th>
                      <th class=" vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.BATTERY')</th>
                      <th class=" vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.SQUAD')</th>
@@ -97,12 +97,12 @@
                      @elseif(!empty($eventData))
                          <th class="vcenter text-center" >@lang('label.MKS')
                              <span>
-                                 ({!! $eventData[$eventInfo->id]['mark'] ?? 0 !!})
+                                 ({!! isset($eventData[$eventInfo->id]['mark']) ? Helper::numberFormat($eventData[$eventInfo->id]['mark']) : 0 !!})
                              </span>
                          </th>
                          <th class="vcenter text-center" >@lang('label.WT')
                              <span>
-                                 ({!! $eventData[$eventInfo->id]['weight'] ?? 0 !!})
+                                 ({!! isset($eventData[$eventInfo->id]['weight']) ? Helper::numberFormat($eventData[$eventInfo->id]['weight']) : 0 !!})
                              </span>
                          </th>
                      @endif
@@ -118,12 +118,12 @@
                              <!-- foreach particularData -->
                              <th class="vcenter text-center">@lang('label.MKS')
                                  <span>
-                                     ({!! $mks_wt['mark'] ?? 0 !!})
+                                     ({!! isset($mks_wt['mark']) ? Helper::numberFormat($mks_wt['mark']) : 0 !!})
                                  </span>
                              </th>
                              <th class="vcenter text-center">@lang('label.WT')
                                  <span>
-                                     ({!! $mks_wt['weight'] ?? 0 !!})
+                                     ({!! isset($mks_wt['weight']) ? Helper::numberFormat($mks_wt['weight']) : 0 !!})
                                  </span>
                              </th>
                          @endforeach
@@ -170,7 +170,7 @@
                                  @endif
                              </td>
                              <td class="vcenter text-center">{!! $target['recruit_no'] !!}</td>
-                             <td class="vcenter text-center">{!! $target['chest_no'] !!}</td>
+                             <td class="vcenter text-center">{!! $target['army_no'] !!}</td>
                              <td class="vcenter">{!! $target['name'] !!}</td>
                              <td class="vcenter text-center" rowspan="">{!! $batteryList[$target['battery_id']] !!}</td>
                              <td class="vcenter text-center" rowspan="">{!! $squadList [$target['squad_id']] !!}</td>
@@ -288,7 +288,7 @@
                          @lang('label.PHOTO')</th>
                     <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold " rowspan="3">
-                        {{ __('label.CHEST_NO') }}</th>
+                        {{ __('label.ARMY_NO') }}</th>
                      <th class="vcenter text-center"
                          style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight: bold" rowspan="3">
                          @lang('label.RECRUIT_NO')</th>
@@ -332,13 +332,13 @@
                          <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold"
                              rowspan="2">@lang('label.MKS')
                              <span>
-                                 ({!! $eventData[$eventInfo->id]['mark'] ?? 0 !!})
+                                 ({!! isset($eventData[$eventInfo->id]['mark']) ? Helper::numberFormat($eventData[$eventInfo->id]['mark']) : 0 !!})
                              </span>
                          </th>
                          <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold"
                              rowspan="2">@lang('label.WT')
                              <span>
-                                 ({!! $eventData[$eventInfo->id]['weight'] ?? 0 !!})
+                                 ({!! isset($eventData[$eventInfo->id]['weight']) ? Helper::numberFormat($eventData[$eventInfo->id]['weight']) : 0 !!})
                              </span>
                          </th>
                      @endif
@@ -356,13 +356,13 @@
                              <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold">
                                  @lang('label.MKS')
                                  <span>
-                                     ({!! $mks_wt['mark'] ?? 0 !!})
+                                     ({!! isset($mks_wt['mark']) ? Helper::numberFormat($mks_wt['mark']) : 0 !!})
                                  </span>
                              </th>
                              <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold">
                                  @lang('label.WT')
                                  <span>
-                                     ({!! $mks_wt['weight'] ?? 0 !!})
+                                     ({!! isset($mks_wt['weight']) ? Helper::numberFormat($mks_wt['weight']) : 0 !!})
                                  </span>
                              </th>
                          @endforeach
@@ -418,7 +418,7 @@
                              </td>
                              <td class="vcenter text-center"
                              style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                             {{$target['chest_no'] }}
+                             {{$target['army_no'] }}
                             </td>
 
                              <td class="vcenter text-center"
