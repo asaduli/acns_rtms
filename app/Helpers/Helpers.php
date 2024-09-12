@@ -1,12 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\DB;
-use App\SpecificName;
-use App\Models\AcCarryForward;
-use App\Models\ArmsService;
-use App\Models\GenericName;
-use App\Models\RecDivision;
 use App\Models\PostCode;
+use App\Models\RecDivision;
+use Illuminate\Support\Facades\DB;
 
 class Helper
 {
@@ -237,11 +233,9 @@ class Helper
     //         $trainingCode = $serial;
     //     }
 
-
     //     if (!empty($genericNameId)) {
     //         $genericName = $genericInfo->name . '-' . $serial;
     //     }
-
 
     //     return $trainingCode . '_' . $genericName;
     // }
@@ -320,21 +314,21 @@ class Helper
         //PHP round up from 5 through 9 after decimal
         //Exception occurs when the last digit is excactly "5"
         /*
-		$numArr = explode(".", $num);
-		if(sizeof($numArr) > 1){ //If decimal exists
-			$afterDecimalPart = $numArr[1]; //Work with second part (After Decimal)
-			$lenOfAfterDecimalPart = strlen($afterDecimalPart); //Since we consider 2 Digits, need to check Third digit for round up
-			if($lenOfAfterDecimalPart >= ($digits+1)){
-				$lastDigit = substr($afterDecimalPart, $digits, 1); //Find Third Digit to check whether its 5 or not
-				if($lastDigit == 5){
-					$prevDigits = substr($afterDecimalPart, 0, $digits); //e.g. 557 => 55
-					$numberAfterDecimalAcceptedPart = ($prevDigits/pow(10,$digits)); //e.g. 55 => 0.55
-					$fullNumber = ($numArr[0] + $numberAfterDecimalAcceptedPart); //e.g. 29 + 0.55 = 29.55
-					$num = $fullNumber; //Re-assign the converted number
-				}//EOF-IF
-			}//EOF-IF
-		}//EOF-IF
-		*/
+        $numArr = explode(".", $num);
+        if(sizeof($numArr) > 1){ //If decimal exists
+        $afterDecimalPart = $numArr[1]; //Work with second part (After Decimal)
+        $lenOfAfterDecimalPart = strlen($afterDecimalPart); //Since we consider 2 Digits, need to check Third digit for round up
+        if($lenOfAfterDecimalPart >= ($digits+1)){
+        $lastDigit = substr($afterDecimalPart, $digits, 1); //Find Third Digit to check whether its 5 or not
+        if($lastDigit == 5){
+        $prevDigits = substr($afterDecimalPart, 0, $digits); //e.g. 557 => 55
+        $numberAfterDecimalAcceptedPart = ($prevDigits/pow(10,$digits)); //e.g. 55 => 0.55
+        $fullNumber = ($numArr[0] + $numberAfterDecimalAcceptedPart); //e.g. 29 + 0.55 = 29.55
+        $num = $fullNumber; //Re-assign the converted number
+        }//EOF-IF
+        }//EOF-IF
+        }//EOF-IF
+         */
         return number_format($num, $digits, '.', ',');
     }
 
@@ -397,12 +391,12 @@ class Helper
     public static function moneyFormat($num = 0)
     {
 
-        $tmp = explode(".", $num);  // for float or double values
+        $tmp = explode(".", $num); // for float or double values
         if ($num == '' && $num !== 0) {
             $strMoney = "0.00";
-        } elseif ($num == '0')
+        } elseif ($num == '0') {
             $strMoney = "0.0";
-        else {
+        } else {
             $strMoney = "";
         }
 
@@ -438,7 +432,7 @@ class Helper
 
     public static function eduDivision($division = null)
     {
-        $divisionArr = ['0' => __('label.SELECT_DIVISION_OPT')] + RecDivision::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();;
+        $divisionArr = ['0' => __('label.SELECT_DIVISION_OPT')] + RecDivision::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         if (!empty($division)) {
             return $divisionArr[$division];
         }
@@ -748,42 +742,42 @@ class Helper
     {
         $model = "";
         if ($roleId == 3) {
-            $model =  "App\Models\CoyComdMarking";
+            $model = "App\Models\CoyComdMarking";
         }
 
         if ($roleId == 4) {
 
-            $model =  'App\Models\CoyAdminJcoMarking';
+            $model = 'App\Models\CoyAdminJcoMarking';
         }
 
         if ($roleId == 5) {
 
-            $model =  'App\Models\CoyTrgIncrgMarking';
+            $model = 'App\Models\CoyTrgIncrgMarking';
         }
 
         if ($roleId == 6) {
 
-            $model =  'App\Models\CoyTrgCoordMarking';
+            $model = 'App\Models\CoyTrgCoordMarking';
         }
         if ($roleId == 7) {
 
-            $model =  'App\Models\PlPtInstrMarking';
+            $model = 'App\Models\PlPtInstrMarking';
         }
         if ($roleId == 8) {
 
-            $model =  'App\Models\PlDrillInstrMarking';
+            $model = 'App\Models\PlDrillInstrMarking';
         }
         if ($roleId == 9) {
 
-            $model =  'App\Models\PlBmrInstrMarking';
+            $model = 'App\Models\PlBmrInstrMarking';
         }
         if ($roleId == 10) {
 
-            $model =  'App\Models\PlWpnInstrMarking';
+            $model = 'App\Models\PlWpnInstrMarking';
         }
         if ($roleId == 12) {
 
-            $model =  'App\Models\PlTacInstrMarking';
+            $model = 'App\Models\PlTacInstrMarking';
         }
         return $model;
     }
@@ -801,7 +795,7 @@ class Helper
     public static function bloodGroup($bloodGroupId = null)
     {
 
-        $bloodGroupArr =  [
+        $bloodGroupArr = [
             '1' => 'O+(ve)',
             '2' => 'O-(ve)',
             '3' => 'A+(ve)',
@@ -823,57 +817,55 @@ class Helper
         $rctState = collect([
             'present' => [
                 '1' => __('label.ON_PARADE'),
-                '3' => __('label.PPGF')
+                '3' => __('label.PPGF'),
             ],
             'absent' => [
-                '2' => __('label.CMH'),      //name changed from "HOSP" to "CMH"
-                '4' => __('label.AWOL/OSL'),   //merged into one category
+                '2' => __('label.CMH'), //name changed from "HOSP" to "CMH"
+                '4' => __('label.AWOL/OSL'), //merged into one category
                 '6' => __('label.COMD'),
                 '7' => __('label.LEAVE'),
                 //new added
                 '8' => __('label.TMC'),
                 '9' => __('label.ATTN_B'),
-                '10' => __('label.ATTN_C/LINE_SICK')
+                '10' => __('label.ATTN_C/LINE_SICK'),
             ],
         ]);
 
-
         /* previous state category array */
         // $rctStateArr = ['1' => __('label.ON_PARADE')
-                    // , '2' => __('label.HOSP')
-                    // , '3' => __('label.PPGF')
-                    // , '4' => __('label.AWOL')
-                    // , '5' => __('label.OSL')
-                    // , '6' => __('label.COMD')
-                    // , '7' => __('label.LEAVE')];
+        // , '2' => __('label.HOSP')
+        // , '3' => __('label.PPGF')
+        // , '4' => __('label.AWOL')
+        // , '5' => __('label.OSL')
+        // , '6' => __('label.COMD')
+        // , '7' => __('label.LEAVE')];
 
-        if($category == 'flatten'){
+        if ($category == 'flatten') {
             $arr = [];
-            $rctState->each(function($value, $category) use(&$arr){
-                collect($value)->each(function($rctState, $id) use(&$arr) {
+            $rctState->each(function ($value, $category) use (&$arr) {
+                collect($value)->each(function ($rctState, $id) use (&$arr) {
                     return $arr[$id] = $rctState;
                 });
             });
             return $arr;
-        }
-        else if(in_array($category, $rctState->keys()->toArray())){
+        } else if (in_array($category, $rctState->keys()->toArray())) {
             return $rctState->get($category);
-        }
-        else if(blank($category)){
+        } else if (blank($category)) {
             return $rctState->toArray();
         }
     }
 
     public static function remarksArray()
     {
-        $remarksList = ['1' => __('label.PASS'), '2' => __('label.FAIL'), '3' => __('label.ABSENT'), '4' => __('label.HOSPITALIZED'), '5' => __('label.NOT_ATTEND'),'6'=>__('label.TMC'),'7'=>__('label.ATTN_C'),'8'=>__('label.ATTN_B'),'9'=>__('label.PPGF'),'10'=>__('label.OSL_AWOL'),'11'=>__('label.COMD'),'12'=>__('label.LEAVE')];
+        $remarksList = ['1' => __('label.PASS'), '2' => __('label.FAIL'), '3' => __('label.ABSENT'), '4' => __('label.HOSPITALIZED'), '5' => __('label.NOT_ATTEND'), '6' => __('label.TMC'), '7' => __('label.ATTN_C'), '8' => __('label.ATTN_B'), '9' => __('label.PPGF'), '10' => __('label.OSL_AWOL'), '11' => __('label.COMD'), '12' => __('label.LEAVE')];
         return $remarksList;
     }
 
-    public static function skillLevel($levelId = null){
+    public static function skillLevel($levelId = null)
+    {
         $skillLevelArr = ['1' => __('label.DISTRICT'),
-                            '2' => __('label.DIVISION'),
-                            '3' => __('label.NATIONAL')];
+            '2' => __('label.DIVISION'),
+            '3' => __('label.NATIONAL')];
 
         return $levelId ? $skillLevelArr[$levelId] : $skillLevelArr;
     }
@@ -883,24 +875,43 @@ class Helper
         return date('j F Y h:i A', strtotime($dateTime));
     }
 
-    public static function isMobileDevice(){
+    public static function isMobileDevice()
+    {
         $aMobileUA = array(
             '/iphone/i' => 'iPhone',
             '/ipod/i' => 'iPod',
             '/ipad/i' => 'iPad',
             '/android/i' => 'Android',
             '/blackberry/i' => 'BlackBerry',
-            '/webos/i' => 'Mobile'
+            '/webos/i' => 'Mobile',
         );
 
         //Return true if Mobile User Agent is detected
-        foreach($aMobileUA as $sMobileKey => $sMobileOS){
-            if(preg_match($sMobileKey, $_SERVER['HTTP_USER_AGENT'])){
+        foreach ($aMobileUA as $sMobileKey => $sMobileOS) {
+            if (preg_match($sMobileKey, $_SERVER['HTTP_USER_AGENT'])) {
                 return true;
             }
         }
         //Otherwise return false..
         return false;
     }
-}
 
+    public static function bootstrapColorArray($id = null)
+    {
+        $finalColor = ['1' => "green-steel green-stat",
+            '2' => "blue-steel blue-stat",
+            '3' => "purple-steel purple-stat",
+            '4' => "blue-steel blue-stat",
+            '5' => "green-steel green-stat",
+            '6' => "blue-steel blue-stat",
+            '7' => "purple-steel purple-stat",
+            '8' => "orange-steel orange-stat",
+            '9' => "green-steel green-stat",
+            '10' => "blue-steel blue-stat",
+            '11' => "purple-steel purple-stat",
+            '12' => "orange-steel orange-stat",
+        ];
+
+        return $id ? $finalColor[$id] : $finalColor;
+    }
+}

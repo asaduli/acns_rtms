@@ -109,88 +109,54 @@
         <?php
         $colClass = !empty($majorEvent) ? '3' : '4';
         ?>
-        <div class="col-lg-{{$colClass}} col-md-{{$colClass}} col-sm-6 col-xs-12">
-            <div class="dashboard-stat-v2 dashboard-stat2 dashboard-stat green-steel term-dashboard-stat green-stat height-100 tooltips">
-                <div class="display term-dashboard-display">
-                    <div class="number">
-                        <h3>
-                            <small class="font-white">Term-1</small>
-                        </h3>
-                        <span class="font-white font-13">Progress 58%</span>
-                    </div>
-                    <div class="">
-                        <svg id="animated-1" class="count-svg" data-svg-val="1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120" style="width: 80px;
-                             height: 80px;
-                             float: right;">
+        @if(!empty($termArr))
+            @foreach($termArr as $termId => $term)
+                <div class="col-lg-{{$colClass}} col-md-{{$colClass}} col-sm-6 col-xs-12">
+                    <div class="dashboard-stat-v2 dashboard-stat2 dashboard-stat {{ Helper::bootstrapColorArray($termId) ?? 'green-steel green-stat' }} term-dashboard-stat height-100 tooltips">
+                        <div class="display term-dashboard-display">
+                            <div class="number">
+                                <h3>
+                                    <small class="font-white">{{ !empty($term) ? $term : '' }}</small>
+                                </h3>
+                                <span class="font-white font-13">Progress {{ isset($termWisePercent[$termId]) ? round($termWisePercent[$termId]) : 0 }}%</span>
+                            </div>
+                            <div class="">
+                                <svg id="animated-1" class="count-svg" data-svg-val="1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120" style="width: 80px;
+                                    height: 80px;
+                                    float: right;">
 
-                        <?php
-                        $fDash = (58 * 251.2) / 100;
-                        $lDash = 251.2 - $fDash;
-                        ?>
-                        <path id="progress2" stroke-linecap="round" stroke-width="10" stroke="#a2dad7"
-                              fill="none" stroke-dasharray="251.2,0"
-                              d="M50 10
-                              a 40 40 0 0 1 0 80
-                              a 40 40 0 0 1 0 -80" >
-                        </path>
-                        <path id="progress-1" stroke-linecap="round" stroke-width="10" stroke="#ffffff" fill="none"
-                              stroke-dasharray="{{$fDash . ',' . $lDash}}"
-                              d="M50 10
-                              a 40 40 0 0 1 0 80
-                              a 40 40 0 0 1 0 -80">
-                        </path>
-                        <text id="count-1" x="50" y="50" text-anchor="middle" dy="7" font-size="20" class="" fill="#ffffff">58</text>
-                        </svg>
+                                <?php
+                                $fDash = ((isset($termWisePercent[$termId]) ? round($termWisePercent[$termId]) : 0) * 251.2) / 100;
+                                $lDash = 251.2 - $fDash;
+                                ?>
+                                <path id="progress2" stroke-linecap="round" stroke-width="10" stroke="#a2dad7"
+                                    fill="none" stroke-dasharray="251.2,0"
+                                    d="M50 10
+                                    a 40 40 0 0 1 0 80
+                                    a 40 40 0 0 1 0 -80" >
+                                </path>
+                                <path id="progress-1" stroke-linecap="round" stroke-width="10" stroke="#ffffff" fill="none"
+                                    stroke-dasharray="{{$fDash . ',' . $lDash}}"
+                                    d="M50 10
+                                    a 40 40 0 0 1 0 80
+                                    a 40 40 0 0 1 0 -80">
+                                </path>
+                                <text id="count-{{ $termId }}" x="50" y="50" text-anchor="middle" dy="7" font-size="20" class="" fill="#ffffff">{{ isset($termWisePercent[$termId]) ? round($termWisePercent[$termId]) : 0 }}%</text>
+                                </svg>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-lg-{{$colClass}} col-md-{{$colClass}} col-sm-6 col-xs-12">
-            <div class="dashboard-stat-v2 dashboard-stat2 dashboard-stat red-steel term-dashboard-stat red-stat height-100 tooltips">
-                <div class="display term-dashboard-display">
-                    <div class="number">
-                        <h3>
-                            <small class="font-white">Term-2</small>
-                        </h3>
-                        <span class="font-white font-13">Progress 36%</span>
-                    </div>
-                    <div class="">
-                        <svg id="animated-2" class="count-svg" data-svg-val="2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120" style="width: 80px;
-                             height: 80px;
-                             float: right;">
-                        <circle cx="50" cy="50" r="50" fill="#C49F4701"/>
-                        <?php
-                        $fDash = (36 * 251.2) / 100;
-                        $lDash = 251.2 - $fDash;
-                        ?>
-                        <path id="progress2" stroke-linecap="round" stroke-width="10" stroke="#f1a5aa"
-                              fill="none" stroke-dasharray="251.2,0"
-                              d="M50 10
-                              a 40 40 0 0 1 0 80
-                              a 40 40 0 0 1 0 -80" >
-                        </path>
-                        <path id="progress-2" stroke-linecap="round" stroke-width="10" stroke="#ffffff" fill="none"
-                              stroke-dasharray="{{$fDash . ',' . $lDash}}"
-                              d="M50 10
-                              a 40 40 0 0 1 0 80
-                              a 40 40 0 0 1 0 -80">
-                        </path>
-                        <text id="count-2" x="50" y="50" text-anchor="middle" dy="7" font-size="20" fill="#ffffff" class="bold font-white">36</text>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+            @endforeach
+        @endif
         <div class="col-lg-{{$colClass}} col-md-{{$colClass}} col-sm-6 col-xs-12">
             <div class="dashboard-stat-v2 dashboard-stat2 dashboard-stat red-steel term-dashboard-stat purple-stat height-100 tooltips">
                 <div class="display term-dashboard-display">
                     <div class="number">
                         <h3>
-                            <small class="font-white">Term-3</small>
+                            <small class="font-white">@lang('label.COURSE')</small>
                         </h3>
-                        <span class="font-white font-13">Progress 96%</span>
+                        <span class="font-white font-13">Progress {{ !empty($trainingYearProgress) ? round($trainingYearProgress) : 0 }}%</span>
                     </div>
                     <div class="">
                         <svg id="animated-3" class="count-svg" data-svg-val="3" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120" style="width: 80px;
@@ -198,7 +164,7 @@
                              float: right;">
                         <circle cx="50" cy="50" r="50" fill="#C49F4701"/>
                         <?php
-                        $fDash = (96 * 251.2) / 100;
+                        $fDash = ((!empty($trainingYearProgress) ? round($trainingYearProgress) : 0) * 251.2) / 100;
                         $lDash = 251.2 - $fDash;
                         ?>
                         <path id="progress2" stroke-linecap="round" stroke-width="10" stroke="#c7a2d5"
@@ -213,7 +179,7 @@
                               a 40 40 0 0 1 0 80
                               a 40 40 0 0 1 0 -80">
                         </path>
-                        <text id="count-3"  x="50" y="50" text-anchor="middle" dy="7" font-size="20" fill="#ffffff" class="bold font-white">96</text>
+                        <text id="count-3"  x="50" y="50" text-anchor="middle" dy="7" font-size="20" fill="#ffffff" class="bold font-white">{{ !empty($trainingYearProgress) ? round($trainingYearProgress) : 0 }}</text>
                         </svg>
                     </div>
                 </div>
@@ -226,7 +192,7 @@
                     <h4 class="font-white text-center bold font-12">@lang('label.MAJOR_EVENTS')</h4>
                 </div>
                 <div class="padding-5">
-                    <marquee direction="up" onmouseover="this.stop();" onmouseout="this.start();" class="height-100">
+                    <marquee direction="up" scrollamount="2" onmouseover="this.stop();" onmouseout="this.start();" class="height-100">
                         @if (!$majorEvent->isEmpty())
                         @foreach ($majorEvent as $item)
 
@@ -320,8 +286,8 @@
                         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
                             <div class="text-center">
                                 <div class="dot bg-white rounded dashboard-dots display-dot-design">
-                                    <span class="wt-bold text-center display-block font-green-steel">01</span>
-                                    <span class="bold text-center display-block font-12 font-green-steel">@lang('label.CURRENT_BATCHES')</span>
+                                    <span class="wt-bold text-center display-block font-green-steel">{{ $recruitPlanned }}</span>
+                                    <span class="bold text-center display-block font-12 font-green-steel">@lang('label.PLANNED_STRENGTH')</span>
                                 </div>
                             </div>
                         </div>
@@ -329,27 +295,29 @@
                         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
                             <div style="text-align:center">
                                 <div class="dot bg-white rounded dashboard-dots display-dot-design">
-                                    <span class="wt-bold text-center font-red-steel display-block">01</span>
-                                    <span class="font-12 text-center font-red-steel display-block">@lang('label.TOTAL_CENTERS')</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
-                            <div style="text-align:center">
-                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
-                                    <span class="wt-bold text-center font-blue-steel display-block">48</span>
-                                    <span class="font-12 text-center font-blue-steel display-block">@lang('label.TOTAL_GRADED_EVENTS')</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
-                            <div style="text-align:center">
-                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
-                                    <span class="wt-bold text-center font-purple-steel display-block">1461</span>
+                                    <span class="wt-bold text-center font-purple-steel display-block">{{ $recruitCurrent }}</span>
                                     <span class="font-12 text-center font-purple-steel display-block">@lang('label.TOTAL_STRENGTH')</span>
                                 </div>
                             </div>
                         </div>
+
+                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
+                            <div style="text-align:center">
+                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
+                                    <span class="wt-bold text-center font-red-steel display-block">{{ $plannedBatchRecruit }}</span>
+                                    <span class="font-12 text-center font-red-steel display-block">@lang('label.PLANNED_BATCH_RECRUIT')</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 dot-circle display-dot-design">
+                            <div style="text-align:center">
+                                <div class="dot bg-white rounded dashboard-dots display-dot-design">
+                                    <span class="wt-bold text-center font-blue-steel display-block">{{ $totalGradedEvent }}</span>
+                                    <span class="font-12 text-center font-blue-steel display-block">@lang('label.TOTAL_GRADED_EVENTS')</span>
+                                </div>
+                            </div>
+                        </div>
+
                 </div>
         </div>
         <!--drop chart center wise-->
@@ -438,7 +406,7 @@
         </div>
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 bg-yellow green tooltips"
-               href="{{ URL::to('moduleToBatch') }}" title="@lang('label.RELATIONSHIP_SETUP')">
+               href="{{ URL::to('moduleToBatch') }}" title="@lang('label.MODULE_TO_BATCH')">
                 <div class="visual">
                     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 250 250">
                     <image xlink:href="data:img/png;base64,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"/>
@@ -456,7 +424,7 @@
         </div>
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 green tooltips"
-               href="{{ URL::to('subjectToModule') }}" title="@lang('label.RELATIONSHIP_SETUP')">
+               href="{{ URL::to('subjectToModule') }}" title="@lang('label.SUBJECT_TO_MODULE')">
                 <div class="visual">
                     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 250 250">
                     <image xlink:href="data:img/png;base64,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"/>
@@ -474,7 +442,7 @@
         </div>
         <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
             <a class="dashboard-stat dashboard-stat-v2 red-soft tooltips"
-               href="{{ URL::to('eventToSubject') }}" title="@lang('label.RELATIONSHIP_SETUP')">
+               href="{{ URL::to('eventToSubject') }}" title="@lang('label.EVENT_TO_SUBJECT')">
                 <div class="visual">
                     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 250 250">
                     <image xlink:href="data:img/png;base64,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"/>
@@ -706,10 +674,13 @@
 </div>
 <script src="{{ asset('public/js/apexcharts.min.js') }}" type="text/javascript"></script>
 <script>
+var recruitPlanned = @json($recruitPlanned);
+var totalRecruit = @json($recruitCurrent);
+
  var options1 = {
                         series: [{
                         name: '',
-                                data: [1472,1416]
+                                data: [recruitPlanned,totalRecruit]
                         }],
                                 annotations: {
                                 points: [{
@@ -753,7 +724,7 @@
                                     labels: {
                                     rotate: - 60
                                     },
-                                            categories: ['Forecasted by PA Date', 'Total Strength'],
+                                            categories: ["@lang('label.PLANNED_STRENGTH')", "@lang('label.TOTAL_STRENGTH')"],
                                             tickPlacement: 'on',
 
                                 },
@@ -1020,11 +991,17 @@ $attn_c = !empty($otherAbsentArr[10]) ? count($otherAbsentArr[10]) : 0;
 
 
 
-
+                        var totalRecruit = @json($recruitCurrent);
+                        var droppedRecruit = @json($droppedRecruit);
+                        // Define seriesArr as an object in JavaScript
+                        var seriesArr = {
+                            1: 'Total Recruit',
+                            2: 'Dropped Recruit'
+                        };
                         var options3 = {
                         responsive: true,
                                 maintainAspectRatio: false,
-                                series: [90, 10],
+                                series: [totalRecruit, droppedRecruit],
                                 chart: {
                                 width: 300,
                                         height: 150,
@@ -1032,7 +1009,7 @@ $attn_c = !empty($otherAbsentArr[10]) ? count($otherAbsentArr[10]) : 0;
                                 },
                                 plotOptions: {
                                 pie: {
-                                startAngle: - 90,
+                                startAngle: - totalRecruit,
                                         endAngle: 270
                                 }
                                 },
@@ -1044,7 +1021,8 @@ $attn_c = !empty($otherAbsentArr[10]) ? count($otherAbsentArr[10]) : 0;
                                 },
                                 legend: {
                                 formatter: function(val, opts) {
-                                return val + " - " + opts.w.globals.series[opts.seriesIndex]
+                                var seriesName = seriesArr[opts.seriesIndex + 1];
+                                return seriesName;
                                 }
                                 },
                                 title: {
