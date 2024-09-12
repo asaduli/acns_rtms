@@ -2200,5 +2200,10 @@ return [
     'TOTAL_CENTERS' => 'Total Centers',
     'TOTAL_GRADED_EVENTS' => 'Total Graded Events',
     'DETAIL_EVENT_RESULT' => 'Detail Event Result',
+    'PLANNED_STRENGTH' => 'Planned Strength',
+    'PLANNED_BATCH_RECRUIT' => 'Planned Batch Recruit',
+    'TERM_WT_FOR_PROGRESS' => '60',
+    'CHARAC_WT_FOR_PROGRESS' => '20',
+    'OBSN_WT_FOR_PROGRESS' => '20',
 
 ];
