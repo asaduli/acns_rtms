@@ -161,14 +161,16 @@
                                                 ? Helper::numberFormat($headerMksWtTotalArr['total_weight'])
                                                 : null !!})</span>
                                         </th>
-
-                                        <th class="vcenter text-center">@lang('label.MKS')
-                                            <span>({{ !empty($characterAssessmentTotalMarkRange) ? Helper::numberFormat($characterAssessmentTotalMarkRange) : 0 }})</span>
-                                        </th>
-
-                                        <th class="vcenter text-center">@lang('label.WT')
-                                            <span>({{ !empty($characterAssessmentTotalWeightRange) ? Helper::numberFormat($characterAssessmentTotalWeightRange) : 0 }})</span>
-                                        </th>
+                                        @if (!empty($characterAssessmentTotalMarkRange))
+                                            <th class="vcenter text-center">@lang('label.MKS')
+                                                <span>({{ !empty($characterAssessmentTotalMarkRange) ? Helper::numberFormat($characterAssessmentTotalMarkRange) : 0 }})</span>
+                                            </th>
+                                        @endif
+                                        @if (!empty($characterAssessmentTotalWeightRange))
+                                            <th class="vcenter text-center">@lang('label.WT')
+                                                <span>({{ !empty($characterAssessmentTotalWeightRange) ? Helper::numberFormat($characterAssessmentTotalWeightRange) : 0 }})</span>
+                                            </th>
+                                        @endif
 
                                         {{-- Obsn mks and wt range --}}
                                         <th class="vcenter text-right">@lang('label.MKS')
@@ -246,13 +248,20 @@
                                                 <td class="vcenter text-right">{!! isset($target['achieved_event_mark']) ? Helper::numberFormat($target['achieved_event_mark']) : '--' !!}</td>
                                                 <td class="vcenter text-right">{!! isset($target['achieved_event_wt']) ? Helper::numberFormat($target['achieved_event_wt']) : '--' !!}</td>
 
+
                                                 {{-- total character assessment mark & wt --}}
-                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_mark'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_mark'])
-                                                    : 0 !!}</td>
-                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_weight'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_weight'])
-                                                    : 0 !!}</td>
+
+                                                @if (!empty($characterAssessmentTotalMarkRange))
+                                                    <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_mark'])
+                                                        ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_mark'])
+                                                        : 0 !!}</td>
+                                                @endif
+                                                @if (!empty($characterAssessmentTotalWeightRange))
+                                                    <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_weight'])
+                                                        ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_weight'])
+                                                        : 0 !!}</td>
+                                                @endif
+
                                                 {{-- end total character assessment mark & wt --}}
 
 

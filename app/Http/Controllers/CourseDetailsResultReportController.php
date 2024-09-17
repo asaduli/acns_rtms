@@ -126,7 +126,6 @@ class CourseDetailsResultReportController extends Controller
 
                     $totalParticular['total_particular_mark'] = !empty($totalParticular['total_particular_mark']) ? $totalParticular['total_particular_mark'] : 0;
                     $totalParticular['total_particular_mark'] += $particular->mark;
-
                 }
             }
 
@@ -185,7 +184,7 @@ class CourseDetailsResultReportController extends Controller
 
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
-                ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->distinct('battery_to_squad.battery_id')
                 ->pluck('battery.name', 'battery.id')
                 ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
@@ -211,21 +210,21 @@ class CourseDetailsResultReportController extends Controller
 
             // get recruit data
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                                            ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
-                                                $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
-                                            })
-                                            // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                            ->where('recruit_to_squad.batch_id', $request->batch_id)
-                                            ->where('recruit_to_squad.term_id', $termId)
-                                            // ->distinct('recruit_to_squad.recruit_id')
-                                            ->when($request->battery_id, function ($query, $batteryId) {
-                                                return $query->where('battery_to_squad.battery_id', $batteryId);
-                                            })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                                            ->when(($request->sort == 'recruit_no'), function ($query) {
-                                                return $query->orderBy('recruit.recruit_no', 'asc');
-                                            })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                                            return $query->orderBy('recruit.army_no', 'asc');
-                                        })->get();
+                ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
+                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
+                })
+                // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                ->where('recruit_to_squad.term_id', $termId)
+                // ->distinct('recruit_to_squad.recruit_id')
+                ->when($request->battery_id, function ($query, $batteryId) {
+                    return $query->where('battery_to_squad.battery_id', $batteryId);
+                })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                ->when(($request->sort == 'recruit_no'), function ($query) {
+                    return $query->orderBy('recruit.recruit_no', 'asc');
+                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
+                    return $query->orderBy('recruit.army_no', 'asc');
+                })->get();
 
             //get assigned mark data
             $markArr = Marking::where('batch_id', $request->batch_id)->select('marking.*')->get();
@@ -303,7 +302,6 @@ class CourseDetailsResultReportController extends Controller
                     $characterAssessmentTotalMarkRange += $assessment['mark'];
                     $characterAssessmentTotalWeightRange += $assessment['weight'];
                 }
-
             }
 
             $characterAssessmentData = CharacterAssessmentMarking::where('batch_id', $request->batch_id)
@@ -446,22 +444,21 @@ class CourseDetailsResultReportController extends Controller
 
                     //obsn total
                     $targetArr[$recruit->id]['total_obsn_weight'] = (isset($rectOicObsnDataArr['weight'][$recruit->id]) ? $rectOicObsnDataArr['weight'][$recruit->id] : 0)
-                         + (isset($siObsnDataArr['weight'][$recruit->id]) ? $siObsnDataArr['weight'][$recruit->id] : 0)
-                         + (isset($ciObsnDataArr['weight'][$recruit->id]) ? $ciObsnDataArr['weight'][$recruit->id] : 0);
+                        + (isset($siObsnDataArr['weight'][$recruit->id]) ? $siObsnDataArr['weight'][$recruit->id] : 0)
+                        + (isset($ciObsnDataArr['weight'][$recruit->id]) ? $ciObsnDataArr['weight'][$recruit->id] : 0);
 
                     $targetArr[$recruit->id]['total_obsn_mark'] = (isset($rectOicObsnDataArr['mark'][$recruit->id]) ? $rectOicObsnDataArr['mark'][$recruit->id] : 0)
-                         + (isset($siObsnDataArr['mark'][$recruit->id]) ? $siObsnDataArr['mark'][$recruit->id] : 0)
-                         + (isset($ciObsnDataArr['mark'][$recruit->id]) ? $ciObsnDataArr['mark'][$recruit->id] : 0);
+                        + (isset($siObsnDataArr['mark'][$recruit->id]) ? $siObsnDataArr['mark'][$recruit->id] : 0)
+                        + (isset($ciObsnDataArr['mark'][$recruit->id]) ? $ciObsnDataArr['mark'][$recruit->id] : 0);
 
                     //grand total
                     $targetArr[$recruit->id]['total_weight'] = (isset($targetArr[$recruit->id]['total_event_wt']) ? $targetArr[$recruit->id]['total_event_wt'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_character_assess_weight']) ? $targetArr[$recruit->id]['total_character_assess_weight'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_obsn_weight']) ? $targetArr[$recruit->id]['total_obsn_weight'] : 0);
+                        + (isset($targetArr[$recruit->id]['total_character_assess_weight']) ? $targetArr[$recruit->id]['total_character_assess_weight'] : 0)
+                        + (isset($targetArr[$recruit->id]['total_obsn_weight']) ? $targetArr[$recruit->id]['total_obsn_weight'] : 0);
 
                     $targetArr[$recruit->id]['total_mark'] = (isset($targetArr[$recruit->id]['total_event_mark']) ? $targetArr[$recruit->id]['total_event_mark'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_character_assess_mark']) ? $targetArr[$recruit->id]['total_character_assess_mark'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_obsn_mark']) ? $targetArr[$recruit->id]['total_obsn_mark'] : 0);
-
+                        + (isset($targetArr[$recruit->id]['total_character_assess_mark']) ? $targetArr[$recruit->id]['total_character_assess_mark'] : 0)
+                        + (isset($targetArr[$recruit->id]['total_obsn_mark']) ? $targetArr[$recruit->id]['total_obsn_mark'] : 0);
                 }
             }
 
@@ -688,8 +685,12 @@ class CourseDetailsResultReportController extends Controller
     {
         $batteryView = '';
         //get battery list
-        $batteryList = ['0' => __('label.ALL_BATTERY')] + Battery::where('battery.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
+        $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
+            ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
+            ->distinct('battery_to_squad.battery_id')
+            ->pluck('battery.name', 'battery.id')
+            ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
+
         if (!empty($batteryList)) {
             $batteryView = view('report.courseDetailsResult.showBattery', compact('batteryList'))->render();
         }
@@ -715,5 +716,4 @@ class CourseDetailsResultReportController extends Controller
         return redirect('courseDetailsResult?generate=true&training_year_id='
             . $request->training_year_id . '&batch_id=' . $request->batch_id . '&battery_id=' . $request->battery_id . '&sort=' . $request->sort);
     }
-
 }

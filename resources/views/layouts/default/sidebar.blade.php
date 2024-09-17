@@ -712,7 +712,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </li>
             @endif --}}
 
-            {{-- @if (in_array(Auth::user()->group_id, ['3', '4']))
+            @if (in_array(Auth::user()->group_id, ['3', '4']))
                 <li <?php $current = in_array($controllerName, ['unlockobsnmark']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-unlock"></i>
@@ -729,7 +729,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </ul>
             </li>
 
-                <li <?php $current = in_array($controllerName, ['document']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                {{-- <li <?php $current = in_array($controllerName, ['document']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                         <a href="{{ url('/document') }}" class="nav-link ">
                             <i class="fa fa-file-archive-o"></i>
                             <span class="title">@lang('label.DOCUMENT_GALLERY')</span>
@@ -741,8 +741,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         <i class="fa fa-photo"></i>
                         <span class="title">@lang('label.PHOTO_GALLERY')</span>
                     </a>
-                </li>
-            @endif --}}
+                </li> --}}
+            @endif
 
             <?php
             $iconArr = [

@@ -389,84 +389,86 @@
             </table>
         </div>
         <div class="clear-fix"></div>
+        @if (!empty($characMarkWtRangeRowCount))
 
-        @if ($characMarkWtRangeRowCount == $characterAssessmentLockCount)
-            @if (empty($lockInfo))
-                <div class="form-actions">
-                    <div class="row">
-                        <div class="col-md-offset-5 col-md-5">
-                            <button type="button" class="btn blue" id="saveAsDraft" value="1">
-                                @lang('label.SAVE_AS_DRAFT')</button>
+            @if ($characMarkWtRangeRowCount == $characterAssessmentLockCount)
+                @if (empty($lockInfo))
+                    <div class="form-actions">
+                        <div class="row">
+                            <div class="col-md-offset-5 col-md-5">
+                                <button type="button" class="btn blue" id="saveAsDraft" value="1">
+                                    @lang('label.SAVE_AS_DRAFT')</button>
 
-                            @if (empty($request->battery_id) && empty($request->squad_id))
-                                <button type="button" class="btn green" id="submitBtn" value="2"
-                                    data-remote="false">
-                                    @lang('label.LOCK_AND_FORWARD')</button>
-                            @endif
+                                @if (empty($request->battery_id) && empty($request->squad_id))
+                                    <button type="button" class="btn green" id="submitBtn" value="2"
+                                        data-remote="false">
+                                        @lang('label.LOCK_AND_FORWARD')</button>
+                                @endif
 
+                            </div>
                         </div>
                     </div>
-                </div>
-            @elseif(!empty($lockInfo) && $lockInfo->status == '1')
-                <div class="col-md-offset-5 col-md-5">
+                @elseif(!empty($lockInfo) && $lockInfo->status == '1')
+                    <div class="col-md-offset-5 col-md-5">
 
-                    @if (!empty($lockInfoForNext))
-                        {{-- @if (!empty($lockInfoForNext) && $lockInfoForNext->status == '1') --}}
-                        <span class='label label-danger'>
-                            @lang('label.SI_OBSN_MARKS_HAS_BEEN_LOCKED'),
-                            @lang('label.YOU_CAN_NOT_SEND_UNLOCK_REQUEST')
-                        </span>
-                    @else
-                        @if (empty($request->battery_id) && empty($request->squad_id))
-                            <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
-                                href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top"
-                                data-rel="tooltip" data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i
-                                    class="fa fa-unlock text-white"></i>
-                                @lang('label.REQUEST_TO_UNLOCK')
-                            </a>
+                        @if (!empty($lockInfoForNext))
+                            {{-- @if (!empty($lockInfoForNext) && $lockInfoForNext->status == '1') --}}
+                            <span class='label label-danger'>
+                                @lang('label.SI_OBSN_MARKS_HAS_BEEN_LOCKED'),
+                                @lang('label.YOU_CAN_NOT_SEND_UNLOCK_REQUEST')
+                            </span>
+                        @else
+                            @if (empty($request->battery_id) && empty($request->squad_id))
+                                <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
+                                    href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top"
+                                    data-rel="tooltip" data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i
+                                        class="fa fa-unlock text-white"></i>
+                                    @lang('label.REQUEST_TO_UNLOCK')
+                                </a>
+                            @endif
                         @endif
-                    @endif
-                </div>
-                <div id="unlockForMark-{!! $lockInfo->id !!}" class="modal fade" tabindex="-1" role="basic"
-                    aria-hidden="true">
-                    {{ Form::hidden('lock_id', !empty($lockInfo->id) ? $lockInfo->id : null, ['id' => 'lockId']) }}
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header clone-modal-header">
-                                <button type="button" class="close" data-dismiss="modal"
-                                    aria-hidden="true"></button>
-                                <h4 class="modal-title text-center">@lang('label.REQUEST_TO_UNLOCK')</h4>
-                            </div>
-                            <div class="modal-body">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        {{-- <div class="request-to-unlock">
+                    </div>
+                    <div id="unlockForMark-{!! $lockInfo->id !!}" class="modal fade" tabindex="-1"
+                        role="basic" aria-hidden="true">
+                        {{ Form::hidden('lock_id', !empty($lockInfo->id) ? $lockInfo->id : null, ['id' => 'lockId']) }}
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header clone-modal-header">
+                                    <button type="button" class="close" data-dismiss="modal"
+                                        aria-hidden="true"></button>
+                                    <h4 class="modal-title text-center">@lang('label.REQUEST_TO_UNLOCK')</h4>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            {{-- <div class="request-to-unlock">
                                         <i class="fa fa-exclamation-triangle fa-fw"></i> @lang('label.ALERT_MESSAGE_FOR_BN_COMD')
                                     </div> --}}
-                                        <span>@lang('label.UNLOCK_INSTRUCTION_FOR_MARK_INFO') <span class="text-danger"> *</span></span>
-                                        {{ Form::textarea('unlock_message', null, ['class' => 'form-control', 'required', 'id' => 'unlockMessage']) }}
+                                            <span>@lang('label.UNLOCK_INSTRUCTION_FOR_MARK_INFO') <span class="text-danger"> *</span></span>
+                                            {{ Form::textarea('unlock_message', null, ['class' => 'form-control', 'required', 'id' => 'unlockMessage']) }}
 
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" data-dismiss="modal"
-                                    class="btn btn-outline dark">@lang('label.CANCEL')</button>
-                                <button type="button" class="btn green"
-                                    id="unlockReqBtn">@lang('label.SEND_REQUEST')</button>
+                                <div class="modal-footer">
+                                    <button type="button" data-dismiss="modal"
+                                        class="btn btn-outline dark">@lang('label.CANCEL')</button>
+                                    <button type="button" class="btn green"
+                                        id="unlockReqBtn">@lang('label.SEND_REQUEST')</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            @elseif(!empty($lockInfo) && $lockInfo->status == '2')
-                <div class="col-md-6 col-md-offset-3">
-                    <span class="label label-danger">
-                        @lang('label.UNLOCK_REQUEST_HAS_BEEN_SENT_TO_SI_OR_CI_BY') {!! $lockInfo->rank . ' ' . $lockInfo->full_name . '(' . $lockInfo->official_name . ')' !!} @lang('label.AT') {!! Helper::dateTimeFormat($lockInfo->locked_at) !!}
-                    </span>
-                </div>
+                @elseif(!empty($lockInfo) && $lockInfo->status == '2')
+                    <div class="col-md-6 col-md-offset-3">
+                        <span class="label label-danger">
+                            @lang('label.UNLOCK_REQUEST_HAS_BEEN_SENT_TO_SI_OR_CI_BY') {!! $lockInfo->rank . ' ' . $lockInfo->full_name . '(' . $lockInfo->official_name . ')' !!} @lang('label.AT') {!! Helper::dateTimeFormat($lockInfo->locked_at) !!}
+                        </span>
+                    </div>
+                @endif
             @endif
-        @endif
 
+        @endif
     </div>
 </div>
 
@@ -652,15 +654,15 @@
                     App.unblockUI();
                     // console.log('stop here');
                 }
-                        console.log((index+1) +'/'+ recruitArr.length)
-                        console.log(
-                     "markDependOnHundredPercent:" + markDependOnHundredPercent +
+                console.log((index + 1) + '/' + recruitArr.length)
+                console.log(
+                    "markDependOnHundredPercent:" + markDependOnHundredPercent +
                     " ,markDependOnDefaultPercent:" + markDependOnDefaultPercent +
-                     " ,defaultObsnMark:" + defaultObsnMark + " ,defaultObsnWt:" +
-                     defaultObsnWt, " ,totalMksBeforeObsMks:" + totalMksBeforeObsMks +
-                     " ,totalWtBeforeObsMks:" + totalWtBeforeObsMks + " ,gTotalMarks:" +
+                    " ,defaultObsnMark:" + defaultObsnMark + " ,defaultObsnWt:" +
+                    defaultObsnWt, " ,totalMksBeforeObsMks:" + totalMksBeforeObsMks +
+                    " ,totalWtBeforeObsMks:" + totalWtBeforeObsMks + " ,gTotalMarks:" +
                     gTotalMarks + " ,gTotalWeight:" + gTotalWeight
-                 )
+                )
             });
 
         });

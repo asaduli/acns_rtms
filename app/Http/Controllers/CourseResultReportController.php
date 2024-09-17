@@ -64,7 +64,7 @@ class CourseResultReportController extends Controller
 
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
-                ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->distinct('battery_to_squad.battery_id')
                 ->pluck('battery.name', 'battery.id')
                 ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
@@ -78,12 +78,12 @@ class CourseResultReportController extends Controller
                 ->distinct('recruit_to_squad.recruit_id')
                 ->when($request->battery_id, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
-                })->select('recruit.*','recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
                 ->when(($request->sort == 'recruit_no'), function ($query) {
                     return $query->orderBy('recruit.recruit_no', 'asc');
                 })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                return $query->orderBy('recruit.army_no', 'asc');
-            })->get();
+                    return $query->orderBy('recruit.army_no', 'asc');
+                })->get();
 
             //get total event and particular mark / wt
             $eventData = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
@@ -144,7 +144,6 @@ class CourseResultReportController extends Controller
                     $characterAssessmentTotalMarkRange += $assessment['mark'];
                     $characterAssessmentTotalWeightRange += $assessment['weight'];
                 }
-
             }
 
             $characterAssessmentData = CharacterAssessmentMarking::where('batch_id', $request->batch_id)
@@ -256,22 +255,21 @@ class CourseResultReportController extends Controller
 
                     //obsn total
                     $targetArr[$recruit->id]['total_obsn_weight'] = (isset($rectOicObsnDataArr['weight'][$recruit->id]) ? $rectOicObsnDataArr['weight'][$recruit->id] : 0)
-                         + (isset($siObsnDataArr['weight'][$recruit->id]) ? $siObsnDataArr['weight'][$recruit->id] : 0)
-                         + (isset($ciObsnDataArr['weight'][$recruit->id]) ? $ciObsnDataArr['weight'][$recruit->id] : 0);
+                        + (isset($siObsnDataArr['weight'][$recruit->id]) ? $siObsnDataArr['weight'][$recruit->id] : 0)
+                        + (isset($ciObsnDataArr['weight'][$recruit->id]) ? $ciObsnDataArr['weight'][$recruit->id] : 0);
 
                     $targetArr[$recruit->id]['total_obsn_mark'] = (isset($rectOicObsnDataArr['mark'][$recruit->id]) ? $rectOicObsnDataArr['mark'][$recruit->id] : 0)
-                         + (isset($siObsnDataArr['mark'][$recruit->id]) ? $siObsnDataArr['mark'][$recruit->id] : 0)
-                         + (isset($ciObsnDataArr['mark'][$recruit->id]) ? $ciObsnDataArr['mark'][$recruit->id] : 0);
+                        + (isset($siObsnDataArr['mark'][$recruit->id]) ? $siObsnDataArr['mark'][$recruit->id] : 0)
+                        + (isset($ciObsnDataArr['mark'][$recruit->id]) ? $ciObsnDataArr['mark'][$recruit->id] : 0);
 
                     //grand total
                     $targetArr[$recruit->id]['total_weight'] = (isset($targetArr[$recruit->id]['total_event_wt']) ? $targetArr[$recruit->id]['total_event_wt'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_character_assess_weight']) ? $targetArr[$recruit->id]['total_character_assess_weight'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_obsn_weight']) ? $targetArr[$recruit->id]['total_obsn_weight'] : 0);
+                        + (isset($targetArr[$recruit->id]['total_character_assess_weight']) ? $targetArr[$recruit->id]['total_character_assess_weight'] : 0)
+                        + (isset($targetArr[$recruit->id]['total_obsn_weight']) ? $targetArr[$recruit->id]['total_obsn_weight'] : 0);
 
                     $targetArr[$recruit->id]['total_mark'] = (isset($targetArr[$recruit->id]['total_event_mark']) ? $targetArr[$recruit->id]['total_event_mark'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_character_assess_mark']) ? $targetArr[$recruit->id]['total_character_assess_mark'] : 0)
-                         + (isset($targetArr[$recruit->id]['total_obsn_mark']) ? $targetArr[$recruit->id]['total_obsn_mark'] : 0);
-
+                        + (isset($targetArr[$recruit->id]['total_character_assess_mark']) ? $targetArr[$recruit->id]['total_character_assess_mark'] : 0)
+                        + (isset($targetArr[$recruit->id]['total_obsn_mark']) ? $targetArr[$recruit->id]['total_obsn_mark'] : 0);
                 }
             }
 
@@ -316,7 +314,7 @@ class CourseResultReportController extends Controller
                 }
             });
 
-// dd($targetArr);
+            // dd($targetArr);
 
 
             if ($request->view == 'print') {
@@ -350,7 +348,8 @@ class CourseResultReportController extends Controller
                     'mode' => 'utf-8',
                 ]);
 
-                $html = view('report.courseResult.print.index', compact('request',
+                $html = view('report.courseResult.print.index', compact(
+                    'request',
                     'trainingYearList',
                     'batchList',
                     'headerMksWtTotalArr',
@@ -372,7 +371,7 @@ class CourseResultReportController extends Controller
                     'rectOicObsnDataArr',
                     'siObsnDataArr',
                     'ciObsnDataArr',
-                    ))->render();
+                ))->render();
 
                 $mpdf->defaultfooterfontsize = 7;
                 $mpdf->defaultfooterfontstyle = 'R';
@@ -382,7 +381,6 @@ class CourseResultReportController extends Controller
 
                 $mpdf->WriteHTML($html);
                 $mpdf->OutputHttpDownload('Course_Result.pdf');
-
             } elseif ($request->view == 'excel') {
 
                 $viewFile = 'report.courseResult.print.index';
@@ -459,8 +457,12 @@ class CourseResultReportController extends Controller
     {
         $batteryView = '';
         //get battery list
-        $batteryList = ['0' => __('label.ALL_BATTERY')] + Battery::where('battery.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
+
+        $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
+            ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
+            ->distinct('battery_to_squad.battery_id')
+            ->pluck('battery.name', 'battery.id')
+            ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
         if (!empty($batteryList)) {
             $batteryView = view('report.courseResult.showBattery', compact('batteryList'))->render();
         }
@@ -486,5 +488,4 @@ class CourseResultReportController extends Controller
         return redirect('courseResult?generate=true&training_year_id='
             . $request->training_year_id . '&batch_id=' . $request->batch_id . '&battery_id=' . $request->battery_id . '&sort=' . $request->sort);
     }
-
 }

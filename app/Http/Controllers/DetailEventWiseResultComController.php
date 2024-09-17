@@ -71,7 +71,7 @@ class DetailEventWiseResultComController extends Controller
 
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
-                ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->distinct('battery_to_squad.battery_id')
                 ->pluck('battery.name', 'battery.id')
                 ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
@@ -454,7 +454,11 @@ class DetailEventWiseResultComController extends Controller
         $particular = view('report.detailEventWiseResultCom.showParticular', compact('particularList'))->render();
 
         //get battery list
-        $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::pluck('battery.name', 'battery.id')->toArray();
+        $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->distinct('battery_to_squad.battery_id')
+                ->pluck('battery.name', 'battery.id')
+                ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
 
         $batteryView = view('report.detailEventWiseResultCom.showBattery', compact('batteryList'))->render();
 

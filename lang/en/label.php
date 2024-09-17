@@ -2205,5 +2205,7 @@ return [
     'TERM_WT_FOR_PROGRESS' => '60',
     'CHARAC_WT_FOR_PROGRESS' => '20',
     'OBSN_WT_FOR_PROGRESS' => '20',
+    'PROGRESS_DETAILS' => 'Progress Details',
+    'PENDING' => 'Pending',
 
 ];

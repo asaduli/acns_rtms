@@ -12,8 +12,6 @@ use App\Models\ModifyRctPosition;
 use App\Models\ModifyRctPositionLock;
 use App\Models\ParticularWtDistr;
 use App\Models\RecruitToSquad;
-use App\Models\RecruitToTrade;
-use App\Models\Squad;
 use App\Models\SquadToBatch;
 use App\Models\TermToBatch;
 use App\Models\TermToEvent;
@@ -58,7 +56,7 @@ class TermWiseResultReportController extends Controller
 
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
-                ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->distinct('battery_to_squad.battery_id')
                 ->pluck('battery.name', 'battery.id')
                 ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
@@ -113,7 +111,7 @@ class TermWiseResultReportController extends Controller
                 ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
                 ->orderBy('event.order', 'asc')
                 ->get();
-            $eventData = [];
+            $eventData = $eventMksWtArr = $headerMksWtTotalArr =[];
             if (!empty($eventArr)) {
                 foreach ($eventArr as $event) {
                     $eventData[$event->id]['mark'] = $event->mark;
@@ -373,7 +371,11 @@ class TermWiseResultReportController extends Controller
     {
         $batteryView = '';
         //get battery list
-        $batteryList = ['0' => __('label.ALL_BATTERY')] + Battery::pluck('battery.name', 'battery.id')->toArray();
+        $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->distinct('battery_to_squad.battery_id')
+                ->pluck('battery.name', 'battery.id')
+                ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
         if (!empty($batteryList)) {
             $batteryView = view('report.termResultReport.showBattery', compact('batteryList'))->render();
         }
