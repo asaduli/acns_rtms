@@ -67,7 +67,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="armyNo">@lang('label.ARMY_NO') :<span class="text-danger"> *</span></label>
+                            <label class="control-label col-md-4" for="armyNo">@lang('label.ARMY_NO') :</label>
                             <div class="col-md-8">
                                 {!! Form::text('army_no', null, ['id'=> 'armyNo', 'class' => 'form-control', 'autocomplete' => 'off', 'tabindex'=>'5']) !!}
                                 <span class="text-danger">{{ $errors->first('army_no') }}</span>
@@ -209,6 +209,19 @@
                                 <span class="text-success">@lang('label.PUT_TICK_TO_MARK_AS_INTERVIEW_IS_TAKEN')</span>
                             </div>
                         </div> --}}
+
+                        <div class="form-group">
+                            <label class="control-label col-md-4" for="player">@lang('label.PLAYER') :</label>
+                            <div class="col-md-8 checkbox-center md-checkbox has-success">
+                                {!! Form::checkbox('is_player', 1, null, ['id' => 'player', 'class'=> 'md-check']) !!}
+                                <label for="player">
+                                    <span class="inc"></span>
+                                    <span class="check mark-caheck"></span>
+                                    <span class="box mark-caheck"></span>
+                                </label>
+                                <h6 class="text-success">@lang('label.PUT_TICK_MARK_IF_THIS_RECRUIT_ADMITTED_AS_A_PLAYER')</h6>
+                            </div>
+                        </div>
 
                         {{-- <div class="form-group interview-remarks">
                             <label class="control-label col-md-4" for="interviewRemarks">@lang('label.INTERVIEW_REMARKS') :</label>

@@ -83,7 +83,11 @@
                                 </tr>
                                 <tr>
                                     <td class="fit bold info">@lang('label.HEIGHT')</td>
-                                    <td colspan="3">{{ "$recruitProfile->height_feet' $recruitProfile->height_inch\""}}</td>
+                                    <td colspan="3">
+                                        @if ($recruitProfile->height_feet && $recruitProfile->height_inch)
+                                            {{ "$recruitProfile->height_feet' $recruitProfile->height_inch\""}}
+                                        @endif
+                                    </td>
                                     {{-- <td class="fit bold info">@lang('label.BLOOD_GROUP')</td>
                                     <td> {{ !empty($recruitProfile->blood_group_id) ?
                                         Helper::bloodGroup($recruitProfile->blood_group_id) : '' }}

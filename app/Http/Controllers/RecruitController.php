@@ -157,7 +157,7 @@ class RecruitController extends Controller {
             // 'arms_svc_id' => 'required|not_in:0',
             'trade_id' => ['nullable', Rule::exists(Trade::class, 'id')],
             'recruit_no' => 'required|numeric|unique:recruit',
-            'army_no' => 'required|numeric|unique:recruit',
+            'army_no' => 'nullable|numeric|unique:recruit',
             'full_name' => 'required',
             // 'date_of_birth' => 'required|date',
             'religion_id' => 'required|not_in:0',
@@ -165,6 +165,7 @@ class RecruitController extends Controller {
             'height_feet' => ['nullable', 'required_with:height_inch'],
             'height_inch' => ['nullable', 'required_with:height_feet'],
             // 'blood_group_id' => 'required|not_in:0',
+            'is_player' => 'sometimes|accepted',
             'photo' => 'sometimes|nullable|max:250|mimes:jpeg,png,jpg',
             'status' => 'required|in:0,1'
         ];
@@ -208,7 +209,7 @@ class RecruitController extends Controller {
         // $target->cast = $validatedData->cast;
         // $target->interview_taken = !empty($validatedData->interview_taken) ?  $validatedData->interview_taken : '0';
         // $target->interview_remarks = $validatedData->interview_remarks;
-        // $target->blood_group_id = $validatedData->blood_group_id;
+        $target->is_player = $validatedData->get('is_player', '0');
         $target->status = $validatedData->get('status');
         $target->photo = $fileName;
 
@@ -289,7 +290,7 @@ class RecruitController extends Controller {
             // 'arms_svc_id' => 'required|not_in:0',
             'trade_id' => ['nullable', Rule::exists(Trade::class, 'id')],
             'recruit_no' => ['required', 'numeric', Rule::unique(Recruit::class)->ignore($target)],
-            'army_no' => ['required', 'numeric', Rule::unique(Recruit::class)->ignore($target)],
+            'army_no' => ['nullable', 'numeric', Rule::unique(Recruit::class)->ignore($target)],
             'full_name' => 'required',
             // 'date_of_birth' => 'required|date',
             'religion_id' => 'required|not_in:0',
@@ -297,6 +298,7 @@ class RecruitController extends Controller {
             'height_feet' => ['nullable', 'required_with:height_inch'],
             'height_inch' => ['nullable', 'required_with:height_feet'],
             // 'blood_group_id' => 'required|not_in:0',
+            'is_player' => 'sometimes|accepted',
             'photo' => 'sometimes|nullable|max:250|mimes:jpeg,png,jpg',
             'status' => 'required|in:0,1'
         ];
@@ -341,6 +343,7 @@ class RecruitController extends Controller {
         // $target->interview_taken = !empty($validatedData->interview_taken) ?  $validatedData->interview_taken : '0';
         // $target->interview_remarks = $validatedData->interview_remarks;
         // $target->blood_group_id = $validatedData->blood_group_id;
+        $target->is_player = $validatedData->get('is_player', '0');
         $target->status = $validatedData->get('status');
         $target->photo = $fileName ?? $target->photo;
 

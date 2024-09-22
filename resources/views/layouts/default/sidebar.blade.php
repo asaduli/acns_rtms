@@ -433,7 +433,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </ul>
                         </li>
 
-                        {{-- <li <?php $current = in_array($controllerName, ['dropcategory']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <li <?php $current = in_array($controllerName, ['dropcategory']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/dropCategory') }}" class="nav-link ">
                                 <span class="title">@lang('label.DROP_CATEGORY')</span>
                             </a>
@@ -443,7 +443,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <a href="{{ url('/dropRecruit') }}" class="nav-link ">
                                 <span class="title">@lang('label.DROP_RECRUIT')</span>
                             </a>
-                        </li> --}}
+                        </li>
 
                         {{-- <li <?php $current = in_array($controllerName, ['recruittotrade']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/recruitToTrade') }}" class="nav-link ">

@@ -734,7 +734,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('dropRecruit', [DropRecruitController::class, 'index']);
         Route::post('dropRecruit/filter/', [DropRecruitController::class, 'filter']);
         Route::post('dropRecruit/getDropRecruit', [DropRecruitController::class, 'getDropRecruit']);
-        Route::post('dropRecruit/savevDropRecruit', [DropRecruitController::class, 'savevDropRecruit']);
+        Route::post('dropRecruit/saveDropRecruit', [DropRecruitController::class, 'saveDropRecruit']);
     });
 });
 
