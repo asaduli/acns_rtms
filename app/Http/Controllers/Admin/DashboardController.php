@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\CharacterAssessment;
 use App\Models\CharacterAssessmentMarkingLock;
+use App\Models\Event;
 use App\Models\EventMarkingLock;
 use App\Models\EventWtDistr;
 use App\Models\MajorEvent;
@@ -16,6 +17,7 @@ use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
 use App\Models\RctState;
 use App\Models\Recruit;
+use App\Models\Term;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use Helper;
@@ -69,22 +71,21 @@ class DashboardController extends Controller
             $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
             return view('layouts.void', compact('void'));
         }
+        $activeBatchId = Batch::where('training_year_id', $activeTrainingYear->id)->where('status', '1')->value('id');
+
         //all batch recruit planned active training year wise
         $recruitPlanned = Batch::where('training_year_id', $activeTrainingYear->id)->sum('planned_rect');
 
         // Total Recruit Count
         $recruitJoint = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
-        //    ->where('recruit.center_id', 1)
             ->where('batches.training_year_id', $activeTrainingYear->id)
             ->count();
 
-        $recruitCurrent = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id');
-
-        // $recruitCurrent = $recruitCurrent->where('recruit.center_id', 1);
-
-        $recruitCurrent = $recruitCurrent->where('batches.training_year_id', $activeTrainingYear->id)
+        $recruitCurrent = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
+            ->where('batches.training_year_id', $activeTrainingYear->id)
+            ->where('recruit.batch_id', $activeBatchId)
             ->count();
-
+        // dd($recruitCurrent);
         $droppedRecruit = 0;
 
         // all center & all batches on-parade & absent :: Today Date
@@ -133,20 +134,20 @@ class DashboardController extends Controller
         $activeYearRecruitPlain = Batch::where('training_year_id', $activeTrainingYear->id)->get()->toArray();
 
         $recruitDropStatus = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
-        // ->join('center', 'center.id', '=', 'recruit.center_id')
+            // ->join('center', 'center.id', '=', 'recruit.center_id')
             ->where('batches.training_year_id', $activeTrainingYear->id)
-        // ->where('recruit.drop_status', '1')
-        // ->groupBy('center.name', 'center.id')
-        // ->select('center.name', 'center.id', DB::raw('count(recruit.id) as drop_total'))
-        // ->orderBy('center.id', 'asc')
+            // ->where('recruit.drop_status', '1')
+            // ->groupBy('center.name', 'center.id')
+            // ->select('center.name', 'center.id', DB::raw('count(recruit.id) as drop_total'))
+            // ->orderBy('center.id', 'asc')
             ->get();
         //active year
         $recruitJoinedCount = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
-        // ->join('center', 'center.id', '=', 'recruit.center_id')
+            // ->join('center', 'center.id', '=', 'recruit.center_id')
             ->where('batches.training_year_id', $activeTrainingYear->id)
-        // ->groupBy('center.name', 'center.id')
-        // ->select('center.name', 'center.id', DB::raw('count(recruit.id) as total'))
-        // ->orderBy('center.id', 'asc')
+            // ->groupBy('center.name', 'center.id')
+            // ->select('center.name', 'center.id', DB::raw('count(recruit.id) as total'))
+            // ->orderBy('center.id', 'asc')
             ->get();
         $recruitAbsent = null;
         $recruitDrop = null;
@@ -192,7 +193,6 @@ class DashboardController extends Controller
             ->where('batches.training_year_id', $activeTrainingYear->id)->get();
 
         /*Start:: Term Progress  */
-        $activeBatchId = Batch::where('training_year_id', $activeTrainingYear->id)->where('status', '1')->value('id');
 
         $termArr = TermToBatch::join('batches', 'term_to_batch.batch_id', 'batches.id')
             ->join('term', 'term_to_batch.term_id', 'term.id')
@@ -284,7 +284,6 @@ class DashboardController extends Controller
                 $eventWithParticularLockArr[$termId] = (isset($particularLockArrEventWise[$termId]) ? $particularLockArrEventWise[$termId] : []) + (isset($eventLockArr[$termId]) ? $eventLockArr[$termId] : []);
             }
         }
-
         // dd($eventWtDistrArr, $particularWtDistrArrEventWise, $eventWithParticularWtDistrArr);
         // dd($eventLockArr, $particularLockArrEventWise, $eventWithParticularLockArr);
 
@@ -334,9 +333,7 @@ class DashboardController extends Controller
                     }
                 }
             }
-
         }
-
         // Initialize arrays for totals and counts
         $termWiseTotals = $termWiseCounts = $termWisePercent = [];
 
@@ -399,7 +396,6 @@ class DashboardController extends Controller
             $termWtBefore = $termCountBefore * 100; //when term progress calculate, we count every term wt 100
             $termProgressBefore = array_sum($termWisePercent);
             $termProgress = ($termProgressBefore * $termWt) / $termWtBefore;
-
         }
 
         if (!empty($characterAssessmentCount)) {
@@ -440,67 +436,104 @@ class DashboardController extends Controller
 
         /*End:: Dashboard circle counter data  */
 
-        if (in_array(Auth::user()->group_id, [2])) {
-            // superAdmin=3;
-            $batchList = Batch::where('training_year_id', $activeTrainingYear->id)
-                ->where('status', '1')
-                ->orderBy('id', 'desc')
-                ->pluck('name', 'id')->toArray();
+        // if (in_array(Auth::user()->group_id, [2])) {
+        // superAdmin=3;
+        $batchList = Batch::where('training_year_id', $activeTrainingYear->id)
+            ->where('status', '1')
+            ->orderBy('id', 'desc')
+            ->pluck('name', 'id')->toArray();
 
-            return view('admin.superAdmin.dashboard')->with(compact('majorEvent', 'recruitJoint', 'recruitAbsent'
-                , 'recruitDrop', 'recruitDropStatus', 'totalDropArr', 'countCurrentBatch'
-                , 'countRecruitJoined', 'countTotalEvent'
-                , 'batchList', 'activeYearRecruitPlain', 'onParadeCount', 'ppgfCount', 'absentcount'
-                , 'otherAbsentArr', 'userDashboard', 'dashboardLayout'
+        return view('admin.dashboard')->with(compact(
+            // dd($recruitCurrent),
+            'majorEvent',
+            'recruitJoint',
+            'recruitAbsent',
+            'recruitDrop',
+            'recruitDropStatus',
+            'totalDropArr',
+            'countCurrentBatch',
+            'countRecruitJoined',
+            'countTotalEvent',
+            'batchList',
+            'activeYearRecruitPlain',
+            'onParadeCount',
+            'ppgfCount',
+            'absentcount',
+            'otherAbsentArr',
+            'userDashboard',
+            'dashboardLayout',
+            'termWisePercent',
+            'termArr',
+            'trainingYearProgress',
+            'droppedRecruit',
+            'recruitCurrent',
+            'recruitPlanned',
+            'plannedBatchRecruit',
+            'totalGradedEvent',
+        ));
+        // }
 
-                , 'termWisePercent', 'termArr', 'trainingYearProgress', 'droppedRecruit', 'recruitCurrent'
-                , 'recruitPlanned', 'plannedBatchRecruit', 'totalGradedEvent',
-            ));
-        }
+        // if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8])) {
 
-        if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8])) {
+        //     $batchList = null;
+        //     $lastFiveYearArr = null;
+        //     $lastYearDropStatus = null;
+        //     $targetArr = null;
+        //     $batchArr = null;
+        //     $colorArr = null;
 
-            $batchList = null;
-            $lastFiveYearArr = null;
-            $lastYearDropStatus = null;
-            $targetArr = null;
-            $batchArr = null;
-            $colorArr = null;
+        //     $today = date('Y-m-d');
+        //     $RctStateDetails = RctState::where('state_date', $today)
+        //         // ->where('created_by', Auth::user()->id)
+        //         ->select('rct_state.*')->get();
 
-            $today = date('Y-m-d');
-            $RctStateDetails = RctState::where('state_date', $today)
-            // ->where('created_by', Auth::user()->id)
-                ->select('rct_state.*')->get();
+        //     $otherAbsentArr = $RctStateinfoArr = [];
+        //     if (!$RctStateDetails->isEmpty()) {
+        //         foreach ($getRctStateDetails as $value) {
+        //             $RctStateinfoArr[] = json_decode($value->info);
+        //         }
+        //         //                $absentinfo = json_decode($RctStateDetails->info);
+        //         foreach ($RctStateinfoArr as $dataArr) {
+        //             // $dataArr = json_decode($dataArr);
+        //             foreach ($dataArr as $recruitId => $item) {
+        //                 if ($item->parade_state != 1 && $item->parade_state != 3) {
+        //                     $otherAbsentArr[$item->parade_state][] = $recruitId;
+        //                 }
+        //             }
+        //         }
+        //     }
+        //     if (empty($recruitPlanned)) {
+        //         $otherAbsentArr = '';
+        //     }
 
-            $otherAbsentArr = $RctStateinfoArr = [];
-            if (!$RctStateDetails->isEmpty()) {
-                foreach ($getRctStateDetails as $value) {
-                    $RctStateinfoArr[] = json_decode($value->info);
-                }
-//                $absentinfo = json_decode($RctStateDetails->info);
-                foreach ($RctStateinfoArr as $dataArr) {
-                    // $dataArr = json_decode($dataArr);
-                    foreach ($dataArr as $recruitId => $item) {
-                        if ($item->parade_state != 1 && $item->parade_state != 3) {
-                            $otherAbsentArr[$item->parade_state][] = $recruitId;
-                        }
-                    }
-                }
-            }
-            if (empty($recruitPlanned)) {
-                $otherAbsentArr = '';
-            }
-
-            return view('admin.others.dashboard')->with(compact('majorEvent', 'batchList', 'recruitPlanned', 'recruitJoint'
-                , 'countCurrentBatch', 'countTotalEvent', 'onParadeCount', 'ppgfCount', 'absentcount', 'otherAbsentArr'
-                , 'recruitCurrent', 'lastFiveYearArr', 'lastYearDropStatus'
-                , 'targetArr', 'batchArr', 'colorArr'
-                , 'userDashboard', 'dashboardLayout'
-
-                , 'termWisePercent', 'termArr', 'trainingYearProgress', 'droppedRecruit', 'recruitCurrent'
-                , 'recruitPlanned', 'plannedBatchRecruit', 'totalGradedEvent', ));
-        }
-
+        //     return view('admin.others.dashboard')->with(compact(
+        //         'majorEvent',
+        //         'batchList',
+        //         'recruitPlanned',
+        //         'recruitJoint',
+        //         'countCurrentBatch',
+        //         'countTotalEvent',
+        //         'onParadeCount',
+        //         'ppgfCount',
+        //         'absentcount',
+        //         'otherAbsentArr',
+        //         'recruitCurrent',
+        //         'lastFiveYearArr',
+        //         'lastYearDropStatus',
+        //         'targetArr',
+        //         'batchArr',
+        //         'colorArr',
+        //         'userDashboard',
+        //         'dashboardLayout',
+        //         'termWisePercent',
+        //         'termArr',
+        //         'trainingYearProgress',
+        //         'droppedRecruit',
+        //         'recruitPlanned',
+        //         'plannedBatchRecruit',
+        //         'totalGradedEvent',
+        //     ));
+        // }
     }
 
     public function getRecruitData(Request $request)
@@ -573,8 +606,13 @@ class DashboardController extends Controller
         //****** active training year wise batch wise all center *******
         // On parade & Absent end
 
-        $view = view('admin.admin.getRecruitData', compact('recruitPlanned', 'rectJoint', 'rectCurrent', 'rectOnParadeCount'
-            , 'rectAbsentcount'))->render();
+        $view = view('admin.admin.getRecruitData', compact(
+            'recruitPlanned',
+            'rectJoint',
+            'rectCurrent',
+            'rectOnParadeCount',
+            'rectAbsentcount'
+        ))->render();
         return response()->json(['html' => $view]);
     }
 
@@ -630,7 +668,7 @@ class DashboardController extends Controller
         //     }
         // }
 
-        $view = view('admin.superAdmin.getBatchData', compact('centerArr', 'targetArr'))->render();
+        $view = view('admin.getBatchData', compact('centerArr', 'targetArr'))->render();
         return response()->json(['html' => $view]);
     }
     public function getAttendanceSummary(Request $request)
@@ -660,11 +698,10 @@ class DashboardController extends Controller
                     $recruitIdArr[] = $recruitId;
                 }
             }
-
         }
 
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-        // ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
@@ -723,7 +760,7 @@ class DashboardController extends Controller
             }
         }
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-        // ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
@@ -761,11 +798,10 @@ class DashboardController extends Controller
                     $recruitIdArr[] = $recruitId;
                 }
             }
-
         }
 
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-        // ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
@@ -865,7 +901,7 @@ class DashboardController extends Controller
         }
 
         $recruitArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-        // ->where('recruit.center_id', 1)
+            // ->where('recruit.center_id', 1)
             ->whereIn('recruit.id', $recruitIdArr)
             ->orderBy('recruit.army_no', 'asc')
             ->select(
@@ -930,4 +966,135 @@ class DashboardController extends Controller
         }
     }
 
+
+
+
+
+    public function  getProgressDetails(Request $request)
+    {
+        $termIdReq = $request->term_id;
+        $activeTrainingYear = TrainingYear::where('status', '1')
+            ->select('id', 'name')->first();
+        $activeBatch = Batch::where('training_year_id', $activeTrainingYear->id)->where('status', '1')->select('id', 'name')->first();
+
+        $term = Term::where('id', $termIdReq)->value('name');
+
+        $activeBatchId = $activeBatch->id ?? null;
+        $termArr = TermToBatch::join('batches', 'term_to_batch.batch_id', 'batches.id')
+            ->join('term', 'term_to_batch.term_id', 'term.id')
+            ->where('batches.training_year_id', $activeTrainingYear->id)
+            ->where('term_to_batch.batch_id', $activeBatchId)
+            ->orderBy('term.order', 'asc')
+            ->pluck('term.name', 'term_to_batch.term_id')->toArray();
+
+        $eventArr = Event::where('status', '1')->pluck('name', 'id')->toArray();
+
+        // Initialize the array
+        $eventWithParticularWtDistrArr = $eventWithParticularLockArr = [];
+
+        if (!empty($termArr)) {
+            foreach ($termArr as $termId => $termName) {
+
+                // Start:: Create arrays for already inserted in term relation and wt distr table
+
+                $eventWtDistrArr = EventWtDistr::join('batches', 'event_wt_distr.batch_id', 'batches.id')
+                    ->join('event', 'event_wt_distr.event_id', 'event.id')
+                    ->join('term_to_event', 'event_wt_distr.event_id', 'term_to_event.event_id')
+                    ->where('batches.training_year_id', $activeTrainingYear->id)
+                    ->where('term_to_event.batch_id', $activeBatchId)
+                    ->where('event_wt_distr.batch_id', $activeBatchId)
+                    ->where('event_wt_distr.particular', '0')
+                    ->orderBy('event.order', 'asc')
+                    ->select('term_to_event.term_id', 'event_wt_distr.event_id')
+                    ->get()
+                    ->groupBy('term_id') // Group by term_id
+                    ->mapWithKeys(function ($items, $termId) {
+                        return [
+                            $termId => $items->pluck('event_id')->mapWithKeys(function ($eventId) {
+                                return [$eventId => $eventId]; // Map each event_id to itself
+                            })->toArray(),
+                        ];
+                    })
+                    ->toArray();
+
+                $particularWtDistrArrEventWise = ParticularWtDistr::join('batches', 'particular_wt_distr.batch_id', 'batches.id')
+                    ->join('term_to_particular', 'particular_wt_distr.particular_id', 'term_to_particular.particular_id')
+                    ->where('batches.training_year_id', $activeTrainingYear->id)
+                    ->where('term_to_particular.batch_id', $activeBatchId)
+                    ->where('particular_wt_distr.batch_id', $activeBatchId)
+                    ->select('term_to_particular.term_id', 'particular_wt_distr.event_id', 'particular_wt_distr.particular_id')
+                    ->get()
+                    ->groupBy('term_id') // Group by term_id
+                    ->map(function ($terms) {
+                        return $terms->groupBy('event_id') // Group by event_id within each term_id
+                            ->map(function ($events) {
+                                return $events->mapWithKeys(function ($item) {
+                                    return [$item['particular_id'] => $item['particular_id']]; // Map particular_id to itself
+                                })->toArray();
+                            })->toArray();
+                    })->toArray();
+
+                // End:: Create arrays for already inserted in term relation and wt distr table
+
+                // Start:: Create arrays for already inserted in marking lock table
+                $eventLockArr = EventMarkingLock::join('batches', 'event_marking_lock.batch_id', 'batches.id')
+                    ->where('batches.training_year_id', $activeTrainingYear->id)
+                    ->where('event_marking_lock.batch_id', $activeBatchId)
+                    ->select('event_marking_lock.term_id', 'event_marking_lock.event_id')
+                    ->get()
+                    ->groupBy('term_id') // Group by term_id
+                    ->mapWithKeys(function ($items, $termId) {
+                        return [
+                            $termId => $items->pluck('event_id')->mapWithKeys(function ($eventId) {
+                                return [$eventId => $eventId]; // Map each event_id to itself
+                            })->toArray(),
+                        ];
+                    })
+                    ->toArray();
+
+                $particularLockArrEventWise = ParticularMarkingLock::join('batches', 'particular_marking_lock.batch_id', 'batches.id')
+                    ->where('batches.training_year_id', $activeTrainingYear->id)
+                    ->where('particular_marking_lock.batch_id', $activeBatchId)
+                    ->select('particular_marking_lock.term_id', 'particular_marking_lock.event_id', 'particular_marking_lock.particular_id')
+                    ->get()
+                    ->groupBy('term_id') // Group by term_id
+                    ->map(function ($terms) {
+                        return $terms->groupBy('event_id') // Group by event_id within each term_id
+                            ->map(function ($events) {
+                                return $events->mapWithKeys(function ($item) {
+                                    return [$item['particular_id'] => $item['particular_id']]; // Map particular_id to itself
+                                })->toArray();
+                            })->toArray();
+                    })->toArray();
+
+                // End:: Create arrays for already inserted in marking lock table
+
+                // // Merging the arrays
+                $eventWithParticularWtDistrArr[$termId] = (isset($eventWtDistrArr[$termId]) ? $eventWtDistrArr[$termId] : []) + (isset($particularWtDistrArrEventWise[$termId]) ? $particularWtDistrArrEventWise[$termId] : []);
+                $eventWithParticularLockArr[$termId] = (isset($particularLockArrEventWise[$termId]) ? $particularLockArrEventWise[$termId] : []) + (isset($eventLockArr[$termId]) ? $eventLockArr[$termId] : []);
+            }
+        }
+
+
+        // Get the count of Character Assessments linked to weight distribution for the active batch
+        $characterAssessmentCount = CharacterAssessment::join('character_assmt_wt_distr', 'character_assessment.id', 'character_assmt_wt_distr.character_assessment_id')
+            ->where('character_assmt_wt_distr.batch_id', $activeBatchId)
+            ->count();
+
+        // Count of Observations for specific observer IDs
+        $obsnCount = ObservationWtDistr::where('batch_id', $activeBatchId)
+            ->whereIn('observer_id', [1, 2, 3])
+            ->count();
+
+        // Count of Character Assessment Marking Locks for the active batch
+        $characterAssessmentLockCount = CharacterAssessmentMarkingLock::where('batch_id', $activeBatchId)->count();
+
+        // Count of Observation Marking Locks for the active batch
+        $obsnLockCount = ObservationMarkingLock::where('batch_id', $activeBatchId)->count();
+        // dd($eventWithParticularWtDistrArr, $eventWithParticularLockArr);
+        $html = view('admin.getProgressDetails', compact('activeTrainingYear', 'activeBatch', 'termArr', 'termIdReq'
+        , 'term', 'eventArr', 'eventWithParticularWtDistrArr', 'eventWithParticularLockArr'
+        , 'characterAssessmentCount', 'obsnCount', 'characterAssessmentLockCount', 'obsnLockCount'))->render();
+        return response()->json(['html' => $html]);
+    }
 }

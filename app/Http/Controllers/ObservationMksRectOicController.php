@@ -99,11 +99,11 @@ class ObservationMksRectOicController extends Controller
     {
         $batchId = $request->batch_id;
 
-        //last term 
+        //last term
         $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
                                     ->where('term_to_batch.batch_id', $batchId)
                                     ->pluck('term.id')->last();
-                      
+
         $html = $errorMsg = $viewSquad = '';
         $recruitArr = $termArr = $totalMark = $squadList = [];
 
@@ -313,7 +313,7 @@ class ObservationMksRectOicController extends Controller
         $totalWeightArrForPosition['total_weight'] = [];
         if (!empty($recruitArr)) {
             foreach ($recruitArr as $data) {
-                $totalWeightArrForPosition['total_weight'][$data->id] = (isset($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$data->id]['event_total_weight'] : 0)
+                $totalWeightArrForPosition['total_weight'][$data->id] = (isset($totalMark[$data->id]['event_total_weight']) ? $totalMark[$data->id]['event_total_weight'] : 0)
                      + (isset($recruitTotalCharacWeight[$data->id]) ? $recruitTotalCharacWeight[$data->id] : 0)
                      + (isset($obsnDataArr['weight'][$data->id]) ? $obsnDataArr['weight'][$data->id] : 0);
             }
@@ -391,7 +391,7 @@ class ObservationMksRectOicController extends Controller
         $observationWtDisInfo = ObservationWtDistr::where('batch_id', $request->batch_id)->where('observer_id', 1)->first();
 
         if (empty($observationWtDisInfo)) {
-            return Response::json(['success' => false, 'heading' => 'Validation Error', 'message' => __("label.MARK_AND_WEIGHT_DIST_NOT_SET")], 400);
+            return Response::json(['success' => false, 'heading' => 'Validation Error', 'message' => __("label.MARK_AND_WEIGHT_DIST_NOT_SET")], 401);
         }
 
         // Validation when Observation Mark is submitted and locked

@@ -216,6 +216,8 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('dashboard/getRectPrint', [DashboardController::class, 'getRectPrint']);
     Route::get('dashboard/recruitSummaryPrint', [DashboardController::class, 'recruitSummaryPrint']);
 
+    Route::post('dashboard/getProgressDetails', [DashboardController::class, 'getProgressDetails']);
+
     Route::post('setRecordPerPage', [UserController::class, 'setRecordPerPage']);
 
     Route::get('myProfile', [UserController::class, 'myProfile']);

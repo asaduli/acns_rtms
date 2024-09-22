@@ -463,14 +463,18 @@
                                                             : '--' !!}</td>
                                                     @endforeach
                                                 @endif
-
+                                                
                                                 {{-- total character assessment mark & wt --}}
-                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_mark'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_mark'])
-                                                    : 0 !!}</td>
-                                                <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_weight'])
-                                                    ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_weight'])
-                                                    : 0 !!}</td>
+                                                @if (!empty($characterAssessmentTotalMarkRange))
+                                                    <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_mark'])
+                                                        ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_mark'])
+                                                        : 0 !!}</td>
+                                                @endif
+                                                @if (!empty($characterAssessmentTotalWeightRange))
+                                                    <td class="vcenter text-right">{!! isset($targetArr[$recruitId]['total_character_assess_weight'])
+                                                        ? Helper::numberFormat($targetArr[$recruitId]['total_character_assess_weight'])
+                                                        : 0 !!}</td>
+                                                @endif
                                                 {{-- end total character assessment mark & wt --}}
 
 

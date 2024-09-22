@@ -80,7 +80,7 @@ class ObservationMksCiController extends Controller
             $squadList = ['0' => __('label.ALL_SQUAD')] +
             SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
                 ->join('battery_to_squad', function($join) use($batchId){
-                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id',$batchId); 
+                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id',$batchId);
                 })
                 ->where('squad_to_batch.batch_id', $batchId)
                 ->when($batteryId, function ($query, $batteryId) {
@@ -99,12 +99,12 @@ class ObservationMksCiController extends Controller
         $html = $errorMsg = $viewSquad = '';
         $recruitArr = $termArr = $totalMark = $squadList = [];
 
-                
-        //last term 
+
+        //last term
         $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
                                     ->where('term_to_batch.batch_id', $batchId)
                                     ->pluck('term.id')->last();
-                      
+
 
         //get Squad View
         $squadList = $this->getSquad($request->batch_id, $request->battery_id ?? null);
@@ -129,7 +129,7 @@ class ObservationMksCiController extends Controller
                                 // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                                 ->where('recruit_to_squad.batch_id', $batchId)
                                 ->where('recruit_to_squad.term_id', $termId)
-                         
+
                                 ->when($request->battery_id, function ($collection, $batteryId) {
                                     $collection->where('battery_to_squad.battery_id', $batteryId);
                                 })
@@ -345,7 +345,7 @@ class ObservationMksCiController extends Controller
         $totalWeightArrForPosition['total_weight'] = [];
         if (!empty($recruitArr)) {
             foreach ($recruitArr as $data) {
-                $totalWeightArrForPosition['total_weight'][$data->id] = (isset($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$data->id]['event_total_weight'] : 0)
+                $totalWeightArrForPosition['total_weight'][$data->id] = (isset($totalMark[$data->id]['event_total_weight']) ? $totalMark[$data->id]['event_total_weight'] : 0)
                      + (isset($recruitTotalCharacWeight[$data->id]) ? $recruitTotalCharacWeight[$data->id] : 0)
                      + (isset($rectOicObsnDataArr['weight'][$data->id]) ? $rectOicObsnDataArr['weight'][$data->id] : 0)
                      + (isset($siObsnDataArr['weight'][$data->id]) ? $siObsnDataArr['weight'][$data->id] : 0)

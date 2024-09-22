@@ -73,11 +73,11 @@ class EventWiseResultComController extends Controller
                 return redirect('eventWiseResultCom?training_year_id=' . $request->training_year_id . '&batch_id=' . $request->batch_id . '&battery_id=' . $request->battery_id
                     . '&event_id=' . $request->event_id);
             }
- 
- 
+
+
             //get battery list
             $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
-                ->Join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->distinct('battery_to_squad.battery_id')
                 ->pluck('battery.name', 'battery.id')
                 ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
@@ -377,7 +377,11 @@ class EventWiseResultComController extends Controller
     {
         $batteryView = '';
         //get battery list
-        $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::pluck('battery.name', 'battery.id')->toArray();
+        $batteryList = BatteryToSquad::join('recruit_to_squad', 'recruit_to_squad.squad_id', 'battery_to_squad.squad_id')
+                ->join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                ->distinct('battery_to_squad.battery_id')
+                ->pluck('battery.name', 'battery.id')
+                ->prepend(__('label.ALL_BATTERY'), '0')->toArray();
         if (!empty($batteryList)) {
             $batteryView = view('report.eventWiseResultCom.showBattery', compact('batteryList'))->render();
         }
