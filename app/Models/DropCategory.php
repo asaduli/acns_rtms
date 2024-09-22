@@ -3,13 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Auth;
+use Illuminate\Support\Facades\Auth;
 
 class DropCategory extends Model {
 
-    protected $primaryKey = 'id';
     protected $table = 'drop_category';
-    public $timestamps = true;
 
     public static function boot() {
         parent::boot();
@@ -21,14 +19,6 @@ class DropCategory extends Model {
         static::updating(function($post) {
             $post->updated_by = Auth::user()->id;
         });
-    }
-
-    public function parentCategory() {
-        return $this->belongsTo('App\Models\DropCategory', 'parent_id', 'id');
-    }
-
-    public function subCategory() {
-        return $this->hasMany('App\Models\DropCategory', 'parent_id', 'id');
     }
 
 }

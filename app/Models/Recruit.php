@@ -37,6 +37,10 @@ class Recruit extends Model {
         return $this->belongsToMany(Punishment::class, RecruitToPunishment::class)->withPivot(['date', 'remarks'])->withTimestamps();
     }
 
+    public function dropLog(){
+        return $this->hasOne(DropLog::class);
+    }
+
     public function isPlanned(){
         return $this->batch->trainingYear->status == 0 ? true : false;
     }

@@ -1815,3 +1815,20 @@ INSERT INTO `drop_category` (`id`, `name`, `order`, `status`, `created_at`, `cre
 	(2, 'Exemption', 2, '1', '2024-09-11 12:11:56', 1, '2024-09-11 12:11:57', 1),
 	(3, 'Dismissed', 3, '1', '2024-09-11 12:12:24', 1, '2024-09-11 12:12:25', 1),
 	(4, 'Religate', 4, '1', '2024-09-11 12:12:46', 1, '2024-09-11 12:12:50', 1);
+
+ALTER TABLE `recruit`
+	ADD COLUMN `is_player` ENUM('0','1') NOT NULL COMMENT '0 => no , 1 => yes' COLLATE 'utf8mb4_unicode_ci' AFTER `interview_remarks`;
+
+DROP TABLE IF EXISTS `drop_logs`;
+CREATE TABLE IF NOT EXISTS `drop_logs` (
+  `recruit_id` int(10) unsigned NOT NULL,
+  `drop_category_id` int(10) unsigned NOT NULL,
+  `date` date NOT NULL,
+  `remarks` text DEFAULT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '''1'' => drafted, ''2'' => dropped',
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(10) NOT NULL,
+  PRIMARY KEY (`recruit_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+DELETE FROM `drop_logs`;

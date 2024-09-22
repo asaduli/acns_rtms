@@ -5,15 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Recruit;
 use App\Models\Batch;
 use App\Models\DropCategory;
+use App\Models\DropLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 
 class DropRecruitController extends Controller {
-
-
 
     public function index(Request $request) {
 
@@ -23,6 +23,7 @@ class DropRecruitController extends Controller {
         $activeBatch = Batch::active()->first();
 
         $targetArr = $activeBatch->recruits()
+                                ->with('dropLog')
                                 // ->leftJoin('recruit_to_squad',function($join){
                                 //     $join->on('recruit_to_squad.recruit_id','recruit.id')
                                 //     ->join('squad','squad.id','recruit_to_squad.squad_id');
@@ -40,7 +41,7 @@ class DropRecruitController extends Controller {
 
                                 // ->distinct('recruit_to_squad.recruit_id')
                                 ->select('recruit.*')
-                                ->orderBy('recruit.army_no', 'asc')
+                                ->orderBy('recruit.recruit_no', 'asc')
                                 ->paginate(Session::get('paginatorCount'));
 
         //change page number after delete if no data has current page
@@ -53,75 +54,60 @@ class DropRecruitController extends Controller {
     }
 
     public function getDropRecruit(Request $request) {
+
         $qpArr = $request->all();
 
-        $target = Recruit::where('recruit.id', $request->recruit_id)
-                        ->join('batches', 'batches.id', '=', 'recruit.batch_id')
-                        ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                        ->join('center', 'center.id', '=', 'recruit.center_id')
-                        ->select('arms_service.code as arms_service_code', 'batches.name as batch_name', 'center.name as center_name','recruit.*')->first();
+        $target = Recruit::with(['dropLog', 'batch'])->where('id', $request->recruit_id)->first();
+        // dd($target);
 
-        // $dropStatus = DropStatus::orderBy('id', 'asc')->pluck('name', 'id')->toArray();
+        $dropCategoryArr = DropCategory::pluck('name', 'id')->prepend(__('label.SELECT_CATEGORY_OPT'), '0');
 
-        $dropCategoryArr = DropCategory::with('subCategory')->select('name', 'id')->where('parent_id', '0')->get();
-
-        $groupListArr = array();
-
-        $dropCatListArr = [];
-        foreach ($dropCategoryArr as $dropCatArr) {
-            foreach ($dropCatArr->subCategory as $dropCat) {
-                $dropCatListArr[$dropCatArr->name][$dropCat->id] = $dropCat->name;
-            }
-        }
-
-        $categoryList = array('0' => __('label.SELECT_CATEGORY_OPT')) + $dropCatListArr;
-        $view = view('dropRecruit.dropRecruit', compact('qpArr', 'target', 'dropStatus', 'categoryList'))->render();
+        $view = view('dropRecruit.dropRecruit', compact('qpArr', 'target', 'dropCategoryArr'))->render();
         return response()->json(['html' => $view]);
     }
 
-    public function create(Request $request) {
-        //passing param for custom function
-        $qpArr = $request->all();
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::orderBy('id', 'asc')
-                        ->where('status', '1')
-                        ->pluck('name', 'id')->toArray();
-        $armsServiceList = array('0' => __('label.SELECT_ARMS_AND_SVC')) + ArmsService::orderBy('order', 'asc')
-                        ->where('status', '1')
-                        ->pluck('code', 'id')->toArray();
+    public function saveDropRecruit(Request $request) {
 
-        $religionList = array('0' => __('label.SELECT_RELIGION_OPT')
-            , '1' => __('label.ISLAM')
-            , '2' => __('label.HINDUISM')
-            , '3' => __('label.BUDDHISM')
-            , '4' => __('label.CHRISTIANITY')
-            , '5' => __('label.OTHERS'));
-
-        return view('dropRecruit.create')->with(compact('qpArr', 'batchList', 'armsServiceList', 'religionList'));
-    }
-
-    public function savevDropRecruit(Request $request) {
-        // echo '<pre>';
-        // print_r($request->all());
-        // exit;
-        $messages = [
-            'drop_sts_id.not_in' => 'Drop Status field is required.',
-        ];
+        // dd($request->all());
         $rules = [
-            'drop_date' => 'required',
-            'drop_remarks' => 'required',
-            'drop_sts_id' => 'required|not_in:0',
-            'drop_category_id' => 'required|not_in:0',
+            'trigger' => 'required|in:draft,clear,drop',
+            'recruit_id' => 'required|exists:recruit,id',
+            'drop_category_id' => 'sometimes|exists:drop_category,id',
+            'date' => 'sometimes|date',
+            'remarks' => 'sometimes',
         ];
-        $validator = Validator::make($request->all(), $rules, $messages);
+        $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             return Response::json(array('success' => false, 'heading' => 'Validation Error', 'message' => $validator->errors()), 400);
-        } else {
-            $update = Recruit::where('id', $request->recruit_id)->update(['drop_sts_id' => $request->drop_sts_id, 'drop_date' => $request->drop_date
-                , 'drop_status' => '1', 'drop_remarks' => $request->drop_remarks, 'drop_category_id' => $request->drop_category_id]);
-            if ($update) {
-                return json_encode(['response' => true]);
-            }
         }
+
+        $validatedData = $validator->safe()->collect();
+
+        $recruit = Recruit::find($validatedData->get('recruit_id'));
+
+        if($validatedData->get('trigger') == 'clear'){
+            $recruit->dropLog()->delete();
+        }
+        if($validatedData->get('trigger') == 'drop'){
+            $recruit->dropLog->status = '2';
+            $recruit->push();
+        }
+        if($validatedData->get('trigger') == 'draft'){
+            $dropLog = $recruit->dropLog()->find($validatedData->get('recruit_id')) ?? new DropLog;
+            $dropLog->drop_category_id = $validatedData->get('drop_category_id');
+            $dropLog->date = $validatedData->get('date');
+            $dropLog->remarks = $validatedData->get('remarks');
+            $recruit->dropLog()->save($dropLog);
+        }
+
+
+        // $update = Recruit::where('id', $request->recruit_id)->update(['drop_sts_id' => $request->drop_sts_id, 'drop_date' => $request->drop_date
+        //     , 'drop_status' => '1', 'drop_remarks' => $request->drop_remarks, 'drop_category_id' => $request->drop_category_id]);
+        // if ($update) {
+        //     return json_encode(['response' => true]);
+        // }
+        return json_encode(['response' => true]);
+
     }
 
     public function filter(Request $request) {
