@@ -80,11 +80,13 @@ class RecruitController extends Controller {
                             ->when($request->army_no, fn($query, $armyNo) => $query->whereIn('army_no', explode(',', $armyNo)))
                             ->when($request->recruit_no, fn($query, $recruitNo) => $query->whereIn('recruit_no', explode(',', $recruitNo)))
 
-                            ->select('batches.name as batch_name','recruit.*')
+                            ->select('batches.name as batch_name','recruit.*','battery.name as battery')
                             ->orderBy('recruit.army_no', 'asc')
-                            ->distinct()
+                            ->distinct('recruit.id')
+                            // dd($targetArr);
                             ->paginate(Session::get('paginatorCount'));
 
+                            // return $targetArr;
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
