@@ -585,12 +585,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </ul>
                 </li> --}}
 
-                {{-- <li <?php $current = in_array($controllerName, ['modifyrctposition']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                    <a href="{{ url('/modify-rct-position') }}" class="nav-link ">
-                        <i class="icon-docs"></i>
-                        <span class="title"> @lang('label.MODIFY_RCT_POSITION')</span>
-                    </a>
-                </li> --}}
+          
 
                 {{-- <?php
                 $current = in_array($controllerName, ['documentcategory', 'document']) ? 'start active open' : '';

@@ -81,7 +81,7 @@ class RecruitToSquadController extends Controller
         $targetArr = Recruit::where('recruit.batch_id', $request->batch_id)
                             ->where('recruit.status', '1')
                             ->select('recruit.*')
-                            ->orderBy('recruit.army_no','asc')
+                            ->orderBy('recruit.recruit_no','asc')
                             ->get();
 
         // list of squad
