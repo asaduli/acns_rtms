@@ -274,7 +274,7 @@ class AssessmentController extends Controller
                                  })->where('recruit.status', '1')
                                     // ->select('recruit.*', 'arms_service.code as arms_service')
                                     ->select('recruit.*')
-                                    ->orderBy('recruit.army_no')
+                                    ->orderBy('recruit.recruit_no')
                                     ->distinct()
                                     ->get();
 
