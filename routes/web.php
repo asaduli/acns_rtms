@@ -119,6 +119,7 @@ use App\Http\Controllers\SquadListReportController;
 use App\Http\Controllers\SquadToBatchController;
 use App\Http\Controllers\SquadWiseGradingSystemController;
 use App\Http\Controllers\DetailEventResultReportController;
+use App\Http\Controllers\RecruitPunishmentReportController;
 use App\Http\Controllers\SscHscComReportController;
 use App\Http\Controllers\StateWiseDetailsReportController;
 use App\Http\Controllers\SubjectController;
@@ -236,6 +237,15 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('stateWiseDetails/getSquad', [StateWiseDetailsReportController::class, 'getSquad']);
 
     Route::get('userManual', [ManualController::class, 'softwareManual']);
+
+    Route::get('dropRecruitList', [DropRecruitListController::class, 'index']);
+    Route::post('dropRecruitList/filter/', [DropRecruitListController::class, 'filter']);
+
+    Route::get('recruit-punishment-report', [RecruitPunishmentReportController::class, 'index']);
+    Route::post('recruit-punishment-report/filter/', [RecruitPunishmentReportController::class, 'filter']);
+    Route::post('recruit-punishment-report/getBatch', [RecruitPunishmentReportController::class, 'getBatch']);
+    Route::post('recruit-punishment-report/getBattery', [RecruitPunishmentReportController::class, 'getBattery']);
+
 });
 
 Route::group(['middleware' => ['auth', 'superadmin']], function () {
@@ -590,9 +600,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::get('gallery/{id}/edit', [GalleryController::class, 'edit'])->name('gallery.edit');
     Route::patch('gallery/{id}', [GalleryController::class, 'update'])->name('gallery.update');
     Route::delete('gallery/{id}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
-
-    Route::post('dropRecruitList/filter/', [DropRecruitListController::class, 'filter']);
-    Route::get('dropRecruitList', [DropRecruitListController::class, 'index']);
 
     Route::post('branch/filter/', [BranchController::class, 'filter']);
     Route::resource('branch', BranchController::class);

@@ -2215,6 +2215,10 @@ return [
     'PENDING' => 'Pending',
     'CHARACTER_ASSESSMENT_TOTAL'=>'Character Assessment Total',
     'OBSERVATION_TOTAL'=>'Observation Total',
-    'OVERALL_POSITION'=>'Overall Position'
+    'OVERALL_POSITION'=>'Overall Position',
+    'REMOVE_MARK_AND_WT' => 'Remove Mark & Wt',
+    'DROP_CATEGORY' => 'Drop Category',
+    'FATHER_NAME' => 'Father\'s Name',
+    'SELECT_BATTERY_OPT' => '--Select Battery--',
 
 ];

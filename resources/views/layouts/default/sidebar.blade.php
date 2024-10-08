@@ -775,7 +775,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             ];
             ?>
             <li <?php
-            $current = in_array($controllerName, ['detaileventresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom']) ? 'start active open' : '';
+            $current = in_array($controllerName, ['detaileventresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'armssvcanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom', 'recruitpunishmentreport']) ? 'start active open' : '';
             ?> class="nav-item {{ $current }}">
                 <a href="javascript:;" class="nav-link nav-toggle">
                     <i class="fa fa-file-text-o"></i>
@@ -784,7 +784,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </a>
                 <ul class="sub-menu">
 
-                    <li <?php $current = in_array($controllerName, ['detaileventresultreport', 'eventwiseresultreport', 'eventwiseresultcom', 'coursedetailsresultreport', 'coywiseresultreport', 'termwiseresultreport', 'courseresultreport', 'detaileventwiseresultcom']) ? 'start active open' : '';
+                    <li <?php $current = in_array($controllerName, ['detaileventresultreport', 'eventwiseresultreport', 'eventwiseresultcom', 'coursedetailsresultreport', 'coywiseresultreport', 'termwiseresultreport', 'courseresultreport', 'detaileventwiseresultcom',]) ? 'start active open' : '';
                     ?> class="nav-item {{ $current }}">
                         <a href="javascript:;" class="nav-link nav-toggle">
                             <i class="fa fa-edit"></i>
@@ -850,6 +850,19 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 </a>
                             </li> --}}
                         </ul>
+                    </li>
+
+                    <li <?php $current = in_array($controllerName, ['droprecruitlist']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('dropRecruitList') }}" class="nav-link ">
+                            <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
+                            <span class="title">@lang('label.DROP_RECRUIT_LIST')</span>
+                        </a>
+                    </li>
+                    <li <?php $current = in_array($controllerName, ['recruitpunishmentreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('recruit-punishment-report') }}" class="nav-link ">
+                            <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
+                            <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
+                        </a>
                     </li>
 
 

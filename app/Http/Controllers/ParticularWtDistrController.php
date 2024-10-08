@@ -97,11 +97,20 @@ class ParticularWtDistrController extends Controller
             $particularMarkingLock = ParticularMarkingLock::where('batch_id', $request->batch_id)
                 ->whereIn('particular_id', $particularId)->first();
 
+
+            $disabledParticularIds = Marking::leftJoin('particular_wt_distr', 'particular_wt_distr.id', '=', 'marking.particular_id')
+                ->where('marking.batch_id', $request->batch_id)
+                ->where('marking.event_id', $request->event_id)
+                ->whereIn('marking.particular_id', $particularId)
+                ->select('marking.particular_id')
+                ->pluck('particular_id')
+                ->toArray();
+
             $msg = '';
-            $disabled = '';
-            if (!empty($particularMarkingLock) || $markingData->isNotEmpty()) {
+            $uniqueCount = collect($disabledParticularIds)->unique()->count();
+
+            if (count($particularId) == $uniqueCount) {
                 $msg = __('label.MARK_HAS_BEEN_PUN_CAN_NOT_MODIFY') . ' ' . __('label.PARTICULAR_WT_DISTR') . '.';
-                $disabled = 'disabled';
             }
         }
         //end check
@@ -110,7 +119,7 @@ class ParticularWtDistrController extends Controller
         } else {
             $msg = __('label.THERE_IS_NO_RELATION_PARTICULAR_TO_EVENT');
         }
-        $html = view('particularWtDistr.showParticular', compact('targetArr', 'eventInfo', 'eventWtInfo', 'particularWt', 'msg', 'disabled'))->render();
+        $html = view('particularWtDistr.showParticular', compact('targetArr', 'eventInfo', 'eventWtInfo', 'particularWt', 'msg', 'disabledParticularIds'))->render();
         $eventWt = view('particularWtDistr.showEventWt', compact('eventWtInfo'))->render();
         return response()->json(['html' => $html, 'eventWt' => $eventWt]);
     }

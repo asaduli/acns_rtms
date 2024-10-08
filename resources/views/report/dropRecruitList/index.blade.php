@@ -60,8 +60,7 @@
                             <label class="control-label col-md-4" for="filSearch">@lang('label.NAME'):</label>
                             <div class="col-md-8">
                                 {!! Form::text('fil_search', Request::get('fil_search'), [
-                                    'class' => 'form-control
-                                                                                                    tooltips',
+                                    'class' => 'form-control tooltips',
                                     'id' => 'filSearch',
                                     'title' => 'Name',
                                     'placeholder' => 'Name',
@@ -78,37 +77,14 @@
                             </div>
                         </div>
                     </div>
-
-
                 </div>
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="chestNo">@lang('label.CHEST_NO'): </label>
-
+                            <label class="control-label col-md-4" for="categoryId">@lang('label.DROP_CATEGORY')</label>
                             <div class="col-md-8">
-                                {!! Form::text('chest_no[]', Request::get('chest_no'), [
-                                    ' data-placement'=>'bottom',
-                                    'class' => 'form-control tooltips',
-                                    'placeholder' => 'Enter Chest No',
-                                    'autocomplete' => 'off',
-                                    'id' => 'chestNo',
-                                    'title' =>__('label.CHEST_NO_FORMAT_SUPPORT'),
-
-                                ]) !!}
-                                <span class="text-danger">{{ $errors->first('chest_no') }}</span>
-
-                                {{-- <span class="font-blue-steel">@lang('label.CHEST_NO_FORMAT_SUPPORT')</span> --}}
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label class="control-label col-md-4" for="dropStsId">@lang('label.DROP_STATUS')</label>
-                            <div class="col-md-8">
-                                {!! Form::select('fil_drop_sts_id', $dropStatusList, Request::get('fil_drop_sts_id'), ['class' => 'form-control js-source-states',
-                                'id' => 'dropStsId']) !!}
+                                {!! Form::select('category_id', $dropCategoryList, Request::get('category_id'), ['class' => 'form-control js-source-states',
+                                'id' => 'categoryId']) !!}
                             </div>
                         </div>
                     </div>
@@ -130,23 +106,27 @@
 
                 <span>@lang('label.SEARCH'): {{!empty($request->fil_search)?$request->fil_search:__('label.ALL')}}</span> |
 
-                <span>@lang('label.DROP_STATUS'): {{!empty($request->fil_drop_sts_id)?$dropStatusList[$request->fil_drop_sts_id]:__('label.ALL')}}</span>
+                <span>@lang('label.DROP_STATUS'): {{!empty($request->category_id)?$dropCategoryList[$request->category_id]:__('label.ALL')}}</span>
              </h5>
             <div class="table-responsive">
                 <table class="table table-bordered table-hover table-head-fixer-color">
                     <thead>
                         <tr>
-                            <th class="text-center vcenter">@lang('label.SL_NO')</th>
-                            <th class="text-center vcenter">@lang('label.PHOTO')</th>
-                            <th class="text-center vcenter">@lang('label.CHEST_NO')</th>
-                            <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
-                            <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
-                            <th class="text-center vcenter">@lang('label.BATCH')</th>
-                            <th class="text-center vcenter">@lang('label.BATTERY')</th>
-                            <th class="text-center vcenter">@lang('label.DROP_STATUS')</th>
-                            <th class="text-center vcenter">@lang('label.DROP_DATE')</th>
-                            <th class="text-center vcenter">@lang('label.DROP_REMARKS')</th>
-
+                            <th class="text-center vcenter" rowspan="2">@lang('label.SL_NO')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.TRADE')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.FULL_NAME')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.SQUAD')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.FATHER_NAME')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.DISTRICT')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.DIVISION')</th>
+                            <th class="text-center vcenter" colspan="2">@lang('label.EDUCATIONAL_LEVEL')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.HEIGHT')</th>
+                            <th class="text-center vcenter" rowspan="2">@lang('label.REMARKS')</th>
+                        </tr>
+                        <tr>
+                            <th class="text-center vcenter">@lang('label.SSC')</th>
+                            <th class="text-center vcenter">@lang('label.HSC')</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -159,23 +139,17 @@
                         @foreach($targetArr as $target)
                         <tr>
                             <td class="vcenter">{{ ++$sl }}</td>
-                            <td class="text-center vcenter">
-                                <?php if (!empty($target->photo)) { ?>
-                                    <img width="50" height="60" src="{{URL::to('/')}}/public/uploads/recruit/{{$target->photo}}" alt="{{ $target->full_name}}"
-                                         />
-                                     <?php } else { ?>
-                                    <img width="50" height="60" src="{{URL::to('/')}}/public/img/unknown.png" alt="{{ $target->full_name}}" />
-                                <?php }
-                                ?>
-                            </td>
-                            <td class="vcenter text-center">{!! $target->army_no !!}</td>
                             <td class="vcenter text-center">{!! $target->recruit_no !!}</td>
+                            <td class="vcenter text-center">{!! $target->trade_name !!}</td>
                             <td class="vcenter">{!! $target->full_name !!}</td>
-                            <td class="text-center vcenter">{!! $target->batch_name !!}</td>
-                            <td class="text-center vcenter">{!! $target->battery !!}</td>
-                            <td class="text-center vcenter">{!! $target->drop_status_name !!}</td>
-                            <td class="text-center vcenter">{!! !empty($target->drop_date) ? Helper::formatDate2($target->drop_date) : '' !!}</td>
-                            <td class="text-center vcenter">{!! $target->drop_remarks !!}</td>
+                            <td class="text-center vcenter">{!! $target->squad_name !!}</td>
+                            <td class="text-center vcenter">{!! $target->fathers_name !!}</td>
+                            <td class="text-center vcenter">{!! $target->district_name !!}</td>
+                            <td class="text-center vcenter">{{$rctEduLEvel[$target->recruit_no][1]['name'] ?? ''}}</td>
+                            <td class="text-center vcenter">{{$rctEduLEvel[$target->recruit_no][1]['result'] ?? ''}}</td>
+                            <td class="text-center vcenter">{{$rctEduLEvel[$target->recruit_no][2]['result'] ?? ''}}</td>
+                            <td class="text-center vcenter">{!! $target->height !!}</td>
+                            <td class="text-center vcenter">{!! $target->remarks !!}</td>
                         </tr>
                         @endforeach
 

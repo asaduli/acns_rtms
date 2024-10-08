@@ -32,21 +32,26 @@
             <span>@lang('label.BATCH'):{{ !empty($request->fil_batch_id) ? $batchList[$request->fil_batch_id] : __('label.ALL') }}</span> |
             <span>@lang('label.BATTERY'):{{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
             <span>@lang('label.SEARCH'): {{ !empty($request->fil_search) ? $request->fil_search : __('label.ALL') }}</span>  |
-            <span>@lang('label.DROP_STATUS'): {{ !empty($request->fil_drop_sts_id) ? $dropStatusList[$request->fil_drop_sts_id] : __('label.ALL') }}</span>
+            <span>@lang('label.DROP_STATUS'): {{ !empty($request->category_id) ? $dropCategoryList[$request->category_id] : __('label.ALL') }}</span>
         </h5>
         <table class="table table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="text-center vcenter">@lang('label.SL_NO')</th>
-                    <th class="text-center vcenter">@lang('label.PHOTO')</th>
-                    <th class="text-center vcenter">@lang('label.CHEST_NO')</th>
-                    <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
-                    <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
-                    <th class="text-center vcenter">@lang('label.BATCH')</th>
-                    <th class="text-center vcenter">@lang('label.BATTERY')</th>
-                    <th class="text-center vcenter">@lang('label.DROP_STATUS')</th>
-                    <th class="text-center vcenter">@lang('label.DROP_DATE')</th>
-                    <th class="text-center vcenter">@lang('label.DROP_REMARKS')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.SL_NO')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.TRADE')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.FULL_NAME')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.SQUAD')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.FATHER_NAME')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.DISTRICT')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.DIVISION')</th>
+                    <th class="text-center vcenter" colspan="2">@lang('label.EDUCATIONAL_LEVEL')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.HEIGHT')</th>
+                    <th class="text-center vcenter" rowspan="2">@lang('label.REMARKS')</th>
+                </tr>
+                <tr>
+                    <th class="text-center vcenter">@lang('label.SSC')</th>
+                    <th class="text-center vcenter">@lang('label.HSC')</th>
                 </tr>
             </thead>
             <tbody>
@@ -57,30 +62,20 @@
                     $sl = ($page - 1) * Session::get('paginatorCount');
                     ?>
                     @foreach ($targetArr as $target)
-                        <tr>
-                            <td class="vcenter">{{ ++$sl }}</td>
-
-                            <td class="text-center vcenter">
-                                <?php if (!empty($target->photo)) {?>
-                                <img width="50" height="60"
-                                    src="{{ URL::to('/') }}/public/uploads/recruit/{{ $target->photo }}"
-                                    alt="{{ $target->full_name }}" />
-                                <?php } else {?>
-                                <img width="50" height="60" src="{{ URL::to('/') }}/public/img/unknown.png"
-                                    alt="{{ $target->full_name }}" />
-                                <?php }?>
-                            </td>
-
-                            <td class="vcenter">{!! $target->army_no !!}</td>
-                            <td class="vcenter">{!! $target->recruit_no !!}</td>
-                            <td class="vcenter">{!! $target->full_name !!}</td>
-                            <td class="text-center vcenter">{!! $target->batch_name !!}</td>
-                            <td class="text-center vcenter">{!! $target->battery !!}</td>
-                            <td class="text-center vcenter">{!! $target->drop_status_name !!}</td>
-                            <td class="text-center vcenter">{!! !empty($target->drop_date) ? Helper::formatDate2($target->drop_date) : '' !!}</td>
-                            <td class="text-center vcenter">{!! $target->drop_remarks !!}</td>
-
-                        </tr>
+                    <tr>
+                        <td class="vcenter">{{ ++$sl }}</td>
+                        <td class="vcenter text-center">{!! $target->recruit_no !!}</td>
+                        <td class="vcenter text-center">{!! $target->trade_name !!}</td>
+                        <td class="vcenter">{!! $target->full_name !!}</td>
+                        <td class="text-center vcenter">{!! $target->squad_name !!}</td>
+                        <td class="text-center vcenter">{!! $target->fathers_name !!}</td>
+                        <td class="text-center vcenter">{!! $target->district_name !!}</td>
+                        <td class="text-center vcenter">{{$rctEduLEvel[$target->recruit_no][1]['name'] ?? ''}}</td>
+                        <td class="text-center vcenter">{{$rctEduLEvel[$target->recruit_no][1]['result'] ?? ''}}</td>
+                        <td class="text-center vcenter">{{$rctEduLEvel[$target->recruit_no][2]['result'] ?? ''}}</td>
+                        <td class="text-center vcenter">{!! $target->height !!}</td>
+                        <td class="text-center vcenter">{!! $target->remarks !!}</td>
+                    </tr>
                     @endforeach
                 @else
                     <tr>
@@ -96,9 +91,7 @@
                     {{ Helper::printDateTime(date('Y-m-d H:i:s')) .
                         ' by ' .
                         Auth::user()->rank->code .
-                        '
-                                                                                                                                                                                                                        ' .
-                        Auth::user()->full_name }}
+                        '  ' . Auth::user()->full_name }}
                 </td>
                 <td class="no-border  text-right">@lang('label.PRINTED_FROM_ACNS_SOFTWARE') @lang('label.POWERED_BY') <b>@lang('label.SWAPNOLOKE')</b></td>
             </tr>
@@ -127,7 +120,7 @@
                     <span>@lang('label.BATCH'):{{ !empty($request->fil_batch_id) ? $batchList[$request->fil_batch_id] : __('label.ALL') }}</span> |
                     <span>@lang('label.BATTERY'):{{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
                     <span>@lang('label.SEARCH'): {{ !empty($request->fil_search) ? $request->fil_search : __('label.ALL') }}</span>  |
-                    <span>@lang('label.DROP_STATUS'): {{ !empty($request->fil_drop_sts_id) ? $dropStatusList[$request->fil_drop_sts_id] : __('label.ALL') }}</span>
+                    <span>@lang('label.DROP_STATUS'): {{ !empty($request->category_id) ? $dropCategoryList[$request->category_id] : __('label.ALL') }}</span>
                    </th>
                 </tr>
 
@@ -141,28 +134,22 @@
 
             <thead>
                 <tr>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center; font-weight: bold;">
-                        @lang('label.SL_NO')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.PHOTO')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.CHEST_NO')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.RECRUIT_NO')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.FULL_NAME')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.BATCH')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        {{ __('label.BATTERY') }}</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.DROP_STATUS')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.DROP_DATE')</th>
-                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">
-                        @lang('label.DROP_REMARKS')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.SL_NO')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.RECRUIT_NO')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.TRADE')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.FULL_NAME')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.SQUAD')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.FATHER_NAME')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.DISTRICT')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.DIVISION')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" colspan="2">@lang('label.EDUCATIONAL_LEVEL')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.HEIGHT')</th>
+                    <th class="text-center vcenter" style="border:1px solid #000; text-align : center;font-weight: bold;" rowspan="2">@lang('label.REMARKS')</th>
                 </tr>
-
+                <tr>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">@lang('label.SSC')</th>
+                    <th class="vcenter text-center" style="border:1px solid #000; text-align : center;font-weight: bold;">@lang('label.HSC')</th>
+                </tr>
             </thead>
 
 
@@ -173,63 +160,29 @@
                     @foreach ($targetArr as $target)
                         <tr>
                             <td class="vcenter text-center"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! ++$sl !!}
-                            </td>
-
-                            <td class="text-center vcenter"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-
-                                @if (!empty($target['photo']) && File::exists('public/uploads/recruit/' . $target['photo']))
-                                    <img style="text-align : center; display: inline-block; vertical-align: middle;"
-                                        width="50" height="60"
-                                        src="public/uploads/recruit/{{ $target['photo'] }}"
-                                        alt="{!! $target->full_name ?? '' !!}">
-                                @else
-                                    <img style="text-align : center; display: inline-block; vertical-align: middle;"
-                                        width="50" height="60" src="public/img/unknown.png"
-                                        alt="{!! $target->full_name ?? '' !!}">
-                                @endif
-                            </td>
-
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{{ ++$sl }}</td>
                             <td class="vcenter text-center"
-                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                            {!! $target['army_no'] !!}
-                            </td>
-
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->recruit_no !!}</td>
                             <td class="vcenter text-center"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! $target['recruit_no'] !!}
-                            </td>
-
-
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->trade_name !!}</td>
                             <td class="vcenter text-center"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! $target['full_name'] !!}
-                            </td>
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->full_name !!}</td>
                             <td class="vcenter text-center"
-                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                            {!! $target['batch_name'] !!}
-                           </td>
-
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->squad_name !!}</td>
                             <td class="vcenter text-center"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!!  $target['battery'] !!}
-                            </td>
-
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->fathers_name !!}</td>
                             <td class="vcenter text-center"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! $target['drop_status_name'] !!}
-                            </td>
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->district_name !!}</td>
                             <td class="vcenter text-center"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! !empty($target['drop_date']) ? Helper::formatDate2($target['drop_date']) : '' !!}
-                            </td>
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{{$rctEduLEvel[$target->recruit_no][1]['name'] ?? ''}}</td>
                             <td class="vcenter text-center"
-                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {!! $target['drop_remarks'] !!}
-                            </td>
-
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{{$rctEduLEvel[$target->recruit_no][1]['result'] ?? ''}}</td>
+                            <td class="vcenter text-center"
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{{$rctEduLEvel[$target->recruit_no][2]['result'] ?? ''}}</td>
+                            <td class="vcenter text-center"
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->height !!}</td>
+                            <td class="vcenter text-center"
+                            style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">{!! $target->remarks !!}</td>
                         </tr>
                     @endforeach
                 @else
@@ -249,13 +202,7 @@
                 <td colspan="5" rowspan="2"
                     style="text-align : left; display: inline-block; vertical-align: middle; ">
                     {{ __('label.REPORT_GENERATED_ON') .
-                        ' ' .
-                        Helper::printDateTime(date('Y-m-d H:i:s')) .
-                        ' by ' .
-                        Auth::user()->rank->code .
-                        '
-                                                                                                                                                                                                                                                                                                                                                                                                                                     ' .
-                        Auth::user()->full_name }}
+                        ' ' .  Helper::printDateTime(date('Y-m-d H:i:s')) . ' by ' . Auth::user()->rank->code . ' ' . Auth::user()->full_name }}
                 </td>
 
                 <td class="no-border  text-right" style="text-align : right;vertical-align: middle;" colspan="5" rowspan="2">
@@ -265,9 +212,6 @@
             </tr>
 
         </table>
-
-
-
 @endif
 <script type="text/javascript">
     document.addEventListener("DOMContentLoaded", function(event) {
