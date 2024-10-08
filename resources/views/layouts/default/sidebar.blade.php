@@ -444,6 +444,11 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 <span class="title">@lang('label.DROP_RECRUIT')</span>
                             </a>
                         </li>
+                        {{-- <li <?php $current = in_array($controllerName, ['modifyrctposition']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('/modify-rct-position') }}" class="nav-link ">
+                                <span class="title">@lang('label.SET_UNIQUE_POSITION')</span>
+                            </a>
+                        </li> --}}
 
                         {{-- <li <?php $current = in_array($controllerName, ['recruittotrade']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/recruitToTrade') }}" class="nav-link ">
@@ -865,6 +870,19 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             </li>
                         </ul>
                     </li> --}}
+
+                    <li <?php $current = in_array($controllerName, ['markwtdistrreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('markWtDistr') }}" class="nav-link ">
+                            <i class="{{ !empty($iconArr[10]) ? $iconArr[10] : 'fa fa-pie-chart' }}"></i>
+                            <span class="title">@lang('label.MARKS_WT_DISTRIBUTION')</span>
+                        </a>
+                    </li>
+                    <li <?php $current = in_array($controllerName, ['nominalrollreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('nominalRoll') }}" class="nav-link ">
+                            <i class="{{ !empty($iconArr[25]) ? $iconArr[25] : '' }}"></i>
+                            <span class="title">@lang('label.NOMINAL_ROLL')</span>
+                        </a>
+                    </li>
 
                     {{-- <li <?php
                     $current = in_array($controllerName, ['droprecruitlist', 'recruitlistreport', 'nominalrollreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'borderdistancereport', 'subjectstate', 'recruithealthprofilereport']) ? 'start active open' : '';
