@@ -130,6 +130,7 @@ use App\Http\Controllers\TermToBatchController;
 use App\Http\Controllers\TermToEventController;
 use App\Http\Controllers\TermToParticularController;
 use App\Http\Controllers\TermWiseResultReportController;
+use App\Http\Controllers\TestController;
 use App\Http\Controllers\TotalBonusPenaltyCountController;
 use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeEventMksDistrController;
@@ -155,53 +156,8 @@ Route::get('/', function () {
     }
 });
 
-Route::get('test', function () {
-
-    // $markArr = Marking::where('batch_id', 1)
-    //                     ->where('center_id', 1)
-    //                     ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id','event_id'])
-    //                     ->map(function($item, $recruitId){
-    //                         return $item->map(function($eventInfo ,$eventId){
-    //                                 return ['mark'=>$eventInfo->sum('mark'),'weight'=>$eventInfo->sum('weight')];
-    //                         });
-    //                     });
-
-    // $eventTotal = $markArr->map(function($item,$recruitId){
-    //                   return ['total_mark'=>$item->sum('mark'),'total_weight'=>$item->sum('weight')];
-    // });
 
 
-
-    //     //get assigned mark data
-    //     $markArr = Marking::where('batch_id',1)
-    //     ->where('center_id', 1)
-    //     ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get();
-
-    // $markData = [];
-    // if (!empty($markArr)) {
-    // foreach ($markArr as $mark) {
-    // $markData[$mark->recruit_id][$mark->event_id]['mark'] = !empty($markData[$mark->recruit_id][$mark->event_id]['mark']) ? $markData[$mark->recruit_id][$mark->event_id]['mark'] : 0;
-    // $markData[$mark->recruit_id][$mark->event_id]['mark'] += $mark->mark;
-
-    // $markData[$mark->recruit_id][$mark->event_id]['weight'] = !empty($markData[$mark->recruit_id][$mark->event_id]['weight']) ? $markData[$mark->recruit_id][$mark->event_id]['weight'] : 0;
-    // $markData[$mark->recruit_id][$mark->event_id]['weight'] += $mark->weight;
-
-    // $totalMark[$mark->recruit_id]['event_total_mark'] = !empty($totalMark[$mark->recruit_id]['event_total_mark']) ? $totalMark[$mark->recruit_id]['event_total_mark'] : 0;
-    // $totalMark[$mark->recruit_id]['event_total_mark'] += $mark->mark;
-
-    // $totalMark[$mark->recruit_id]['event_total_weight'] = !empty($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$mark->recruit_id]['event_total_weight'] : 0;
-    // $totalMark[$mark->recruit_id]['event_total_weight'] += $mark->weight;
-
-    // $totalMark['total_mark'] = !empty($totalMark['total_mark']) ? $totalMark['total_mark'] : 0;
-    // $totalMark['total_mark'] += $mark->mark;
-
-        // $totalMark['total_weight'] = !empty($totalMark['total_weight']) ? $totalMark['total_weight'] : 0;
-        // $totalMark['total_weight'] += $mark->weight;
-        // }
-        // }
-
-
-});
 Auth::routes();
 
 Route::group(['middleware' => 'auth'], function () {
@@ -657,13 +613,12 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
 });
 
 
-Route::group(['middleware'=>['auth','canAny:super_admin']],function(){
+Route::group(['middleware' => ['auth', 'canAny:super_admin']], function () {
     Route::post('recruit/filter/', [RecruitController::class, 'filter']);
     Route::get('recruit/createPlannedRecruit', [RecruitController::class, 'createPlannedRecruit']);
     Route::post('recruit/storePlannedRecruit', [RecruitController::class, 'storePlannedRecruit']);
     Route::get('trainingYears/{trainingYear}/batches', [TrainingYearController::class, 'getBatch']);
     Route::resource('recruit', RecruitController::class);
-
 });
 
 Route::group(['middleware' => ['auth']], function () {
@@ -730,7 +685,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitToUnit/saveRecruitToUnit', [RecruitToUnitController::class, 'saveRecruitToUnit']);
     Route::post('recruitToUnit/assignedRecruit', [RecruitToUnitController::class, 'assignedRecruitDetails']);
 
-    Route::group(['middleware' => ['active.batch']], function(){
+    Route::group(['middleware' => ['active.batch']], function () {
         Route::get('dropRecruit', [DropRecruitController::class, 'index']);
         Route::post('dropRecruit/filter/', [DropRecruitController::class, 'filter']);
         Route::post('dropRecruit/getDropRecruit', [DropRecruitController::class, 'getDropRecruit']);
@@ -760,7 +715,7 @@ Route::group(['middleware' => ['auth', 'centerci']], function () {
     Route::post('unlockPlInstrRequest/deny', [UnlockInstructorRequestController::class, 'denyPlInstrReq']);
 });
 
-Route::group(['middleware' => ['auth', 'canAny:batch_nco', 'active.batch']], function(){
+Route::group(['middleware' => ['auth', 'canAny:batch_nco', 'active.batch']], function () {
     Route::get('rctState', [RctStateController::class, 'index']);
     Route::post('rctState/stateSave', [RctStateController::class, 'stateSave']);
     Route::post('rctState/getRecruitState', [RctStateController::class, 'getRecruitState']);
@@ -771,7 +726,7 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     Route::resource('punishments', PunishmentController::class);
     Route::post('punishments/filter', [PunishmentController::class, 'filter']);
 
-    Route::middleware(ActiveBatch::class)->group(function(){
+    Route::middleware(ActiveBatch::class)->group(function () {
         Route::get('recruitPunishment/getPunishment', [RecruitPunishmentController::class, 'getPunishment']);
         Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
         Route::resource('recruitPunishment', RecruitPunishmentController::class);
@@ -844,10 +799,10 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::post('dropRecruitList/filter/', [DropRecruitListController::class, 'filter']);
     // Route::get('dropRecruitList', [DropRecruitListController::class, 'index']);
 
-    // Route::post('markWtDistr/getCenter/', [MarkWtDistrReportController::class, 'getCenter']);
-    // Route::post('markWtDistr/getBatch/', [MarkWtDistrReportController::class, 'getBatch']);
-    // Route::post('markWtDistr/filter/', [MarkWtDistrReportController::class, 'filter']);
-    // Route::get('markWtDistr', [MarkWtDistrReportController::class, 'index']);
+    Route::post('markWtDistr/getCenter/', [MarkWtDistrReportController::class, 'getCenter']);
+    Route::post('markWtDistr/getBatch/', [MarkWtDistrReportController::class, 'getBatch']);
+    Route::post('markWtDistr/filter/', [MarkWtDistrReportController::class, 'filter']);
+    Route::get('markWtDistr', [MarkWtDistrReportController::class, 'index']);
 
     // Route::get('recruitList', [RecruitListReportController::class, 'index']);
     // Route::post('recruitList/filter', [RecruitListReportController::class, 'filter']);
@@ -1127,13 +1082,13 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::post('subjectState/getEvent', [SubjectStateController::class, 'getEvent']);
 
     //nominal roll
-    // Route::get('nominalRoll', [NominalRollReportController::class, 'index']);
-    // Route::post('nominalRoll/filter', [NominalRollReportController::class, 'filter']);
-    // Route::post('nominalRoll/getBatch', [NominalRollReportController::class, 'getBatch']);
-    // Route::post('nominalRoll/getCenter', [NominalRollReportController::class, 'getCenter']);
-    // Route::post('nominalRoll/getTerm', [NominalRollReportController::class, 'getTerm']);
-    // Route::post('nominalRoll/getSquad', [NominalRollReportController::class, 'getSquad']);
-    // Route::post('nominalRoll/getBattery', [NominalRollReportController::class, 'getBattery']);
+    Route::get('nominalRoll', [NominalRollReportController::class, 'index']);
+    Route::post('nominalRoll/filter', [NominalRollReportController::class, 'filter']);
+    Route::post('nominalRoll/getBatch', [NominalRollReportController::class, 'getBatch']);
+    Route::post('nominalRoll/getCenter', [NominalRollReportController::class, 'getCenter']);
+    Route::post('nominalRoll/getTerm', [NominalRollReportController::class, 'getTerm']);
+    Route::post('nominalRoll/getSquad', [NominalRollReportController::class, 'getSquad']);
+    Route::post('nominalRoll/getBattery', [NominalRollReportController::class, 'getBattery']);
 
     //instructor Grade
     // Route::get('instructor-grade-report', [instructorGradeAnalysisController::class, 'index']);

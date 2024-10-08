@@ -8,7 +8,7 @@
    @endphp --}}
 
 
-   @if (request()->view == 'print' || $request->view == 'pdf')
+   @if (request()->view == 'print' || request()->view == 'pdf')
 
        <html>
 
@@ -60,19 +60,26 @@
                    ?>
                    <tr>
                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.SL_NO')</th>
+                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.RECRUIT_NO')</th>
                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.PHOTO')</th>
                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.NAME')</th>
-                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.CHEST_NO')</th>
-                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.RECRUIT_NO')</th>
                        @if (!empty(Request::get('batch_id')))
                        <?php $numCol++; ?>
                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.BATCH')</th>
                        @endif
 
-                       <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.BATTERY')</th>
-                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.MOBILE')</th>
+                       <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.SQUAD')</th>
+                       {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.MOBILE')</th> --}}
                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.TRADE')</th>
-                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.TRANSFERRED_UNIT')</th>
+                       {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.TRANSFERRED_UNIT')</th> --}}
+                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.GRAND_TOTAL')
+                        </th>
+                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.SQUAD_POSITION')
+                        </th>
+                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.BATTERY_POSITION')
+                        </th>
+                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.OVERALL_POSITION')
+                        </th>
 
                        @if (!empty(Request::get('show_result')))
                            <th class="text-center vcenter" colspan="{{ $rowspan }}">@lang('label.WT')</th>
@@ -94,7 +101,7 @@
                        $squadId = null;
                        ?>
                        @foreach ($targetArr as $item)
-                           <?php
+                           {{-- <?php
                            if ($item->squad_id != $squadId) {
                                $squadId = $item->squad_id;
 
@@ -111,9 +118,10 @@
                                    '</th>
                                                                                                                                                                                                                                                                                                                                                 </tr>';
                            }
-                           ?>
+                           ?> --}}
                            <tr>
                                <td class="vcenter text-center">{!! ++$sl !!}</td>
+                               <td class="vcenter text-center">{!! $item->recruit_no !!}</td>
                                <td class="vcenter text-center">
                                    @if (!empty($item->photo))
                                        @if (Request::get('view') == 'pdf')
@@ -138,15 +146,17 @@
                                    @endif
                                </td>
                                <td class="vcenter text-left">{!! $item->full_name !!}</td>
-                               <td class="vcenter  text-center">{!! $item->army_no !!}</td>
-                               <td class="vcenter text-center">{!! $item->recruit_no !!}</td>
                                @if (!empty(Request::get('batch_id')))
                                <td class="vcenter  text-center">{!! !empty($batchList[$item->batch_id]) ? $batchList[$item->batch_id] : '' !!}</td>
                                @endif
-                               <td class="vcenter  text-center">{!! $batteryList [$item->battery_id] ?? ''  !!}</td>
-                               <td class="vcenter text-left">{!! $item->mobile_no !!}</td>
-                               <td class="vcenter  text-center">{!! !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.NOT_ASSIGNED_TRADE') !!}</td>
-                               <td class="vcenter  text-center">{!! isset($unitArr[$item->id]) ? $unitArr[$item->id] : ""  !!}</td>
+                               <td class="vcenter text-center">{!! $squadList[$item->squad_id] ?? '' !!}</td>
+                               {{-- <td class="vcenter text-left">{!! $item->mobile_no !!}</td> --}}
+                               <td class="vcenter text-center">{!! !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.TRADE_1') !!}</td>
+                               {{-- <td class="vcenter  text-center">{!! isset($unitArr[$item->id]) ? $unitArr[$item->id] : ""  !!}</td> --}}
+                               <td class="vcenter text-center">{!! Helper::numberFormat($item->total_weight) ?? "" !!} </td>
+                               <td class="vcenter text-center">{{  $item->squad_position ??''}}</td>
+                               <td class="vcenter text-center">{{ $item->battery_position ??'' }} </td>
+                               <td class="vcenter text-center">{{ $item->position ??''  }} </td>
 
                                @if (!empty(Request::get('show_result')))
                                    <td class="vcenter text-center">
@@ -214,11 +224,11 @@
                    <tr>
                     <th colspan="11" rowspan="2"
                         style="border:1px solid #000; text-align : left; vertical-align: middle; font-size:12px;font-weight:bold;">
-                    <span>@lang('label.TRAINING_YEAR'):{{ $trainingYearList[$request->training_year_id] }}</span> |
-                    <span>@lang('label.BATCH'):{{ !empty($request->fil_batch_id) ? $batchList[$request->fil_batch_id] : __('label.ALL') }}</span> |
-                    <span>@lang('label.TERM'):{{ !empty($request->term_id) ? $termList[$request->term_id] : __('label.ALL') }}</span> |
-                    <span>@lang('label.BATTERY'):{{ !empty($request->battery_id) ? $batteryList[$request->battery_id] : __('label.ALL') }}</span> |
-                    <span>@lang('label.SQUAD'):{{ !empty($request->squad_id) ? $squadList[$request->squad_id] : __('label.ALL') }}</span>
+                    <span>@lang('label.TRAINING_YEAR'):{{ $trainingYearList[request()->training_year_id] }}</span> |
+                    <span>@lang('label.BATCH'):{{ !empty(request()->fil_batch_id) ? $batchList[request()->fil_batch_id] : __('label.ALL') }}</span> |
+                    <span>@lang('label.TERM'):{{ !empty(request()->term_id) ? $termList[request()->term_id] : __('label.ALL') }}</span> |
+                    <span>@lang('label.BATTERY'):{{ !empty(request()->battery_id) ? $batteryList[request()->battery_id] : __('label.ALL') }}</span> |
+                    <span>@lang('label.SQUAD'):{{ !empty(request()->squad_id) ? $squadList[request()->squad_id] : __('label.ALL') }}</span>
 
                    </th>
 
@@ -242,18 +252,19 @@
                        <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                            @lang('label.SL_NO')</th>
+                        <th class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
+                        @lang('label.RECRUIT_NO')</th>    
                        <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                            @lang('label.PHOTO')</th>
                            <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                            @lang('label.NAME')</th>
-                        <th class="vcenter text-center"
+                        {{-- <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
-                        @lang('label.CHEST_NO')</th>
-                       <th class="vcenter text-center"
-                           style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
-                           @lang('label.RECRUIT_NO')</th>
+                        @lang('label.CHEST_NO')</th> --}}
+                     
                         @if (!empty(Request::get('batch_id')))
                         <?php $numCol++; ?>
                         <th class="vcenter text-center"
@@ -262,16 +273,28 @@
                        @endif
                        <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
-                           {{ __('label.BATTERY') }}</th>
-                       <th class="vcenter text-center"
+                           {{ __('label.SQUAD') }}</th>
+                       {{-- <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
-                           @lang('label.MOBILE')</th>
+                           @lang('label.MOBILE')</th> --}}
                         <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                         @lang('label.TRADE')</th>
+                        {{-- <th class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
+                        {{ __('label.TRANSFERRED_UNIT') }}</th> --}}
                         <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
-                        {{ __('label.TRANSFERRED_UNIT') }}</th>
+                        @lang('label.GRAND_TOTAL')</th>
+                        <th class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
+                        @lang('label.SQUAD_POSITION')</th>
+                        <th class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
+                        @lang('label.BATTERY_POSITION')</th>
+                        <th class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
+                        @lang('label.OVERALL_POSITION')</th>  
 
 
                        @if (!empty(Request::get('show_result')))
@@ -300,7 +323,7 @@
                        $squadId = null;
                        ?>
                        @foreach ($targetArr as $item)
-                           <?php
+                           {{-- <?php
                            if ($item->squad_id != $squadId) {
                                $squadId = $item->squad_id;
 
@@ -318,12 +341,16 @@
                                    '</th>
                                                                                                                                                                                                                                                                                                                                             </tr>';
                            }
-                           ?>
+                           ?> --}}
                            <tr>
                                <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                    {!! ++$sl !!}
                                </td>
+                               <td class="vcenter text-center"
+                               style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                               {{ $item['recruit_no'] }}
+                                 </td>
 
                                <td class="text-center vcenter"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
@@ -345,15 +372,12 @@
                                    {{ $item['full_name'] }}
                                </td>
 
-                               <td class="vcenter text-center"
+                               {{-- <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                    {{ $item['army_no'] }}
-                               </td>
+                               </td> --}}
 
-                               <td class="vcenter text-center"
-                                   style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                   {{ $item['recruit_no'] }}
-                               </td>
+                             
                                @if (!empty(Request::get('batch_id')))
                                <td  style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                    {{ !empty($batchList[$item->batch_id]) ? $batchList[$item->batch_id] : '' }}
@@ -363,20 +387,37 @@
 
                                <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                   {{ $batteryList[$item->battery_id] ?? '' }}
+                                   {{ $squadList[$item->squad_id] ?? ''}}
                                </td>
-                               <td class="vcenter text-center"
+                               {{-- <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                    {{ $item['mobile_no'] }}
-                               </td>
+                               </td> --}}
                                <td class="vcenter text-center"
                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
-                                {{ !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.NOT_ASSIGNED_TRADE') }}
+                                {{ !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.TRADE_1') }}
                               </td>
-                               <td class="vcenter text-center"
+                               {{-- <td class="vcenter text-center"
                                style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                {{ isset($unitArr[$item->id]) ? $unitArr[$item->id] : ""  }}
-                           </td>
+                           </td> --}}
+
+                           <td class="vcenter text-center"
+                           style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                            {{ Helper::numberFormat($item->total_weight)?? "" }}
+                          </td>
+                          <td class="vcenter text-center"
+                          style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                           {{  $item->squad_position ??'' }}
+                         </td>
+                         <td class="vcenter text-center"
+                         style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                          {{ $item->battery_position ??'' }}
+                        </td>
+                        <td class="vcenter text-center"
+                        style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                         {{ $item->position ??'' }}
+                       </td>
 
 
                                @if (!empty(Request::get('show_result')))

@@ -7,7 +7,7 @@
                 <div class="caption">
                     <i class="fa fa-line-chart"></i>@lang('label.NOMINAL_ROLL')
                 </div>
-                @if (!empty($targetArr) && $targetArr->isNotEmpty())
+                @if ( $targetArr->isNotEmpty())
                     <div class="actions">
                         <?php $oparator = count($_GET) ? '&' : '?'; ?>
                         <a class="btn btn-md green-seagreen vcenter" target="_blank" href="{!! URL::full() . $oparator . 'view=print' !!}">
@@ -32,7 +32,7 @@
                                     class="text-danger">*</span></label>
 
                                 <div class="col-md-8">
-                                    {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), [
+                                    {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id') ?? $activeTrainingYearInfo->id, [
                                         'class' => 'form-control js-source-states',
                                         'id' => 'trainingYearId',
                                     ]) !!}
@@ -47,7 +47,7 @@
                             <label class="control-label col-md-4" for="batchId">@lang('label.BATCH'):<span
                                     class="text-danger">*</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('batch_id', $batchList, Request::get('batch_id'), [
+                                {!! Form::select('batch_id', $batchList, Request::get('batch_id') ??  $activeBatch->id, [
                                     'class' => 'form-control js-source-states',
                                     'id' => 'batchId',
                                 ]) !!}
@@ -55,7 +55,7 @@
                             </div>
                         </div>
                     </div>
-
+{{-- 
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="termId">@lang('label.TERM'):</label>
@@ -67,15 +67,7 @@
                                 <span class="text-danger">{{ $errors->first('term_id') }}</span>
                             </div>
                         </div>
-                    </div>
-
-                </div>
-                <div class="row">
-
-
-
-                </div>
-                <div class="row">
+                    </div> --}}
 
                     <div class="col-md-4">
                         <div class="form-group">
@@ -89,19 +81,24 @@
                             </div>
                         </div>
                     </div>
+
+                </div>
+                <div class="row">
+
+            
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="squad">@lang('label.SQUAD'):</label>
                             <div class="col-md-8">
-                                {!! Form::select('squadd', $sqsquad, Request::get('squasquad [
+                                {!! Form::select('squad_id', $squadList, Request::get('squad_id'), [
                                     'class' => 'form-control js-source-states',
-                                    'id' => 'squad',
+                                    'id' => 'squadId',
                                 ]) !!}
-                                <span class="text-danger">{{ $errors->first('squadd') }}</span>
+                                <span class="text-danger">{{ $errors->first('squad_id') }}</span>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    {{-- <div class="col-md-2 col-md-offset-2">
                         <div class="md-checkbox-inline">
                             <div class="md-checkbox">
                                 {!! Form::checkbox('show_result', 1, !empty(Request::get('show_result')) ? true : false, [
@@ -115,8 +112,8 @@
                                 </label>
                             </div>
                         </div>
-                    </div>
-                    <div class=" col-md-2">
+                    </div> --}}
+                    <div class=" col-md-2 col-md-offset-2">
                         <button type="submit" class="btn btn-md green filter-submit margin-bottom-20">
                             <i class="fa fa-search"></i> @lang('label.GENERATE')
                         </button>
@@ -141,7 +138,7 @@
                                 {{ !empty(request()->battery_id) ? $batteryList[request()->battery_id] : __('label.ALL') }}</span>
                             |
                             <span>@lang('label.SQUAD'):
-                                {{ !empty(request()->squadd) ? $sqsquad[request()->squasquad __('label.ALL') }}</span>
+                                {{ !empty(request()->squad) ? $squadList[request()->squad_id] :__('label.ALL') }}</span>
                         </h5>
                         <div class="sample webkit-scrollbar" style="max-height: 550px;">
                             <table class="table table-bordered table-hover table-head-fixer-color" id="fixTable">
@@ -156,26 +153,32 @@
                                     <tr>
                                         <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.SL_NO')
                                         </th>
+                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.RECRUIT_NO')
+                                        </th>
                                         <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.PHOTO')
                                         </th>
                                         <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.NAME')
-                                        </th>
-                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.CHEST_NO')
-                                        </th>
-                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.RECRUIT_NO')
-                                        </th>
+                                        </th>                                   
                                         @if (!empty(Request::get('batch_id')))
                                         <?php $numCol++; ?>
                                         <th class="text-center vcenter" rowspan="{{ $rowspan }}">
                                             @lang('label.BATCH')</th>
                                         @endif
-                                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.BATTERY')
-                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.MOBILE')
+                                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.SQUAD')
+                                        {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.MOBILE') --}}
                                         </th>
                                         </th>
                                         <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.TRADE')
                                         </th>
-                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.TRANSFERRED_UNIT')
+                                        {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.TRANSFERRED_UNIT') --}}
+                                        </th>
+                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.GRAND_TOTAL')
+                                        </th>
+                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.SQUAD_POSITION')
+                                        </th>
+                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.BATTERY_POSITION')
+                                        </th>
+                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.OVERALL_POSITION')
                                         </th>
 
                                         @if (!empty(Request::get('show_result')))
@@ -201,21 +204,23 @@
                                         $squad = null;
                                         ?>
                                         @foreach ($targetArr as $item)
-                                            <?php
-                                            if ($item->squadd != $sqsquad{
-                                                $squad = $item->sqsquad
+                                            {{-- <?php
+                                            if ($item->squad != $squad){
+                                                $squad = $item->squad;
 
-                                                if (!empty($squadst[$item->sqsquad)) {
-                                                    $squadme = $sqsquad[$item->squasquad
+                                                if (!empty($squadList[$item->squad])) {
+                                                    $squadme = $squadList[$item->squasquad];
                                                 } else {
                                                     $squadme = null;
                                                 }
                                                 echo '<tr class="bg-grey-steel">  <th colspan="' . $numCol . '" class="text-center">' . $squadme . '</th> </tr>';
                                             }
-                                            ?>
+                                            ?> --}}
 
                                             <tr>
                                                 <td class="vcenter text-center">{!! ++$sl !!}</td>
+                                                <td class="vcenter text-center">{!! $item->recruit_no !!}</td>
+
                                                 <td class="vcenter text-center">
                                                     @if (!empty($item->photo))
                                                         <img width="50" height="60"
@@ -228,15 +233,17 @@
                                                     @endif
                                                 </td>
                                                 <td class="vcenter text-left">{!! $item->full_name !!}</td>
-                                                <td class="vcenter text-center">{!! $item->army_no !!}</td>
-                                                <td class="vcenter text-center">{!! $item->recruit_no !!}</td>
                                                 @if (!empty(Request::get('batch_id')))
                                                 <td class="vcenter text-center">{!! !empty($batchList[$item->batch_id]) ? $batchList[$item->batch_id] : '' !!}</td>
                                                 @endif
-                                                <td class="vcenter text-center">{!! $batteryList[$item->battery_id] ?? '' !!}</td>
-                                                <td class="vcenter text-left">{!! $item->mobile_no !!}</td>
-                                                <td class="vcenter text-center">{!! !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.NOT_ASSIGNED_TRADE') !!}</td>
-                                                <td class="vcenter text-center">{!! isset($unitArr[$item->id]) ? $unitArr[$item->id] : "" !!} </td>
+                                                <td class="vcenter text-center">{!! $squadList[$item->squad_id] ?? '' !!}</td>
+                                                {{-- <td class="vcenter text-left">{!! $item->mobile_no !!}</td> --}}
+                                                <td class="vcenter text-center">{!! !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.TRADE_1') !!}</td>
+                                                {{-- <td class="vcenter text-center">{!! isset($unitArr[$item->id]) ? $unitArr[$item->id] : "" !!} </td> --}}
+                                                <td class="vcenter text-center">{!! Helper::numberFormat($item->total_weight)?? "" !!} </td>
+                                                <td class="vcenter text-center">{{  $item->squad_position ??''}}</td>
+                                                <td class="vcenter text-center">{{ $item->battery_position ??'' }} </td>
+                                                <td class="vcenter text-center">{{ $item->position ??''  }} </td>
 
                                                 @if (!empty(Request::get('show_result')))
                                                     <td class="vcenter text-center">
@@ -329,48 +336,48 @@
                 }); //ajax
             });
 
-            $(document).on("change", "#batchId", function() {
-                var batchId = $("#batchId").val();;
-                $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-                $('#squad').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
-                $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
-                $('#reportBody').html('');
-                $('#showRecruit').html('');
-                $('#reportBody').html('');
-                $('.js-source-states').select2();
-                var options = {
-                    closeButton: true,
-                    debug: false,
-                    positionClass: "toast-bottom-right",
-                    onclick: null
-                };
-                $.ajax({
-                    url: "{{ URL::to('nominalRoll/getTerm') }}",
-                    type: "POST",
-                    dataType: "json",
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: {
-                        batch_id: batchId,
+            // $(document).on("change", "#batchId", function() {
+            //     var batchId = $("#batchId").val();;
+            //     $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
+            //     $('#squad').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
+            //     $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
+            //     $('#reportBody').html('');
+            //     $('#showRecruit').html('');
+            //     $('#reportBody').html('');
+            //     $('.js-source-states').select2();
+            //     var options = {
+            //         closeButton: true,
+            //         debug: false,
+            //         positionClass: "toast-bottom-right",
+            //         onclick: null
+            //     };
+            //     $.ajax({
+            //         url: "{{ URL::to('nominalRoll/getTerm') }}",
+            //         type: "POST",
+            //         dataType: "json",
+            //         headers: {
+            //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            //         },
+            //         data: {
+            //             batch_id: batchId,
 
-                    },
-                    beforeSend: function() {
-                        App.blockUI({
-                            boxed: true
-                        });
-                    },
-                    success: function(res) {
-                        $('#termId').html(res.html);
-                        $('.js-source-states').select2();
-                        App.unblockUI();
-                    },
-                    error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
-                        App.unblockUI();
-                    }
-                }); //ajax
-            });
+            //         },
+            //         beforeSend: function() {
+            //             App.blockUI({
+            //                 boxed: true
+            //             });
+            //         },
+            //         success: function(res) {
+            //             $('#termId').html(res.html);
+            //             $('.js-source-states').select2();
+            //             App.unblockUI();
+            //         },
+            //         error: function(jqXhr, ajaxOptions, thrownError) {
+            //             toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+            //             App.unblockUI();
+            //         }
+            //     }); //ajax
+            // });
             $(document).on("change", "#termId,#batteryId", function() {
 
                 var batchId = $("#batchId").val();

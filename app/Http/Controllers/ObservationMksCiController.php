@@ -111,10 +111,9 @@ class ObservationMksCiController extends Controller
         $viewSquad = view('observationMksCi.showSquad', compact('squadList'))->render();
 
         $squadCountList = RecruitToSquad::join('squad', 'recruit_to_squad.squad_id', 'squad.id')
-            ->where('recruit_to_squad.center_id', 1)
-            ->where('recruit_to_squad.batch_id', $batchId)
-            ->where('squad.status', '1')
-            ->distinct()->get('squad.id')->toArray();
+                                        ->where('recruit_to_squad.batch_id', $batchId)
+                                        ->where('squad.status', '1')
+                                        ->distinct()->get('squad.id')->toArray();
 
         $squadList = Squad::pluck('name', 'id')->toArray();
 

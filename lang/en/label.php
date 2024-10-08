@@ -2117,7 +2117,7 @@ return [
     'S_CREATININE' => 'S. Creatinine',
     'RECRUIT_POSITION' => 'Rct Position',
     'GIVEN_POSITION_IS_OUT_OF_RANGE' => 'Given position is out of range',
-    'MODIFY_RCT_POSITION'=>'Set Recruit Term Position',
+    'SET_UNIQUE_POSITION'=>'Set Unique Position',
     'ALL_TERM'=>'All Term',
     'TOTAL_WT'=>'Total WT',
     'SYSTEM_POSITION'=>'System Position',
@@ -2213,5 +2213,8 @@ return [
     'OBSN_WT_FOR_PROGRESS' => '20',
     'PROGRESS_DETAILS' => 'Progress Details',
     'PENDING' => 'Pending',
+    'CHARACTER_ASSESSMENT_TOTAL'=>'Character Assessment Total',
+    'OBSERVATION_TOTAL'=>'Observation Total',
+    'OVERALL_POSITION'=>'Overall Position'
 
 ];

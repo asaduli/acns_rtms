@@ -8,7 +8,7 @@
                 <div class="caption">
                     <i class="fa fa-line-chart"></i>@lang('label.MARKS_WT_DISTRIBUTION')
                 </div>
-                @if (!empty($targetArr))
+                @if ($combinedData->isNotEmpty())
                     <div class="actions">
                         <?php
                         $oparator = count($_GET) ? '&' : '?';
@@ -37,10 +37,15 @@
                                     <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR'):<span
                                             class="text-danger">*</span></label>
                                     <div class="col-md-8">
-                                        {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), [
-                                            'class' => 'form-control js-source-states',
-                                            'id' => 'trainingYearId',
-                                        ]) !!}
+                                        {!! Form::select(
+                                            'training_year_id',
+                                            $trainingYearList,
+                                            Request::get('training_year_id') ?? $activeTrainingYearInfo->id,
+                                            [
+                                                'class' => 'form-control js-source-states',
+                                                'id' => 'trainingYearId',
+                                            ],
+                                        ) !!}
                                         <span class="text-danger">{{ $errors->first('training_year_id') }}</span>
                                     </div>
                                     <!--check auth -->
@@ -51,7 +56,7 @@
                                     <label class="control-label col-md-4" for="batchId">@lang('label.BATCH'):<span
                                             class="text-danger"> *</span></label>
                                     <div class="col-md-8">
-                                        {!! Form::select('batch_id', $batchList, Request::get('batch_id'), [
+                                        {!! Form::select('batch_id', $batchList, Request::get('batch_id') ?? $activeBatch->id, [
                                             'class' => 'form-control js-source-states',
                                             'id' => 'batchId',
                                         ]) !!}
@@ -73,12 +78,12 @@
                     {!! Form::close() !!}
                     <!-- End Filter -->
                 </div>
-                @if ($request->generate == 'true')
+                @if (request()->generate == 'true')
                     <h5 class="wt-bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
-                        <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[$request->training_year_id] }}</span> |
-                        <span>@lang('label.BATCH'): {{ $batchList[$request->batch_id] }}</span>
+                        <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[request()->training_year_id] }}</span> |
+                        <span>@lang('label.BATCH'): {{ $batchList[request()->batch_id] }}</span>
                     </h5>
-                    <div class="sample webkit-scrollbar" style="max-height: 550px;">
+                    <div class="sample webkit-scrollbar" style="max-height: 550px;" id='content'>
                         <table class="table table-bordered table-hover table-head-fixer-color" id="fixTable">
                             <thead>
                                 <tr>
@@ -90,124 +95,138 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @if (!empty($targetArr))
-                                    @foreach ($targetArr as $moduleId => $moduleArr)
-                                        @foreach ($moduleArr as $subjectId => $subjectArr)
-                                            <td class="vcenter text-left" rowspan="{!! $totalRowsapnCount[$subjectId] !!}">
-                                                {{ !empty($subjectList[$subjectId]) ? $subjectList[$subjectId] : '' }} </td>
-                                            @foreach ($subjectArr as $eventId => $eventArr)
-                                                @if (is_array($eventArr))
-                                                    <?php $i = 0; ?>
-                                                    <td class="vcenter" rowspan="{!! count($eventArr) !!}">
-                                                        {!! !empty($eventList[$eventId]) ? $eventList[$eventId] : null !!}
-                                                    </td>
-                                                    @foreach ($eventArr as $particularId => $particular)
-                                                        <?php
-                                                        if ($i < 0) {
-                                                            echo '<tr>';
-                                                        }
-                                                        ?>
-                                                        <td>{!! $particular !!}</td>
-                                                        <td class="text-right">{!! Helper::numberformat($markWtList[$moduleId][$subjectId][$eventId][$particularId]['mark']) !!}</td>
-                                                        <td class="text-right">{!! Helper::numberformat($markWtList[$moduleId][$subjectId][$eventId][$particularId]['weight']) !!}</td>
-                                                        </tr>
-                                                        <?php
-                                                        $i++;
-                                                        ?>
-                                                    @endforeach
-                                                    </tr>
-                                                    <tr class="bg-default">
-                                                        <td colspan="2">@lang('label.TOTAL')</td>
-                                                        <td class="text-right">
-                                                            {!! !empty($totalParMksWtArr[$moduleId][$subjectId][$eventId]['total_mark'])
-                                                                ? Helper::numberformat($totalParMksWtArr[$moduleId][$subjectId][$eventId]['total_mark'])
-                                                                : '' !!}
-                                                        </td>
-                                                        <td class="text-right">{!! $totalParMksWtArr[$moduleId][$subjectId][$eventId]['total_weight']
-                                                            ? Helper::numberformat($totalParMksWtArr[$moduleId][$subjectId][$eventId]['total_weight'])
-                                                            : '' !!}
-                                                        </td>
-                                                    </tr>
-                                                @else
+                                @if ($combinedData->isNotEmpty())
+
+                                    @foreach ($combinedData as $subjectId => $subjectArr)
+                                        @php
+                                            $subjectPrint = false;
+                                        @endphp
+                                        @foreach ($subjectArr as $eventId => $eventArr)
+                                            @if (!is_array($eventArr))
+                                                @foreach ($eventArr as $particularId => $particular)
                                                     <tr>
-                                                        <td class="vcenter">{!! $eventList[$eventId] ?? null !!}</td>
-                                                        <td class="vcenter text-center"></td>
-                                                        <td class="text-right">{!! $markWtList[$moduleId][$subjectId][$eventId]['mark'] ?? null !!}</td>
-                                                        <td class="text-right">{!! $markWtList[$moduleId][$subjectId][$eventId]['weight'] ?? null !!}</td>
+
+
+                                                        @if ($loop->parent->first && !$subjectPrint)
+                                                            <td class="vcenter"
+                                                                rowspan="{{ $subjectRowSpanCount[$subjectId] }}">
+                                                                {!! !empty($subjectList[$subjectId]) ? $subjectList[$subjectId] : null !!}
+                                                            </td>
+
+                                                            @php
+                                                                $subjectPrint = true;
+                                                            @endphp
+                                                        @endif
+
+
+                                                        @if ($loop->first)
+                                                            <td class="vcenter"
+                                                                rowspan="{{ $eventRowSpanCount[$eventId] }}">
+                                                                {!! !empty($eventList[$eventId]) ? $eventList[$eventId] : null !!}
+                                                            </td>
+                                                        @endif
+                                                        <td>{!! $particular['name'] !!}</td>
+                                                        <td class="text-right">{!! Helper::numberformat($particular['mark']) ?? null !!}</td>
+                                                        <td class="text-right">{!! Helper::numberformat($particular['weight']) ?? null !!}</td>
+
                                                     </tr>
-                                                @endif
-                                            @endforeach
-                                            <tr class="bg-default">
-                                                <td colspan="3" class="wt-bold text-left">@lang('label.TOTAL')</td>
-                                                <td class="wt-bold text-right">
-                                                    {{ !empty($subMksWtArr[$moduleId][$subjectId]['total_sub_mks']) ? Helper::numberformat($subMksWtArr[$moduleId][$subjectId]['total_sub_mks']) : '' }}
-                                                </td>
-                                                <td class="wt-bold text-right">
-                                                    {{ !empty($subMksWtArr[$moduleId][$subjectId]['total_sub_wt']) ? $subMksWtArr[$moduleId][$subjectId]['total_sub_wt'] : '' }}
-                                                </td>
-                                            </tr>
+                                                @endforeach
+                                            @else
+                                                <tr>
+
+
+                                                    @if ($loop->first && !$subjectPrint)
+                                                        <td class="vcenter"
+                                                            rowspan="{{ $subjectRowSpanCount[$subjectId] }}">
+                                                            {!! !empty($subjectList[$subjectId]) ? $subjectList[$subjectId] : null !!}
+                                                        </td>
+                                                        @php
+                                                            $subjectPrint = true;
+                                                        @endphp
+                                                    @endif
+
+                                                    <td class="vcenter" colspan="2">{!! $eventList[$eventId] ?? null !!}</td>
+                                                    <td class="text-right">{!! Helper::numberformat($eventArr['mark']) ?? null !!}</td>
+                                                    <td class="text-right">{!! Helper::numberformat($eventArr['weight']) ?? null !!}</td>
+                                                </tr>
+                                            @endif
                                         @endforeach
+
+                                        <tr class="bg-default">
+                                            <td colspan="3" class="wt-bold text-left">@lang('label.TOTAL')</td>
+                                            <td class="wt-bold text-right">
+                                                {{ !empty($subjectTotalMarkArray[$subjectId]) ? Helper::numberformat($subjectTotalMarkArray[$subjectId]) : '' }}
+                                            </td>
+                                            <td class="wt-bold text-right">
+                                                {{ !empty($subjectTotalWtArray[$subjectId]) ? Helper::numberformat($subjectTotalWtArray[$subjectId]) : '' }}
+                                            </td>
+                                        </tr>
                                     @endforeach
+
                                 @endif
 
                                 <!-- end check recruitArr -->
                                 <tr class="bg-default">
                                     <td colspan="3" class="text-right wt-bold">@lang('label.EVENT_TOTAL')</td>
                                     <td class="wt-bold text-right">
-                                        {{ Helper::numberformat($totalParMksWtArr['event_grand_mark']) }}</td>
+                                        {{ Helper::numberformat($subjectTotalMarkArray->sum()) }}</td>
                                     <td class="wt-bold text-right">
-                                        {{ Helper::numberformat($totalParMksWtArr['event_grand_wt']) }}</td>
+                                        {{ Helper::numberformat($subjectTotalWtArray->sum()) }}</td>
                                 </tr>
-                                {{-- Morshed start --}}
-                                {{-- Character Assessment --}}
-                                <tr>
-                                    <td class="vcenter" rowspan="10">@lang('label.CHARACTER_ASSESSMENT')</td>
-                                </tr>
-                                @if (!empty($instructorNameAndWt))
-                                    @foreach ($instructorNameAndWt as $insId => $info)
-                                        <tr>
-                                            <td colspan="2" class="vcenter">{{ $info['name'] ?? '' }}</td>
-                                            <td class="vcenter text-right">0.00</td>
-                                            <td class="vcenter text-right">{{ $info['weight'] ?? '' }}</td>
-                                        </tr>
-                                    @endforeach
-                                @endif
-                                {{-- mutual assesment --}}
 
+                                @foreach ($characterAssessmentWtDistrData as $characterAssmtId => $value)
+                                    <tr>
+                                        @if ($loop->first)
+                                            <td class="vcenter" rowspan="{{ $characterAssessmentWtDistrData->count() }}">
+                                                @lang('label.CHARACTER_ASSESSMENT')
+                                            </td>
+                                        @endif
+
+                                        <td colspan="2">{{ $characterAssessmentParameterList[$characterAssmtId] }}</td>
+                                        <td class="text-right">{{ Helper::numberformat($value['mark']) ?? null }}</td>
+                                        <td class="text-right">{{ Helper::numberformat($value['weight']) ?? null }}</td>
+
+                                    </tr>
+                                @endforeach
                                 <tr class="bg-default">
-                                    <td colspan="3">@lang('label.MUTUAL_ASSESSMENT')</td>
-                                    <td class="wt-bold text-right">0.00</td>
-                                    <td class="wt-bold text-right">{!! isset($totalMutualAssessmentWt) ? Helper::numberFormat($totalMutualAssessmentWt) : 0 !!}
-                                    </td>
-                                </tr>
-                                {{-- Obsn Mks --}}
-                                <tr>
-                                    <td rowspan="4" class="vcenter text-center wt-bold">@lang('label.OBSN_MKS')</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">@lang('label.BN_COMD_OBSN')</td>
-                                    <td class="text-right">0.00</td>
-                                    <td class="text-right">{!! isset($totalBnComdWt) ? Helper::numberFormat($totalBnComdWt) : 0 !!}</td>
+                                    <td colspan="3" class="text-right wt-bold">@lang('label.CHARACTER_ASSESSMENT_TOTAL')</td>
+                                    <td class="wt-bold text-right">
+                                        {{ Helper::numberformat($characterAssessmentWtDistrData->sum('mark')) }}</td>
+                                    <td class="wt-bold text-right">
+                                        {{ Helper::numberformat($characterAssessmentWtDistrData->sum('weight')) }}</td>
                                 </tr>
 
-                                <tr>
-                                    <td colspan="2">@lang('label.DY_COMDT_OBSN')</td>
-                                    <td class="text-right">0.00</td>
-                                    <td class="text-right">{!! isset($totalBnComdWt) ? Helper::numberFormat($totalDyComdtWt) : 0 !!}</td>
+
+                                @foreach ($observationWtDistrData as $observerId => $value)
+                                    <tr>
+                                        @if ($loop->first)
+                                            <td class="vcenter" rowspan="{{ $observationWtDistrData->count() }}">
+                                                @lang('label.CHARACTER_ASSESSMENT')
+                                            </td>
+                                        @endif
+
+                                        <td colspan="2">{{ $observerList[$observerId] }}</td>
+                                        <td class="text-right">{{ Helper::numberformat($value['mark']) }}</td>
+                                        <td class="text-right">{{ Helper::numberformat($value['weight']) }}</td>
+
+                                    </tr>
+                                @endforeach
+                                <tr class="bg-default">
+                                    <td colspan="3" class="text-right wt-bold">@lang('label.OBSERVATION_TOTAL')</td>
+                                    <td class="wt-bold text-right">
+                                        {{ Helper::numberformat($observationWtDistrData->sum('mark')) }}</td>
+                                    <td class="wt-bold text-right">
+                                        {{ Helper::numberformat($observationWtDistrData->sum('weight')) }}</td>
                                 </tr>
-                                <tr>
-                                    <td colspan="2">@lang('label.COMDT_OBSN')</td>
-                                    <td class="text-right">0.00</td>
-                                    <td class="text-right">{!! isset($totalBnComdWt) ? Helper::numberFormat($totalComdtWt) : 0 !!}</td>
-                                </tr>
-                                {{-- Morshed end --}}
 
                                 <tr class="bg-default">
                                     <td colspan="3" class="text-right wt-bold">@lang('label.GRAND_TOTAL')</td>
                                     <td class="wt-bold text-right">
-                                        {{ Helper::numberformat($totalParMksWtArr['grand_total_mark']) }}</td>
+                                        {{ Helper::numberformat($subjectTotalMarkArray->sum() + $characterAssessmentWtDistrData->sum('mark') + $observationWtDistrData->sum('mark')) }}
+                                    </td>
                                     <td class="wt-bold text-right">
-                                        {{ Helper::numberformat($totalParMksWtArr['grand_total_wt']) }}</td>
+                                        {{ Helper::numberformat($subjectTotalWtArray->sum() + $characterAssessmentWtDistrData->sum('weight') + $observationWtDistrData->sum('weight')) }}
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -224,6 +243,8 @@
             // start scrollbar //
             $('.sample').floatingScrollbar();
             $(document).on("change", "#trainingYearId", function() {
+
+                $('#content').html('');
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
                 var trainingYearId = $("#trainingYearId").val();
                 if (trainingYearId == '0') {
@@ -267,46 +288,6 @@
                     }
                 }); //ajax
             });
-            <?php if (in_array(Auth::user()->group_id, ['1', '2'])) { ?>
-            $(document).on("change", "#batchId", function() {
-                $('#centerId').html('<option value="0">@lang('label.SELECT_CENTER_OPT')</option>');
-                var batchId = $("#batchId").val();
-                if (batchId == '0') {
-                    return false;
-                }
-                var options = {
-                    closeButton: true,
-                    debug: false,
-                    positionClass: "toast-bottom-right",
-                    onclick: null
-                };
-                $.ajax({
-                    url: "{{ URL::to('markWtDistr/getCenter') }}",
-                    type: "POST",
-                    dataType: "json",
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: {
-                        batch_id: batchId,
-                    },
-                    beforeSend: function() {
-                        App.blockUI({
-                            boxed: true
-                        });
-                    },
-                    success: function(res) {
-                        $('#centerId').html(res.html);
-                        $('.js-source-states').select2();
-                        App.unblockUI();
-                    },
-                    error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
-                        App.unblockUI();
-                    }
-                }); //ajax
-            });
-            <?php } ?>
         });
     </script>
 @stop
