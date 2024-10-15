@@ -1832,3 +1832,38 @@ CREATE TABLE IF NOT EXISTS `drop_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 DELETE FROM `drop_logs`;
+
+DROP TABLE IF EXISTS `trade_distributions`;
+CREATE TABLE IF NOT EXISTS `trade_distributions` (
+  `batch_id` int(11) unsigned NOT NULL,
+  `demand` text NOT NULL,
+  `status` enum('0','1') NOT NULL COMMENT '1 : drafted, 2 = locked',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`batch_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC;
+
+DELETE FROM `trade_distributions`;
+INSERT INTO `trade_distributions` (`batch_id`, `demand`, `status`, `created_at`, `created_by`, `updated_at`, `updated_by`) VALUES
+	(1, '{"1":{"trade_id":"1","trade":"OPR (AD)","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"6"},"2":{"division_category_id":"2","division_category":"non_science","number":null}},"player_acquisition":false},"2":{"trade_id":"2","trade":"OPR (Locating)","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"3"},"2":{"division_category_id":"2","division_category":"non_science","number":null}},"player_acquisition":false},"3":{"trade_id":"3","trade":"TA (Field)","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"23"},"2":{"division_category_id":"2","division_category":"non_science","number":null}},"player_acquisition":true},"4":{"trade_id":"4","trade":"TA (Locating)","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"9"},"2":{"division_category_id":"2","division_category":"non_science","number":null}},"player_acquisition":false},"5":{"trade_id":"5","trade":"DC (U)","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"63"},"2":{"division_category_id":"2","division_category":"non_science","number":null}},"player_acquisition":true},"6":{"trade_id":"6","trade":"DMT","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"17"},"2":{"division_category_id":"2","division_category":"non_science","number":"210"}},"player_acquisition":true},"7":{"trade_id":"7","trade":"GNR (Field)","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"35"},"2":{"division_category_id":"2","division_category":"non_science","number":"244"}},"player_acquisition":true},"8":{"trade_id":"8","trade":"GNR (AD)","allocation":{"1":{"division_category_id":"1","division_category":"science","number":"22"},"2":{"division_category_id":"2","division_category":"non_science","number":"134"}},"player_acquisition":true},"9":{"trade_id":"9","trade":"CLK","allocation":{"1":{"division_category_id":"1","division_category":"science","number":null},"2":{"division_category_id":"2","division_category":"non_science","number":"97"}},"player_acquisition":false}}', '0', '2024-10-14 11:22:18', 1, '2024-10-14 18:23:30', 1);
+
+DROP TABLE IF EXISTS `rec_division`;
+CREATE TABLE IF NOT EXISTS `rec_division` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` text NOT NULL,
+  `category` enum('1','2') NOT NULL COMMENT '1: science, 2: non-science',
+  `order` int(11) NOT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '1 => ''Active'', ''2'' => ''Inactive''',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci ROW_FORMAT=COMPACT;
+
+DELETE FROM `rec_division`;
+INSERT INTO `rec_division` (`id`, `name`, `category`, `order`, `status`) VALUES
+	(1, 'Humanities', '2', 3, '1'),
+	(2, 'Business Studies', '2', 2, '1'),
+	(3, 'Science', '1', 1, '1'),
+	(4, 'Technical', '2', 4, '1'),
+	(5, 'Other', '2', 5, '1');
+

@@ -1926,3 +1926,13 @@ background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
             background: #0a8ab7 !important;
         }
     }
+
+.flex{
+    display: flex;
+}
+.content-center{
+    align-items: center;
+}
+.gap-5{
+    gap: 5px;
+}

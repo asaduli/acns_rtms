@@ -590,7 +590,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </ul>
                 </li> --}}
 
-          
+
 
                 {{-- <?php
                 $current = in_array($controllerName, ['documentcategory', 'document']) ? 'start active open' : '';
@@ -699,6 +699,12 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     <a href="{{ url('/recruitPunishment') }}" class="nav-link ">
                         <i class="fa fa-exclamation-triangle"></i>
                         <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
+                    </a>
+                </li>
+                <li <?php $current = in_array($controllerName, ['tradedistribution']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/tradeDistribution') }}" class="nav-link ">
+                        <i class="fa fa-sitemap"></i>
+                        <span class="title">@lang('label.TRADE_DISTRIBUTION')</span>
                     </a>
                 </li>
             @endcan
