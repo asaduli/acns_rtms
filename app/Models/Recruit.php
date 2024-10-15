@@ -53,4 +53,18 @@ class Recruit extends Model {
     {
         return $this->batch->trainingYear();
     }
+
+    public function trade(){
+        return $this->belongsTo(Trade::class);
+    }
+
+    public function education(){
+        return $this->hasMany(EduLevel::class);
+    }
+
+    // public function lastestEducation(){
+    //     return $this->hasOne(EduLevel::class)->ofMany([
+    //         'year_achivement' => 'max',
+    //     ]);
+    // }
 }

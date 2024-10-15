@@ -1,77 +1,52 @@
 <?php
 
-use App\Http\Controllers\AcademicReportController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\DashboardSetupController;
-use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\ArmsServiceController;
-use App\Http\Controllers\ArmsSvcAnalysisController;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\BatchController;
-use App\Http\Controllers\BatteryAnalysisController;
 use App\Http\Controllers\BatteryController;
 use App\Http\Controllers\BatteryToSquadController;
-use App\Http\Controllers\BnComdObservationMksController;
 use App\Http\Controllers\BonusPenaltyConfigurationController;
-use App\Http\Controllers\BonusPenaltyWtDistrController;
-use App\Http\Controllers\BonusWtDistrController;
-use App\Http\Controllers\BorderDistanceReportController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\BranchToBatchController;
 use App\Http\Controllers\BranchToSubjectController;
-use App\Http\Controllers\CenterController;
 use App\Http\Controllers\CharacterAssessmentController;
 use App\Http\Controllers\CharacterAssessmentMarkingController;
 use App\Http\Controllers\CharacterAssessmentToBrOicController;
 use App\Http\Controllers\CharacterAssmtWtDistrController;
-use App\Http\Controllers\CivilCaseCategoryController;
-use App\Http\Controllers\ComdtObservationMksController;
-use App\Http\Controllers\ConfigurationController;
 use App\Http\Controllers\CourseDetailsResultReportController;
-use App\Http\Controllers\CourseReportController;
 use App\Http\Controllers\CourseResultReportController;
 use App\Http\Controllers\CoyWiseResultReportController;
 use App\Http\Controllers\DetailEventWiseResultComController;
-use App\Http\Controllers\DistrictSummaryController;
 use App\Http\Controllers\DocumentCategoryController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DropCategoryController;
 use App\Http\Controllers\DropRecruitController;
 use App\Http\Controllers\DropRecruitListController;
-use App\Http\Controllers\DyComdtObservationMksController;
-use App\Http\Controllers\DynamicSearchController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventToSubjectController;
 use App\Http\Controllers\EventWiseResultComController;
 use App\Http\Controllers\EventWiseResultReportController;
 use App\Http\Controllers\EventWtDistrController;
-use App\Http\Controllers\FamilyStatusReportController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GradingSystemController;
 use App\Http\Controllers\InstructorAssessmentController;
 use App\Http\Controllers\InstructorController;
-use App\Http\Controllers\instructorGradeAnalysisController;
 use App\Http\Controllers\InstructorGradeController;
 use App\Http\Controllers\InstructorParameterConfigurationController;
 use App\Http\Controllers\InstructorParametersController;
 use App\Http\Controllers\InstructorToBatchController;
 use App\Http\Controllers\InstructorTraitController;
-use App\Http\Controllers\InstructorTraitReportController;
 use App\Http\Controllers\InstructorTraitWtSetupController;
 use App\Http\Controllers\InstructorWtDistrController;
-use App\Http\Controllers\JobExperiencedListController;
 use App\Http\Controllers\MajorEventController;
 use App\Http\Controllers\ManualController;
-use App\Http\Controllers\MaritalStatusReportController;
-use App\Http\Controllers\MarkWtDistrReportController;
 use App\Http\Controllers\ModifyRctPositionController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\ModuleToBatchController;
 use App\Http\Controllers\ModuleWtDistrController;
-use App\Http\Controllers\MutualAssessmentController;
 use App\Http\Controllers\MutualAssmtWtDistrController;
-use App\Http\Controllers\NominalRollReportController;
 use App\Http\Controllers\NoOfParticularController;
 use App\Http\Controllers\ObservationMksCiController;
 use App\Http\Controllers\ObservationMksRectOicController;
@@ -82,48 +57,30 @@ use App\Http\Controllers\ParadeStateParameterController;
 use App\Http\Controllers\ParticularController;
 use App\Http\Controllers\ParticularToEventController;
 use App\Http\Controllers\ParticularWtDistrController;
-use App\Http\Controllers\PenaltyWtDistrController;
 use App\Http\Controllers\PhotoAlbumController;
-use App\Http\Controllers\PoliticallyInvolvedListController;
 use App\Http\Controllers\PostCodeController;
 use App\Http\Controllers\ProfessionController;
 use App\Http\Controllers\PunishmentController;
-use App\Http\Controllers\QueryBuilderReportController;
 use App\Http\Controllers\RankController;
 use App\Http\Controllers\RctStateController;
-use App\Http\Controllers\RecruitBioDataReportController;
 use App\Http\Controllers\RecruitController;
 use App\Http\Controllers\RecruitDetailsController;
-use App\Http\Controllers\RecruitHealthProfileReportController;
-use App\Http\Controllers\RecruitListReportController;
-use App\Http\Controllers\RecruitPerformanceController;
-use App\Http\Controllers\RecruitProfileReportController;
 use App\Http\Controllers\RecruitPunishmentController;
 use App\Http\Controllers\RecruitToSquadController;
 use App\Http\Controllers\RecruitToTradeController;
 use App\Http\Controllers\RecruitToUnitController;
 use App\Http\Controllers\RectOicToBatchController;
-use App\Http\Controllers\RectSkillSetReportController;
-use App\Http\Controllers\ReligionWiseSummaryReportController;
-use App\Http\Controllers\ReportAnalysisController;
-use App\Http\Controllers\ResultAnalysisController;
-use App\Http\Controllers\RevisedEventController;
-use App\Http\Controllers\RevisedNoOfParticularController;
 use App\Http\Controllers\RevisedParticularToEventController;
 use App\Http\Controllers\RevisedParticularWtDistrController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\SliderController;
-use App\Http\Controllers\SquadAnalysisController;
 use App\Http\Controllers\SquadController;
-use App\Http\Controllers\SquadListReportController;
 use App\Http\Controllers\SquadToBatchController;
 use App\Http\Controllers\SquadWiseGradingSystemController;
 use App\Http\Controllers\DetailEventResultReportController;
 use App\Http\Controllers\RecruitPunishmentReportController;
-use App\Http\Controllers\SscHscComReportController;
 use App\Http\Controllers\StateWiseDetailsReportController;
 use App\Http\Controllers\SubjectController;
-use App\Http\Controllers\SubjectStateController;
 use App\Http\Controllers\SubjectToModuleController;
 use App\Http\Controllers\SubjectWtDistrController;
 use App\Http\Controllers\TermController;
@@ -132,9 +89,8 @@ use App\Http\Controllers\TermToEventController;
 use App\Http\Controllers\TermToParticularController;
 use App\Http\Controllers\TermWiseResultReportController;
 use App\Http\Controllers\TestController;
-use App\Http\Controllers\TotalBonusPenaltyCountController;
 use App\Http\Controllers\TradeController;
-use App\Http\Controllers\TradeEventMksDistrController;
+use App\Http\Controllers\TradeDistributionController;
 use App\Http\Controllers\TrainingYearController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UnlockDonationMarkController;
@@ -144,10 +100,17 @@ use App\Http\Controllers\UnlockObsnMarkController;
 use App\Http\Controllers\UnlockRctPositionRequestController;
 use App\Http\Controllers\UnlockRequestController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\ZonalStateController;
 use App\Http\Middleware\ActiveBatch;
+use App\Models\Batch;
+use App\Models\EduLevel;
+use App\Models\ModifyRctPosition;
+use App\Models\Recruit;
+use App\Models\Trade;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Fluent;
+use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Averages;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -156,6 +119,254 @@ Route::get('/', function () {
         return view('auth.login');
     }
 });
+
+
+
+
+
+
+
+// Route::get('recruit-modify', function(){
+//     $recruits = Batch::active()
+//                     ->with('recruits')
+//                     ->first()
+//                     ->recruits
+//                     // ->random(400)  /* for hsc insertion */
+//                     ->each(function($item, $key){
+//                         // echo $item->full_name;
+//                         $education = new EduLevel;
+//                         $education->recruit_id = $item['id'];
+//                         $education->academic_level_id = 2;
+//                         $education->division = rand(1,5);
+//                         $education->grade_id = rand(1,11);
+//                         $education->board_id = rand(1,11);
+//                         $education->save();
+//                     });
+
+//     // dd($recruits);
+// });
+
+
+
+
+
+// Route::get('recruit-data-scaffolding', function () {
+//     $trades = Trade::all();
+//     $trade1 = $trades->where('type', '1');
+
+//     $recruitData = collect(range(1, 988))->transform(function ($value, $index) {
+//         return [
+//             "merit" => $value,
+//             ...(in_array(rand(1, 10), [2, 5, 7, 9]) ? ["division" => "science"] : ["division" => "non-science"]),
+//             "trade" => null,
+//         ];
+//     })
+//         ->transform(function ($value, $index) use ($trades) {
+//             //DMT assigning
+//             $value['trade'] = in_array(rand(1, 15), [6]) ? $trades->where('name', 'DMT')->first()->name : null;
+//             return $value;
+//         })
+//         ->transform(function ($value, $index) use ($trade1) {
+//             //trade1 assigning (recommendation, request)
+//             if (is_null($value['trade'])) {
+//                 $value['trade'] = in_array(rand(1, 200), [6]) ? $trade1->shuffle()->first()->name : null;
+//             }
+//             return $value;
+//         });
+//     // ->pluck('trade')
+//     // ->unique()
+//     // ->dd();
+
+//     file_put_contents(public_path('recruit data.json'), $recruitData->toJson(JSON_PRETTY_PRINT));
+// });
+
+
+
+// Route::get('position-setter', function(){
+    // Recruit::all()
+    //         ->each(function($item, $key){
+    //             $recruitPosition = new ModifyRctPosition;
+    //             $recruitPosition->batch_id = $item->batch_id;
+    //             $recruitPosition->term_id = 1;
+    //             $recruitPosition->rect_id = $item->id;
+    //             $recruitPosition->system_position = rand(1, 863);
+    //             $recruitPosition->actual_position = ++$key;
+    //             $recruitPosition->updated_by = Auth::id();
+    //             $recruitPosition->updated_at = date('Y-m-d H:i:s');
+    //             $recruitPosition->save();
+    //         });
+// });
+
+
+
+Route::get('test', function () {
+
+    // ini_set('max_execution_time', '0');
+    // $recruitData = collect(json_decode(file_get_contents(public_path('recruit data.json')), true));
+    // $demandList = collect(json_decode(file_get_contents(public_path('demand list.json')), true))
+    //                     ->transform(function($item, $key) use($recruitData){
+    //                         // dd($item['demands']['number']);
+    //                         $item['target_average'] = $recruitData->avg('merit');
+    //                         $item['total_target_merit'] = round($item['demands']['number'] * $recruitData->avg('merit'));
+    //                         return $item;
+    //                     });
+
+    // // dd($demandList);
+    // // dd($demandList->pluck('demands')->collapse()->sum('number'));
+
+    // $demandList = $demandList->pipe(function($demandList){
+    //                             return $demandList->whereNotIn('trade', $demandList->duplicates('trade'))
+    //                                             ->shuffle()
+    //                                             ->keyBy(fn($item) => "{$item['trade']}++{$item['demands']['division']}")
+    //                                             ->merge($demandList->keyBy(fn($item) => "{$item['trade']}++{$item['demands']['division']}"))
+    //                                             ->values();
+    //                         })
+    //                         ->transform(function ($item, $index) use (&$recruitData) {
+
+
+    //     [$nominatedForThisTrade, $alreadyHasThisTrade] = $recruitData->whereIn('division', $item['demands']['division'])
+    //                                                                 ->reject(fn($recruit, $index) => isset($recruit['alotted_trade']) && $recruit['alotted_trade'] != $item['trade'])
+    //                                                                 ->when($item['player_acquisition'] == false, fn($recruits) => $recruits->reject(fn($recruit, $key) => $recruit['is_player']))
+    //                                                                 ->keyBy('merit')
+    //                                                                 ->partition(function($value, $index){
+    //                                                                     return is_null($value['alotted_trade']);
+    //                                                                 });
+    //     // dd($nominatedForThisTrade, $alreadyHasThisTrade);
+
+    //     $distributedRecruitDataForPluck = $recruitData->pipe(function($collection) use($item){
+    //                                                     return $collection->splitIn($item['demands']['number'])
+    //                                                                     ->transform(fn($item, $key) => $item->keyBy('merit'))
+    //                                                                     ->keyBy(fn($item, $key) => "{$item->first()['merit']}-{$item->last()['merit']}");
+    //                                                 });
+
+    //     $distributedRecruitDataAfterSelection = $distributedRecruitDataForPluck->map(fn($item, $value) => []);
+
+    //     $distributedRecruitDataForPluck = $distributedRecruitDataForPluck->transform(function($item, $key) use($nominatedForThisTrade){
+    //                                         $item = collect($item)->intersectByKeys($nominatedForThisTrade);
+    //                                         return $item;
+    //                                     })
+    //                                     ->filter(fn($item, $key) => $item->isNotEmpty());
+
+
+    //     $alreadyHasThisTrade->each(function($val, $ind) use(&$distributedRecruitDataAfterSelection){
+    //         $distributedRecruitDataAfterSelection->transform(function($item, $index) use($val, $ind) {
+    //             if($ind >= Str::of($index)->explode('-')->first() && $ind <= Str::of($index)->explode('-')->last()){
+    //                 $item[$ind] = $val;
+    //             }
+    //             return $item;
+    //         });
+    //     });
+    //     // $item['total_target_merit'] -= $distributedRecruitDataAfterSelection->collapse()->sum('merit');
+    //     // dd($distributedRecruitDataForPluck, $distributedRecruitDataAfterSelection);
+    //     // dd($nominatedForThisTrade, $alreadyHasThisTrade, $distributedRecruitDataAfterSelection->collapse());
+
+
+
+
+
+
+
+
+
+
+
+    //     // $merit = false;
+    //     // $meritFromCurrentDistribution = [];
+    //     while($distributedRecruitDataAfterSelection->collapse()->count() < $item['demands']['number']){
+
+    //         $distributedRecruitDataForPluck->each(function($item1, $key) use(&$distributedRecruitDataAfterSelection,$item){
+
+    //             if($item1->isEmpty()){
+    //                 return true;
+    //             }
+
+    //             $step = 0;
+    //             $index = 0;
+    //             $merit = false;
+    //             while(!$merit){
+    //                 $merit = $item1->pull(round($item1->avg('merit')) + $step) ?? $item1->pull(round($item1->avg('merit')) - $step);
+
+    //                 // $merit = $index%2 ? $item1->get(round($item1->avg('merit')) + $step) : $item1->get(round($item1->avg('merit')) - $step);
+    //                 // $meritFromCurrentDistribution[] = $merit;
+
+    //                 if($merit){
+    //                     $distributedRecruitDataAfterSelection->transform(function($item, $index) use($merit){
+    //                         if($merit['merit'] >= Str::of($index)->explode('-')->first() && $merit['merit'] <= Str::of($index)->explode('-')->last()){
+    //                             $item[$merit['merit']] = $merit;
+    //                         }
+    //                         return $item;
+    //                     });
+    //                 }
+
+    //                 // $index++;
+    //                 $step++;
+    //                 // dump('trying');
+
+    //             }
+
+    //             if($distributedRecruitDataAfterSelection->collapse()->count() == $item['demands']['number']){
+    //                 return false;
+    //             }
+    //         });
+
+    //     }
+
+    //     $recruitData = $recruitData->keyBy('merit')->diffKeys($distributedRecruitDataAfterSelection->mapWithKeys(fn($item) => $item));
+    //     // dump($meritFromCurrentDistribution);
+
+    //     $item['distribution'] = $distributedRecruitDataAfterSelection->collapse()->pluck('merit');
+    //     $item['distribution_avg'] = $distributedRecruitDataAfterSelection->collapse()->avg('merit');
+    //     return $item;
+
+    // });
+
+
+    // dump(['result' => $demandList, 'recruitData' => $recruitData->groupBy('division')]);
+
+
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 Auth::routes();
@@ -438,18 +649,6 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('instructorTraitWtSetup/save', [InstructorTraitWtSetupController::class, 'save']);
     Route::get('instructorTraitWtSetup', [InstructorTraitWtSetupController::class, 'index']);
 
-    Route::post('bonusPenaltyWtDistr/remove', [BonusPenaltyWtDistrController::class, 'remove']);
-    Route::post('bonusPenaltyWtDistr/save', [BonusPenaltyWtDistrController::class, 'save']);
-    Route::get('bonusPenaltyWtDistr', [BonusPenaltyWtDistrController::class, 'index']);
-
-    Route::post('bonusWtDistr/remove', [BonusWtDistrController::class, 'remove']);
-    Route::post('bonusWtDistr/save', [BonusWtDistrController::class, 'save']);
-    Route::get('bonusWtDistr', [BonusWtDistrController::class, 'index']);
-
-    Route::post('penaltyWtDistr/remove', [PenaltyWtDistrController::class, 'remove']);
-    Route::post('penaltyWtDistr/save', [penaltyWtDistrController::class, 'save']);
-    Route::get('penaltyWtDistr', [penaltyWtDistrController::class, 'index']);
-
     Route::post('revisedParticularToEvent/getEvent', [RevisedParticularToEventController::class, 'getEvent']);
     Route::post('revisedParticularToEvent/getParticular', [RevisedParticularToEventController::class, 'getParticular']);
     Route::post('revisedParticularToEvent/getTradeParticular', [RevisedParticularToEventController::class, 'getTradeParticular']);
@@ -726,6 +925,12 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
         Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
         Route::resource('recruitPunishment', RecruitPunishmentController::class);
     });
+
+    Route::group(['middleware' => ['active.batch']], function(){
+        Route::get('tradeDistribution', [TradeDistributionController::class, 'index']);
+        Route::post('tradeDistribution/saveDistribution', [TradeDistributionController::class, 'saveDistribution']);
+    });
+
     // Route::get('recruitPunishment', [RecruitPunishmentController::class, 'index']);
     // Route::get('recruitPunishment/create', [RecruitPunishmentController::class, 'create']);
     // Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
