@@ -1,8 +1,8 @@
 
 
 <div class="form-group">
-	<label class="control-label col-md-4" for="squadId">@lang('label.SQUAD') :</label>
-	<div class="col-md-8">
+	<label class="control-label col-md-6" for="squadId">@lang('label.SQUAD') :</label>
+	<div class="col-md-6">
 		{!! Form::select('squad_id', $squadList, null, ['class' => 'form-control js-source-states', 'id' => 'squadId']) !!}
 	</div>
 </div>

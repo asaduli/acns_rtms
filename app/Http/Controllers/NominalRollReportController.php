@@ -114,14 +114,12 @@ class NominalRollReportController extends Controller
 
             $unitArr=RecruitToUnit::join('unit','unit.id','recruit_to_unit.unit_id')
                                         ->where('recruit_to_unit.batch_id',$request->batch_id)
-                                        ->where('recruit_to_unit.center_id',1)
                                         ->pluck('unit.name','recruit_to_unit.recruit_id')->toArray();
 
 
             //battery wise recruit
             $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
                                                     ->where('battery_to_squad.battery_id', $request->battery_id)
-                                                    ->where('battery_to_squad.center_id',1)
                                                     ->pluck('battery_to_squad.squad_id')->toArray();
 
 
@@ -166,20 +164,20 @@ class NominalRollReportController extends Controller
                                                 ->orderBy('recruit.recruit_no', 'asc')
                                                 ->get()->keyBy('id');                                 
                                                      
-            $eventMarkingArr = Marking::where('batch_id', 1)
+            $eventMarkingArr = Marking::where('batch_id', $request->batch_id)
                                         ->groupBy('recruit_id')
                                         ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
                                         ->get()
                                         ->keyBy('recruit_id');
 
 
-            $CharacterObservationMarkingArr = CharacterAssessmentMarking::where('batch_id', 1)
+            $CharacterObservationMarkingArr = CharacterAssessmentMarking::where('batch_id', $request->batch_id)
                                                                         ->groupBy('recruit_id')
                                                                         ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
                                                                         ->get()
                                                                         ->keyBy('recruit_id');
 
-            $observationMarkingArr = ObservationMarking::where('batch_id', 1)
+            $observationMarkingArr = ObservationMarking::where('batch_id', $request->batch_id)
                                                                         ->groupBy('recruit_id')
                                                                         ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
                                                                         ->get()

@@ -349,7 +349,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </ul>
                 </li>
 
-                {{-- <?php
+                <?php
                 $current = in_array($controllerName, ['revisednoofparticular', 'revisedevent', 'revisedparticulartoevent', 'revisedparticularwtdistr']) ? 'start active open' : '';
                 ?>
                 <li class="nav-item {{ $current }}">
@@ -382,12 +382,12 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </a>
 
                     </ul>
-                </li> --}}
+                </li>
             @endif
 
             @if (in_array(Auth::user()->group_id, ['2']))
                 <li <?php
-                $current = in_array($controllerName, ['recruit', 'squad', 'battery', 'recruittosquad', 'dropcategory', 'droprecruit']) ? 'start active open' : '';
+                $current = in_array($controllerName, ['recruit', 'squad', 'battery', 'recruittosquad', 'dropcategory', 'droprecruit','modifyrctposition']) ? 'start active open' : '';
                 ?> class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-users"></i>
@@ -444,11 +444,11 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 <span class="title">@lang('label.DROP_RECRUIT')</span>
                             </a>
                         </li>
-                        {{-- <li <?php $current = in_array($controllerName, ['modifyrctposition']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <li <?php $current = in_array($controllerName, ['modifyrctposition']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/modify-rct-position') }}" class="nav-link ">
                                 <span class="title">@lang('label.SET_UNIQUE_POSITION')</span>
                             </a>
-                        </li> --}}
+                        </li>
 
                         {{-- <li <?php $current = in_array($controllerName, ['recruittotrade']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('/recruitToTrade') }}" class="nav-link ">
@@ -712,19 +712,27 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </li>
             {{-- @endif --}}
 
-            @if (in_array(Auth::user()->group_id, ['3', '4']))
-                <li <?php $current = in_array($controllerName, ['unlockobsnmark']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+            @canAny(['si', 'ci','super_admin'])
+                <li <?php $current = in_array($controllerName, ['unlockobsnmark','unlockrequest']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-unlock"></i>
                         <span class="title">@lang('label.UNLOCK_REQUEST')</span>
                         <span class="arrow"></span>
                     </a>
                     <ul class="sub-menu">
-                        <li <?php $current = in_array($controllerName, ['unlockobsnmark']) && $routeName == 'unlockobsnmark/unlockreqobsn' ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                            <a href="{{ url('unlockObsnMark/unlockReqObsn') }}" class="nav-link ">
-                                <span class="title">@lang('label.UNLOCK_REQUEST_OBSN_MKS')</span>
+
+                        <li <?php $current = in_array($controllerName, ['unlockrequest'])? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('unlockRequest') }}" class="nav-link ">
+                                <span class="title">@lang('label.EVENT_ASSESSMENT')</span>
                             </a>
                         </li>
+                        <li <?php $current = in_array($controllerName, ['unlockobsnmark']) && $routeName == 'unlockobsnmark/unlockreqobsn' ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('unlockObsnMark/unlockReqObsn') }}" class="nav-link ">
+                                <span class="title">@lang('label.RECTOIC_OBSN')</span>
+                            </a>
+                        </li>
+
+                   
 
                 </ul>
             </li>
@@ -742,7 +750,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         <span class="title">@lang('label.PHOTO_GALLERY')</span>
                     </a>
                 </li> --}}
-            @endif
+            @endcan
 
             <?php
             $iconArr = [

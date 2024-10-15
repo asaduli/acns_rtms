@@ -1647,14 +1647,13 @@ DROP TABLE IF EXISTS `rct_modify_position`;
 CREATE TABLE `rct_modify_position` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
   `rect_id` int(11) NOT NULL,
   `system_position` int(50) DEFAULT NULL,
   `actual_position` int(50) DEFAULT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1676,13 +1675,12 @@ DROP TABLE IF EXISTS `rct_modify_position_lock`;
 CREATE TABLE `rct_modify_position_lock` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
-  `term_id` int(11) NOT NULL,
   `status` enum('1','2') DEFAULT '1' COMMENT '1 =>''Lock'' , 2=>''Unlock Request''',
   `unlock_message` text DEFAULT NULL,
   `locked_at` datetime NOT NULL,
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3208,7 +3206,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,2,1,6,9,'BA-5404','Md Anwarul Kabir, afwc, psc','Anwar','superadmin','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769253800','66f029e0f14d7_1.jpg','1','s2l6hMQ3SNrPp6f6HI6MXz1Jn69vCVfrLMV2tm6T7GuACqlq5RK0FV1vpkA8','2018-03-29 05:44:05',3,'2024-09-23 09:04:40',1),(2,1,1,5,7,'12315','Acns Observer','Observer','observer','$2y$10$JjMGHrdShfHCKL5wtH7JV.mmIT7MywJhRdEMtdY7lvcaNn6DmarhS',NULL,NULL,'','1',NULL,'2024-07-28 15:57:56',1,'2024-07-28 15:57:56',1),(3,7,1,10,21,'2154564','PT Branch OIC','PT OIC','ptbroic','$2y$10$etuTR7gsHkwW7i28b4L5VO3OWzYD60kEWTZ2nPX/6.21azxxMbceG',NULL,NULL,'','1',NULL,'2024-07-30 13:44:01',1,'2024-07-30 13:44:01',1),(4,6,1,8,21,'54253453','Rect OIC','Rect OIC','rectoic','$2y$10$w6rztlGPia8FwLjdD7QdeOVaBDTYnTaXBfzMN3BxusKi.XEfz58Zm',NULL,NULL,'','1',NULL,'2024-07-30 13:53:24',1,'2024-10-01 11:49:45',1),(5,7,1,11,21,'32121521','Drill Branch OIC','Drill Oic','drilloic','$2y$10$kuGtK0/seM5pG76yz6YanOGr0jvvCAaydvfwaMNrE00yqh6tax6Cq',NULL,NULL,'','1',NULL,'2024-07-31 13:58:33',1,'2024-07-31 13:58:33',1),(6,7,1,11,21,'5444455','Firing Branch Oic','Frining Oic','firingoic','$2y$10$egRxs2hkRXaXWaSsldcj6u8WNiwSSB9UCd9vnPh8xScSo5HwUGntm',NULL,NULL,'','1',NULL,'2024-07-31 14:07:52',1,'2024-07-31 14:07:52',1),(7,7,1,10,21,'565544584','Wpn Trg Branch Oic','Wpn Oic','wpntrgoic','$2y$10$Basyo3pOhyFKzMcaOP4TeOzIpD8zjaLnLxwAJVNoFfxhTOyFapuh2',NULL,NULL,'','1',NULL,'2024-07-31 14:11:20',1,'2024-07-31 14:11:20',1),(8,7,1,11,28,'564564564','TAC Branch Oic','Tac Oic','tacoic','$2y$10$QS0MbRrOZTn/M/haIQ6GruzdkP60s/5uqbR93pxuSgWKtN99Dvgq.',NULL,NULL,'','1',NULL,'2024-07-31 14:12:38',1,'2024-07-31 14:12:38',1),(9,7,1,11,21,'6455','GMT Branch Oic','GMT Oic','gmtoic','$2y$10$njtOMMj9vA.o1OVVJoskVOpDsEkc5xFuvFcWX07hIjbFyJvH1HfCS',NULL,NULL,'','1',NULL,'2024-07-31 14:29:00',1,'2024-07-31 14:29:00',1),(10,7,1,11,28,'251251','Education Branch Oic','Education Oic','educationoic','$2y$10$4dltRbQL4lrtTK.AgNOnq.5InQLC5ZamA0MvNn6eaIEqshj6v/edC',NULL,NULL,'','1',NULL,'2024-07-31 14:35:54',1,'2024-07-31 14:35:54',1),(11,7,NULL,8,17,'7538','Md. Reazul Haque Bhuian','Reaz','BMROIC','$2y$10$Xx8C9gRRwc7X3zrc.7LRJe8WLD6tLT3q77v8RU7CAhtbTvtzqZ3TW',NULL,NULL,'','1',NULL,'2024-09-13 16:10:25',1,'2024-09-13 16:10:25',1),(12,6,NULL,8,17,'7538','Md. Reazul Haque Bhuian','Reaz','bmrbroic','$2y$10$zOzONa/5oa0mqq4vcjJMOOmnefcwp7Mo9p5sbQq5vWFI9SAiF8AbC',NULL,NULL,'','1',NULL,'2024-09-22 12:47:53',1,'2024-09-26 13:19:16',1);
+INSERT INTO `users` VALUES (1,2,1,6,9,'BA-5404','Md Anwarul Kabir, afwc, psc','Anwar','superadmin','$2y$10$mGBaYk0wSi4ZOJI8s8bMj.gbTJhvrjVN2Z0FQVBEzM7W9dcEPpZ/m',NULL,'01769253800','66f029e0f14d7_1.jpg','1','PPdsHO962bPMploKTLrCdrmmEAlvnFkxNBhVhWg1Cup99hnJVLBnxjq1Mfob','2018-03-29 05:44:05',3,'2024-09-23 09:04:40',1),(2,1,1,5,7,'12315','Acns Observer','Observer','observer','$2y$10$JjMGHrdShfHCKL5wtH7JV.mmIT7MywJhRdEMtdY7lvcaNn6DmarhS',NULL,NULL,'','1',NULL,'2024-07-28 15:57:56',1,'2024-07-28 15:57:56',1),(3,7,1,10,21,'2154564','PT Branch OIC','PT OIC','ptbroic','$2y$10$etuTR7gsHkwW7i28b4L5VO3OWzYD60kEWTZ2nPX/6.21azxxMbceG',NULL,NULL,'','1',NULL,'2024-07-30 13:44:01',1,'2024-07-30 13:44:01',1),(4,6,1,8,21,'54253453','Rect OIC','Rect OIC','rectoic','$2y$10$w6rztlGPia8FwLjdD7QdeOVaBDTYnTaXBfzMN3BxusKi.XEfz58Zm',NULL,NULL,'','1',NULL,'2024-07-30 13:53:24',1,'2024-10-01 11:49:45',1),(5,7,1,11,21,'32121521','Drill Branch OIC','Drill Oic','drilloic','$2y$10$kuGtK0/seM5pG76yz6YanOGr0jvvCAaydvfwaMNrE00yqh6tax6Cq',NULL,NULL,'','1',NULL,'2024-07-31 13:58:33',1,'2024-07-31 13:58:33',1),(6,7,1,11,21,'5444455','Firing Branch Oic','Frining Oic','firingoic','$2y$10$egRxs2hkRXaXWaSsldcj6u8WNiwSSB9UCd9vnPh8xScSo5HwUGntm',NULL,NULL,'','1',NULL,'2024-07-31 14:07:52',1,'2024-07-31 14:07:52',1),(7,7,1,10,21,'565544584','Wpn Trg Branch Oic','Wpn Oic','wpntrgoic','$2y$10$Basyo3pOhyFKzMcaOP4TeOzIpD8zjaLnLxwAJVNoFfxhTOyFapuh2',NULL,NULL,'','1',NULL,'2024-07-31 14:11:20',1,'2024-07-31 14:11:20',1),(8,7,1,11,28,'564564564','TAC Branch Oic','Tac Oic','tacoic','$2y$10$QS0MbRrOZTn/M/haIQ6GruzdkP60s/5uqbR93pxuSgWKtN99Dvgq.',NULL,NULL,'','1',NULL,'2024-07-31 14:12:38',1,'2024-07-31 14:12:38',1),(9,7,1,11,21,'6455','GMT Branch Oic','GMT Oic','gmtoic','$2y$10$njtOMMj9vA.o1OVVJoskVOpDsEkc5xFuvFcWX07hIjbFyJvH1HfCS',NULL,NULL,'','1',NULL,'2024-07-31 14:29:00',1,'2024-07-31 14:29:00',1),(10,7,1,11,28,'251251','Education Branch Oic','Education Oic','educationoic','$2y$10$4dltRbQL4lrtTK.AgNOnq.5InQLC5ZamA0MvNn6eaIEqshj6v/edC',NULL,NULL,'','1',NULL,'2024-07-31 14:35:54',1,'2024-07-31 14:35:54',1),(11,7,NULL,8,17,'7538','Md. Reazul Haque Bhuian','Reaz','BMROIC','$2y$10$Xx8C9gRRwc7X3zrc.7LRJe8WLD6tLT3q77v8RU7CAhtbTvtzqZ3TW',NULL,NULL,'','1',NULL,'2024-09-13 16:10:25',1,'2024-09-13 16:10:25',1),(12,6,NULL,8,17,'7538','Md. Reazul Haque Bhuian','Reaz','bmrbroic','$2y$10$zOzONa/5oa0mqq4vcjJMOOmnefcwp7Mo9p5sbQq5vWFI9SAiF8AbC',NULL,NULL,'','1',NULL,'2024-09-22 12:47:53',1,'2024-09-26 13:19:16',1);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -3221,4 +3219,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-10-08 18:24:07
+-- Dump completed on 2024-10-15 15:52:06

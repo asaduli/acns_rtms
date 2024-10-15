@@ -158,7 +158,6 @@ Route::get('/', function () {
 });
 
 
-
 Auth::routes();
 
 Route::group(['middleware' => 'auth'], function () {
@@ -700,26 +699,15 @@ Route::group(['middleware' => ['auth']], function () {
     });
 });
 
-Route::group(['middleware' => ['auth', 'centerci']], function () {
+Route::group(['middleware' => ['auth', 'canAny:si']], function () {
     Route::get('unlockRequest', [UnlockRequestController::class, 'index']);
     Route::post('unlockRequest/unlock', [UnlockRequestController::class, 'unlock']);
     Route::post('unlockRequest/deny', [UnlockRequestController::class, 'deny']);
-
-    Route::get('unlockMutualAssmtRequest', [UnlockMutualAssessmentRequestController::class, 'index']);
-    Route::post('unlockMutualAssmtRequest/unlock', [UnlockMutualAssessmentRequestController::class, 'unlock']);
-    Route::post('unlockMutualAssmtRequest/deny', [UnlockMutualAssessmentRequestController::class, 'deny']);
-
+    
     Route::get('unlock-rct-position-request', [UnlockRctPositionRequestController::class, 'index']);
     Route::post('unlock-rct-position-request/unlock', [UnlockRctPositionRequestController::class, 'unlock']);
     Route::post('unlock-rct-position-request/deny', [UnlockRctPositionRequestController::class, 'deny']);
 
-    Route::get('unlockCoyInstrRequest', [UnlockInstructorRequestController::class, 'getCoyInstrReq']);
-    Route::post('unlockCoyInstrRequest/unlock', [UnlockInstructorRequestController::class, 'unlockCoyInstrReq']);
-    Route::post('unlockCoyInstrRequest/deny', [UnlockInstructorRequestController::class, 'denyCoyInstrReq']);
-
-    Route::get('unlockPlInstrRequest', [UnlockInstructorRequestController::class, 'getPlInstrReq']);
-    Route::post('unlockPlInstrRequest/unlock', [UnlockInstructorRequestController::class, 'unlockPlInstrReq']);
-    Route::post('unlockPlInstrRequest/deny', [UnlockInstructorRequestController::class, 'denyPlInstrReq']);
 });
 
 Route::group(['middleware' => ['auth', 'canAny:batch_nco', 'active.batch']], function () {
@@ -884,27 +872,27 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('noOfDetailEvent/getEvent', [NoOfParticularController::class, 'getEvent']);
     Route::resource('noOfDetailEvent', NoOfParticularController::class);
 
-    // Route::post('revisedEvent/saveEvent', [RevisedEventController::class, 'saveEvent']);
-    // Route::post('revisedEvent/getEvent', [RevisedEventController::class, 'getEvent']);
-    // Route::resource('revisedEvent', RevisedEventController::class);
+    Route::post('revisedEvent/saveEvent', [RevisedEventController::class, 'saveEvent']);
+    Route::post('revisedEvent/getEvent', [RevisedEventController::class, 'getEvent']);
+    Route::resource('revisedEvent', RevisedEventController::class);
 
-    // Route::post('revisedNoOfParticular/saveNoOfParticular', [RevisedNoOfParticularController::class, 'saveNoOfParticular']);
-    // Route::post('revisedNoOfParticular/showNoOfPaticular', [RevisedNoOfParticularController::class, 'showNoOfPaticular']);
-    // Route::post('revisedNoOfParticular/getEvent', [RevisedNoOfParticularController::class, 'getEvent']);
-    // Route::resource('revisedNoOfParticular', RevisedNoOfParticularController::class);
+    Route::post('revisedNoOfParticular/saveNoOfParticular', [RevisedNoOfParticularController::class, 'saveNoOfParticular']);
+    Route::post('revisedNoOfParticular/showNoOfPaticular', [RevisedNoOfParticularController::class, 'showNoOfPaticular']);
+    Route::post('revisedNoOfParticular/getEvent', [RevisedNoOfParticularController::class, 'getEvent']);
+    Route::resource('revisedNoOfParticular', RevisedNoOfParticularController::class);
 
-    // Route::post('revisedParticularToEvent/getEvent', [RevisedParticularToEventController::class, 'getEvent']);
-    // Route::post('revisedParticularToEvent/getParticular', [RevisedParticularToEventController::class, 'getParticular']);
-    // Route::post('revisedParticularToEvent/getTradeParticular', [RevisedParticularToEventController::class, 'getTradeParticular']);
-    // Route::post('revisedParticularToEvent/saveParticular', [RevisedParticularToEventController::class, 'saveParticular']);
-    // Route::get('revisedParticularToEvent', [RevisedParticularToEventController::class, 'index']);
+    Route::post('revisedParticularToEvent/getEvent', [RevisedParticularToEventController::class, 'getEvent']);
+    Route::post('revisedParticularToEvent/getParticular', [RevisedParticularToEventController::class, 'getParticular']);
+    Route::post('revisedParticularToEvent/getTradeParticular', [RevisedParticularToEventController::class, 'getTradeParticular']);
+    Route::post('revisedParticularToEvent/saveParticular', [RevisedParticularToEventController::class, 'saveParticular']);
+    Route::get('revisedParticularToEvent', [RevisedParticularToEventController::class, 'index']);
 
-    // Route::post('revisedParticularWtDistr/getEvent', [RevisedParticularWtDistrController::class, 'getEvent']);
-    // Route::post('revisedParticularWtDistr/getParticular', [RevisedParticularWtDistrController::class, 'getParticular']);
-    // Route::post('revisedParticularWtDistr/getTradeParticular', [RevisedParticularWtDistrController::class, 'getTradeParticular']);
-    // Route::post('revisedParticularWtDistr/saveParticular', [RevisedParticularWtDistrController::class, 'saveParticular']);
-    // Route::post('revisedParticularWtDistr/removeMksAndWt', [RevisedParticularWtDistrController::class, 'removeMksAndWt']);
-    // Route::get('revisedParticularWtDistr', [RevisedParticularWtDistrController::class, 'index']);
+    Route::post('revisedParticularWtDistr/getEvent', [RevisedParticularWtDistrController::class, 'getEvent']);
+    Route::post('revisedParticularWtDistr/getParticular', [RevisedParticularWtDistrController::class, 'getParticular']);
+    Route::post('revisedParticularWtDistr/getTradeParticular', [RevisedParticularWtDistrController::class, 'getTradeParticular']);
+    Route::post('revisedParticularWtDistr/saveParticular', [RevisedParticularWtDistrController::class, 'saveParticular']);
+    Route::post('revisedParticularWtDistr/removeMksAndWt', [RevisedParticularWtDistrController::class, 'removeMksAndWt']);
+    Route::get('revisedParticularWtDistr', [RevisedParticularWtDistrController::class, 'index']);
 
     // Route::get('religionWiseSummaryReport', [ReligionWiseSummaryReportController::class, 'index']);
     // Route::get('religionWiseSummaryReport/getRectPrint', [ReligionWiseSummaryReportController::class, 'getRectPrint']);

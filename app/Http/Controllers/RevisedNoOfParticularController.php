@@ -14,6 +14,7 @@ use App\Models\CoyTrgIncrgMarking;
 use App\Models\DyComdtObservationMarkingLock;
 use App\Models\TrainingYear;
 use App\Models\Batch;
+use App\Models\CharacterAssessmentMarking;
 use App\Models\NoOfParticular;
 use App\Models\ParticularMarkingLock;
 use App\Models\TermToBatch;
@@ -112,11 +113,13 @@ class RevisedNoOfParticularController extends Controller {
         $data['no_of_particular'] = $request->no_of_particular;
         $update = NoOfParticular::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)->update($data);
 
+
+
         // table delete query
         if (!empty($particularIdArr) && ($update)) {
 
             $deleteEventToDetailEvent = ParticularWtDistr::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)
-                            ->whereIn('particular_id', $particularIdArr)->delete();
+                                                        ->whereIn('particular_id', $particularIdArr)->delete();
 
 
             $deleteMks = Marking::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)
@@ -125,50 +128,14 @@ class RevisedNoOfParticularController extends Controller {
             $deletePartiMksLock = ParticularMarkingLock::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)
                             ->whereIn('particular_id', $particularIdArr)->delete();
 
-            //delete Instructor Obsn Mks
+            // $deleteCharacterAssessmentMarks = CharacterAssessmentMarking::where('batch_id',$request->batch_id)->delete();
+            
+            // $deleteCharacterAssessmentMarkingLock = CharacterAssessmentMarking::where('batch_id',$request->batch_id)->delete();
 
-            //battery label
-            $deleteCoyComdWt = CoyComdMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-            $coyAdminJcoWt = CoyAdminJcoMarking::where('batch_id', $request->batch_id)->where('center_id', 1)->delete();
-            $deleteCoyTrgIncrgWt = CoyTrgIncrgMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-            $deleteCoyTrgCoordWt = CoyTrgCoordMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
+            $deleteObservationMarking = ObservationMarking::where('batch_id',$request->batch_id)->delete();
 
+            $deleteObservationMarkingLock = ObservationMarkingLock::where('batch_id',$request->batch_id)->delete();
 
-             $deleteBatteryInstrLock = BatteryInstObservationMarkingLock::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-
-           //squad label
-
-           $deletePlPtInstrWt = PlPtInstrMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-           $deletePlDrillInstrWt = PlDrillInstrMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-           $deletePlBmrInstrWt = PlBmrInstrMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-           $deletePlWpnInstrWt = PlWpnInstrMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-           $deletePlTacInstrWt = PlTacInstrMarking::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-
-           $deleteSquadInstLock = SquadInstObservationMarkingLock::where('batch_id', $request->batch_id) ->where('center_id', 1)->delete();
-
-
-
-           //delete Mutual Assessment Marking
-
-           $deleteMuaAssmtMks = MutualAssessment::where('batch_id', $request->batch_id)->update(['achieved_mark' => null,'achieved_wt'=>null,'total_weight'=>null]);
-           $deleteMutualAssmtLock = MutualAssessmentMarkingLock::where('batch_id', $request->batch_id)->delete();
-
-
-          $deleteObsMks = ObservationMarking::where('batch_id', $request->batch_id)->delete();
-
-          $deleteDyComdtObsnMks = DyComdtObservationMarkingLock::where('batch_id',$request->batch_id)->where('center_id',1)->delete();
-          $deleteComdtObsnMks = ComdtObservationMarkingLock::where('batch_id',$request->batch_id)->where('center_id',1)->delete();
-          $deleteBnComdObsnMks = BnComdObservationMarkingLock::where('batch_id',$request->batch_id)->where('center_id',1)->delete();
-
-
-           //delete Bonus/Penalty Mks
-
-
-           $deleteBonusPenaltyMks = BonusPenaltyMks::where('batch_id',$request->batch_id)->where('center_id',1)->update(['achieved_weight' => null,'total_weight'=>null]);
-           $deleteBonusPenaltyMksLock = BonusPenaltyMksLock::where('batch_id',$request->batch_id)->where('center_id',1)->delete();
-
-            $deleteTermToPart = termToParticular::where('batch_id', $request->batch_id)->where('event_id', $request->event_id)
-                            ->whereIn('particular_id', $particularIdArr)->delete();
 
         }
 

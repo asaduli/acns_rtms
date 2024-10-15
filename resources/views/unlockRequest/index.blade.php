@@ -85,7 +85,7 @@
             };
 			swal({
                 title: 'Are you sure?',
-				text: "***If you want to Unlock the request,Character Assessment Observation Mks, Bn Comd observation marks, Dy Comd Observation marks, Comd Observation marks and Bonus/Penalty marks will be removed permanently!!!!",
+				text: "***If you want to Unlock the request Observation marks will be removed permanently!!!!",
                 type: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#DD6B55',

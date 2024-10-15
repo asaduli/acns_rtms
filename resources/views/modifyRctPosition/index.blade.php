@@ -5,7 +5,7 @@
         <div class="portlet box green">
             <div class="portlet-title">
                 <div class="caption">
-                    <i class="fa fa-line-chart"></i>@lang('label.MODIFY_RCT_POSITION')
+                    <i class="fa fa-line-chart"></i>@lang('label.SET_UNIQUE_POSITION')
                 </div>
             </div>
             <div class="portlet-body">
@@ -17,7 +17,7 @@
                 ]) !!}
 
                 <div class="row">
-                    {{-- <div class=" col-md-4">
+                    <div class=" col-md-6">
                         <label class=" col-md-6 text-right" for="trainingYearId">@lang('label.TRAINING_YEAR')
                             :</label>
                         <div class="col-md-6 ">
@@ -25,47 +25,31 @@
                                 </strong>
                             </div>
                         </div>
-                    </div> --}}
-                    <div class="form-group col-md-2">
-                        <label class="control-label col-md-7" for="batchId">@lang('label.BATCH') :<span
-                                class="text-danger">
-                                *</span></label>
-                        <div class="col-md-5">
-                            @if (!empty($msg))
-                                <!-- check msg -->
-                                <div class="col-md-12">
-                                    <p class="text-danger empty-message"><strong>
-                                            {!! $msg !!}</strong></p>
-                                </div>
-                            @else
-                                @if (!empty($batchInfo))
-                                    <!-- check batchInfo -->
-                                    <div class="control-label pull-left"> <strong>
-                                            {{ $batchInfo->name }} </strong></div>
-                                    {!! Form::hidden('batch_id', $batchInfo->id, ['id' => 'batchId']) !!}
-                                @else
-                                    {!! Form::select('batch_id', $batchList, null, [
-                                        'class' => 'form-control js-source-states',
-                                        'id' => 'batchId',
-                                    ]) !!}
-                                @endif
-                                <!-- check batchInfo -->
-                            @endif
-                            <!-- check msg -->
-                        </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <label class="control-label col-md-4" for="termId">@lang('label.TERM')
-                                :</label>
-                            <div class="col-md-8">
-                                {!! Form::select('term_id', $termList, null, [
-                                    'class' => 'form-control js-source-states',
-                                    'id' => 'termId',
-                                ]) !!}
+                        <div class="form-group col-md-6">
+                            <label class="control-label col-md-6" for="batchId">@lang('label.BATCH') :<span
+                                    class="text-danger">
+                                    *</span></label>
+                            <div class="col-md-5">
+                                @if (!empty($msg))
+                                    <!-- check msg -->
+                                    <div class="col-md-12">
+                                        <p class="text-danger empty-message"><strong>
+                                                {!! $msg !!}</strong></p>
+                                    </div>
+                                @else
+                                    @if (!empty($batchInfo))
+                                        <!-- check batchInfo -->
+                                        <div class="control-label pull-left"> <strong>
+                                                {{ $batchInfo->name }} </strong></div>
+                                        {!! Form::hidden('batch_id', $batchInfo->id, ['id' => 'batchId']) !!}
+                                    @endif
+                                    <!-- check batchInfo -->
+                                @endif
+                                <!-- check msg -->
                             </div>
                         </div>
-                    </div>
+                   
                     <div class="col-md-4">
                         <div id="showBattery"></div>
                     </div>
@@ -83,84 +67,61 @@
     <script type="text/javascript">
         $(function() {
 
-            $(document).on("change", "#termId", function() {
-                var termId = $(this).val();
-                var batchId = $("#batchId").val();
-                if (termId == 0) {
 
-                    $('#showBattery').html('');
-                    $('#showSquad').html('');
-                    $('#showRecruit').html('');
+        var batchId = $("#batchId").val();
 
-                } else {
-
-                    var options = {
-                        closeButton: true,
-                        debug: false,
-                        positionClass: "toast-bottom-right",
-                        onclick: null
-                    };
-
-                    $.ajax({
-                        url: "{{ URL::to('modify-rct-position/getRecruit') }}",
-                        type: "POST",
-                        dataType: "json",
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
-                                'content')
-                        },
-                        data: {
-                            batch_id: batchId,
-                            term_id: termId,
-                        },
-                        beforeSend: function() {
-                            App.blockUI({
-                                boxed: true
-                            });
-                        },
-
-                        success: function(res) {
-                            if (res.errorMsg != '') {
-                                toastr.error(res.errorMsg, 'Error',
-                                    options);
-                            } else {
-                                $('#showRecruit').html(res.html);
-                            }
-                            if (res.viewSquad != '') {
-                                $('#showSquad').html(res.viewSquad);
-                                $('.js-source-states').select2();
-                            } else {
-                                $('#showSquad').html('');
-                            }
-                            if (res.viewBattery != '') {
-                                $('#showBattery').html(res.viewBattery);
-                                $('.js-source-states').select2();
-                            } else {
-                                $('#showBattery').html('');
-                            }
-                            App.unblockUI();
-                        },
-                        error: function(jqXhr, ajaxOptions, thrownError) {
-                            toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error',
-                                options);
-                            App.unblockUI();
+          if(batchId){
+            
+            var options = {
+                    closeButton: true,
+                    debug: false,
+                    positionClass: "toast-bottom-right",
+                    onclick: null
+                };
+                $.ajax({
+                    url: "{{ URL::to('modify-rct-position/getRecruit') }}",
+                    type: "POST",
+                    dataType: "json",
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
+                            'content')
+                    },
+                    data: {
+                        batch_id: batchId,
+                    },
+                    beforeSend: function() {
+                        App.blockUI({
+                            boxed: true
+                        });
+                    },
+                    success: function(res) {
+                        if (res.errorMsg != '') {
+                            toastr.error(res.errorMsg, 'Error', options);
+                        } else {
+                            $('#showRecruit').html(res.html);
                         }
-                    }); //ajax
-                }
-            });
+                        App.unblockUI();
+                    },
+                    error: function(jqXhr, ajaxOptions, thrownError) {
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                        App.unblockUI();
+                    }
+                }); 
 
+          }
+
+
+    
             $(document).on("change", "#squadId, #batteryId", function() {
                 $('#showRecruit').html('');
                 var batchId = $("#batchId").val();
                 var batteryId = $('#batteryId').val();
                 var squadId = $('#squadId').val();
-                var termId = $('#termId').val();
 
                 console.log('batch' + batchId);
                 console.log('batteryId' + batteryId);
                 console.log('squadId' + squadId);
-                console.log('termId' + termId);
-
+          
                 var options = {
                     closeButton: true,
                     debug: false,
@@ -217,7 +178,7 @@
                 if (this.id == 'saveAsDraft') {
                     resultFormData.append('save_as_draft', saveAsDraftId);
                 } else if (this.id == 'submitBtn') {
-                    resultFormData.append('submit_to_bn_cmd', submitId);
+                    resultFormData.append('submit_to_ci', submitId);
                 }
 
                 swal({

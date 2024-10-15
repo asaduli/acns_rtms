@@ -935,17 +935,16 @@
 
                                 toastr.success(res, res.message, options);
 
-                                // recall recruit after assign mark
+                                // recall recruit after sending unlock request
+
                                 var batchId = $("#batchId").val();
                                 var termId = $("#termId").val();
-
                                 var subjectId = $('#subjectId').val();
                                 var moduleId = $('#moduleId').val();
                                 var eventId = $("#eventId").val();
                                 var particularId = $('#particularId').val();
                                 var squadId = $('#squadId').val();
 
-                                if (particularId != '0' && squadId != '0') {
                                     $.ajax({
                                         url: "{{ URL::to('assessment/getRecruit') }}",
                                         type: "POST",
@@ -985,7 +984,7 @@
                                             App.unblockUI();
                                         }
                                     }); //ajax
-                                }
+                                    
                                 App.unblockUI();
                             },
                             error: function(jqXhr, ajaxOptions, thrownError) {

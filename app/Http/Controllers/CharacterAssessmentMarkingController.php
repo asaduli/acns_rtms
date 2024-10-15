@@ -111,38 +111,37 @@ class CharacterAssessmentMarkingController extends Controller
             })
             // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
             ->select('recruit.*','recruit_to_squad.squad_id')
+            ->orderBy('recruit.recruit_no', 'asc')
             ->orderBy('recruit_to_squad.squad_id', 'asc')
-            ->orderBy('recruit.army_no', 'asc')
             ->get();
 
 
 
         $particularData = ParticularWtDistr::where('particular_wt_distr.batch_id', $request->batch_id)
-            ->where('particular_wt_distr.center_id', 1)
-            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
-            ->groupBy('particular_wt_distr.event_id')
-            ->get()->keyBy('event_id')->map(function ($item) {
-                return ['mark' => $item->mark, 'weight' => $item->weight];
-            });
+                                            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
+                                            ->groupBy('particular_wt_distr.event_id')
+                                            ->get()->keyBy('event_id')->map(function ($item) {
+                                                return ['mark' => $item->mark, 'weight' => $item->weight];
+                                            });
 
         //get event and particular mark / wt
         $eventWtDistrData = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
-            ->where('event_wt_distr.batch_id', $request->batch_id)
-            ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
-            ->orderBy('order', 'asc')
-            ->get()->keyBy('id')->map(function ($item, $eventId) use ($particularData) {
-                return ['mark' => $item->mark ?? $particularData[$eventId]['mark'], 'weight' => $item->weight];
-            });
+                                        ->where('event_wt_distr.batch_id', $request->batch_id)
+                                        ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
+                                        ->orderBy('order', 'asc')
+                                        ->get()->keyBy('id')->map(function ($item, $eventId) use ($particularData) {
+                                            return ['mark' => $item->mark ?? $particularData[$eventId]['mark'], 'weight' => $item->weight];
+                                        });
 
 
 
         $markArr = Marking::where('batch_id', $request->batch_id)
-            ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id', 'event_id'])
-            ->map(function ($item, $recruitId) {
-                return $item->map(function ($eventInfo, $eventId) {
-                    return ['mark' => $eventInfo->sum('mark'), 'weight' => $eventInfo->sum('weight')];
-                });
-            });
+                        ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id', 'event_id'])
+                        ->map(function ($item, $recruitId) {
+                            return $item->map(function ($eventInfo, $eventId) {
+                                return ['mark' => $eventInfo->sum('mark'), 'weight' => $eventInfo->sum('weight')];
+                            });
+                        });
 
         $eventTotal = $markArr->map(function ($item, $recruitId) {
             return ['total_mark' => $item->sum('mark'), 'total_weight' => $item->sum('weight')];
@@ -335,7 +334,7 @@ class CharacterAssessmentMarkingController extends Controller
                     $lockData->locked_at = date('Y-m-d H:i:s');
                     $lockData->locked_by = Auth::user()->id;
                     $lockData->save();
-                    return Response::json(['success' => true, 'message' =>  __('label.ASSESSMENT_MARK_HAS_BEEN_LOCKED')], 200);
+                    return Response::json(['success' => true, 'message' =>  __('label.CHARACTER_ASSESSMENT_MARK_HAS_BEEN_LOCKED')], 200);
                 } elseif ($request->save_as_draft == 1) {
                     return Response::json(['save_as_draft' => '1', 'success' => true], 200);
                 }

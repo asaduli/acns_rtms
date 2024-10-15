@@ -16,7 +16,7 @@
                 {{-- {{ Form::hidden('term_id', $activeTermInfo->id, ['id' => 'termId']) }} --}}
 
 
-                <div class="row margin-bottom-10 col-md-offset-2 ">
+                <div class="row margin-bottom-10 ">
                     <div class=" col-md-4">
                         <label class=" col-md-6 text-right" for="trainingYearId">@lang('label.TRAINING_YEAR') :</label>
                         <div class="col-md-6 ">
@@ -31,48 +31,41 @@
                                 </strong></div>
                         </div>
                     </div>
+                    <div class="form-group col-md-4">
+                        @if (Auth::user()->group_id == '6')
+                            <label class="control-label col-md-6" for="roleId">@lang('label.ROLE') :<span
+                                    class="text-danger"> *</span></label>
+                            <div class="col-md-6">
+                                {!! Form::select('role_id', $characterAssessmentList, null, [
+                                    'class' => 'form-control js-source-states',
+                                    'id' => 'roleId',
+                                ]) !!}
+                            </div>
+                        @elseif(Auth::user()->group_id == '7')
+                            @if (!empty($characterRoleId))
+                                {!! Form::hidden('role_id', $characterRoleId->id, ['id' => 'roleId']) !!}
+                                <label class="control-label col-md-4" for="">@lang('label.ROLE') :</label>
+                                <div class="col-md-8">
+                                    <div class="control-label pull-left"> <strong> {{ $characterRoleId->name }}
+                                        </strong>
+                                    </div>
+                                </div>
+                            @else
+                                <div class='label  label-danger col-md-offset-4 '>@lang('label.CHARACTER_ASSESSMENT_ROLE_IS_NOT_ASSIGNED') </div>
+                            @endif
+                        @endif
+                    </div>
 
 
 
                 </div>
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-md-4 " id="showBattery"></div>
+                    <div class="col-md-4" id="showSquad"></div>
 
-                        <div class="form-group">
-                            @if (Auth::user()->group_id == '6')
-                                <label class="control-label col-md-4" for="roleId">@lang('label.ROLE') :<span
-                                        class="text-danger"> *</span></label>
-                                <div class="col-md-4">
-                                    {!! Form::select('role_id', $characterAssessmentList, null, [
-                                        'class' => 'form-control js-source-states',
-                                        'id' => 'roleId',
-                                    ]) !!}
-                                </div>
-                            @elseif(Auth::user()->group_id == '7')
-                                @if (!empty($characterRoleId))
-                                    {!! Form::hidden('role_id', $characterRoleId->id, ['id' => 'roleId']) !!}
-                                    <label class="control-label col-md-4" for="">@lang('label.ROLE') :</label>
-                                    <div class="col-md-8">
-                                        <div class="control-label pull-left"> <strong> {{ $characterRoleId->name }}
-                                            </strong>
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class='label  label-danger col-md-offset-4 '>@lang('label.CHARACTER_ASSESSMENT_ROLE_IS_NOT_ASSIGNED') </div>
-                                @endif
-                            @endif
-                        </div>
-                            <div>
-                                <div class="col-md-4 col-md-offset-2" id="showBattery"></div>
-                                <div class="col-md-4" id="showSquad"></div>
-
-                            </div>
-
-
-                            <div id="showRecruit"></div>
-                  
-
-
+                </div>
+                <div class="row">
+                        <div id="showRecruit"></div>
                         <div id="setMksModal" class="modal fade bs-modal-lg" tabindex="-1">
                             <div class="modal-dialog modal-dialog-centered modal-md">
                                 <div class="modal-content">
@@ -142,10 +135,7 @@
                                 </div>
                             </div>
 
-                        </div>
-
-
-                    </div>
+                        </div>         
                 </div>
                 {!! Form::close() !!}
             </div>
@@ -159,11 +149,11 @@
         $(function() {
 
             var roleId = $("#roleId").val();
-          
-              //when branch oic has no role
-              if(!roleId){
-              return false;
-              }
+
+            //when branch oic has no role
+            if (!roleId) {
+                return false;
+            }
 
             if (roleId != 0) {
 
@@ -329,10 +319,17 @@
                 var weight6Val = $('#weight_6-' + recruitId).val();
 
 
-        
+
                 if (mark > markLimit) {
-                    swal('@lang('label.PUT_A_VALUE_UP_TO')' + ' ' + markLimit);
-                    $('#characterMark-' + recruitId).val('');
+                    // swal('@lang('label.PUT_A_VALUE_UP_TO')' + ' ' + markLimit, function(){ $('#characterMark-' + recruitId).focus();});
+                    swal({
+                        title: '@lang('label.PUT_A_VALUE_UP_TO')' + ' ' + markLimit,
+                        type: 'warning',
+                        // timer: 2500,
+                        showConfirmButton: false,
+                    });
+
+                    $('#characterMark-' + recruitId).val('');    
                     $('#weight6-' + recruitId).val('');
                     $('#weight_2-' + recruitId).val('');
                     return false;
@@ -346,12 +343,12 @@
                 //     return false;
                 // }
 
-              
+
                 var totalMark = 0;
                 var totalWeight = 0;
 
                 var calculateWeight = (weightLimit * mark) / markLimit;
-        
+
 
                 if (!isNaN(calculateWeight)) {
 
@@ -637,6 +634,26 @@
                     };
                 });
             });
+
+            // $(document).on('keydown', function(event) {
+
+            //     var code = event.keyCode || event.which;
+            //     if (code == '9') {
+            //         console.log('Tab pressed');
+            //         // event.preventDefault();
+
+            //         var currentElement=$(document.activeElement);
+            //         var nextElement = currentElement.next();
+
+            //           if(nextElement){
+            //             nextElement.focus();
+            //           }
+
+
+
+            //     }
+
+            // });
         })
     </script>
 

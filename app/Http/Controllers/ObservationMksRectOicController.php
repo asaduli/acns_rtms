@@ -141,7 +141,7 @@ class ObservationMksRectOicController extends Controller
                                     // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
                                     ->select('recruit.*','recruit_to_squad.squad_id')
                                     ->orderBy('recruit_to_squad.squad_id', 'asc')
-                                    ->orderBy('recruit.army_no', 'asc')
+                                    ->orderBy('recruit.recruit_no', 'asc')
                                     ->get();
 
         //get event and particular mark / wt

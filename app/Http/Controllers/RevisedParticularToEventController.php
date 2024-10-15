@@ -31,11 +31,10 @@ class RevisedParticularToEventController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
-                        ->where('batches.training_year_id', $activeTrainingYear->id)
-                        ->where('center_to_batch.center_id', 1 )
-                        ->orderBy('batches.id', 'desc')->pluck('batches.name', 'batches.id')
-                        ->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
+                                                            ->where('training_year_id', $activeTrainingYear->id)
+                                                            ->orderBy('id', 'desc')
+                                                            ->pluck('name', 'id')->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];
         $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')];
