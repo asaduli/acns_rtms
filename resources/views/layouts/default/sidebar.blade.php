@@ -703,14 +703,14 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                 </li>
             @endcan
 
-            {{-- @if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]))
+            {{-- @if (in_array(Auth::user()->group_id, [1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13])) --}}
                 <li <?php $current = in_array($routeName, ['dynamicsearch']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                     <a href="{{ url('dynamicSearch') }}" class="nav-link ">
                         <i class="fa fa-search"></i>
                         <span class="title" id="dynamicSearch">@lang('label.DYNAMIC_SEARCH')</span>
                     </a>
                 </li>
-            @endif --}}
+            {{-- @endif --}}
 
             @if (in_array(Auth::user()->group_id, ['3', '4']))
                 <li <?php $current = in_array($controllerName, ['unlockobsnmark']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
@@ -860,8 +860,14 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                     </li>
                     <li <?php $current = in_array($controllerName, ['recruitpunishmentreport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                         <a href="{{ url('recruit-punishment-report') }}" class="nav-link ">
-                            <i class="{{ !empty($iconArr[8]) ? $iconArr[8] : '' }}"></i>
+                            <i class="fa fa-exclamation-triangle"></i>
                             <span class="title">@lang('label.RECRUIT_PUNISHMENT')</span>
+                        </a>
+                    </li>
+                    <li <?php $current = in_array($controllerName, ['recruitbiodatareport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('recruitBioData') }}" class="nav-link ">
+                            <i class="{{ !empty($iconArr[13]) ? $iconArr[13] : '' }}"></i>
+                            <span class="title">@lang('label.RECRUIT_BIO_DATA')</span>
                         </a>
                     </li>
 
@@ -894,6 +900,12 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         <a href="{{ url('nominalRoll') }}" class="nav-link ">
                             <i class="{{ !empty($iconArr[25]) ? $iconArr[25] : '' }}"></i>
                             <span class="title">@lang('label.NOMINAL_ROLL')</span>
+                        </a>
+                    </li>
+                    <li <?php $current = in_array($controllerName, ['recruitprofilereport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ url('recruitProfile') }}" class="nav-link ">
+                            <i class="{{ !empty($iconArr[14]) ? $iconArr[14] : '' }}"></i>
+                            <span class="title">@lang('label.RECRUIT_PROFILE')</span>
                         </a>
                     </li>
 

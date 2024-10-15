@@ -14,7 +14,7 @@
 
                     <tr>
                         <td width="50%">
-                            <label for="chestNo">@lang('label.CHEST_NO'):</label>
+                            <label for="chestNo">@lang('label.ARMY_NO'):</label>
                         </td>
                         <td width="50%" class="for_search_btn_stayed width-180" >
                             {!! Form::text('chest_no', Request::get('chest_no'), [ 'data-placement'=>'bottom', 'class' => 'dynamic-form-control width-inherit tooltips', 'id' => 'chestNo', 'title' =>__('label.CHEST_NO_FORMAT_SUPPORT'),'autocomplete' => 'off']) !!}
@@ -22,7 +22,7 @@
                     </tr>
                     <tr>
                         <td width="50%">
-                            <label for="recruitNo" class="label-margin-20">@lang('label.TEMP_NO')</label>:
+                            <label for="recruitNo" class="label-margin-20">@lang('label.RECRUIT_NO')</label>:
                         </td>
                         <td width="50%" class="width-180 for_search_btn_stayed">
                             {!! Form::text('recruit_no', Request::get('recruit_no'), ['data-placement'=>'bottom','class' => 'dynamic-form-control width-inherit tooltips margin-top-10', 'id' => 'recruitNo', 'title' => __('label.FORMAT_SUPPORT'),'autocomplete' => 'off']) !!}
@@ -35,40 +35,6 @@
                         </td>
                         <td width="50%" class="width-180">
                             {!! Form::text('fil_search', Request::get('fil_search'), ['class' => 'dynamic-form-control width-inherit tooltips margin-top-10', 'id' => 'filSearch', 'title' => 'Name', 'list' =>'recruitName', 'autocomplete' => 'off']) !!}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td width="50%">
-                            <label for="dateOfBirth" class="label-margin-20">@lang('label.DT_OF_BIRTH')</label>:
-                        </td>
-                        <td width="50%" class="width-180">
-                            <div class="input-group date datepicker width-inherit">
-                                {!! Form::text('date_of_birth', Request::get('date_of_birth'), ['id'=> 'dateOfBirth','title'=>__('label.DATE_OF_BIRTH'), 'class' => 'form-control tooltips tooltips margin-top-10', 'placeholder' => 'yyyy-mm-dd', 'readonly' => '']) !!}
-                                <span class="input-group-btn ">
-                                    <button class="btn default reset-date tooltips margin-top-10" type="button" remove="dateOfBirth">
-                                        <i class="fa fa-times"></i>
-                                    </button>
-                                    <button class="btn default date-set tooltips margin-top-10" type="button">
-                                        <i class="fa fa-calendar"></i>
-                                    </button>
-                                </span>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td width="50%">
-                            <label for="nidNo" class="label-margin-20">@lang('label.NID')</label>:
-                        </td>
-                        <td width="50%" class="width-180">
-                            {!! Form::text('nid_no', Request::get('nid_no'), ['id'=> 'nidNo', 'class' => 'dynamic-form-control width-inherit integer-decimal-only tooltips margin-top-10','title'=>__('label.NID'), 'autocomplete' => 'off']) !!}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td width="50%">
-                            <label for="birthCertificateNo" class="label-margin-20">@lang('label.BIRTH_CERT_NO')</label>:
-                        </td>
-                        <td width="50%" class="width-180">
-                            {!! Form::text('birth_certificate_no',  Request::get('birth_certificate_no'), ['id'=> 'birthCertificateNo', 'class' => 'dynamic-form-control width-inherit integer-decimal-only tooltips margin-top-10','title'=>__('label.BIRTH_CERT_NO'), 'autocomplete' => 'off']) !!}
                         </td>
                     </tr>
                     <tr>
@@ -93,44 +59,20 @@
                     </tr>
                     <tr>
                         <td width="50%">
-                            <label for="email" class="label-margin-20">@lang('label.EMAIL')</label>:
-                        </td>
-                        <td width="50%" class="width-180">
-                            {!! Form::email('email', Request::get('email'), ['id'=> 'email', 'class' => 'dynamic-form-control width-inherit tooltips margin-top-10','title'=>__('label.EMAIL'), 'autocomplete' => 'off']) !!}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td width="50%">
                             <label for="mobileNo" class="label-margin-20">@lang('label.MOBILE')</label>:
                         </td>
                         <td width="50%" class="width-180">
                             {!! Form::text('mobile_no',  Request::get('mobile_no'), ['id'=> 'mobileNo', 'class' => 'dynamic-form-control width-inherit integer-decimal-only tooltips margin-top-10','title'=>__('label.MOBILE'), 'autocomplete' => 'off']) !!}
                         </td>
                     </tr>
-                    <tr>
+                    {{-- <tr>
                         <td width="50%">
                             <label for="transUnit" class="label-margin-20">@lang('label.TRANSFERRED_UNIT')</label>:
                         </td>
                         <td width="50%" class="width-180">
                             {!! Form::select('trans_unit',$unitList,  Request::get('trans_unit'), ['id'=> 'transUnit', 'class' => 'dynamic-form-control width-inherit tooltips margin-top-10','title'=>__('label.TRANSFERRED_UNIT'), 'autocomplete' => 'off']) !!}
                         </td>
-                    </tr>
-                    <tr>
-                        <td width="50%">
-                            <label for="ifc_mark" class="label-margin-20">@lang('label.IDENT_MK')</label>:
-                        </td>
-                        <td width="50%" class="width-180">
-                            {!! Form::text('ifc_mark',  Request::get('ifc_mark'), ['id'=> 'ifc_mark', 'class' => 'dynamic-form-control width-inherit tooltips margin-top-10','title'=>__('label.IDENTIFICATION_MARK'), 'autocomplete' => 'off']) !!}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td width="50%">
-                            <label for="recruitTrade" class="label-margin-20">@lang('label.RECT_TRADE')</label>:
-                        </td>
-                        <td width="50%" class="width-180">
-                            {!! Form::select('recruit_trade', $tradeList,  Request::get('recruit_trade'), ['class' => 'dynamic-form-control width-inherit tooltips margin-top-10','title'=>__('label.RECRUIT_TRADE'), 'id' => 'recruitTrade']) !!}
-                        </td>
-                    </tr>
+                    </tr> --}}
                     <tr>
                         <td width="50%" class="width-180">
                             <label for="religionId" class="label-margin-20">@lang('label.RELIGION')</label>:
@@ -145,15 +87,6 @@
                         </td>
                         <td width="50%" class="width-180">
                             {!! Form::select('batch_id', $batchList, Request::get('batch_id'), ['class' =>'dynamic-form-control width-inherit tooltips margin-top-10','title'=>__('label.BATCH'), 'id' => 'batchId']) !!}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td width="50%">
-                            <label for="armsSvcId" class="label-margin-20">@lang('label.ARMS_SERVICES')</label>:
-                        </td>
-                        <td width="50%" class="width-180">
-                            {!! Form::select('arms_svc_id', $armsServiceList, Request::get('arms_svc_id'),['class' => 'dynamic-form-control width-inherit tooltips margin-top-10','title'=>__('label.ARMS_SERVICES'), 'id' => 'armsSvcId']) !!}
                         </td>
                     </tr>
                     <tr>
@@ -296,7 +229,7 @@
                     </tr>
                     <tr>
                         <td width="50%">
-                            <label for="status" class="label-margin-20">@lang('label.COY')</label>:
+                            <label for="status" class="label-margin-20">@lang('label.BATTERY')</label>:
                         </td>
                         <td width="50%" class="width-180">
                             {!! Form::select('battery_id', $batteryList,Request::get('battery_id'), ['class' => 'form-control js-source-states width-inherit tooltips margin-top-10','title'=>__('label.BATTERY'), 'id' => 'status']) !!}

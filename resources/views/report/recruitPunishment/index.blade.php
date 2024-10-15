@@ -69,7 +69,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4"
-                                for="batteryId">@lang('label.BATTERY'):<span class="text-danger"> *</span>
+                                for="batteryId">@lang('label.BATTERY'):
                             </label>
                             <div class="col-md-8">
                                 {!! Form::select('battery_id', $batteryList, Request::get('battery_id'), [

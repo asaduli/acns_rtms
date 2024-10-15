@@ -80,7 +80,7 @@
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.PHOTO')</th>
                                         @endif
                                         @if(in_array(4, $targetColumn))
-                                        <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.CHEST_NO')</th>
+                                        <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.ARMY_NO')</th>
                                         @endif
                                         @if(in_array(3, $targetColumn))
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.RECRUIT_NO')</th>
@@ -88,14 +88,8 @@
                                         @if(in_array(5, $targetColumn))
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.NAME')</th>
                                         @endif
-                                        @if(in_array(6, $targetColumn))
-                                        <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.RECRUIT_TRADE')</th>
-                                        @endif
                                         @if(in_array(7, $targetColumn))
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.ALLOCATE_TRADE')</th>
-                                        @endif
-                                        @if(in_array(8, $targetColumn))
-                                        <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.ARMS_SERVICES')</th>
                                         @endif
                                         @if(in_array(9, $targetColumn))
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.BATCH')</th>
@@ -122,14 +116,8 @@
                                         @if(in_array(17, $targetColumn))
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.HEIGHT')</th>
                                         @endif
-                                        @if(in_array(18, $targetColumn))
-                                        <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.DATE_OF_BIRTH')</th>
-                                        @endif
                                         @if(in_array(19, $targetColumn))
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.TRANSFERRED_UNIT')</th>
-                                        @endif
-                                        @if(in_array(20, $targetColumn))
-                                        <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.IDENTIFICATION_MARK')</th>
                                         @endif
                                         @if(in_array(21, $targetColumn))
                                         <th class="text-center vcenter" rowspan="{{$rowspan}}">@lang('label.CASE_RELATED_INFO')</th>
@@ -200,9 +188,6 @@
                                         @if(in_array(5, $targetColumn))
                                         <td class="text-left vcenter">{{$target['full_name']}}</td>
                                         @endif
-                                        @if(in_array(6, $targetColumn))
-                                        <td class="text-center vcenter">{{!empty($tradeList[$target['recruit_trade']])?$tradeList[$target['recruit_trade']]:''}}</td>
-                                        @endif
                                         @if(in_array(7, $targetColumn))
                                         <td class="text-center vcenter">{{!empty($allocteTradeList[$target['trade_id']])?$allocteTradeList[$target['trade_id']]:''}}</td>
                                         @endif
@@ -255,8 +240,8 @@
                                         @endif
                                         @if(in_array(17, $targetColumn))
                                         <?php
-                                        $height = $target['ht_ft'] . '\' ' . $target['ht_inch'] . '"';
-                                        if ($target['ht_ft'] == 0 && $target['ht_inch'] == 0) {
+                                        $height = $target['height_feet'] . '\' ' . $target['height_inch'] . '"';
+                                        if ($target['height_feet'] == 0 && $target['height_inch'] == 0) {
                                             $height = '';
                                         }
                                         ?>
@@ -266,10 +251,7 @@
                                         <td class="text-center vcenter">{{Helper::formatDate2($target['date_of_birth'])}}</td>
                                         @endif
                                         @if(in_array(19, $targetColumn))
-                                        <td class="text-left vcenter">{{$target['transferred_unit']}}</td>
-                                        @endif
-                                        @if(in_array(20, $targetColumn))
-                                        <td class="text-left vcenter">{{$target['indentification_mark']}}</td>
+                                        <td class="text-left vcenter"></td>
                                         @endif
                                         @if(in_array(21, $targetColumn))
                                         <td class="text-left vcenter">
@@ -349,14 +331,6 @@
                                             <a class="btn yellow-gold tooltips vcenter" target="_blank" title="@lang('label.VIEW_BIO_DATA_REPORT')"
                                                href="{!! URL::to('recruitBioData/viewReport?recruit_id=' . $target['id'].'&recruit_no=' . $target['recruit_no'])!!}">
                                                 <i class="fa fa-eye"></i>
-                                            </a>
-                                            <a class="btn btn-primary tooltips vcenter" target="_blank" title="@lang('label.VIEW_DETAILS_RESULT')"
-                                               href="{!! URL::to('resultAnalysis?generate=true'.'&training_year_id=' . $target['training_year_id'].'&batch_id=' . $target['batch_id'].'&center_id=' . $target['center_id'].'&recruit_no=' . $target['recruit_no'])!!}">
-                                                <i class="fa fa-area-chart"></i>
-                                            </a>
-                                            <a class="btn btn-primary tooltips vcenter" target="_blank" title="@lang('label.VIEW_HEALTH_REPORT')"
-                                               href="{{ url("recuitHealthProfile/viewReport?recruit_id={$target['id']}") }}">
-                                                <i class="fa fa-heartbeat"></i>
                                             </a>
                                         </td>
                                         @endif

@@ -1,17 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\BonusPenaltyMks;
-use App\Models\CoyAdminJcoMarking;
-use App\Models\CoyComdMarking;
-use App\Models\CoyTrgCoordMarking;
-use App\Models\CoyTrgIncrgMarking;
 use App\Models\MutualAssessment;
-use App\Models\PlBmrInstrMarking;
-use App\Models\PlDrillInstrMarking;
-use App\Models\PlPtInstrMarking;
-use App\Models\PlTacInstrMarking;
-use App\Models\PlWpnInstrMarking;
 use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
@@ -64,7 +56,11 @@ class DynamicSearchController extends Controller
             ->pluck('code', 'id')->toArray();
         $religionList = array(
             '0' => __('label.SELECT_OPT_2'),
-            '1' => __('label.ISLAM'), '2' => __('label.HINDUISM'), '3' => __('label.BUDDHISM'), '4' => __('label.CHRISTIANITY'), '5' => __('label.OTHERS')
+            '1' => __('label.ISLAM'),
+            '2' => __('label.HINDUISM'),
+            '3' => __('label.BUDDHISM'),
+            '4' => __('label.CHRISTIANITY'),
+            '5' => __('label.OTHERS')
         );
 
         $skillList = ['0' => __('label.SELECT_OPT_2')] + Skill::orderBy('order', 'asc')->pluck('name', 'id')->toArray();
@@ -110,7 +106,7 @@ class DynamicSearchController extends Controller
         //allocate trade
         $allocteTradeList = ['0' => __('label.SELECT_OPT_2')] + Trade::where('status', '1')->orderBy('order', 'asc')
             ->pluck('name', 'id')->toArray();
-        $unitList = ['0'=>__('label.SELECT_OPT_2')]+ Unit::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
+        $unitList = ['0' => __('label.SELECT_OPT_2')] + Unit::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
 
         $districtArr = District::pluck('name', 'id')->toArray();
         $thanaArr = Thana::pluck('name', 'id')->toArray();
@@ -120,13 +116,10 @@ class DynamicSearchController extends Controller
             '1' => __('label.SERIAL'),
             '2' => __('label.PHOTO'),
             '3' => __('label.RECRUIT_NO'),
-            '4' => __('label.CHEST_NO'),
+            '4' => __('label.ARMY_NO'),
             '5' => __('label.NAME'),
-            '6' => __('label.RECRUIT_TRADE'),
             '7' => __('label.ALLOCATE_TRADE'),
-            '8' => __('label.ARMS_SERVICES'),
             '9' => __('label.BATCH'),
-            // '10' => __('label.CENTER'),
             '11' => __('label.ACADEMIC_LEVEL'),
             '12' => __('label.GRADE'),
             '13' => __('label.SKILL'),
@@ -134,9 +127,7 @@ class DynamicSearchController extends Controller
             '15' => __('label.RELIGION'),
             '16' => __('label.MOBILE'),
             '17' => __('label.HEIGHT'),
-            '18' => __('label.DATE_OF_BIRTH'),
-            '19' => __('label.TRANSFERRED_UNIT'),
-            '20' => __('label.IDENTIFICATION_MARK'),
+            // '19' => __('label.TRANSFERRED_UNIT'),
             '21' => __('label.CASE_RELATED_INFO'),
             '22' => __('label.DIVISION'),
             '23' => __('label.DISTRICT'),
@@ -149,9 +140,8 @@ class DynamicSearchController extends Controller
         ];
 
 
-        //        end filter
-        //****************** Dynamic Report Generate Start ********************************
-        //:::::::::::::::::: Dynamic Report Generate Start ::::::::::::::::::::::::::::::::
+
+        /* :::::::::::::::::: Dynamic Report Generate Start :::::::::::::::::::::::::::::::: */
         $targetColumn = [];
         if ($request->generate == 'true') {
             $checkArr = $this->requestCheck($request);
@@ -164,10 +154,7 @@ class DynamicSearchController extends Controller
                 if (!empty($request->batch_id)) {
                     $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.batch_id', $request->batch_id);
                 }
-               $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.center_id',1)->pluck('battery_to_squad.squad_id')->toArray();
-
-
-
+                $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.center_id', 1)->pluck('battery_to_squad.squad_id')->toArray();
 
 
                 $activeTerm = TermToBatch::where('status', '1');
@@ -175,9 +162,7 @@ class DynamicSearchController extends Controller
                     $activeTerm = $activeTerm->where('batch_id', $request->batch_id);
                 }
 
-             $activeTerm = $activeTerm->where('center_id', 1)->pluck('term_id')->toArray();
-
-
+                $activeTerm = $activeTerm->pluck('term_id')->toArray();
 
                 $recruitToSquadArr = [];
                 if (!empty($activeTerm)) {
@@ -186,9 +171,8 @@ class DynamicSearchController extends Controller
                     if (!empty($request->batch_id)) {
                         $recruitToSquadArr = $recruitToSquadArr->where('batch_id', $request->batch_id);
                     }
-           $recruitToSquadArr = $recruitToSquadArr->where('center_id', 1)->pluck('recruit_id')->toArray();
+                    $recruitToSquadArr = $recruitToSquadArr->pluck('recruit_id')->toArray();
                 }
-
 
                 $recruitNo = '';
                 $chestNo = '';
@@ -199,46 +183,37 @@ class DynamicSearchController extends Controller
                     $chestNo = explode(',', $request->chest_no);
                 }
 
-                    $centerId = 1;
-
-
-                $targetArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                    ->leftJoin('rec_special_skill', 'rec_special_skill.recruit_id', '=', 'recruit.id')
+                $targetArr = Recruit::leftJoin('rec_special_skill', 'rec_special_skill.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_address', 'rec_address.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_edu_level', 'rec_edu_level.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_fm_general_info', 'rec_fm_general_info.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_fm_member', 'rec_fm_member.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_fm_earning_info', 'rec_fm_earning_info.recruit_id', '=', 'recruit.id')
-                    ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
+                    ->leftJoin('trades', 'trades.id', '=', 'recruit.trade_id')
                     ->leftJoin('rec_verificaion_info', 'rec_verificaion_info.recruit_id', '=', 'recruit.id')
                     ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
                     ->leftJoin('training_year', 'training_year.id', '=', 'batches.training_year_id')
-                    ->leftJoin('center', 'center.id', '=', 'recruit.center_id')
-                    ->leftJoin('recruit_to_unit','recruit_to_unit.recruit_id','recruit.id')
+                    ->leftJoin('recruit_to_unit', 'recruit_to_unit.recruit_id', 'recruit.id')
                     ->groupBy('recruit.id')
                     ->select(
                         'recruit.id',
+                        'recruit.army_no',
                         'recruit.recruit_no',
                         'recruit.batch_id',
-                        'recruit.center_id',
                         'batches.training_year_id',
                         'recruit.full_name',
                         'recruit.photo',
-                        'recruit.date_of_birth',
-                        'arms_service.code',
-                        'recruit.recruit_trade',
-                        'recruit_to_trade.trade_id',
+                        'recruit.religion_id',
+                        'recruit.mobile_no',
+                        'recruit.trade_id',
                         'recruit_to_unit.unit_id',
-                        'center.name as center_name',
                         'batches.name as batch_name',
                         'rec_edu_level.academic_level_id',
                         'rec_edu_level.grade_id',
                         'rec_edu_level.result',
                         'rec_special_skill.rec_skill_id',
                         'rec_fm_general_info.marital_status',
-                        'recruit.religion_id',
                         'rec_fm_general_info.civil_case_cat_id',
-                        'recruit.mobile_no',
                         'rec_address.permanent_division_id',
                         'rec_address.permanent_district_id',
                         'rec_address.permanent_thana_id',
@@ -247,31 +222,76 @@ class DynamicSearchController extends Controller
                         'rec_fm_earning_info.relation_family_id',
                         'rec_fm_earning_info.name as earner_name',
                         'rec_fm_earning_info.monthly_income',
-                        'recruit.army_no',
-                        'recruit.transferred_unit',
                         'recruit.indentification_mark',
                         'rec_address.border_from_permanent_address as border_distance',
-                        'recruit.ht_ft',
-                        'recruit.ht_inch',
-                        DB::raw("((ht_ft * 12) + ht_inch) as height_in_inch")
-                    );
-                $searchText = $request->fil_search;
-
-                if (!empty($searchText)) {
-                    $targetArr->where(function ($query) use ($searchText) {
-                        $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');
+                        'recruit.height_feet',
+                        'recruit.height_inch',
+                        DB::raw("((height_feet * 12) + height_inch) as height_in_inch")
+                    )
+                    ->when($request->fil_search, fn($query, $recruitName) => $query->where('recruit.full_name', 'like', "%$recruitName%"))
+                    ->when(!empty($chestNo), function ($query) use ($chestNo) {
+                        return $query->whereIn('recruit.army_no', $chestNo);
+                    })
+                    ->when(!empty($recruitNo), function ($query) use ($recruitNo) {
+                        return $query->whereIn('recruit.recruit_no', $recruitNo);
+                    })
+                    ->when(!empty($request->battery_id), function ($query) use ($recruitToSquadArr) {
+                        return $query->whereIn('recruit.id', $recruitToSquadArr);
+                    })
+                    ->when(!empty($request->marital_status), function ($query) use ($request) {
+                        return $query->where('rec_fm_general_info.marital_status', $request->marital_status);
+                    })
+                    ->when(!empty($request->profession_id), function ($query) use ($request) {
+                        return $query->where('rec_fm_member.profession_id', $request->profession_id);
+                    })
+                    ->when(!empty($request->trade_id), function ($query) use ($request) {
+                        return $query->where('trades.id', $request->trade_id);
+                    })
+                    ->when(!empty($request->batch_id), function ($query) use ($request) {
+                        return $query->where('recruit.batch_id', $request->batch_id);
+                    })
+                    ->when(!empty($request->religion_id), function ($query) use ($request) {
+                        return $query->where('recruit.religion_id', $request->religion_id);
+                    })
+                    ->when(!empty($request->mobile_no), function ($query) use ($request) {
+                        return $query->where('recruit.mobile_no', $request->mobile_no);
+                    })
+                    ->when(!empty($request->trans_unit), function ($query) use ($request) {
+                        return $query->where('recruit_to_unit.unit_id', $request->trans_unit);
+                    })
+                    ->when(!empty($request->skill_id), function ($query) use ($request) {
+                        return $query->where('rec_special_skill.rec_skill_id', $request->skill_id);
+                    })
+                    ->when(!empty($request->division_id), function ($query) use ($request) {
+                        return $query->where('rec_address.permanent_division_id', $request->division_id);
+                    })
+                    ->when(!empty($request->district_id), function ($query) use ($request) {
+                        return $query->where('rec_address.permanent_district_id', $request->district_id);
+                    })
+                    ->when(!empty($request->thana_id), function ($query) use ($request) {
+                        return $query->where('rec_address.permanent_thana_id', $request->thana_id);
+                    })
+                    ->when(!empty($request->board_id), function ($query) use ($request) {
+                        return $query->where('rec_edu_level.board_id', $request->board_id);
+                    })
+                    ->when(!empty($request->academic_level_id), function ($query) use ($request) {
+                        return $query->where('rec_edu_level.academic_level_id', $request->academic_level_id);
+                    })
+                    ->when(!empty($request->edu_division), function ($query) use ($request) {
+                        return $query->where('rec_edu_level.division', $request->edu_division);
+                    })
+                    ->when(!empty($request->rel_fm_id), function ($query) use ($request) {
+                        return $query->where('rec_fm_earning_info.relation_family_id', $request->rel_fm_id);
+                    })
+                    ->when(!empty($request->vf_status), function ($query) use ($request) {
+                        return $query->where('rec_verificaion_info.status', $request->vf_status);
+                    })
+                    ->when(!empty($request->residence), function ($query) use ($request) {
+                        return $query->where('rec_fm_general_info.residence', $request->residence);
+                    })
+                    ->when(!empty($request->case_id), function ($query) use ($request) {
+                        return $query->where('rec_fm_general_info.civil_case_cat_id', $request->case_id);
                     });
-                }
-                if (!empty($request->battery_id)) {
-                    $targetArr = $targetArr->whereIn('recruit.id', $recruitToSquadArr);
-                }
-
-                if (!empty($recruitNo)) {
-                    $targetArr = $targetArr->whereIn('recruit.recruit_no', $recruitNo);
-                }
-                if (!empty($request->chest_no)) {
-                    $targetArr = $targetArr->whereIn('recruit.army_no', $chestNo);
-                }
 
                 $ft = !empty($request->ft) ? $request->ft : 0;
                 $ftTo = !empty($request->ft_to) ? $request->ft_to : 0;
@@ -286,58 +306,6 @@ class DynamicSearchController extends Controller
                 if (!empty($heightTo)) {
                     $targetArr = $targetArr->having('height_in_inch', '<=', $heightTo);
                 }
-
-
-                if (!empty($request->trans_unit)) {
-                    $targetArr = $targetArr->where('recruit_to_unit.unit_id', $request->trans_unit);
-                }
-                if (!empty($request->ifc_mark)) {
-                    $targetArr = $targetArr->where('recruit.indentification_mark', 'LIKE', '%' . $request->ifc_mark . '%');
-                }
-                if (!empty($request->batch_id)) {
-                    $targetArr = $targetArr->where('recruit.batch_id', '=', $request->batch_id);
-                }
-                if (!empty($request->$centerId)) {
-                    $targetArr = $targetArr->where('recruit.center_id', '=', $centerId);
-                }
-                if (!empty($request->arms_svc_id)) {
-                    $targetArr = $targetArr->where('recruit.arms_svc_id', '=', $request->arms_svc_id);
-                }
-                if (!empty($request->date_of_birth)) {
-                    $targetArr = $targetArr->where('recruit.date_of_birth', '=', $request->date_of_birth);
-                }
-                if (!empty($request->nid_no)) {
-                    $targetArr = $targetArr->where('recruit.nid_no', '=', $request->nid_no);
-                }
-                if (!empty($request->birth_certificate_no)) {
-                    $targetArr = $targetArr->where('recruit.birth_certificate_no', '=', $request->birth_certificate_no);
-                }
-                if (!empty($request->email)) {
-                    $targetArr = $targetArr->where('recruit.email', '=', $request->email);
-                }
-                if (!empty($request->mobile_no)) {
-                    $targetArr = $targetArr->where('recruit.mobile_no', '=', $request->mobile_no);
-                }
-                if (!empty($request->religion_id)) {
-                    $targetArr = $targetArr->where('recruit.religion_id', '=', $request->religion_id);
-                }
-                if (!empty($request->recruit_trade)) {
-                    $targetArr = $targetArr->where('recruit.recruit_trade', '=', $request->recruit_trade);
-                }
-
-                if (!empty($request->skill_id)) {
-                    $targetArr = $targetArr->where('rec_special_skill.rec_skill_id', '=', $request->skill_id);
-                }
-                if (!empty($request->division_id)) {
-                    $targetArr = $targetArr->where('rec_address.permanent_division_id', $request->division_id);
-                }
-                if (!empty($request->district_id)) {
-                    $targetArr = $targetArr->where('rec_address.permanent_district_id', $request->district_id);
-                }
-                if (!empty($request->thana_id)) {
-                    $targetArr = $targetArr->where('rec_address.permanent_thana_id', $request->thana_id);
-                }
-
                 if (isset($request->border_dist)) {
                     $targetArr = $targetArr->where('rec_address.border_from_permanent_address', '>=', $request->border_dist);
                 }
@@ -345,43 +313,11 @@ class DynamicSearchController extends Controller
                     $targetArr = $targetArr->where('rec_address.border_from_permanent_address', '<=', $request->bor_dist_to);
                 }
 
-                if (!empty($request->academic_level_id)) {
-                    $targetArr = $targetArr->where('rec_edu_level.academic_level_id', $request->academic_level_id);
-                }
-                if (!empty($request->board_id)) {
-                    $targetArr = $targetArr->where('rec_edu_level.board_id', $request->board_id);
-                }
-                if (!empty($request->edu_division)) {
-                    $targetArr = $targetArr->where('rec_edu_level.division', $request->edu_division);
-                }
-
-
                 if (!empty($request->grade_id)) {
                     $targetArr = $targetArr->where('rec_edu_level.grade_id', '>=', $request->grade_id);
                 }
                 if (!empty($request->grade_id_to)) {
                     $targetArr = $targetArr->where('rec_edu_level.grade_id', '<=', $request->grade_id_to);
-                }
-                if (!empty($request->residence)) {
-                    $targetArr = $targetArr->where('rec_fm_general_info.residence', $request->residence);
-                }
-                if (!empty($request->marital_status)) {
-                    $targetArr = $targetArr->where('rec_fm_general_info.marital_status', $request->marital_status);
-                }
-                if (!empty($request->case_id)) {
-                    $targetArr = $targetArr->where('rec_fm_general_info.civil_case_cat_id', $request->case_id);
-                }
-                if (!empty($request->profession_id)) {
-                    $targetArr = $targetArr->where('rec_fm_member.profession_id', $request->profession_id);
-                }
-                if (!empty($request->rel_fm_id)) {
-                    $targetArr = $targetArr->where('rec_fm_earning_info.relation_family_id', $request->rel_fm_id);
-                }
-                if (!empty($request->trade_id)) {
-                    $targetArr = $targetArr->where('recruit_to_trade.trade_id', $request->trade_id);
-                }
-                if (!empty($request->vf_status)) {
-                    $targetArr = $targetArr->where('rec_verificaion_info.status', $request->vf_status);
                 }
 
                 $targetArr = $targetArr->orderBy('recruit.recruit_no', 'asc')->get()->toArray();
@@ -390,7 +326,6 @@ class DynamicSearchController extends Controller
             if (!empty($request->column_id)) {
                 $targetColumn = explode(',', $request->column_id);
             }
-
 
             // Final Exam Result
             $recruitIdArr = [];
@@ -409,66 +344,65 @@ class DynamicSearchController extends Controller
                     $markArr = $markArr->where('marking.batch_id', $request->batch_id);
                 }
 
-                    $markArr = $markArr ->where('marking.center_id', 1)->groupBy('marking.recruit_id')
+                $markArr = $markArr->where('marking.center_id', 1)->groupBy('marking.recruit_id')
                     ->select(DB::raw('SUM(marking.weight) as total_weight'), 'marking.recruit_id')->get();
 
 
-         //get all instructor marking
+                //get all instructor marking
 
-          //get active instr parameter id list
-          $activeInstrArr = InstructorParameterConfiguration::when($request->batch_id,function($query,$batchId){
-                                                                return $query->where('batch_id',$batchId);
-                                                                })->pluck('instr_parameter_id');
+                //get active instr parameter id list
+                // $activeInstrArr = InstructorParameterConfiguration::when($request->batch_id, function ($query, $batchId) {
+                //     return $query->where('batch_id', $batchId);
+                // })->pluck('instr_parameter_id');
 
-          $instrWtArr=[];
+                $instrWtArr = [];
 
-          //get Instr Mrk using Dynamic Model Name By Helper
-          //this helper take instructor Parameter Id As argument and return Instructor Marking Model name
-              foreach($activeInstrArr As $roleId){
-              $instrWtArr[$roleId]=(Helper::getCoyPlInfo($roleId))::whereIn('recruit_id', $recruitIdArr)
-                                                                ->where('center_id', 1)
-                                                                ->when($request->batch_id,function($query,$batchId){
-                                                                    return $query->where('batch_id', $batchId);
-                                                                })->select(DB::raw('sum(weight) as weight ,recruit_id'))
-                                                                ->groupBy('recruit_id')->pluck('weight','recruit_id');
-                                        }
-            $allInstrTotalWtArr = [];
-            foreach($recruitIdArr as $recruitId){
-              $allInstrTotalWtArr[$recruitId]=0;
-                foreach($activeInstrArr As $roleId){
-                  $allInstrTotalWtArr[$recruitId] +=isset(  $instrWtArr[$roleId][$recruitId]) ? $instrWtArr[$roleId][$recruitId]:0;
-            }
-          }
-
-
-            $mutualAssmtMarkData =   MutualAssessment::whereIn('recruit_id', $recruitIdArr);
-            if (!empty($request->batch_id)) {
-                $mutualAssmtMarkData =  $mutualAssmtMarkData ->where('batch_id', $request->batch_id);
-            }
-            $mutualAssmtMarkData = $mutualAssmtMarkData->where('center_id', 1)->select(DB::raw('sum(weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
-
-            $ObsnMarkArr = ObservationMarking::whereIn('recruit_id', $recruitIdArr);
-
-            if (!empty($request->batch_id)) {
-                $ObsnMarkArr =  $ObsnMarkArr ->where('batch_id', $request->batch_id);
-            }
-
-            $ObsnMarkArr=$ObsnMarkArr ->where('observation_marking.center_id', 1)
-            ->select(DB::raw('sum(bn_comd_weight + dy_comdt_weight + comdt_weight) as totalWeight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
+                //get Instr Mrk using Dynamic Model Name By Helper
+                //this helper take instructor Parameter Id As argument and return Instructor Marking Model name
+                // foreach ($activeInstrArr as $roleId) {
+                //     $instrWtArr[$roleId] = (Helper::getCoyPlInfo($roleId))::whereIn('recruit_id', $recruitIdArr)
+                //         ->when($request->batch_id, function ($query, $batchId) {
+                //             return $query->where('batch_id', $batchId);
+                //         })->select(DB::raw('sum(weight) as weight ,recruit_id'))
+                //         ->groupBy('recruit_id')->pluck('weight', 'recruit_id');
+                // }
+                // $allInstrTotalWtArr = [];
+                // foreach ($recruitIdArr as $recruitId) {
+                //     $allInstrTotalWtArr[$recruitId] = 0;
+                //     foreach ($activeInstrArr as $roleId) {
+                //         $allInstrTotalWtArr[$recruitId] += isset($instrWtArr[$roleId][$recruitId]) ? $instrWtArr[$roleId][$recruitId] : 0;
+                //     }
+                // }
 
 
+                $mutualAssmtMarkData =   MutualAssessment::whereIn('recruit_id', $recruitIdArr);
+                if (!empty($request->batch_id)) {
+                    $mutualAssmtMarkData =  $mutualAssmtMarkData->where('batch_id', $request->batch_id);
+                }
+                $mutualAssmtMarkData = $mutualAssmtMarkData->where('center_id', 1)->select(DB::raw('sum(weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
 
-            //get bonus penalty addl wt data
+                $ObsnMarkArr = ObservationMarking::whereIn('recruit_id', $recruitIdArr);
 
-            $bonusPenaltyAddlWtArr = BonusPenaltyMks::whereIn('recruit_id', $recruitIdArr);
-            if (!empty($request->batch_id)) {
-                $bonusPenaltyAddlWtArr =  $bonusPenaltyAddlWtArr ->where('batch_id', $request->batch_id);
-            }
-            $bonusPenaltyAddlWtArr=$bonusPenaltyAddlWtArr ->where('center_id', 1)
-                ->select(DB::raw('sum(additional_weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
+                if (!empty($request->batch_id)) {
+                    $ObsnMarkArr =  $ObsnMarkArr->where('batch_id', $request->batch_id);
+                }
+
+                $ObsnMarkArr = $ObsnMarkArr->where('observation_marking.center_id', 1)
+                    ->select(DB::raw('sum(bn_comd_weight + dy_comdt_weight + comdt_weight) as totalWeight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
 
 
-            //endOf get bonus penalty addl wt data
+
+                //get bonus penalty addl wt data
+
+                $bonusPenaltyAddlWtArr = BonusPenaltyMks::whereIn('recruit_id', $recruitIdArr);
+                if (!empty($request->batch_id)) {
+                    $bonusPenaltyAddlWtArr =  $bonusPenaltyAddlWtArr->where('batch_id', $request->batch_id);
+                }
+                $bonusPenaltyAddlWtArr = $bonusPenaltyAddlWtArr->where('center_id', 1)
+                    ->select(DB::raw('sum(additional_weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
+
+
+                //endOf get bonus penalty addl wt data
 
                 $markDataArr = [];
                 if (!$markArr->isEmpty()) {
@@ -477,11 +411,11 @@ class DynamicSearchController extends Controller
                         $markDataArr['weight'][$item->recruit_id] = $item->total_weight;
 
                         $markDataArr['total_weight'][$item->recruit_id] =  (isset($markDataArr['weight'][$item->recruit_id]) ? $markDataArr['weight'][$item->recruit_id] : 0)
-                                                                        +(isset($allInstrTotalWtArr[$item->recruit_id]) ? $allInstrTotalWtArr[$item->recruit_id] : 0)
-                                                                        + (isset($mutualAssmtMarkData[$item->recruit_id]->weight ) ? $mutualAssmtMarkData[$item->recruit_id]->weight : 0 )
-                                                                        + (isset($ObsnMarkArr[$item->recruit_id]->totalWeight) ? $ObsnMarkArr[$item->recruit_id]->totalWeight : 0)
-                                                                        + (isset($bonusPenaltyAddlWtArr[$item->recruit_id]->weight) ?$bonusPenaltyAddlWtArr[$item->recruit_id]->weight : 0 );
-                                                                        //final recruit wt)
+                            + (isset($allInstrTotalWtArr[$item->recruit_id]) ? $allInstrTotalWtArr[$item->recruit_id] : 0)
+                            + (isset($mutualAssmtMarkData[$item->recruit_id]->weight) ? $mutualAssmtMarkData[$item->recruit_id]->weight : 0)
+                            + (isset($ObsnMarkArr[$item->recruit_id]->totalWeight) ? $ObsnMarkArr[$item->recruit_id]->totalWeight : 0)
+                            + (isset($bonusPenaltyAddlWtArr[$item->recruit_id]->weight) ? $bonusPenaltyAddlWtArr[$item->recruit_id]->weight : 0);
+                        //final recruit wt)
                         $achieveWt[$item->recruit_id] = Helper::numberformat($markDataArr['total_weight'][$item->recruit_id]);
                     }
                 }
@@ -494,10 +428,7 @@ class DynamicSearchController extends Controller
             $courseReportArr = CourseReport::whereIn('recruit_id', $recruitIdArr)
                 ->where('status', '3')->pluck('status', 'recruit_id')->toArray();
         } //end of generate if
-        //****************** Dynamic Report Generate END ********************************
         //:::::::::::::::::: Dynamic Report Generate END ::::::::::::::::::::::::::::::::
-
-
 
         if ($request->view == 'print') {
             return view('report.dynamicSearch.print.index')->with(compact(
@@ -571,41 +502,43 @@ class DynamicSearchController extends Controller
                 'default_font' => 'nikosh',
                 'mode' => 'utf-8',
             ]);
-            $html = view('report.dynamicSearch.print.index', compact( 'request',
-            'targetArr',
-            'batchList',
-            'armsServiceList',
-            'centerList',
-            'religionList',
-            'skillList',
-            'divisionList',
-            'districtList',
-            'thanaList',
-            'academicLevelList',
-            'gradeList',
-            'boardList',
-            'eduDivisionList',
-            'maritalStatusList',
-            'residenceList',
-            'civilCaseCatList',
-            'professionList',
-            'familyRelationList',
-            'verificationList',
-            'tradeList',
-            'unitList',
-            'allocteTradeList',
-            'districtArr',
-            'thanaArr',
-            'columnArr',
-            'targetColumn',
-            'batchTotalWtList',
-            'achieveWt'))->render();
+            $html = view('report.dynamicSearch.print.index', compact(
+                'request',
+                'targetArr',
+                'batchList',
+                'armsServiceList',
+                'centerList',
+                'religionList',
+                'skillList',
+                'divisionList',
+                'districtList',
+                'thanaList',
+                'academicLevelList',
+                'gradeList',
+                'boardList',
+                'eduDivisionList',
+                'maritalStatusList',
+                'residenceList',
+                'civilCaseCatList',
+                'professionList',
+                'familyRelationList',
+                'verificationList',
+                'tradeList',
+                'unitList',
+                'allocteTradeList',
+                'districtArr',
+                'thanaArr',
+                'columnArr',
+                'targetColumn',
+                'batchTotalWtList',
+                'achieveWt'
+            ))->render();
 
             //for set font size in pdf
-            $mpdf->defaultfooterfontsize=7;
+            $mpdf->defaultfooterfontsize = 7;
 
             //set regular font
-            $mpdf->defaultfooterfontstyle='R';
+            $mpdf->defaultfooterfontstyle = 'R';
 
             //for remove line from footer
             $mpdf->defaultfooterline = 0;
@@ -616,45 +549,40 @@ class DynamicSearchController extends Controller
 
             $mpdf->WriteHTML($html);
             $mpdf->OutputHttpDownload('dynamic_search.pdf');
-
         } elseif ($request->view == 'excel') {
 
             $viewFile = 'report.dynamicSearch.print.index';
             $downLoadFileName = 'dynamic_search.xlsx';
 
 
-                $data['request'] = $request;
-                $data['targetArr']=$targetArr;
-                $data['batchList']=$batchList;
-                $data['armsServiceList'] = $armsServiceList;
-                $data['centerList'] = $centerList;
-                $data['religionList'] = $religionList;
-                $data['skillList'] = $skillList;
-                $data['divisionList'] = $divisionList;
-                $data['districtList'] = $districtList;
-                $data['thanaList'] = $thanaList;
-                $data['academicLevelList'] = $academicLevelList;
-                $data['gradeList'] = $gradeList;
-                $data['boardList'] = $boardList;
-                $data['eduDivisionList'] = $eduDivisionList;
-                $data['maritalStatusList'] = $maritalStatusList;
-                $data['residenceList'] = $residenceList;
-                $data['civilCaseCatList'] = $civilCaseCatList;
-                $data['professionList'] = $professionList;
-                $data['familyRelationList'] = $familyRelationList;
-                $data['verificationList'] = $verificationList;
-                $data['tradeList'] = $tradeList;
-                $data['unitList'] = $unitList;
-                $data['allocteTradeList'] = $allocteTradeList;
-                $data['districtArr'] = $districtArr;
-                $data['thanaArr'] = $thanaArr;
-                $data['columnArr'] = $columnArr;
-                $data['targetColumn'] = $targetColumn;
-                $data['batchTotalWtList'] = $batchTotalWtList;
-                $data['achieveWt'] = $achieveWt;
-                return Excel::download(new ExcelExport($viewFile, $data), $downLoadFileName);
-
-
+            $data['request'] = $request;
+            $data['targetArr'] = $targetArr;
+            $data['batchList'] = $batchList;
+            $data['religionList'] = $religionList;
+            $data['skillList'] = $skillList;
+            $data['divisionList'] = $divisionList;
+            $data['districtList'] = $districtList;
+            $data['thanaList'] = $thanaList;
+            $data['academicLevelList'] = $academicLevelList;
+            $data['gradeList'] = $gradeList;
+            $data['boardList'] = $boardList;
+            $data['eduDivisionList'] = $eduDivisionList;
+            $data['maritalStatusList'] = $maritalStatusList;
+            $data['residenceList'] = $residenceList;
+            $data['civilCaseCatList'] = $civilCaseCatList;
+            $data['professionList'] = $professionList;
+            $data['familyRelationList'] = $familyRelationList;
+            $data['verificationList'] = $verificationList;
+            $data['tradeList'] = $tradeList;
+            $data['unitList'] = $unitList;
+            $data['allocteTradeList'] = $allocteTradeList;
+            $data['districtArr'] = $districtArr;
+            $data['thanaArr'] = $thanaArr;
+            $data['columnArr'] = $columnArr;
+            $data['targetColumn'] = $targetColumn;
+            $data['batchTotalWtList'] = $batchTotalWtList;
+            $data['achieveWt'] = $achieveWt;
+            return Excel::download(new ExcelExport($viewFile, $data), $downLoadFileName);
         } else {
             return view('report.dynamicSearch.index')->with(compact(
                 'request',
@@ -716,9 +644,6 @@ class DynamicSearchController extends Controller
 
     public function filter(Request $request)
     {
-
-
-
         if (!empty($request->column_id)) {
             $column_id = implode(',', $request->column_id);
         } else {
@@ -733,7 +658,6 @@ class DynamicSearchController extends Controller
             return redirect($request->full_url . '&column_id=' . $column_id);
         }
 
-
         $recruitNo = '';
         if (!empty($request->recruit_no)) {
             $arrayConver = explode(',', $request->recruit_no);
@@ -747,41 +671,30 @@ class DynamicSearchController extends Controller
             $chestNo = implode(',', $trimmed_array);
         }
 
-
         $checkArr = $this->requestCheck($request);
         if (empty($checkArr)) {
             Session::flash('error', __('label.AT_LEAST_ONE_OF_FIELD_MUST_BE_SELECTED'));
             return redirect('dynamicSearch?fil_search=' . $request->fil_search . '&recruit_no='
-                . $recruitNo . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id
-                . '&arms_svc_id=' . $request->arms_svc_id . '&date_of_birth=' . $request->date_of_birth
-                . '&nid_no=' . $request->nid_no . '&birth_certificate_no=' . $request->birth_certificate_no
-                . '&email=' . $request->email . '&mobile_no=' . $request->mobile_no . '&religion_id=' . $request->religion_id
+                . $recruitNo . '&batch_id=' . $request->batch_id . '&mobile_no=' . $request->mobile_no . '&religion_id=' . $request->religion_id
                 . '&skill_id=' . $request->skill_id . '&division_id=' . $request->division_id . '&district_id=' . $request->district_id
                 . '&thana_id=' . $request->thana_id . '&border_dist=' . $request->border_dist
                 . '&academic_level_id=' . $request->academic_level_id . '&board_id=' . $request->board_id . '&edu_division=' . $request->edu_division
                 . '&grade_id=' . $request->grade_id . '&marital_status=' . $request->marital_status
                 . '&residence=' . $request->residence . '&case_id=' . $request->case_id . '&profession_id=' . $request->profession_id
-                . '&rel_fm_id=' . $request->rel_fm_id . '&recruit_trade=' . $request->recruit_trade
-                . '&trade_id=' . $request->trade_id . '&vf_status=' . $request->vf_status
-                . '&chest_no=' . $chestNo . '&ft=' . $request->ft . '&ft_to=' . $request->ft_to
-                . '&trans_unit=' . $request->trans_unit . '&ifc_mark=' . $request->ifc_mark
-                . '&inch=' . $request->inch . '&inch_to=' . $request->inch_to . '&bor_dist_to=' . $request->bor_dist_to
-                . '&grade_id_to=' . $request->grade_id_to . '&battery_id=' . $request->battery_id
-                . '&show_result=' . $request->show_result);
+                . '&rel_fm_id=' . $request->rel_fm_id . '&trade_id=' . $request->trade_id . '&vf_status=' . $request->vf_status
+                . '&chest_no=' . $chestNo . '&ft=' . $request->ft . '&ft_to=' . $request->ft_to . '&trans_unit=' . $request->trans_unit 
+                . '&ifc_mark=' . $request->ifc_mark . '&inch=' . $request->inch . '&inch_to=' . $request->inch_to . '&bor_dist_to=' . $request->bor_dist_to
+                . '&grade_id_to=' . $request->grade_id_to . '&battery_id=' . $request->battery_id . '&show_result=' . $request->show_result);
         }
 
         return redirect('dynamicSearch?generate=true&fil_search=' . $request->fil_search . '&recruit_no='
-            . $recruitNo . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id
-            . '&arms_svc_id=' . $request->arms_svc_id . '&date_of_birth=' . $request->date_of_birth
-            . '&nid_no=' . $request->nid_no . '&birth_certificate_no=' . $request->birth_certificate_no
-            . '&email=' . $request->email . '&mobile_no=' . $request->mobile_no . '&religion_id=' . $request->religion_id
+            . $recruitNo . '&batch_id=' . $request->batch_id . '&mobile_no=' . $request->mobile_no . '&religion_id=' . $request->religion_id
             . '&skill_id=' . $request->skill_id . '&division_id=' . $request->division_id . '&district_id=' . $request->district_id
             . '&thana_id=' . $request->thana_id . '&border_dist=' . $request->border_dist
             . '&academic_level_id=' . $request->academic_level_id . '&board_id=' . $request->board_id . '&edu_division=' . $request->edu_division
             . '&grade_id=' . $request->grade_id . '&marital_status=' . $request->marital_status
             . '&residence=' . $request->residence . '&case_id=' . $request->case_id . '&profession_id=' . $request->profession_id
-            . '&rel_fm_id=' . $request->rel_fm_id . '&recruit_trade=' . $request->recruit_trade
-            . '&trade_id=' . $request->trade_id . '&vf_status=' . $request->vf_status
+            . '&rel_fm_id=' . $request->rel_fm_id . '&trade_id=' . $request->trade_id . '&vf_status=' . $request->vf_status
             . '&chest_no=' . $chestNo . '&ft=' . $request->ft . '&ft_to=' . $request->ft_to
             . '&trans_unit=' . $request->trans_unit . '&ifc_mark=' . $request->ifc_mark
             . '&inch=' . $request->inch . '&inch_to=' . $request->inch_to . '&bor_dist_to=' . $request->bor_dist_to
@@ -796,15 +709,8 @@ class DynamicSearchController extends Controller
         $validCheckArr[] = $request->fil_search;
         $validCheckArr[] = $request->recruit_no;
         $validCheckArr[] = $request->batch_id;
-        $validCheckArr[] = $request->center_id;
-        $validCheckArr[] = $request->arms_svc_id;
-        $validCheckArr[] = $request->date_of_birth;
-        $validCheckArr[] = $request->nid_no;
-        $validCheckArr[] = $request->birth_certificate_no;
-        $validCheckArr[] = $request->email;
         $validCheckArr[] = $request->mobile_no;
         $validCheckArr[] = $request->religion_id;
-        $validCheckArr[] = $request->recruit_trade;
         $validCheckArr[] = $request->skill_id;
         $validCheckArr[] = $request->division_id;
         $validCheckArr[] = $request->district_id;
