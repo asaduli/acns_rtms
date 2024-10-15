@@ -162,7 +162,6 @@ class AssessmentController extends Controller
         return response()->json(['eventView' => $eventView, 'moduleId' => $moduleId]);
     }
 
-
     public function getRectId(Request $request)
     {
         $batchId = $request->batch_id;

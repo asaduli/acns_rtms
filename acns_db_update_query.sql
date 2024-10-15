@@ -1832,3 +1832,31 @@ CREATE TABLE IF NOT EXISTS `drop_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 DELETE FROM `drop_logs`;
+
+DROP TABLE IF EXISTS `rct_modify_position`;
+CREATE TABLE IF NOT EXISTS `rct_modify_position` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `rect_id` int(11) NOT NULL,
+  `system_position` int(50) DEFAULT NULL,
+  `actual_position` int(50) DEFAULT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DELETE FROM `rct_modify_position`;
+
+DROP TABLE IF EXISTS `rct_modify_position_lock`;
+CREATE TABLE IF NOT EXISTS `rct_modify_position_lock` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `batch_id` int(11) NOT NULL,
+  `status` enum('1','2') DEFAULT '1' COMMENT '1 =>''Lock'' , 2=>''Unlock Request''',
+  `unlock_message` text DEFAULT NULL,
+  `locked_at` datetime NOT NULL,
+  `locked_by` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DELETE FROM `rct_modify_position_lock`;
+

@@ -360,10 +360,12 @@
                                     <div class="row">
                                         <div class="col-md-12">
 
-                                            <div class="request-to-unlock">
-                                                <i class="fa fa-exclamation-triangle fa-fw"></i> @lang('label.ALERT_MESSAGE_FOR_ALL_EVENT_ASSESSMENT')
+                                            <div>
+                                             
+                                                <i class="fa fa-exclamation-triangle fa-fw"></i> @lang('label.UNLOCK_INSTRUCTION_FOR_MARK_INFO')
+                                                <span class="text-danger"> *</span>
                                             </div>
-                                            <span class="text-danger"> *</span>
+                                           
                                             {{ Form::textarea('unlock_message', null, ['class' => 'form-control', 'required', 'id' => 'unlockMessage']) }}
 
                                         </div>

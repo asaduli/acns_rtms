@@ -35,6 +35,10 @@ use App\Models\Squad;
 use App\Models\SquadToBatch;
 use App\Models\Recruit;
 use App\Models\Batch;
+use App\Models\CharacterAssessment;
+use App\Models\CharacterAssessmentMarking;
+use App\Models\CharacterAssessmentMarkingLock;
+use App\Models\ObservationMarkingLock;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Term;
@@ -63,23 +67,18 @@ class ModifyRctPositionController extends Controller
         }
 
         $batchInfo = Batch::where('training_year_id', $activeTrainingYearInfo->id)
-                                  ->where('status', '1')->first();
+            ->where('status', '1')->first();
 
-        $termList = Term::where('status', '1')->pluck('name', 'id')->prepend(__('label.SELECT_TERM_OPT'), '0')->toArray();
-
-        return view('modifyRctPosition.index')->with(compact('activeTrainingYearInfo', 'batchInfo', 'termList'));
+        return view('modifyRctPosition.index')->with(compact('activeTrainingYearInfo', 'batchInfo'));
     }
 
     private function getSquad($batchId = null)
     {
         $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
-                            ->where('squad_to_batch.center_id', 1)
-                            ->where('squad_to_batch.batch_id', $batchId)
-                            ->where('squad.status', '1')
-                            ->pluck('squad.name','squad.id')->prepend(__('label.ALL_SQUAD'),'0')->toArray();
-
-       return $squadList;
-
+            ->where('squad_to_batch.batch_id', $batchId)
+            ->where('squad.status', '1')
+            ->pluck('squad.name', 'squad.id')->prepend(__('label.ALL_SQUAD'), '0')->toArray();
+        return $squadList;
     }
     public function getBattery($batchId = null)
     {
@@ -87,532 +86,186 @@ class ModifyRctPositionController extends Controller
         if ($batchId != null) {
             $batteryList = BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->where('battery_to_squad.batch_id', $batchId)
-                ->where('battery_to_squad.center_id', 1)
                 ->pluck('battery.name', 'battery.id')->prepend(__('label.ALL_BATTERY'), '0')->toArray();
         }
         return $batteryList;
     }
     public function getRecruit(Request $request)
     {
-        $termId = $request->term_id;
+        // $termId = $request->term_id;
+
+        $batchId = $request->batch_id;
+
+        $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+                                        ->where('term_to_batch.batch_id', $batchId)
+                                        ->pluck('term.id')->last();
+
         $html = $errorMsg = '';
-        $recruitArr =  $independentBonusPenaltyWtData = $totalMark = [];
+        $recruitArr =  $totalMark = $squadList = [];
 
         $batteryList = $this->getBattery($request->batch_id);
         $squadLArr = $this->getSquad($request->batch_id);
 
         $squadList = Squad::pluck('name', 'id')->toArray();
+
         $eventList = Event::pluck('name', 'id')->toArray();
+
         $termArr = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-            ->where('term_to_batch.center_id', 1)
-            ->where('term_to_batch.batch_id', $request->batch_id)
-            ->select('term.name', 'term.id')->get();
+                                ->where('term_to_batch.batch_id', $request->batch_id)
+                                ->select('term.name', 'term.id')->get();
+        //get recruit data
+        $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                                    ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+                                    // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                    ->where('recruit_to_squad.batch_id', $batchId)
+                                    ->where('recruit_to_squad.term_id', $termId)
 
-        $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-            ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+                                    ->when($request->battery_id, function ($collection, $batteryId) {
+                                        $collection->where('battery_to_squad.battery_id', $batteryId);
+                                    })
+                                    ->when($request->squad_id, function ($collection, $squadId) {
+                                        $collection->where('recruit_to_squad.squad_id', $squadId);
+                                    })
+                                    ->select('recruit.*', 'recruit_to_squad.squad_id')
+                                    ->orderBy('recruit_to_squad.squad_id', 'asc')
+                                    ->orderBy('recruit.army_no', 'asc')
+                                    ->get();
 
-        $instructorArr = InstructorParameters::join('instructor_parameter_configuration','instructor_parameter_configuration.instr_parameter_id','instructor_parameters.id')->pluck('instructor_parameters.name', 'instructor_parameters.id')->toArray();
+   
+                $particularData = ParticularWtDistr::where('particular_wt_distr.batch_id', $request->batch_id)
+                                                    ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
+                                                    ->groupBy('particular_wt_distr.event_id')
+                                                    ->get()->keyBy('event_id')->map(function ($item) {
+                                                        return ['mark' => $item->mark, 'weight' => $item->weight];
+                                                    });
+
+                //get event and particular mark / wt
+                $eventWtDistrData = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
+                                                ->where('event_wt_distr.batch_id', $request->batch_id)
+                                                ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
+                                                ->orderBy('order', 'asc')
+                                                ->get()->keyBy('id')->map(function ($item, $eventId) use ($particularData) {
+                                                    return ['mark' => $item->mark ?? $particularData[$eventId]['mark'], 'weight' => $item->weight];
+                                                });
 
 
 
-            //get recruit data
-            $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-                ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where([
-                    ['recruit_to_squad.batch_id', $request->batch_id],
-                    ['recruit_to_squad.center_id', 1],
-                    ['recruit.drop_status', '0'],
-                    ['recruit_to_squad.term_id', $termId]
-                ])->when($request->battery_id, function ($collection, $batteryId) {
-                    $collection->where('battery_to_squad.battery_id', $batteryId);
-                })
-                ->when($request->squad_id, function ($collection, $squadId) {
-                    $collection->where('recruit_to_squad.squad_id', $squadId);
-                })
-                ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
-                ->orderBy('recruit_to_squad.squad_id', 'asc')
-                ->orderBy('recruit.army_no', 'asc')
-                ->get();
+                $markArr = Marking::where('batch_id', $request->batch_id)
+                                ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id', 'event_id'])
+                                ->map(function ($item, $recruitId) {
+                                    return $item->map(function ($eventInfo, $eventId) {
+                                        return ['mark' => $eventInfo->sum('mark'), 'weight' => $eventInfo->sum('weight')];
+                                    });
+                                });
 
 
-        //get event and particular mark / wt
-        $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
-            ->join('term_to_event', 'term_to_event.event_id', 'event.id')
-            ->where([
-                ['term_to_event.batch_id', $request->batch_id],
-                ['event_wt_distr.batch_id', $request->batch_id],
-                ['term_to_event.term_id', $termId]
-            ])
-            ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
-            ->orderBy('order', 'asc')
-            ->get();
+                $eventTotal = $markArr->map(function ($item, $recruitId) {
+                    return ['total_mark' => $item->sum('mark'), 'total_weight' => $item->sum('weight')];
+                });
+                                        
 
-        $eventData = [];
-        if (!empty($eventArr)) {
-            foreach ($eventArr as $event) {
-                $eventData[$event->id]['mark'] = $event->mark;
-                $eventData[$event->id]['weight'] = $event->weight;
-            }
-        }
-        $particularArr = ParticularWtDistr::join('term_to_particular', 'term_to_particular.particular_id', 'particular_wt_distr.particular_id')
-            ->where([
-                ['term_to_particular.batch_id', $request->batch_id],
-                ['particular_wt_distr.batch_id', $request->batch_id],
-                ['term_to_particular.term_id', $termId],
-                ['particular_wt_distr.center_id', 1]
-            ])
-            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
-            ->groupBy('particular_wt_distr.event_id')
-            ->get();
+    
 
-        $particularData = [];
-        if (!empty($particularArr)) {
-            foreach ($particularArr as $particular) {
-                $particularData[$particular->event_id]['mark'] = $particular->mark;
-                $particularData[$particular->event_id]['weight'] = $particular->weight;
-            }
-        }
-        $eventMksWtArr = [];
-        if (!empty($eventData)) {
-            foreach ($eventData as $eventId => $item) {
-                $eventMksWtArr[$eventId]['mark'] = !empty($particularData[$eventId]['mark']) ? $particularData[$eventId]['mark'] : $item['mark'];
-                $eventMksWtArr[$eventId]['weight'] = !empty($particularData[$eventId]['weight']) ? $particularData[$eventId]['weight'] : $item['weight'];
-            }
-        }
+        /*Start:Character Assessment Mark & weight Distr Data */
+    
+        $characterAssessmentWtDistrInfo = CharacterAssessment::join('character_assmt_wt_distr', 'character_assessment.id', 'character_assmt_wt_distr.character_assessment_id')
+                                                            ->where('character_assmt_wt_distr.batch_id', $request->batch_id)
+                                                            ->orderBy('character_assessment.order', 'asc')
+                                                            ->select('character_assessment.id as id', 'character_assessment.name as name', 'character_assmt_wt_distr.mark as mark', 'character_assmt_wt_distr.weight as weight')
+                                                            ->get()->keyBy('id');
 
-        $headerMksWtTotalArr = [];
-        if (!empty($eventData)) {
-            foreach ($eventMksWtArr as $item) {
-                $headerMksWtTotalArr['total_mark'] = !empty($headerMksWtTotalArr['total_mark']) ? $headerMksWtTotalArr['total_mark'] : 0;
-                $headerMksWtTotalArr['total_mark'] += $item['mark'];
 
-                $headerMksWtTotalArr['total_weight'] = !empty($headerMksWtTotalArr['total_weight']) ? $headerMksWtTotalArr['total_weight'] : 0;
-                $headerMksWtTotalArr['total_weight'] += $item['weight'];
-            }
-        }
-        //end get event and particular mark / wt
-        //get assigned mark data
-        $markArr = Marking::where([
-            ['batch_id', $request->batch_id],
-            ['term_id', $termId],
-            ['center_id', 1]
-        ])->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get();
+        //Getting Character Assessment Marking Data
+        $characterAssessmentData = CharacterAssessmentMarking::where('batch_id', $request->batch_id)
+                                                                ->select('role_id', 'recruit_id', 'weight', 'mark')->get()->groupBy(['recruit_id', 'role_id'])->map(function ($item) {
+                                                                    return $item->map(function ($value) {
+                                                                        return $value->first();
+                                                                    });
+                                                                });
 
-        $markData = [];
-        if (!empty($markArr)) {
-            foreach ($markArr as $mark) {
-                $markData[$mark->recruit_id][$mark->event_id]['mark'] = !empty($markData[$mark->recruit_id][$mark->event_id]['mark']) ? $markData[$mark->recruit_id][$mark->event_id]['mark'] : 0;
-                $markData[$mark->recruit_id][$mark->event_id]['mark'] += $mark->mark;
+        $characterAssessmentTotal =     $characterAssessmentData->map(function ($item) {
+                                        return ['total_mark' => $item->sum('mark'), 'total_weight' => $item->sum('weight')];
+                                    });
 
-                $markData[$mark->recruit_id][$mark->event_id]['weight'] = !empty($markData[$mark->recruit_id][$mark->event_id]['weight']) ? $markData[$mark->recruit_id][$mark->event_id]['weight'] : 0;
-                $markData[$mark->recruit_id][$mark->event_id]['weight'] += $mark->weight;
+  
+        $characterAssessmentLockCount = CharacterAssessmentMarkingLock::where('batch_id', $request->batch_id)->count();
 
-                $totalMark[$mark->recruit_id]['event_total_mark'] = !empty($totalMark[$mark->recruit_id]['event_total_mark']) ? $totalMark[$mark->recruit_id]['event_total_mark'] : 0;
-                $totalMark[$mark->recruit_id]['event_total_mark'] += $mark->mark;
-
-                $totalMark[$mark->recruit_id]['event_total_weight'] = !empty($totalMark[$mark->recruit_id]['event_total_weight']) ? $totalMark[$mark->recruit_id]['event_total_weight'] : 0;
-                $totalMark[$mark->recruit_id]['event_total_weight'] += $mark->weight;
-
-                $totalMark['total_mark'] = !empty($totalMark['total_mark']) ? $totalMark['total_mark'] : 0;
-                $totalMark['total_mark'] += $mark->mark;
-
-                $totalMark['total_weight'] = !empty($totalMark['total_weight']) ? $totalMark['total_weight'] : 0;
-                $totalMark['total_weight'] += $mark->weight;
-            }
-        }
-
-        //get mutual observation wt
-        $mutualAssessmentInfo = MutualAssmtWtDistr::where('batch_id', $request->batch_id)
-                                                    ->when($termId == '1',function($query){
-                                                        return $query->select('term1_weight AS weight');
-                                                    },function($query){
-                                                        return $query->select('term2_weight AS weight');
-                                                    })->first();
-
-        //get instructor observation wt
-
-           //get instructor observation wt
-           $instructorAssessmentInfo = InstructorWtDistr::where('batch_id', $request->batch_id)
-                                                            ->when($termId == '1',function($query){
-                                                            return $query->select('term1_weight AS weight');
-                                                            },function($query){
-                                                            return $query->select('term2_weight AS weight');
-                                                            })->addSelect('instructor_id')->pluck('weight','instructor_id');
-
-            $instructorTotalWt = 0;
-
-            if($instructorAssessmentInfo->isNotEmpty()){
-            $instructorTotalWt = $instructorAssessmentInfo->sum();
-            }
+        /*End:Character Assessment  */
 
         //get observation mark and wt
-        $observationInfo = ObservationWtDistr::where('batch_id', $request->batch_id)->first();
+        $observationWtDisArr = ObservationWtDistr::where('batch_id', $request->batch_id)
+                                                    ->whereIn('observer_id', [1, 2, 3])
+                                                    ->select('observer_id', 'weight', 'mark')
+                                                    ->get()->keyBy('observer_id');
+                                            
+          
 
-        $bnComdObservationInfo =  ObservationWtDistr::where('batch_id', $request->batch_id);
-
-        if ($termId == "1") {
-            $bnComdObservationInfo = $bnComdObservationInfo->select('bn_comd_term1_weight As bn_comd_weight')->first();
-        } else if ($termId == "2") {
-            $bnComdObservationInfo = $bnComdObservationInfo->select('bn_comd_term2_weight As bn_comd_weight')->first();
-        }
-
-        $dyComdtObservationInfo =  ObservationWtDistr::where('batch_id', $request->batch_id);
-
-        if ($termId == "1") {
-            $dyComdtObservationInfo = $dyComdtObservationInfo->select('dy_comdt_term1_weight As dy_comdt_weight')->first();
-        } else if ($termId == "2") {
-            $dyComdtObservationInfo = $dyComdtObservationInfo->select('dy_comdt_term2_weight As dy_comdt_weight')->first();
-        }
-        $comdtObservationInfo =  ObservationWtDistr::where('batch_id', $request->batch_id);
-
-        if ($termId == "1") {
-            $comdtObservationInfo = $comdtObservationInfo->select('comdt_term1_weight As comdt_weight')->first();
-        } else if ($termId == "2") {
-            $comdtObservationInfo = $comdtObservationInfo->select('comdt_term2_weight As comdt_weight')->first();
-        }
-
-        $pendingStatusArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->squad_id);
-        //        echo '<pre>';
-        //        print_r($pendingStatusArr);exit;
-        // get previous data
-        $muaArr = MutualAssessment::where('batch_id', $request->batch_id)
-            ->where('center_id', 1)
-            ->where('term_id', $termId)
-            ->select('weight', 'total_weight', 'recruit_id')->get();
-
-        $muaDataArr = [];
-
-        if (!empty($muaArr)) {
-            foreach ($muaArr as $item) {
-                $muaDataArr['term_weight'][$item->recruit_id] = $item->weight;
-                $muaDataArr['total_weight'][$item->recruit_id] = $item->total_weight;
+        // Fetch observation data for both observer 1 (RectOic), observer 2 (Si), observer 3 (Ci)
+        $observationData = ObservationMarking::where('batch_id', $request->batch_id)
+                                            ->whereIn('observer_id', [1, 2, 3])
+                                            ->select('recruit_id', 'observer_id', 'weight', 'mark')
+                                            ->get()->groupBy(['recruit_id','observer_id'])->map(function ($item) {
+                                                return $item->map(function ($value) {
+                                                    return $value->first();
+                                                });
+                                            });
+                         
+          
+        $observationTotalDataArr =   $observationData->map(function ($item) {
+                                                        return ['total_mark' => $item->sum('mark'), 'total_weight' => $item->sum('weight')];
+                                                    });                                
+                                         
+    
+        //total weight calculate for position
+        $totalWeightArrForPosition = [];
+        $totalWeightArrForPosition['total_weight'] = [];
+        if (!empty($recruitArr)) {
+            foreach ($recruitArr as $data) {
+                $totalWeightArrForPosition['total_weight'][$data->id] = (isset($eventTotal[$data->id]['total_weight']) ? $eventTotal[$data->id]['total_weight'] : 0)
+                    + (isset($characterAssessmentTotal[$data->id]['total_weight']) ? $characterAssessmentTotal[$data->id]['total_weight'] : 0)
+                    + (isset($observationTotalDataArr[$data->id]['total_weight']) ? $observationTotalDataArr[$data->id]['total_weight'] : 0);
+                  
             }
         }
 
-        /* Get All Instr marking data */
 
-             $activeInstrArr = InstructorParameterConfiguration::where('batch_id',$request->batch_id)->pluck('instr_parameter_id');
+        //get ci marking lock info for activation modifying recruit position
 
-
-            //get Squad Instr mark using dynamic model name
-            $allInstrMksArr=[];
-            foreach($activeInstrArr As $roleId){
-              $allInstrMksArr[$roleId]=(Helper::getCoyPlInfo($roleId))::where('batch_id', $request->batch_id)
-                                                                      ->where('center_id', 1)
-                                                                      ->where('term_id',$termId)
-                                                                      ->select('weight','recruit_id')
-                                                                      ->groupBy('recruit_id')
-                                                                      ->pluck('weight','recruit_id');
-
-            }
-
-
-            $allInstrTotal = [];
-            foreach($recruitArr as $recruit){
-
-               $allInstrTotal[$recruit->id] = 0;
-               foreach($allInstrMksArr As $roleId=>$weightArr){
-                   $allInstrTotal[$recruit->id] += isset($weightArr[$recruit->id]) ? $weightArr[$recruit->id] :0;
-
-                }
-            }
+        $lockInfoCi = ObservationMarkingLock::where('batch_id',$request->batch_id)->where('observer_id',3)->first();
 
 
 
-        $characterAssmtAchievedWtArr = [];
+        //position calculation
+        // Step 1: Sort the array by marks in descending order
+        arsort($totalWeightArrForPosition['total_weight']);
 
-        if (!empty($muaDataArr) || !empty($allInstrTotal)) {
-            foreach ($recruitArr as $recruit) {
-                $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id] = (isset($totalMark[$recruit->id]['event_total_weight']) ? $totalMark[$recruit->id]['event_total_weight'] : 0) + (isset($muaDataArr['term_weight'][$recruit->id]) ? $muaDataArr['term_weight'][$recruit->id] : 0) +  (isset($allInstrTotal[$recruit->id]) ? $allInstrTotal[$recruit->id]  : 0);
-                //converting number to string for rsort
-                $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id] = (string)   $characterAssmtAchievedWtArr['total_achieved_weight'][$recruit->id];
-            }
-        }
-
-        $bnComdData = ObservationMarking::where([
-                                                    ['batch_id', '=', $request->batch_id],
-                                                    ['center_id', '=', 1],
-                                                    ['term_id', '=', $termId]
-                                                ])->select('recruit_id', 'bn_comd_weight', 'bn_comd_total_weight')->get();
-
-
-        $bnComdDataArr = [];
-
-        if (!empty($bnComdData)) {
-            foreach ($bnComdData as $item) {
-                $bnComdDataArr['term_weight'][$item->recruit_id] = $item->bn_comd_weight;
-                $bnComdDataArr['total_weight'][$item->recruit_id] = $item->bn_comd_total_weight;
-            }
-        }
-        $dyComdtData = ObservationMarking::where([
-            ['batch_id', '=', $request->batch_id],
-            ['center_id', '=', 1],
-            ['term_id', '=', $termId]
-        ])->select('recruit_id', 'dy_comdt_weight', 'dy_comdt_total_weight')->get();
-
-
-        $dyComdtDataArr = [];
-
-        if (!empty($dyComdtData)) {
-            foreach ($dyComdtData as $item) {
-                $dyComdtDataArr['term_weight'][$item->recruit_id] = $item->dy_comdt_weight;
-                $dyComdtDataArr['total_weight'][$item->recruit_id] = $item->dy_comdt_total_weight;
-            }
-        }
-        $comtData = ObservationMarking::where([
-            ['batch_id', '=', $request->batch_id],
-            ['center_id', '=', 1],
-            ['term_id', '=', $termId]
-        ])->select('recruit_id', 'comdt_weight', 'comdt_total_weight')->get();
-
-
-        $comdtDataArr = [];
-
-        if (!empty($comtData)) {
-            foreach ($comtData as $item) {
-                $comdtDataArr['term_weight'][$item->recruit_id] = $item->comdt_weight;
-                $comdtDataArr['total_weight'][$item->recruit_id] = $item->comdt_total_weight;
-            }
-        }
-
-        $bonusPenaltyMarkingType = BonusPenaltyConfiguration::where('status', 1)->pluck('id')->first();
-
-
-        if ($bonusPenaltyMarkingType == 2) {
-
-            //get bonus mark from all recruit bonus management
-
-            $firstInTestMks = FirstInAnyTest::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(achieved_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                }); //get recruit id as key and total achieved weight as values by using transform
-
-
-            $bestPlayerInCompetitionMks =  BestPlayerInCompetitionBonus::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(achieved_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-            $participationInCompetitionMks =  ParticipationInCompetition::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(achieved_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-
-            $bestInCulturalCompetitionMks =  BestInCulturalOrReligiousCompetition::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(achieved_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-            $outdoorExerciseBonusMks =  OutdoorExerciseAndOthersBonus::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(achieved_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-
-            //end of getting all bonus mark from bonus management
-
-
-            $totalBonusWeightData = [];
-
-            if (!empty($recruitArr)) {
-                foreach ($recruitArr as $recruit) {
-
-                    //calculating recruit's total bonus weight
-                    $totalBonusWeightData[$recruit->id] = (isset($firstInTestMks[$recruit->id]) ? $firstInTestMks[$recruit->id] : 0)
-                        + (isset($bestPlayerInCompetitionMks[$recruit->id]) ? $bestPlayerInCompetitionMks[$recruit->id] : 0)
-                        + (isset($participationInCompetitionMks[$recruit->id]) ? $participationInCompetitionMks[$recruit->id] : 0)
-                        + (isset($bestInCulturalCompetitionMks[$recruit->id]) ? $bestInCulturalCompetitionMks[$recruit->id] : 0)
-                        + (isset($outdoorExerciseBonusMks[$recruit->id]) ? $outdoorExerciseBonusMks[$recruit->id] : 0);
-                }
-            }
-
-
-            //gel recruit all penalty marks from all penalty management & parade state
-            $imprisonmentPenaltyMks = Imprisonment::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(total_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-
-            $characterWarningPenaltyMks = CharacterWarning::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-
-            $extraDrillPenaltyMks = ExtraDrill::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(per_day_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-
-            $absentPenaltyMks = AbsentRecord::where('batch_id', $request->batch_id)
-                ->where('term_id', $termId)
-                ->select(DB::raw('sum(total_weight) as total_weight ,rect_id'))
-                ->groupBy('rect_id')
-                ->get()
-                ->keyBY('rect_id')->transform(function ($item) {
-                    return $item->total_weight;
-                });    //get recruit id as key and total achieved weight as values by using transform
-
-
-            $totalPenaltyWeightData = [];
-
-            if (!empty($recruitArr)) {
-                foreach ($recruitArr as $recruit) {
-                    //calculating recruit's total penalty weight
-                    $totalPenaltyWeightData[$recruit->id] = (isset($absentPenaltyMks[$recruit->id]) ? $absentPenaltyMks[$recruit->id] : 0) +
-                        (isset($extraDrillPenaltyMks[$recruit->id]) ? $extraDrillPenaltyMks[$recruit->id] : 0) +
-                        (isset($characterWarningPenaltyMks[$recruit->id]) ? $characterWarningPenaltyMks[$recruit->id] : 0) +
-                        (isset($imprisonmentPenaltyMks[$recruit->id]) ? $imprisonmentPenaltyMks[$recruit->id] : 0);
-                }
-            }
-
-            if (!empty($recruitArr)) {
-                foreach ($recruitArr as $recruit) {
-                    $independentBonusPenaltyWtData[$recruit->id]['bonus'] =  isset($totalBonusWeightData[$recruit->id]) ?  $totalBonusWeightData[$recruit->id] : 0.00;
-                    $independentBonusPenaltyWtData[$recruit->id]['penalty'] =  isset($totalPenaltyWeightData[$recruit->id]) ?   $totalPenaltyWeightData[$recruit->id] : 0.00;
-                    $independentBonusPenaltyWtData[$recruit->id]['addlWt'] =  (isset($totalBonusWeightData[$recruit->id]) ?   $totalBonusWeightData[$recruit->id] : 0.00) - (isset($totalPenaltyWeightData[$recruit->id]) ?   $totalPenaltyWeightData[$recruit->id] : 0.00);
-                }
-            }
-        }
-
-        $prevDataArr = BonusPenaltyMks::where([
-            ['batch_id', '=', $request->batch_id],
-            ['center_id', '=', 1],
-            ['term_id', '=', $termId]
-        ])->select('recruit_id', 'achieved_weight', 'bonus_weight', 'penalty_weight', 'additional_weight', 'total_weight')->get();
-
-        $previousDataArr = [];
-
-        if (!empty($prevDataArr)) {
-            foreach ($prevDataArr as $item) {
-                $previousDataArr['achieved_weight'][$item->recruit_id] = $item->achieved_weight;
-                $previousDataArr['bonus_weight'][$item->recruit_id] = $item->bonus_weight;
-                $previousDataArr['penalty_weight'][$item->recruit_id] = $item->penalty_weight;
-                $previousDataArr['additional_weight'][$item->recruit_id] = $item->additional_weight;
-                $previousDataArr['total_weight'][$item->recruit_id] = $item->total_weight;
-            }
-        }
-
-        //get position
-        $positionData = [];
+        // Step 2: Assign positions
         $positionArr = [];
-        $i = 0;
-        if (!empty($previousDataArr['total_weight'])) {
-            foreach ($previousDataArr['total_weight'] as $TotalWt) {
-                if (!empty($TotalWt)) {
-                    $positionData[] = $TotalWt;
-                }
+        $current_position = 1;
+        $previous_mark = null;
+
+        foreach ($totalWeightArrForPosition['total_weight'] as $id => $mark) {
+      
+            if ($mark !== $previous_mark) {
+                $positionArr[$id] = $current_position;
+            } else {
+                // Same mark as the previous one, so same position
+                $positionArr[$id] = $positionArr[$previous_id];
             }
+            $previous_mark = $mark;
+            $previous_id = $id;
+            $current_position++;
+           
         }
 
 
-        if (empty($positionData)) {
-            if (!empty($comdtDataArr['total_weight'])) {
-                foreach ($comdtDataArr['total_weight'] as $TotalWt) {
-                    if (!empty($TotalWt)) {
-                        $positionData[] = $TotalWt;
-                    }
-                }
-            }
-        }
 
-        if (empty($positionData)) {
-            if (!empty($dyComdtDataArr['total_weight'])) {
-                foreach ($dyComdtDataArr['total_weight'] as $TotalWt) {
-                    if (!empty($TotalWt)) {
-                        $positionData[] = $TotalWt;
-                    }
-                }
-            }
-        }
+        $modifyPositionArr = ModifyRctPosition::where('batch_id', $request->batch_id)->pluck('actual_position', 'rect_id')->toArray();
 
-        if (empty($positionData)) {
-            if (!empty($bnComdDataArr['total_weight'])) {
-                foreach ($bnComdDataArr['total_weight'] as $TotalWt) {
-                    if (!empty($TotalWt)) {
-                        $positionData[] = $TotalWt;
-                    }
-                }
-            }
-        }
-
-        if (empty($positionData)) {
-            if (!empty($characterAssmtAchievedWtArr['total_achieved_weight'])) {
-                foreach ($characterAssmtAchievedWtArr['total_achieved_weight'] as $TotalWt) {
-                    if (!empty($TotalWt)) {
-                        $positionData[] = $TotalWt;
-                    }
-                }
-            }
-        }
-
-        if (empty($positionData)) {
-            if (!empty($totalMark)) {
-                foreach ($totalMark as $item) {
-                    $positionData[] = !empty($item['event_total_weight']) ? (float)($item['event_total_weight']) : Helper::numberformat(0);
-                }
-            }
-        }
-
-        if (!empty($positionData)) {
-            rsort($positionData);
-            foreach ($positionData as $dyComdtTotalWt) {
-                if (!array_key_exists($dyComdtTotalWt, $positionArr)) {
-                    ++$i;
-                }
-                $positionArr[$dyComdtTotalWt] = $i;
-            }
-        }
-
-        $modifyPositionArr = ModifyRctPosition::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)->pluck('actual_position', 'rect_id')->toArray();
-
-        $modifyLockInfo = ModifyRctPositionLock::leftjoin('users', 'users.id', '=', 'rct_modify_position_lock.locked_by')
-            ->join('rank', 'rank.id', '=', 'users.rank_id')
-            ->where([
-                ['rct_modify_position_lock.batch_id', $request->batch_id],
-                ['rct_modify_position_lock.term_id', $termId]
-            ])->select('rct_modify_position_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
-            ->first();
-        $bonusPenaltyLockInfo = BonusPenaltyMksLock::where('batch_id', $request->batch_id)->where('center_id', 1)->where('term_id', $termId)->first();
-        //end position
-        //get lock info
+        $modifyLockInfo = ModifyRctPositionLock::leftJoin('users', 'users.id', '=', 'rct_modify_position_lock.locked_by')
+                                                ->join('rank', 'rank.id', '=', 'users.rank_id')
+                                                ->where('rct_modify_position_lock.batch_id', $request->batch_id)->select('rct_modify_position_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
+                                                ->first();
 
         if (!empty($batteryList)) {
             $viewBattery = view('modifyRctPosition.showBattery', compact('batteryList'))->render();
@@ -625,39 +278,24 @@ class ModifyRctPositionController extends Controller
 
         $html = view('modifyRctPosition.showRecruit', compact(
             'recruitArr',
-            'eventMksWtArr',
             'batteryList',
-            'squadLArr',
             'squadList',
-            'tradeList',
             'eventList',
-            'headerMksWtTotalArr',
-            'markData',
-            'totalMark',
+            'eventWtDistrData',
+            'markArr',
+            'eventTotal',
+            'characterAssessmentWtDistrInfo',
+            'characterAssessmentData',
+            'characterAssessmentTotal',
+            'observationWtDisArr',
+            'observationData',
+            'observationTotalDataArr',
             'request',
-            'mutualAssessmentInfo',
-            'muaDataArr',
-            'allInstrMksArr',
-            'allInstrTotal',
-            'characterAssmtAchievedWtArr',
-            'observationInfo',
-            'pendingStatusArr',
-            'previousDataArr',
+            'lockInfoCi',
             'positionArr',
-            'termArr',
-            'instructorArr',
-            'instructorAssessmentInfo',
-            'instructorTotalWt',
-            'bnComdObservationInfo',
-            'bnComdDataArr',
-            'dyComdtObservationInfo',
-            'dyComdtDataArr',
-            'comdtObservationInfo',
-            'comdtDataArr',
-            'independentBonusPenaltyWtData',
             'modifyPositionArr',
             'modifyLockInfo',
-            'bonusPenaltyLockInfo'
+
 
         ))->render();
         return response()->json(['html' => $html, 'viewBattery' => $viewBattery, 'viewSquad' => $viewSquad, 'errorMsg' => $errorMsg]);
@@ -846,46 +484,50 @@ class ModifyRctPositionController extends Controller
 
         $finalArr = [];
         return $finalArr = [
-            'targetArr' => $targetArr, 'pending' => $pending, 'activeTrainingYearInfo' => $activeTrainingYearInfo, 'batchInfo' => $batchInfo, 'termInfo' => $termInfo
+            'targetArr' => $targetArr,
+            'pending' => $pending,
+            'activeTrainingYearInfo' => $activeTrainingYearInfo,
+            'batchInfo' => $batchInfo,
+            'termInfo' => $termInfo
         ];
     }
 
     public function save(Request $request)
     {
-        $termId =  $request->term_id;
-        $recruitArr = $request->recruit_id;
+        $recruitArr = $request->recruit_number;
         $systemPositionArr = $request->rct_system_position ?? [];
-        $AcualPositionArr = $request->rct_position ?? [];
-        $chestNoArr = $request->chest_number;
+        $ActualPositionArr = $request->rct_position ?? [];
+       
 
-        if (isset($request->submit_to_bn_cmd)) {
+        if (isset($request->submit_to_ci)) {
             $rules = $messages = [];
-            foreach ($recruitArr as $recruitId) {
-                if (empty($AcualPositionArr[$recruitId])) {
+            foreach ($recruitArr as $recruitId=>$recruitNumber) {
+                if (empty($ActualPositionArr[$recruitId])) {
                     $rules['rct_position.' . $recruitId] = 'required|numeric|not_in:0';
-                    $messages['rct_position.' . $recruitId . '.required'] = 'Chest No ' . $chestNoArr[$recruitId] . ' ' . __("label.RCT_POSITION_NOT_PUT");
-                    $messages['rct_position.' . $recruitId . '.numeric'] = 'Chest No ' . $chestNoArr[$recruitId] . ' must be numeric.';
-                    $messages['rct_position.' . $recruitId . '.not_in'] = 'Chest No ' . $chestNoArr[$recruitId] . ' can not be zero.';
+                    $messages['rct_position.' . $recruitId . '.required'] = 'Recruit No ' . $recruitArr[$recruitId] . ' ' . __("label.RCT_POSITION_NOT_PUT");
+                    $messages['rct_position.' . $recruitId . '.numeric'] = 'Recruit No ' . $recruitArr[$recruitId] . ' must be numeric.';
+                    $messages['rct_position.' . $recruitId . '.not_in'] = 'Recruit No ' . $recruitArr[$recruitId] . ' can not be zero.';
                 }
             }
             $validator = Validator::make($request->all(), $rules, $messages);
 
             // Check for duplicate positions manually and add a custom validation failure
-            $validator->after(function ($validator) use ($AcualPositionArr, $chestNoArr) {
-                $positionCounts = array_count_values(array_filter($AcualPositionArr));
+            $validator->after(function ($validator) use ($ActualPositionArr, $recruitArr) {
+                $positionCounts = array_count_values(array_filter($ActualPositionArr));
                 $duplicates = array_filter($positionCounts, function ($count) {
                     return $count > 1;
                 });
 
+
                 if (!empty($duplicates)) {
                     $duplicateDetails = [];
                     foreach ($duplicates as $position => $count) {
-                        $recruitsWithDuplicate = array_keys($AcualPositionArr, $position);
-                        $chestNumbers = array_map(function ($recruitId) use ($chestNoArr) {
-                            return $chestNoArr[$recruitId];
+                        $recruitsWithDuplicate = array_keys($ActualPositionArr, $position);
+                        $recruitNumbers = array_map(function ($recruitId) use ($recruitArr) {
+                            return $recruitArr[$recruitId];
                         }, $recruitsWithDuplicate);
 
-                        $duplicateDetails[] = "Position $position is duplicated for Chest Numbers: " . implode(' , ', $chestNumbers);
+                        $duplicateDetails[] = "Position $position is duplicated for Recruit Numbers: " . implode(' , ', $recruitNumbers);
                     }
                     $validator->errors()->add('rct_position', implode('<br> * ', $duplicateDetails));
                 }
@@ -900,19 +542,18 @@ class ModifyRctPositionController extends Controller
         // DB::beginTransaction();
         try {
             if (!empty($recruitArr)) {
-                foreach ($recruitArr as $recruitId) {
+                foreach ($recruitArr as $recruitId=>$recruitNumber) {
 
                     ModifyRctPosition::updateOrInsert(
-                        ['batch_id' => $request->batch_id, 'term_id' => $termId, 'rect_id' => $recruitId],
-                        ['actual_position' => $AcualPositionArr[$recruitId], 'system_position' => $systemPositionArr[$recruitId], 'updated_at' => now(), 'updated_by' => Auth::user()->id]
+                        ['batch_id' => $request->batch_id, 'rect_id' => $recruitId],
+                        ['actual_position' => $ActualPositionArr[$recruitId], 'system_position' => $systemPositionArr[$recruitId], 'updated_at' => now(), 'updated_by' => Auth::user()->id]
                     );
                 }
             }
 
-            if (isset($request->submit_to_bn_cmd)) {
+            if (isset($request->submit_to_ci)) {
                 $RctPositionLock = new ModifyRctPositionLock;
                 $RctPositionLock->batch_id = $request->batch_id;
-                $RctPositionLock->term_id = $termId;
                 $RctPositionLock->status = '1';
                 $RctPositionLock->locked_at = now();
                 $RctPositionLock->locked_by = Auth::user()->id;
@@ -972,103 +613,5 @@ class ModifyRctPositionController extends Controller
         }
     }
 
-    public function bonusPenaltyDetails(Request $request)
-    {
-        $termId = $request->term_id;
-
-        $finalArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->squad_id);
-
-        $recruitInfo = Recruit::find($request->rect_id);
-
-
-        //get bonus mark from all recruit bonus management
-
-        $firstInTestMks = FirstInAnyTest::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('achieved_weight')->sum();
-
-        $bestPlayerInCompetitionMks =  BestPlayerInCompetitionBonus::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('achieved_weight')->sum();
-
-        $participationInCompetitionMks =  ParticipationInCompetition::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('achieved_weight')->sum();
-
-        $bestInCulturalCompetitionMks =  BestInCulturalOrReligiousCompetition::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('achieved_weight')->sum();
-
-        $outdoorExerciseBonusMks =  OutdoorExerciseAndOthersBonus::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('achieved_weight')->sum();
-
-        //end of getting all bonus mark from bonus management
-
-
-        //calculating recruit's total bonus weight
-        $totalBonusWeightData = (isset($firstInTestMks) ? $firstInTestMks : 0)
-            + (isset($bestPlayerInCompetitionMks) ? $bestPlayerInCompetitionMks : 0)
-            + (isset($participationInCompetitionMks) ? $participationInCompetitionMks : 0)
-            + (isset($bestInCulturalCompetitionMks) ? $bestInCulturalCompetitionMks : 0)
-            + (isset($outdoorExerciseBonusMks) ? $outdoorExerciseBonusMks : 0);
-
-
-        //gel recruit all penalty marks from all penalty management & parade state
-        $imprisonmentPenaltyMks = Imprisonment::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('total_weight')->sum();
-
-        $characterWarningPenaltyMks = CharacterWarning::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('weight')->sum();
-
-        $extraDrillPenaltyMks = ExtraDrill::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('per_day_weight')->sum();
-
-        $absentPenaltyMks = AbsentRecord::where('batch_id', $request->batch_id)
-            ->where('term_id', $termId)
-            ->where('rect_id', $request->rect_id)
-            ->pluck('total_weight')->sum();
-
-
-        //calculating recruit's total penalty weight
-        $totalPenaltyWeightData = (isset($absentPenaltyMks) ? $absentPenaltyMks : 0)
-            + (isset($extraDrillPenaltyMks) ? $extraDrillPenaltyMks : 0)
-            + (isset($characterWarningPenaltyMks) ? $characterWarningPenaltyMks : 0)
-            + (isset($imprisonmentPenaltyMks) ? $imprisonmentPenaltyMks : 0);
-
-        //calculating total additional weight
-        $totalAdditionalWeightData =  (isset($totalBonusWeightData) ?   $totalBonusWeightData : 0.00) - (isset($totalPenaltyWeightData) ?   $totalPenaltyWeightData : 0.00);
-
-        $html = view(
-            'modifyRctPosition.showBonusPenaltyDetails',
-            compact(
-                'finalArr',
-                'recruitInfo',
-                'firstInTestMks',
-                'bestPlayerInCompetitionMks',
-                'participationInCompetitionMks',
-                'bestInCulturalCompetitionMks',
-                'outdoorExerciseBonusMks',
-                'imprisonmentPenaltyMks',
-                'characterWarningPenaltyMks',
-                'extraDrillPenaltyMks',
-                'absentPenaltyMks',
-                'totalPenaltyWeightData',
-                'totalBonusWeightData',
-                'totalAdditionalWeightData',
-            )
-        )->render();
-        return response()->json(['html' => $html]);
-    }
+  
 }

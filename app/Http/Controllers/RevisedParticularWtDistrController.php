@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CenterToBatch;
+use App\Models\Batch;
 use App\Models\Event;
 use App\Models\EventWtDistr;
 use App\Models\ModuleWtDistr;
@@ -29,11 +29,11 @@ class RevisedParticularWtDistrController extends Controller {
             return view('layouts.void', compact('void'));
         }
 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
-                        ->where('batches.training_year_id', $activeTrainingYear->id)
-                        // ->where('center_to_batch.center_id', Auth::user()->center_id)
-                        ->orderBy('batches.id','desc')
-                        ->pluck('batches.name', 'batches.id')->toArray();
+      
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('status', '!=', '0')
+                                                            ->where('training_year_id', $activeTrainingYear->id)
+                                                            ->orderBy('id', 'desc')
+                                                            ->pluck('name', 'id')->toArray();
 
         $moduleList = ['0' => __('label.SELECT_MODULE_OPT')];
         $subjectList = ['0' => __('label.SELECT_SUBJECT_OPT')];
@@ -69,11 +69,6 @@ class RevisedParticularWtDistrController extends Controller {
         $eventWtInfo = EventWtDistr::where('event_wt_distr.batch_id', $request->batch_id)
                         ->where('event_wt_distr.event_id', $request->event_id)->first();
 
-        $tradeEventMksInfo = TradeEventMksDistr::where('batch_id', $request->batch_id)
-                // ->where('center_id', Auth::user()->center_id)
-                ->where('event_id', $request->event_id)
-                ->first();
-
         if (empty($eventWtInfo->weight)) {
             return Response::json(array('success' => false, 'message' => __('label.MARK_AND_WEIGHT_NOT_SET')), 401);
         }
@@ -107,7 +102,7 @@ class RevisedParticularWtDistrController extends Controller {
         }
         $html = view('revisedParticularWtDistr.showParticular', compact('targetArr', 'eventInfo', 'tradeList'
                 , 'tradeId', 'eventWtInfo','prevDataList'))->render();
-        $eventWt = view('revisedParticularWtDistr.showEventWt', compact('eventWtInfo', 'tradeEventMksInfo'))->render();
+        $eventWt = view('revisedParticularWtDistr.showEventWt', compact('eventWtInfo'))->render();
         return response()->json(['html' => $html, 'eventWt' => $eventWt]);
     }
 

@@ -173,7 +173,7 @@
             };
             swal({
                 title: "",
-                text: ' If you update No of Detail Event - All Instr Obsn Mks ,Bn Comdt Obsn, Dy Comdt Obsn, Comdt Obsn marks will be removed permanently !!!',
+                text: ' If you update No of Detail Event - Observation marks will be removed permanently !!!',
                 type: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#21b8b5',
@@ -200,7 +200,7 @@
                                 return false;
                             }
                             $.ajax({
-                                url: "{{ URL::to('/noOfParticular/getEvent')}}",
+                                url: "{{ URL::to('/revisedNoOfParticular/getEvent')}}",
                                 type: "POST",
                                 dataType: "json",
                                 headers: {
