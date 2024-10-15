@@ -6,12 +6,16 @@
         <link href="{{asset('public/assets/layouts/layout/css/downloadPdfPrint/printBioData.css')}}" rel="stylesheet" type="text/css" />
         @elseif(Request::get('view') == 'pdf')
         <link rel="shortcut icon" href="{!! base_path() !!}/public/img/favicon.ico" />
-        <link href="{{ base_path().'/public/assets/layouts/layout/css/downloadPdfPrint/printBioData.css'}}" rel="stylesheet" type="text/css"
-              />
-        <link href="{{ base_path().'/public/assets/layouts/layout/css/downloadPdfPrint/pdf.css'}}" rel="stylesheet" type="text/css"
-              />
+        <link href="{{ base_path() . '/public/assets/layouts/layout/css/downloadPdfPrint/print.css' }}"
+            rel="stylesheet" type="text/css" />
+        <link href="{{ base_path() . '/public/assets/layouts/layout/css/downloadPdfPrint/pdf.css' }}"
+            rel="stylesheet" type="text/css" />
         @endif
-
+<style>
+    .borderless td, .borderless th, .borderless {
+    border: none;
+}
+</style>
     </head>
     <body>
         <div class="row">
@@ -49,18 +53,17 @@
                                         <div class="col-md-12">
                                             <div class="table-responsive">
                                                 <table class="table table-hover borderless">
+                                                
                                                     <tbody>
                                                         <tr>
-                                                            @if(!empty($recruitProfile->army_no))
-                                                            <td class=" bold">1. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.CHEST_NO')</td>
+                                                            <td class="bold">1.
+                                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.NAME')
+                                                            </td>
                                                             <td class="text-left">-</td>
-                                                            <td class="text-left">{{$recruitProfile->army_no}}</td>
-                                                            @else
-                                                            <td class="bold">1. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.RECRUIT_NO')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left">{{$recruitProfile->recruit_no}}</td>
-                                                            @endif
-                                                            <td class="text-left" rowspan="10">
+                                                            <td class="text-left">
+                                                                {{ !empty($recruitProfile->full_name) ? $recruitProfile->full_name : '' }}
+                                                            </td>
+                                                            <td class="text-left" rowspan="8">
                                                                 @if(Request::get('view') == 'pdf')
                                                                 <?php if (!empty($recruitProfile->photo)) { ?>
                                                                     <img width="140" height="auto"
@@ -87,83 +90,68 @@
                                                                 @endif
                                                             </td>
                                                         </tr>
-                                                        <tr>
-                                                            <td class="bold">2. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.NAME')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left"> {{ !empty($recruitProfile->full_name) ? $recruitProfile->full_name: ''}}</td>
-                                                        </tr>
-                                                        <tr>
+                                                        {{-- <tr>
                                                             <td class="bold">3. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.NICK_NAME')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left"> {{ !empty($recruitProfile->nick_name) ? $recruitProfile->nick_name: ''}}</td>
-                                                        </tr>
+                                                        </tr> --}}
                                                         <tr>
-                                                            <td class=" bold">4. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.IDENTIFICATION_MARK')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left">{{$recruitProfile->indentification_mark}}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="bold">5. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.ARMS_SERVICES')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left"> {{ !empty($recruitProfile->arms_svc_id) ? $armsServiceArr[$recruitProfile->arms_svc_id]: ''}}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="bold">6. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.BATCH')</td>
+                                                            <td class="bold">2. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.BATCH')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left"> {{$recruitProfile->batch_name}}</td>
                                                         </tr>
                                                         <tr>
+                                                            <td class=" bold">3. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.RECRUIT_NO')</td>
+                                                            <td class="text-left">-</td>
+                                                            <td class="text-left">{{$recruitProfile->recruit_no}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class=" bold">4. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.ARMY_NO')</td>
+                                                            <td class="text-left">-</td>
+                                                            <td class="text-left">{{$recruitProfile->army_no}}</td>
+                                                        </tr>
+                                                        {{-- <tr>
                                                             <td class=" bold">7. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.BLOOD_GROUP')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{ !empty($recruitProfile->blood_group_id) ? Helper::bloodGroup($recruitProfile->blood_group_id) : ''}}</td>
-                                                        </tr>
+                                                        </tr> --}}
                                                         <tr>
-                                                            <td class=" bold">7. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.RELIGION')</td>
+                                                            <td class=" bold">5. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.RELIGION')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{ !empty($religionList[$recruitProfile->religion_id]) ? $religionList[$recruitProfile->religion_id]: ''}}</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td class=" bold">8. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.CAST')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left">{{$recruitProfile->cast}}</td>
-                                                        </tr>
-                                                        <tr>
+                                                        {{-- <tr>
                                                             <td class=" bold">9. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.NID')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{$recruitProfile->nid_no}}</td>
-                                                        </tr>
-                                                        <tr>
+                                                        </tr> --}}
+                                                        {{-- <tr>
                                                             <td class="bold">10. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.BIRTH_CERTIFICATE_NO')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{$recruitProfile->birth_certificate_no}}</td>
-                                                        </tr>
+                                                        </tr> --}}
                                                         <tr>
-                                                            <td class=" bold">11. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.MOBILE_NO')</td>
+                                                            <td class=" bold">6. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.MOBILE_NO')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{$recruitProfile->mobile_no}}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td class="bold">12. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.RECRUIT_TRADE')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left"> {{ isset($recruitProfile->recruit_trade) ? $tradeArr[$recruitProfile->recruit_trade]: ''}}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="bold">13. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.TRADE')</td>
+                                                            <td class="bold">7. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.ALLOCATE_TRADE')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{ !empty($recruitProfile->trade_id) ? $allotedTradeArr[$recruitProfile->trade_id]: ''}}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td class=" bold">14. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.HEIGHT')</td>
+                                                            <td class=" bold">8. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.HEIGHT')</td>
                                                             <td class="text-left">-</td>
                                                             <?php
-                                                            $height = $recruitProfile->ht_ft . '\' ' . $recruitProfile->ht_inch . '"';
-                                                            if ($recruitProfile->ht_ft == 0 && $recruitProfile->ht_inch == 0) {
+                                                            $height = $recruitProfile->height_feet . '\' ' . $recruitProfile->height_inch . '"';
+                                                            if ($recruitProfile->height_feet == 0 && $recruitProfile->height_inch == 0) {
                                                                 $height = '';
                                                             }
                                                             ?>
                                                             <td class="text-left">{{$height}}</td>
                                                         </tr>
-                                                        <tr>
+                                                        {{-- <tr>
                                                             <td class=" bold">15. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.EMAIL')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{$recruitProfile->email}}</td>
@@ -173,35 +161,17 @@
                                                             <td class=" bold">16. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.DATE_OF_BIRTH')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{!empty($recruitProfile->date_of_birth) ? Helper::formatDate2($recruitProfile->date_of_birth) : ''}}</td>
-                                                        </tr>
+                                                        </tr> --}}
                                                         <tr>
-                                                            <td class=" bold">18. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.COVID_VACCINE')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left">{{ !empty($recruitProfile->covid_vac_id) ?  $covidVaccineList[$recruitProfile->covid_vac_id] : ''}}</td>
-
-                                                        </tr>
-                                                        <tr>
-                                                            <td class=" bold">19. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.BRU_NAME')</td>
+                                                            <td class=" bold">9. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.BRU_NAME')</td>
                                                             <td class="text-left">-</td>
                                                             <td class="text-left">{{ !empty($recruitProfile->bru_id) ?  $bruList[$recruitProfile->bru_id] : '' }}</td>
 
                                                         </tr>
-                                                        <tr>
-                                                            <td class=" bold">20. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.APPOINMENT')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left">{{!empty($recruitProfile->appointment_id) ?  $battalionAppointmentList[$recruitProfile->appointment_id] : ''}}</td>
-
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td class=" bold">21. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@lang('label.TRANSFERRED_UNIT')</td>
-                                                            <td class="text-left">-</td>
-                                                            <td class="text-left">{{ $rctTransUnit}}</td>
-                                                        </tr>
 
                                                         <tr>
                                                             <!--DIV PROBLEM SOLVE NEXT DAY-->
-                                                            <td colspan="4" class="bold">22. &nbsp;&nbsp;&nbsp;@lang('label.ADDRESS_BIRTH_CER_NID_ACCORDING')<br/>
+                                                            <td colspan="4" class="bold">10. &nbsp;&nbsp;&nbsp;@lang('label.ADDRESS_BIRTH_CER_NID_ACCORDING')<br/>
                                                                 <div class="margin-left-r font-normal-r">
                                                                     (a).  &nbsp;&nbsp;&nbsp;@lang('label.PERMANENT') :<b>@lang('label.COUNTRY'):</b>@if(!empty($recruitAddress->permanent_country_id)) {!! !empty($countryArr[$recruitAddress->permanent_country_id]) ? $countryArr[$recruitAddress->permanent_country_id] : ' '!!}@endif
                                                                     <b>@lang('label.DIVISION'):</b>
@@ -265,7 +235,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-6 margin-bottom-10">
-                                                        <span class="bold">23. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.SPECIAL_SKILL').</span>
+                                                        <span class="bold">11. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.SPECIAL_SKILL').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -311,7 +281,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-6 margin-bottom-10">
-                                                        <span class="bold">24. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.GOVT_EXPERIENCE').</span>
+                                                        <span class="bold">12. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.GOVT_EXPERIENCE').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -366,7 +336,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-6 margin-bottom-10">
-                                                        <span class="bold">25. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.EDUCATIONAL_LEVEL').</span>
+                                                        <span class="bold">13. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.EDUCATIONAL_LEVEL').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -422,7 +392,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-6 margin-bottom-10">
-                                                        <span class="bold">26. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.STUDENT_LIFE_IMPORTANT_ACT').</span>
+                                                        <span class="bold">14. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.STUDENT_LIFE_IMPORTANT_ACT').</span>
                                                     </div>
                                                 </div>
                                                 <div class="row">
@@ -533,7 +503,7 @@
 
                                                 <div class="row">
                                                     <div class="col-md-6 margin-bottom-10">
-                                                        <span class="bold">27. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold" >@lang('label.FAMILY_INFORMATION') (@lang('label.GENERAL')).</span>
+                                                        <span class="bold">15. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold" >@lang('label.FAMILY_INFORMATION') (@lang('label.GENERAL')).</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -559,7 +529,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-7 margin-bottom-10">
-                                                        <span class="bold">28. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.CASE_RELATED_INFO'):</span>
+                                                        <span class="bold">16. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.CASE_RELATED_INFO'):</span>
                                                     </div>
                                                 </div>
                                                 @if(!empty($generalInfo->civil_case_cat_id) || !empty($generalInfo->section) || !empty($generalInfo->description))
@@ -594,7 +564,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-7">
-                                                        <span class="bold">29. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.MARITAL_STATUS'):</span><span class="border-style-r4"> @if(!empty($generalInfo)) {!!  !empty($maritalStatusArr[$generalInfo->marital_status]) ? $maritalStatusArr[$generalInfo->marital_status] : null !!} @endif</span>
+                                                        <span class="bold">17. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.MARITAL_STATUS'):</span><span class="border-style-r4"> @if(!empty($generalInfo)) {!!  !empty($maritalStatusArr[$generalInfo->marital_status]) ? $maritalStatusArr[$generalInfo->marital_status] : null !!} @endif</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -606,7 +576,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-7 margin-bottom-10">
-                                                        <span class="bold">30. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.MAIN_EARNING_MEMBER_OF_FAMILY').</span>
+                                                        <span class="bold">18. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.MAIN_EARNING_MEMBER_OF_FAMILY').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -686,7 +656,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-12 margin-bottom-10">
-                                                        <span class="bold">31. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.DESCRIPTION_OF_FAMILY_MEMBER').</span>
+                                                        <span class="bold">19. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.DESCRIPTION_OF_FAMILY_MEMBER').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -797,7 +767,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-12 margin-bottom-10">
-                                                        <span class="bold">32. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.DESCRIPTION_OF_CLOSE_RELATIVES').</span>
+                                                        <span class="bold">20. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.DESCRIPTION_OF_CLOSE_RELATIVES').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -906,7 +876,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-8 margin-bottom-10">
-                                                        <span class="bold">33. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.CLOSE_RELATIVES_LIVING_OVERSEAS').</span>
+                                                        <span class="bold">21. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.CLOSE_RELATIVES_LIVING_OVERSEAS').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -956,7 +926,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-10 margin-bottom-10">
-                                                        <span class="bold">34. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.ARMED_FORCES_LAW_ENFORCING_ORG').</span>
+                                                        <span class="bold">22. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.ARMED_FORCES_LAW_ENFORCING_ORG').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -1035,7 +1005,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-10 margin-bottom-10">
-                                                        <span class="bold">35. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.VERIFICATION_INFORMATION').</span>
+                                                        <span class="bold">23. </span>&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.VERIFICATION_INFORMATION').</span>
                                                     </div>
                                                 </div>
                                                 <div class="table-responsive margin-left-r">
@@ -1080,7 +1050,7 @@
                                             <div class="portlet-body">
                                                 <div class="row">
                                                     <div class="col-md-12 margin-bottom-10">
-                                                        <span class="bold">36. </span>&nbsp;&nbsp;&nbsp;<span class=" bold" style="border-bottom: 1px solid #000">@lang('label.AGREEMENT')</span>
+                                                        <span class="bold">24. </span>&nbsp;&nbsp;&nbsp;<span class=" bold" style="border-bottom: 1px solid #000">@lang('label.AGREEMENT')</span>
                                                         &nbsp;&nbsp;<span>@lang('label.AGREEMENT_TITLE')</span>
                                                     </div>
                                                 </div>

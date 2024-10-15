@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CenterToBatch;
 use App\Models\Batch;
 use App\Models\RecruitToUnit;
 use App\Models\TermToBatch;
@@ -10,7 +9,6 @@ use App\Models\TrainingYear;
 use App\Models\RecruitToSquad;
 use App\Models\AcademicActivity;
 use App\Models\Address;
-use App\Models\Center;
 use App\Models\EduLevel;
 use App\Models\GeneralInfo;
 use App\Models\EarningInfo;
@@ -34,22 +32,17 @@ use App\Models\Board;
 use App\Models\CivilCaseCategory;
 use App\Models\RelationCloseRelative;
 use App\Models\ArmsService;
-use App\Models\BattalionAppointment;
 use App\Models\Bru;
 use App\Models\Trade;
 use App\Models\VerificaitonInformation;
 use App\Models\RecDivision;
 use App\Models\BatteryToSquad;
-use App\Models\CovidVaccineDose;
 use App\Models\Profession;
 use Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Helper;
-use Session;
 use Illuminate\Http\Request;
-
 use Validator;
-use DB;
 
 class RecruitBioDataReportController extends Controller
 {
@@ -60,55 +53,41 @@ class RecruitBioDataReportController extends Controller
 
     public function index(Request $request)
     {
+        $recruitList = $batchDuration = $trainingYearArr =  $recruitInfoArr = $targetArr = [];
 
-        $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
+        $trainingYearList = TrainingYear::active()->orderBy('id', 'desc')->pluck('name', 'id')
+            ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'), '0')->toArray();
+
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
             ->where('status', '!=', '0')
             ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
+            ->pluck('name', 'id')
+            ->prepend(__('label.SELECT_BATCH_OPT'), '0')->toArray();
 
         //get center List before and after generate report
 
-
-        $centerList = $recruitList = $batchDuration = $batchDuration = $trainingYearArr =
-            [];
-
-
-
-        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+        $batteryList = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
             ->where('battery_to_squad.batch_id', $request->batch_id)
-            ->where('battery_to_squad.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
+            ->pluck('battery.name', 'battery.id')
+            ->prepend(__('label.SELECT_BATTERY_OPT'), '0')->toArray();
 
-        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
-
-
-        //        FILTER END
-        $recruitInfoArr = [];
-
-
-        $targetArr = [];
         if ($request->generate == 'true') {
             $trainingYearArr = TrainingYear::orderBy('id', 'desc')->pluck('name', 'id')->toArray();
             //recruit info without drop recruit
             $batchId = Batch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
 
-
             //battery wise recruit
             $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
                 ->where('battery_to_squad.battery_id', $request->battery_id)
-                ->where('battery_to_squad.center_id', 1)
                 ->pluck('battery_to_squad.squad_id')->toArray();
 
-
-            $activeTerm = TermToBatch::where('batch_id', $request->batch_id) ->where('center_id', 1)->where('status', '1')->where('active','1')->first();
+            $activeTerm = TermToBatch::active()->where('batch_id', $request->batch_id)->where('status', '1')->first();
 
             $recruitToSquadArr = [];
             if (!empty($activeTerm)) {
                 $recruitToSquadArr = RecruitToSquad::where('batch_id', $request->batch_id)
                     ->where('term_id', $activeTerm->term_id)
                     ->whereIn('squad_id', $batteryWiseSquad)
-                    ->where('center_id', 1)
                     ->pluck('recruit_id')->toArray();
             }
 
@@ -118,69 +97,57 @@ class RecruitBioDataReportController extends Controller
             if (!empty($request->recruit_no)) {
                 $recruitNo = explode(',', $request->recruit_no);
             }
-            $chestNo = '';
-            if (!empty($request->chest_no)) {
-                $chestNo = explode(',', $request->chest_no);
-            }
+            // $chestNo = '';
+            // if (!empty($request->chest_no)) {
+            //     $chestNo = explode(',', $request->chest_no);
+            // }
 
-            $recruitInfoArr = Recruit::leftJoin('course_report', 'course_report.recruit_id', '=', 'recruit.id')
-                ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
-                ->leftJoin('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-                ->join('center', 'center.id', '=', 'recruit.center_id')
-                ->join('batches', 'batches.id', '=', 'recruit.batch_id')
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit.drop_status', '0')
-                ->where('recruit.center_id', 1);
-
-            if (!empty($request->battery_id)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToSquadArr);
-            }
-
-            if (!empty($recruitNo)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.recruit_no', $recruitNo);
-            }
-            if (!empty($chestNo)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.army_no', $chestNo);
-            }
-            if (!empty($request->recruit_id)) {
-                $recruitInfoArr = $recruitInfoArr->where('recruit.id', $request->recruit_id);
-            }
-
-            if (!empty($request->training_year_id) && empty($request->batch_id)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.batch_id', $batchId);
-            }
-            if (!empty($request->batch_id)) {
-                $recruitInfoArr = $recruitInfoArr->where('recruit.batch_id', $request->batch_id);
-            }
-
-
-
-            $recruitInfoArr = $recruitInfoArr->select(
-                'recruit.id as recruit_id',
-                'recruit.recruit_no',
-                'recruit.army_no', // shown as chest no
-                'recruit.full_name',
-                'recruit.photo',
-                'recruit.nick_name',
-                'course_report.status as course_report_status',
-                'trade.name as tradeName',
-                'batches.name as batch_name',
-                'center.name as center_name',
-                'arms_service.code as arms_name',
-                'batches.training_year_id'
-            )
-                ->orderBy('recruit.id', 'asc')->get();
-        } //if debug true
-        //        echo count($recruitInfoArr);
-        //        exit;
+            $recruitInfoArr = Recruit::join('recruit_to_squad', function ($join) {
+                $join->on('recruit_to_squad.recruit_id', 'recruit.id');
+            })
+                ->leftJoin('battery_to_squad', function ($join) {
+                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id');
+                })
+                ->leftJoin('trades', function ($join) {
+                    $join->on('trades.id', 'recruit.trade_id');
+                })
+                ->join('batches', function ($join) {
+                    $join->on('batches.id', 'recruit.batch_id');
+                })
+                ->when(!empty($recruitNo), function ($query) use ($recruitNo) {
+                    return $query->whereIn('recruit.recruit_no', $recruitNo);
+                })
+                ->when($request->battery_id, function ($query, $batteryId) {
+                    return $query->where('battery_to_squad.battery_id', $batteryId);
+                })
+                ->when($request->recruit_id, function ($query, $recruitId) {
+                    return $query->where('recruit.id', $recruitId);
+                })
+                ->when($request->batch_id, function ($query, $batchId) {
+                    return $query->where('recruit.batch_id', $batchId);
+                })
+                ->select(
+                    'recruit.id as recruit_id',
+                    'recruit.recruit_no',
+                    'recruit.army_no',
+                    'recruit.full_name',
+                    'recruit.photo',
+                    'recruit.nick_name',
+                    'batches.name as batch_name',
+                    'trades.name as trade_name',
+                    'batches.training_year_id'
+                )
+                ->orderBy('recruit_to_squad.squad_id', 'asc')
+                ->orderBy('recruit.recruit_no', 'asc')
+                ->get();
+        } 
         if (count($recruitInfoArr) == '1') {
-            return redirect('recruitBioData/viewReport?recruit_id=' . $request->recruit_id . '&recruit_no=' . $request->recruit_no.'&chest_no=' . $request->chest_no);
+            return redirect('recruitBioData/viewReport?recruit_id=' . $request->recruit_id . '&recruit_no=' . $request->recruit_no);
         } else {
             return view('report.recruitBioData.index')->with(compact(
                 'request',
                 'trainingYearList',
                 'batchList',
-                'centerList',
                 'recruitList',
                 'recruitInfoArr',
                 'batteryList',
@@ -198,26 +165,19 @@ class RecruitBioDataReportController extends Controller
         if (empty($request->recruit_id)) {
 
 
-            if(!empty($request->chest_no)){
+            if (!empty($request->chest_no)) {
                 $chestNo = explode(',', $request->chest_no);
                 $columnName = "army_no";
                 $value = $chestNo;
-            }
-            else if (!empty($request->recruit_no)) {
+            } else if (!empty($request->recruit_no)) {
                 $recruitNo = explode(',', $request->recruit_no);
                 $columnName = "recruit_no";
-                 $value =$recruitNo;
+                $value = $recruitNo;
             }
             $recruitId = Recruit::whereIn($columnName,  $value)->select('id')->first();
             $id = $recruitId->id;
         }
 
-
-
-        $rctTransUnit=RecruitToUnit::join('unit','unit.id','recruit_to_unit.unit_id')
-        ->where('recruit_to_unit.center_id',1)
-        ->where('recruit_to_unit.recruit_id', $id )
-        ->value('unit.name');
 
         $professionArr = Profession::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $familyRelationArr = RelationFamily::where('status', '1')->pluck('name', 'id')->toArray();
@@ -232,31 +192,29 @@ class RecruitBioDataReportController extends Controller
         $civilCaseCatArr = CivilCaseCategory::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $closeRelationArr = RelationCloseRelative::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $tradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
-        $centerArr = Center::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $armsServiceArr = ArmsService::where('status', '1')->orderBy('order', 'asc')->pluck('code', 'id')->toArray();
         $allotedTradeArr = Trade::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $religionList = array(
             '0' => __('label.SELECT_RELIGION_OPT'),
-            '1' => __('label.ISLAM'), '2' => __('label.HINDUISM'), '3' => __('label.BUDDHISM'), '4' => __('label.CHRISTIANITY'), '5' => __('label.OTHERS')
+            '1' => __('label.ISLAM'),
+            '2' => __('label.HINDUISM'),
+            '3' => __('label.BUDDHISM'),
+            '4' => __('label.CHRISTIANITY'),
+            '5' => __('label.OTHERS')
         );
 
-
-        $covidVaccineList = CovidVaccineDose::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $bruList = Bru::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-        $battalionAppointmentList = BattalionAppointment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
 
         $recruitProfile = Recruit::select(
             'recruit.*',
             'batches.name as batch_name',
-            'recruit_to_trade.trade_id'
+            'trades.name as trade_name',
         )
             ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
-            ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
+            ->leftJoin('trades', 'trades.id', '=', 'recruit.id')
+
             ->where('recruit.id', $id)
             ->first();
-
-
-
 
         $recruitAddress = Address::select('*')
             ->where('recruit_id', $id)
@@ -319,7 +277,6 @@ class RecruitBioDataReportController extends Controller
         )
             ->where('recruit_id', $id)
             ->first();
-
 
 
         $residenceArr = ['0' => __('label.SELECT_RESIDENCE_OPT')] + $this->residenceArr;
@@ -389,15 +346,11 @@ class RecruitBioDataReportController extends Controller
                 'civilCaseCatArr',
                 'closeRelationArr',
                 'tradeArr',
-                'rctTransUnit',
-                'centerArr',
                 'armsServiceArr',
                 'allotedTradeArr',
                 'religionList',
                 'verificationInfo',
-                'covidVaccineList',
                 'bruList',
-                'battalionAppointmentList'
             ));
         } elseif ($request->view == 'pdf') {
             $mpdf = new \Mpdf\Mpdf([
@@ -405,53 +358,51 @@ class RecruitBioDataReportController extends Controller
                 'default_font' => 'nikosh',
                 'mode' => 'utf-8',
             ]);
-            $html = view('report.recruitBioData.print.viewReport', compact( 'request',
-            'recruitProfile',
-            'recruitAddress',
-            'specialSkill',
-            'govtJobExperience',
-            'eduLevel',
-            'academicStudents',
-            'politicalActivities',
-            'generalInfo',
-            'residenceArr',
-            'maritalStatusArr',
-            'earningInfo',
-            'memberInfo',
-            'relativeInfo',
-            'overseasRelativeInfo',
-            'servingRelativeInfo',
-            'divisionArr',
-            'professionArr',
-            'rectSkillArr',
-            'academicLevelArr',
-            'gradeArr',
-            'boardArr',
-            'familyRelationArr',
-            'countryArr',
-            'divisionArr',
-            'districtArr',
-            'thanaArr',
-            'countryWiseDivisionArr',
-            'civilCaseCatArr',
-            'closeRelationArr',
-            'tradeArr',
-            'rctTransUnit',
-            'centerArr',
-            'armsServiceArr',
-            'allotedTradeArr',
-            'religionList',
-            'verificationInfo',
-            'covidVaccineList',
-            'bruList',
-            'battalionAppointmentList'))->render();
-            $mpdf->defaultfooterfontsize=7;
-            $mpdf->defaultfooterfontstyle='R';
+            $html = view('report.recruitBioData.print.viewReport', compact(
+                'request',
+                'recruitProfile',
+                'recruitAddress',
+                'specialSkill',
+                'govtJobExperience',
+                'eduLevel',
+                'academicStudents',
+                'politicalActivities',
+                'generalInfo',
+                'residenceArr',
+                'maritalStatusArr',
+                'earningInfo',
+                'memberInfo',
+                'relativeInfo',
+                'overseasRelativeInfo',
+                'servingRelativeInfo',
+                'divisionArr',
+                'professionArr',
+                'rectSkillArr',
+                'academicLevelArr',
+                'gradeArr',
+                'boardArr',
+                'familyRelationArr',
+                'countryArr',
+                'divisionArr',
+                'districtArr',
+                'thanaArr',
+                'countryWiseDivisionArr',
+                'civilCaseCatArr',
+                'closeRelationArr',
+                'tradeArr',
+                'armsServiceArr',
+                'allotedTradeArr',
+                'religionList',
+                'verificationInfo',
+                'bruList',
+            ))->render();
+            $mpdf->defaultfooterfontsize = 7;
+            $mpdf->defaultfooterfontstyle = 'R';
             $mpdf->defaultfooterline = 0;
             $mpdf->setFooter('Page {PAGENO} of {nbpg}');
             $mpdf->AddPage();
             $mpdf->WriteHTML($html);
-            $mpdf->OutputHttpDownload('Event_Wise_Result.pdf');
+            $mpdf->OutputHttpDownload('Rct_Bio_Data.pdf');
             // $pdf = Pdf::loadView('report.recruitBioData.print.viewReport', compact(
             //     'request',
             //     'recruitProfile',
@@ -527,15 +478,11 @@ class RecruitBioDataReportController extends Controller
                 'civilCaseCatArr',
                 'closeRelationArr',
                 'tradeArr',
-                'rctTransUnit',
-                'centerArr',
                 'armsServiceArr',
                 'allotedTradeArr',
                 'religionList',
                 'verificationInfo',
-                'covidVaccineList',
                 'bruList',
-                'battalionAppointmentList'
             ));
         }
     }
@@ -554,21 +501,6 @@ class RecruitBioDataReportController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function getCenter(Request $request)
-    {
-        $center = '';
-        //get center list
-        $centerList = ['0' => __('label.SELECT_CENTER_OPT')] + CenterToBatch::where('center_to_batch.batch_id', $request->batch_id)
-            ->join('center', 'center.id', '=', 'center_to_batch.center_id')
-            ->where('center.status', '1')
-            ->pluck('center.name', 'center.id')->toArray();
-        if (!empty($centerList)) {
-            $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + $centerList;
-            $center = view('report.recruitBioData.showCenter', compact('centerList'))->render();
-        }
-        return response()->json(['center' => $center]);
-    }
-
     public function getBattery(Request $request)
     {
         $battery = '';
@@ -576,7 +508,7 @@ class RecruitBioDataReportController extends Controller
 
         $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
             ->where('battery_to_squad.batch_id', $request->batch_id)
-             ->where('battery_to_squad.center_id', 1)
+            ->where('battery_to_squad.center_id', 1)
             ->pluck('battery.name', 'battery.id')->toArray();
 
 
@@ -591,8 +523,8 @@ class RecruitBioDataReportController extends Controller
     public function getRecruit(Request $request)
     {
         $recruitList = Recruit::where('batch_id', $request->batch_id)
-        ->where('center_id', 1)
-        ->pluck('full_name', 'id')->toArray();
+            ->where('center_id', 1)
+            ->pluck('full_name', 'id')->toArray();
         $recruitList = ['0' => __('label.SELECT_RECRUIT_OPT')] + $recruitList;
 
         $html = view('report.recruitBioData.getRecruit', compact('recruitList'))->render();
@@ -602,12 +534,11 @@ class RecruitBioDataReportController extends Controller
     public function filter(Request $request)
     {
         $recruitNo = Helper::arrayToStringUseComma($request->recruit_no);
-        $chestNo = Helper::arrayToStringUseComma($request->chest_no);
-
+        // $chestNo = Helper::arrayToStringUseComma($request->chest_no);
 
         return redirect('recruitBioData?generate=true&training_year_id='
-            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&recruit_id=' . $request->recruit_id
-            . '&recruit_no=' . $recruitNo. '&chest_no=' . $chestNo . '&name_search=' . $request->name_search . '&name_id=' . $request->name_id
+            . $request->training_year_id . '&batch_id=' . $request->batch_id  . '&recruit_id=' . $request->recruit_id
+            . '&recruit_no=' . $recruitNo . '&name_search=' . $request->name_search . '&name_id=' . $request->name_id
             . '&battery_id=' . $request->battery_id);
     }
 
@@ -616,9 +547,6 @@ class RecruitBioDataReportController extends Controller
         $query = "%" . $request->search_keyword . "%";
         $nameArr = Recruit::select('full_name', 'id')->where('status', '1')
             ->where('full_name', 'like', $query);
-        if (!empty(1)) {
-            $nameArr = $nameArr->where('center_id', 1);
-        }
         $nameArr = $nameArr->orderBy('id', 'asc')->get();
         $view = view('report.recruitProfile.showName', compact('nameArr'))->render();
         return response()->json(['html' => $view]);
@@ -650,29 +578,30 @@ class RecruitBioDataReportController extends Controller
         $thanaArr = Thana::pluck('name', 'id')->toArray();
         $civilCaseCatArr = CivilCaseCategory::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $closeRelationArr = RelationCloseRelative::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-        $tradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
-        $centerArr = Center::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
-        $armsServiceArr = ArmsService::where('status', '1')->orderBy('order', 'asc')->pluck('code', 'id')->toArray();
         $allotedTradeArr = Trade::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $religionList = array(
             '0' => __('label.SELECT_RELIGION_OPT'),
-            '1' => __('label.ISLAM'), '2' => __('label.HINDUISM'), '3' => __('label.BUDDHISM'), '4' => __('label.CHRISTIANITY'), '5' => __('label.OTHERS')
+            '1' => __('label.ISLAM'),
+            '2' => __('label.HINDUISM'),
+            '3' => __('label.BUDDHISM'),
+            '4' => __('label.CHRISTIANITY'),
+            '5' => __('label.OTHERS')
         );
-        $rctTransUnit=RecruitToUnit::join('unit','unit.id','recruit_to_unit.unit_id')
-        ->where('recruit_to_unit.center_id',1)
-        ->where('recruit_to_unit.recruit_id', $id )
-        ->value('unit.name');
+        $rctTransUnit = RecruitToUnit::join('unit', 'unit.id', 'recruit_to_unit.unit_id')
+            ->where('recruit_to_unit.center_id', 1)
+            ->where('recruit_to_unit.recruit_id', $id)
+            ->value('unit.name');
 
         $recruitProfile = Recruit::select(
             'recruit.*',
             'batches.name as batch_name',
-            'recruit_to_trade.trade_id'
+            'trades.name as trade_name',
         )
             ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
-            ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
+            ->leftJoin('trades', 'trades.id', '=', 'recruit.id')
+
             ->where('recruit.id', $id)
             ->first();
-
 
 
         $recruitAddress = Address::select('*')
@@ -771,6 +700,7 @@ class RecruitBioDataReportController extends Controller
         $verificationInfo = VerificaitonInformation::select('*')
             ->where('recruit_id', $id)
             ->first();
+        $bruList = Bru::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
 
         // END OF DATA
         //************************************DOCX FILE DOWNLOAD START ***********************************
@@ -810,7 +740,7 @@ class RecruitBioDataReportController extends Controller
         // add header and footer
         $phpWord->addParagraphStyle('HerderFooterStyle', array('align' => 'center'));
         $header = $section->addHeader();
-        $header->addText('CONFIDENTIAL','rHFStyle', 'pHFStyle');
+        $header->addText('CONFIDENTIAL', 'rHFStyle', 'pHFStyle');
         $footer = $section->addFooter();
         $footer->addText('CONFIDENTIAL', 'rHFStyle', 'pHFStyle');
 
@@ -857,28 +787,24 @@ class RecruitBioDataReportController extends Controller
             }
 
 
-            $nickName = '';
-            if (!empty($recruitProfile->nick_name)) {
-                $nickName = $recruitProfile->nick_name;
-            }
+            // $nickName = '';
+            // if (!empty($recruitProfile->nick_name)) {
+            //     $nickName = $recruitProfile->nick_name;
+            // }
 
-            $armsSvc = '';
-            if (!empty($recruitProfile->arms_svc_id)) {
-                $armsSvc = $armsServiceArr[$recruitProfile->arms_svc_id];
-            }
 
             $religion = '';
             if (!empty($religionList[$recruitProfile->religion_id])) {
                 $religion = $religionList[$recruitProfile->religion_id];
             }
 
-            $rectTrade = '';
-            if (isset($recruitProfile->recruit_trade)) {
-                $rectTrade = $tradeArr[$recruitProfile->recruit_trade];
-            }
             $trade = '';
             if (!empty($recruitProfile->trade_id)) {
                 $trade = $allotedTradeArr[$recruitProfile->trade_id];
+            }
+            $bruName = '';
+            if (!empty($recruitProfile->bru_id)) {
+                $bruName = $bruList[$recruitProfile->bru_id];
             }
 
             //permanent
@@ -968,29 +894,24 @@ class RecruitBioDataReportController extends Controller
                 $presentBorderDist = $recruitAddress->border_from_present_address . __('label.KM');
             }
 
-
-
-            $text4 = '  2.  Name &#09;&#09; - &#09;' . $fullName;
-            $text5 = '  3.  Name &#09;&#09; - &#09;' . $nickName;
-            $text6 = '  4.  ' . __('label.IDENTIFICATION_MARK') . '&#09; - &#09;' . $recruitProfile->indentification_mark;
-            $text7 = '  5.  Arms &#38; Svc &#09;&#09; - &#09;' . $armsSvc;
-            $text8 = '  6.  ' . __('label.BATCH') . '&#09;&#09; - &#09;' . $recruitProfile->batch_name;
-            $text9 = '  7.  ' . __('label.RELIGION') . '&#09;&#09; - &#09;' . $religion;
-            $text10 = '  8.  ' . __('label.CAST') . '&#09;&#09; - &#09;' . $recruitProfile->cast;
-            $text11 = '  9.  ' . __('label.NID') . '&#09;&#09;&#09; - &#09;' . $recruitProfile->nid_no;
-            $text12 = '  10.  ' . __('label.BIRTH_CERTIFICATE_NO') . '&#09; - &#09;' . $recruitProfile->birth_certificate_no;
-            $text13 = '  11.  ' . __('label.MOBILE_NO') . '&#09;&#09; - &#09;' . $recruitProfile->mobile_no;
-            $text14 = '  12.  ' . __('label.RECRUIT_TRADE') . '&#09; - &#09;' . $rectTrade;
-            $text15 = '  13.  ' . __('label.TRADE') . '&#09; - &#09;' . $trade;
-            $recHeight = $recruitProfile->ht_ft . '\' ' . $recruitProfile->ht_inch . '"';
-            if ($recruitProfile->ht_ft == 0 && $recruitProfile->ht_inch == 0) {
+            $text1 = '  1.  Name &#09;&#09; - &#09;' . $fullName;
+            $text2 = '  2.  ' . __('label.BATCH') . '&#09;&#09; - &#09;' . $recruitProfile->batch_name;
+            $text3 = '  3.  ' . __('label.RECRUIT_NO') . '&#09;&#09; - &#09;' . $recruitProfile->recruit_no;
+            $text4 = '  4.  ' . __('label.ARMY_NO') . '&#09;&#09; - &#09;' . $recruitProfile->army_no;
+            $text5 = '  5.  ' . __('label.RELIGION') . '&#09;&#09; - &#09;' . $religion;
+            // $text11 = '  9.  ' . __('label.NID') . '&#09;&#09;&#09; - &#09;' . $recruitProfile->nid_no;
+            $text6 = '  6.  ' . __('label.MOBILE_NO') . '&#09;&#09; - &#09;' . $recruitProfile->mobile_no;
+            $text7 = '  7.  ' . __('label.TRADE') . '&#09;&#09; - &#09;' . $trade;
+            $recHeight = $recruitProfile->height_feet . '\' ' . $recruitProfile->height_inch . '"';
+            if ($recruitProfile->height_feet == 0 && $recruitProfile->height_inch == 0) {
                 $recHeight = '';
             }
-            $text16 = '  14.  ' . __('label.HEIGHT') . '&#09;&#09; - &#09;' . $recHeight;
-            $text17 = '  15.  ' . __('label.EMAIL') . '&#09;&#09; - &#09;' . $recruitProfile->email;
-            $text18 = '  16.  ' . __('label.DATE_OF_BIRTH') . '&#09; - &#09;' . $recruitProfile->date_of_birth;
-            $text19 = '  17.  ' . __('label.TRANSFERRED_UNIT') . '&#09; - &#09;' . $rctTransUnit;
-            $text20 = '  18.  ' . __('label.ADDRESS_BIRTH_CER_NID_ACCORDING');
+            $text8 = '  8.  ' . __('label.HEIGHT') . '&#09;&#09; - &#09;' . $recHeight;
+            // $text17 = '  15.  ' . __('label.EMAIL') . '&#09;&#09; - &#09;' . $recruitProfile->email;
+            // $text18 = '  16.  ' . __('label.DATE_OF_BIRTH') . '&#09; - &#09;' . $recruitProfile->date_of_birth;
+            $text9 = '  9.  ' . __('label.BRU_NAME') . '&#09;&#09; - &#09;' . $bruName;
+            // $text19 = '  17.  ' . __('label.TRANSFERRED_UNIT') . '&#09; - &#09;' . $rctTransUnit;
+            $text10 = '  10.  ' . __('label.ADDRESS_BIRTH_CER_NID_ACCORDING');
 
             $html1 = "<p>$space (a). " . __('label.PERMANENT') . ": <b>" . __('label.COUNTRY') . ": </b>$permanentCountry <b>" . __('label.DIVISION') . ": </b>$permanentDivision"
                 . " <b>" . __('label.DISTRICT') . ": </b>$permanentDistrict <b>" . __('label.THANA') . ": </b>$permanentThana"
@@ -1004,8 +925,10 @@ class RecruitBioDataReportController extends Controller
             $html4 = "<p>$space (d). " . __('label.INSERT_BORDER_FROM_PRESENT_ADDRESS') . ": $presentBorderDist </p>";
 
             //Output Data
-            $phpWord->addFontStyle('r4Style', array('bold' => false, 'italic' => false, 'size' => 9,'name' => 'Nirmala UI'));
+            $phpWord->addFontStyle('r4Style', array('bold' => false, 'italic' => false, 'size' => 9, 'name' => 'Nirmala UI'));
             $phpWord->addParagraphStyle('p4Style', array('align' => 'left', 'spaceAfter' => 100));
+            $section->addText($text1, 'r4Style', 'p4Style');
+            $section->addText($text2, 'r4Style', 'p4Style');
             $section->addText($text3, 'r4Style', 'p4Style');
             $section->addText($text4, 'r4Style', 'p4Style');
             $section->addText($text5, 'r4Style', 'p4Style');
@@ -1015,16 +938,16 @@ class RecruitBioDataReportController extends Controller
             $section->addText($text8, 'r4Style', 'p4Style');
             $section->addText($text9, 'r4Style', 'p4Style');
             $section->addText($text10, 'r4Style', 'p4Style');
-            $section->addText($text11, 'r4Style', 'p4Style');
-            $section->addText($text12, 'r4Style', 'p4Style');
-            $section->addText($text13, 'r4Style', 'p4Style');
-            $section->addText($text14, 'r4Style', 'p4Style');
-            $section->addText($text15, 'r4Style', 'p4Style');
-            $section->addText($text16, 'r4Style', 'p4Style');
-            $section->addText($text17, 'r4Style', 'p4Style');
-            $section->addText($text18, 'r4Style', 'p4Style');
-            $section->addText($text19, 'r4Style', 'p4Style');
-            $section->addText($text20, 'r4Style', 'p4Style');
+            // $section->addText($text11, 'r4Style', 'p4Style');
+            // $section->addText($text12, 'r4Style', 'p4Style');
+            // $section->addText($text13, 'r4Style', 'p4Style');
+            // $section->addText($text15, 'r4Style', 'p4Style');
+            // $section->addText($text15, 'r4Style', 'p4Style');
+            // $section->addText($text16, 'r4Style', 'p4Style');
+            // $section->addText($text17, 'r4Style', 'p4Style');
+            // $section->addText($text18, 'r4Style', 'p4Style');
+            // $section->addText($text19, 'r4Style', 'p4Style');
+            // $section->addText($text20, 'r4Style', 'p4Style');
 
             \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html1);
             \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html2);
@@ -1034,14 +957,14 @@ class RecruitBioDataReportController extends Controller
 
         //ENDOF RECRUIT BASIC INFO
         //*******************  skill to Agreement title ****************
-        $html5 = "<p><b> 19. <u>" . __('label.SPECIAL_SKILL') . ".</u></b></p>";
-        $html6 = "<p><b> 20. <u>" . __('label.GOVT_EXPERIENCE') . ".</u></b></p>";
-        $html7 = "<p><b> 21. <u>" . __('label.EDUCATIONAL_LEVEL') . ".</u></b></p>";
-        $html8 = "<p><b> 22. <u>" . __('label.STUDENT_LIFE_IMPORTANT_ACT') . ".</u></b></p>";
+        $html5 = "<p><b> 11. <u>" . __('label.SPECIAL_SKILL') . ".</u></b></p>";
+        $html6 = "<p><b> 12. <u>" . __('label.GOVT_EXPERIENCE') . ".</u></b></p>";
+        $html7 = "<p><b> 13. <u>" . __('label.EDUCATIONAL_LEVEL') . ".</u></b></p>";
+        $html8 = "<p><b> 14. <u>" . __('label.STUDENT_LIFE_IMPORTANT_ACT') . ".</u></b></p>";
         $html9 = "<p>$space<b> (a). <u>" . __('label.ACADEMIC_IMPORTANT_ACTIVITIES') . ".</u></b></p>";
         $html10 = "<p>$space<b> (b). <u>" . __('label.POLITICAL_ACTIVITIES') . ".</u></b></p>";
         $html11 = "<p><b><u>" . __('label.FAMILY_INFORMATION') . ".</u></b></p>";
-        $html12 = "<p><b> 23. <u>" . __('label.GENERAL') . ".</u></b></p>";
+        $html12 = "<p><b> 15. <u>" . __('label.GENERAL') . ".</u></b></p>";
 
         $residence = '';
         if (!empty($generalInfo->residence)) {
@@ -1063,21 +986,21 @@ class RecruitBioDataReportController extends Controller
         $html13 = "<p>$space (a). <b>" . __('label.RESIDENCE') . ": </b> $residence </p>";
         $html14 = "<p>$space (b). <b>" . __('label.PARTICIPATION') . ": </b> $participation </p>";
         $html15 = "<p>$space (c). <b>" . __('label.OTHER') . ": </b> $other </p>";
-        $html16 = "<p>24. <b><u>" . __('label.CASE_RELATED_INFORMATION') . ": </u></b></p>";
+        $html16 = "<p>16. <b><u>" . __('label.CASE_RELATED_INFORMATION') . ": </u></b></p>";
 
         $maritalStatus = '';
         if (!empty($generalInfo)) {
             $maritalStatus = !empty($maritalStatusArr[$generalInfo->marital_status]) ? $maritalStatusArr[$generalInfo->marital_status] : '';
         }
 
-        $html17 = "<p>25. <b><u>" . __('label.MARITAL_STATUS') . ": </u></b> $maritalStatus</p>";
-        $html18 = "<p>26. <b><u>" . __('label.MAIN_EARNING_MEMBER_OF_FAMILY') . ": </u></b></p>";
-        $html19 = "<p>27. <b><u>" . __('label.DESCRIPTION_OF_FAMILY_MEMBER') . ": </u></b></p>";
-        $html20 = "<p>28. <b><u>" . __('label.DESCRIPTION_OF_CLOSE_RELATIVES') . ": </u></b></p>";
-        $html21 = "<p>29. <b><u>" . __('label.CLOSE_RELATIVES_LIVING_OVERSEAS') . ": </u></b></p>";
-        $html22 = "<p>30. <b><u>" . __('label.ARMED_FORCES_LAW_ENFORCING_ORG') . ": </u></b></p>";
-        $html23 = "<p>31. <b><u>" . __('label.VERIFICATION_INFORMATION') . ": </u></b></p>";
-        $html24 = "<p>32. <b><u>" . __('label.AGREEMENT') . ": </u></b>&#032;&#032;" . __('label.AGREEMENT_TITLE') . "</p>";
+        $html17 = "<p>17. <b><u>" . __('label.MARITAL_STATUS') . ": </u></b> $maritalStatus</p>";
+        $html18 = "<p>18. <b><u>" . __('label.MAIN_EARNING_MEMBER_OF_FAMILY') . ": </u></b></p>";
+        $html19 = "<p>19. <b><u>" . __('label.DESCRIPTION_OF_FAMILY_MEMBER') . ": </u></b></p>";
+        $html20 = "<p>20. <b><u>" . __('label.DESCRIPTION_OF_CLOSE_RELATIVES') . ": </u></b></p>";
+        $html21 = "<p>21. <b><u>" . __('label.CLOSE_RELATIVES_LIVING_OVERSEAS') . ": </u></b></p>";
+        $html22 = "<p>22. <b><u>" . __('label.ARMED_FORCES_LAW_ENFORCING_ORG') . ": </u></b></p>";
+        $html23 = "<p>23. <b><u>" . __('label.VERIFICATION_INFORMATION') . ": </u></b></p>";
+        $html24 = "<p>24. <b><u>" . __('label.AGREEMENT') . ": </u></b>&#032;&#032;" . __('label.AGREEMENT_TITLE') . "</p>";
 
         //ENDOF TITLE SKILL TO AGREEMENT
         //table style

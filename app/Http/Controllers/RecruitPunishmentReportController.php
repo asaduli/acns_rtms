@@ -47,12 +47,11 @@ class RecruitPunishmentReportController extends Controller
                 ->first()
                 ->recruits()
                 ->join('recruit_to_punishment', function ($join) {
-                    $join->on('recruit_to_punishment.recruit_id', 'recruit.id');
-                    // ->where('recruit.batch_id', $activeBatch->id);
+                    $join->on('recruit_to_punishment.recruit_id', 'recruit.id')
+                        ->join('punishments', 'punishments.id', 'recruit_to_punishment.punishment_id');
                 })
-                ->join('punishments', 'punishments.id', 'recruit_to_punishment.punishment_id')
-                ->leftJoin('recruit_to_squad', function ($join) use ($batchId) {
-                    $join->on('recruit_to_squad.recruit_id', 'recruit.id')->where('recruit_to_squad.batch_id', $batchId);
+                ->join('recruit_to_squad', function ($join) {
+                    $join->on('recruit_to_squad.recruit_id', 'recruit.id');
                 })
                 ->leftJoin('battery_to_squad', function ($join) {
                     $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id');
@@ -108,8 +107,6 @@ class RecruitPunishmentReportController extends Controller
                 $page = $qpArr['page'] - 1;
                 return redirect("recruit-punishment-report/?page=$page");
             }
-
-
 
             if ($request->view == 'print') {
                 return view('report.recruitPunishment.print.index')->with(compact(
@@ -205,7 +202,7 @@ class RecruitPunishmentReportController extends Controller
         $rules = [
             'training_year_id' => 'required|not_in:0',
             'batch_id' => 'required|not_in:0',
-            'battery_id' => 'required|not_in:0',
+            // 'battery_id' => 'required|not_in:0',
         ];
 
         $validator = Validator::make($request->all(), $rules, $messages);

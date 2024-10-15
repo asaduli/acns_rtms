@@ -826,24 +826,23 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::post('squadList/getTerm', [SquadListReportController::class, 'getTerm']);
     // Route::post('squadList/getBattery', [SquadListReportController::class, 'getBattery']);
 
-    // Route::post('recruitBioData/loadRecruitName', [RecruitBioDataReportController::class, 'loadRecruitName']);
-    // Route::get('recruitBioData/viewReport', [RecruitBioDataReportController::class, 'viewReport']);
-    // Route::get('recruitBioData', [RecruitBioDataReportController::class, 'index']);
-    // Route::post('recruitBioData/filter', [RecruitBioDataReportController::class, 'filter']);
-    // Route::post('recruitBioData/getBatch', [RecruitBioDataReportController::class, 'getBatch']);
-    // Route::post('recruitBioData/getCenter', [RecruitBioDataReportController::class, 'getCenter']);
-    // Route::post('recruitBioData/getBattery', [RecruitBioDataReportController::class, 'getBattery']);
-    // Route::post('recruitBioData/getRecruit', [RecruitBioDataReportController::class, 'getRecruit']);
-    // Route::get('recruitBioData/docxDownload', [RecruitBioDataReportController::class, 'docxDownload']);
+    Route::post('recruitBioData/loadRecruitName', [RecruitBioDataReportController::class, 'loadRecruitName']);
+    Route::get('recruitBioData/viewReport', [RecruitBioDataReportController::class, 'viewReport']);
+    Route::get('recruitBioData', [RecruitBioDataReportController::class, 'index']);
+    Route::post('recruitBioData/filter', [RecruitBioDataReportController::class, 'filter']);
+    Route::post('recruitBioData/getBatch', [RecruitBioDataReportController::class, 'getBatch']);
+    Route::post('recruitBioData/getBattery', [RecruitBioDataReportController::class, 'getBattery']);
+    Route::post('recruitBioData/getRecruit', [RecruitBioDataReportController::class, 'getRecruit']);
+    Route::get('recruitBioData/docxDownload', [RecruitBioDataReportController::class, 'docxDownload']);
 
-    // Route::post('recruitProfile/loadRecruitName', [RecruitProfileReportController::class, 'loadRecruitName']);
-    // Route::get('recruitProfile/viewReport', [RecruitProfileReportController::class, 'viewReport']);
-    // Route::get('recruitProfile', [RecruitProfileReportController::class, 'index']);
-    // Route::post('recruitProfile/filter', [RecruitProfileReportController::class, 'filter']);
-    // Route::post('recruitProfile/getBatch', [RecruitProfileReportController::class, 'getBatch']);
-    // Route::post('recruitProfile/getCenter', [RecruitProfileReportController::class, 'getCenter']);
-    // Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
-    // Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
+    Route::post('recruitProfile/loadRecruitName', [RecruitProfileReportController::class, 'loadRecruitName']);
+    Route::get('recruitProfile/viewReport', [RecruitProfileReportController::class, 'viewReport']);
+    Route::get('recruitProfile', [RecruitProfileReportController::class, 'index']);
+    Route::post('recruitProfile/filter', [RecruitProfileReportController::class, 'filter']);
+    Route::post('recruitProfile/getBatch', [RecruitProfileReportController::class, 'getBatch']);
+    Route::post('recruitProfile/getCenter', [RecruitProfileReportController::class, 'getCenter']);
+    Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
+    Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
 
     // Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
     // Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
@@ -956,12 +955,12 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::post('familyStatusReport/getBatch', [FamilyStatusReportController::class, 'getBatch']);
     // Route::post('familyStatusReport/getCenter', [FamilyStatusReportController::class, 'getCenter']);
 
-    // Route::get('dynamicSearch', [DynamicSearchController::class, 'index']);
-    // Route::post('dynamicSearch/filter', [DynamicSearchController::class, 'filter']);
-    // Route::post('dynamicSearch/getBatch', [DynamicSearchController::class, 'getBatch']);
-    // Route::post('dynamicSearch/getCenter', [DynamicSearchController::class, 'getCenter']);
-    // Route::post('dynamicSearch/getDivisionWiseDistrict', [DynamicSearchController::class, 'getDivisionWiseDistrict']);
-    // Route::post('dynamicSearch/getDistrictWiseThana', [DynamicSearchController::class, 'getDistrictWiseThana']);
+    Route::get('dynamicSearch', [DynamicSearchController::class, 'index']);
+    Route::post('dynamicSearch/filter', [DynamicSearchController::class, 'filter']);
+    Route::post('dynamicSearch/getBatch', [DynamicSearchController::class, 'getBatch']);
+    Route::post('dynamicSearch/getCenter', [DynamicSearchController::class, 'getCenter']);
+    Route::post('dynamicSearch/getDivisionWiseDistrict', [DynamicSearchController::class, 'getDivisionWiseDistrict']);
+    Route::post('dynamicSearch/getDistrictWiseThana', [DynamicSearchController::class, 'getDistrictWiseThana']);
 
     Route::post('skill/filter/', [SkillController::class, 'filter']);
     Route::resource('skill', SkillController::class);

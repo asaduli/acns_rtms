@@ -16,46 +16,6 @@
                 !!}
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label class="control-label col-md-4" for="chestNo">@lang('label.CHEST_NO'):</label>
-                                <div class="col-md-8">
-                                        {!! Form::text('chest_no[]', Request::get('chest_no'),
-                                         ['class' =>'form-control tooltips','placeholder'=>'Enter Chest No','autocomplete'=>'off','id' => 'chestNo','data-placement'=>'bottom','title' =>__('label.CHEST_NO_FORMAT_SUPPORT')]) !!}
-
-                                        <span class="text-danger">{{ $errors->first('chest_no') }}</span>
-                                        {{-- <span class="font-blue-steel">@lang('label.CHEST_NO_FORMAT_SUPPORT')</span> --}}
-
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label class="control-label col-md-4" for="recruitNo">@lang('label.RECRUIT_NO'):</label>
-                                <div class="col-md-8">
-                                        {!! Form::text('recruit_no[]', Request::get('recruit_no'),
-                                        ['class' =>'form-control tooltips','placeholder'=>'Enter Recruit No','autocomplete'=>'off','id' => 'recruitNo','data-placement'=>'bottom','title' =>__('label.FORMAT_SUPPORT')]) !!}
-                                        <span class="text-danger">{{ $errors->first('recruit_no') }}</span>
-                                        {{-- <span class="font-blue-steel">@lang('label.FORMAT_SUPPORT')</span> --}}
-
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label class="control-label col-md-4" for="nameSearch">@lang('label.RECRUIT_NAME'):</label>
-                                <div class="col-md-8">
-                                    {!! Form::text('name_search',Request::get('name_search'), ['class' => 'form-control tooltips', 'title' => 'Name', 'placeholder' => 'Name' ,'autocomplete'=>'off','id' => 'nameSearch']) !!}
-                                    {!! Form::hidden('recruit_id',Request::get('recruit_id'),['id'=>'recruitId']) !!}
-                                    <div id="nameShow"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-12">
                               <div class="col-md-4">
                             <div class="form-group">
                                 <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR'):</label>
@@ -90,6 +50,44 @@
                 </div>
                 <div class="row">
                     <div class="col-md-12">
+                        {{-- <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="chestNo">@lang('label.CHEST_NO'):</label>
+                                <div class="col-md-8">
+                                        {!! Form::text('chest_no[]', Request::get('chest_no'),
+                                         ['class' =>'form-control tooltips','placeholder'=>'Enter Chest No','autocomplete'=>'off','id' => 'chestNo','data-placement'=>'bottom','title' =>__('label.CHEST_NO_FORMAT_SUPPORT')]) !!}
+
+                                        <span class="text-danger">{{ $errors->first('chest_no') }}</span>
+                                </div>
+                            </div>
+                        </div> --}}
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="recruitNo">@lang('label.RECRUIT_NO'):</label>
+                                <div class="col-md-8">
+                                        {!! Form::text('recruit_no[]', Request::get('recruit_no'),
+                                        ['class' =>'form-control tooltips','placeholder'=>'Enter Recruit No','autocomplete'=>'off','id' => 'recruitNo','data-placement'=>'bottom','title' =>__('label.FORMAT_SUPPORT')]) !!}
+                                        <span class="text-danger">{{ $errors->first('recruit_no') }}</span>
+                                        {{-- <span class="font-blue-steel">@lang('label.FORMAT_SUPPORT')</span> --}}
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="nameSearch">@lang('label.RECRUIT_NAME'):</label>
+                                <div class="col-md-8">
+                                    {!! Form::text('name_search',Request::get('name_search'), ['class' => 'form-control tooltips', 'title' => 'Name', 'placeholder' => 'Name' ,'autocomplete'=>'off','id' => 'nameSearch']) !!}
+                                    {!! Form::hidden('recruit_id',Request::get('recruit_id'),['id'=>'recruitId']) !!}
+                                    <div id="nameShow"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
 
                         <div class=" col-md-offset-5 col-md-4">
                             <button type="submit" class="btn btn-md green filter-submit margin-bottom-20">
@@ -115,11 +113,11 @@
                                         <tr>
                                             <th class="vcenter">@lang('label.SL_NO')</th>
                                             <th class=" vcenter text-center">@lang('label.PHOTO')</th>
-                                            <th class="text-center vcenter">@lang('label.CHEST_NO')</th>
+                                            <th class="text-center vcenter">@lang('label.ARMY_NO')</th>
                                             <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                                             <th class=" vcenter">@lang('label.NAME')</th>
-                                            <th class="text-center vcenter">@lang('label.ARMS_SERVICES')</th>
-                                            <th class=" vcenter">@lang('label.RANK_RECT')/@lang('label.TRADE')</th>
+                                            {{-- <th class="text-center vcenter">@lang('label.ARMS_SERVICES')</th> --}}
+                                            <th class=" vcenter">@lang('label.RANK_RECT')/@lang('label.ALLOCATE_TRADE')</th>
                                             <th class=" vcenter text-center">@lang('label.TRAINING_YEAR')</th>
                                             <th class=" vcenter text-center" width="10%">@lang('label.BATCH')</th>
                                             <th class=" vcenter text-center">@lang('label.VIEW_REPORT')</th>
@@ -141,8 +139,8 @@
                                             <td class="vcenter text-center">{!! $target->army_no !!} </td>
                                             <td class="vcenter text-center">{!! $target->recruit_no !!} </td>
                                             <td class="vcenter">{!! $target->full_name .(!empty($target->nick_name) ? ' ('. $target->nick_name .')' : '') !!}</td>
-                                            <td class="vcenter text-center">{!! $target->arms_name !!} </td>
-                                            <td class="vcenter text-center">{{$target->tradeName}}</td>
+                                            {{-- <td class="vcenter text-center">{!! $target->arms_name !!} </td> --}}
+                                            <td class="vcenter text-center">{{$target->trade_name}}</td>
                                             <td class="vcenter text-center">
                                                 {{!empty($trainingYearArr[$target->training_year_id])?$trainingYearArr[$target->training_year_id]:''}}
                                             </td>
@@ -187,7 +185,6 @@
         $('.sample').floatingScrollbar();
         //End data table
         $(document).on("change", "#trainingYearId", function () {
-            $('#centerId').html('<option value="0">@lang("label.SELECT_CENTER_OPT")</option>');
             $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
             $('#recruitId').html('<option value="0">@lang("label.SELECT_RECRUIT_OPT")</option>');
             $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
@@ -229,63 +226,12 @@
                 }
             }); //ajax
         });
-<?php
-if (in_array(Auth::user()->group_id, ['1', '2'])) {
-    ?>
-            $(document).on("change", "#batchId", function () {
-                $('#centerId').html('<option value="0">@lang("label.SELECT_CENTER_OPT")</option>');
-                $('#recruitId').html('<option value="0">@lang("label.SELECT_RECRUIT_OPT")</option>');
-                $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
-                $('#reportBody').html('');
-                var batchId = $("#batchId").val();
-                if (batchId == '0') {
-                    $('#reportBody').html('');
-                    return false;
-                }
-                var options = {
-                    closeButton: true,
-                    debug: false,
-                    positionClass: "toast-bottom-right",
-                    onclick: null
-                };
-                $.ajax({
-                    url: "{{ URL::to('recruitBioData/getCenter')}}",
-                    type: "POST",
-                    dataType: "json",
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: {
-                        batch_id: batchId,
-                    },
-                    beforeSend: function () {
-                        App.blockUI({boxed: true});
-                    },
-                    success: function (res) {
-
-                        if (res.center != '') {
-                            $('#centerId').html(res.center);
-                            $('.js-source-states').select2();
-                        } else {
-                            $('#reportBody').html('');
-                        }
-                        App.unblockUI();
-                    },
-                    error: function (jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang("label.SOMETHING_WENT_WRONG")', 'Error', options);
-                        App.unblockUI();
-                    }
-                }); //ajax
-            });
-<?php } ?>
-
 
         //get battery
-        $(document).on("change", "#batchId,#centerId", function () {
+        $(document).on("change", "#batchId", function () {
             $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
             $('#reportBody').html('');
             var batchId = $("#batchId").val();
-            var centerId = $("#centerId").val();
             if (batchId == '0') {
                 $('#reportBody').html('');
                 return false;
@@ -305,7 +251,6 @@ if (in_array(Auth::user()->group_id, ['1', '2'])) {
                 },
                 data: {
                     batch_id: batchId,
-                    center_id: centerId,
                 },
                 beforeSend: function () {
                     App.blockUI({boxed: true});
