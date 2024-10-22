@@ -719,7 +719,7 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             {{-- @endif --}}
 
             @canAny(['si', 'ci','super_admin'])
-                <li <?php $current = in_array($controllerName, ['unlockobsnmark','unlockrequest']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                <li <?php $current = in_array($controllerName, ['unlockobsnmark','unlockrequest', 'unlockcharacterassessmentrequest']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                     <a href="javascript:;" class="nav-link nav-toggle">
                         <i class="fa fa-unlock"></i>
                         <span class="title">@lang('label.UNLOCK_REQUEST')</span>
@@ -732,13 +732,18 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                                 <span class="title">@lang('label.EVENT_ASSESSMENT')</span>
                             </a>
                         </li>
+                        <li <?php $current = in_array($controllerName, ['unlockcharacterassessmentrequest'])? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                            <a href="{{ url('unlockCharacterAssessmentRequest') }}" class="nav-link ">
+                                <span class="title">@lang('label.CHARACTER_ASSESSMENT')</span>
+                            </a>
+                        </li>
                         <li <?php $current = in_array($controllerName, ['unlockobsnmark']) && $routeName == 'unlockobsnmark/unlockreqobsn' ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                             <a href="{{ url('unlockObsnMark/unlockReqObsn') }}" class="nav-link ">
                                 <span class="title">@lang('label.RECTOIC_OBSN')</span>
                             </a>
                         </li>
 
-                   
+
 
                 </ul>
             </li>

@@ -93,6 +93,7 @@ use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeDistributionController;
 use App\Http\Controllers\TrainingYearController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UnlockCharacterAssessmentRequestController;
 use App\Http\Controllers\UnlockDonationMarkController;
 use App\Http\Controllers\UnlockInstructorRequestController;
 use App\Http\Controllers\UnlockMutualAssessmentRequestController;
@@ -815,6 +816,9 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::post('recruitToSquad/getRecruit', [RecruitToSquadController::class, 'getRecruit']);
     Route::post('recruitToSquad/saveRecruitToSquad', [RecruitToSquadController::class, 'saveRecruitToSquad']);
     Route::post('recruitToSquad/assignedRecruit', [RecruitToSquadController::class, 'assignedRecruitDetails']);
+    Route::post('recruitToSquad/cloneRecruit', [RecruitToSquadController::class, 'cloneRecruit']);
+    Route::post('recruitToSquad/cloneRecruitToTerm', [RecruitToSquadController::class, 'saveCloneRecruitToTerm']);
+
 });
 
 
@@ -824,6 +828,10 @@ Route::group(['middleware' => ['auth', 'canAny:super_admin']], function () {
     Route::post('recruit/storePlannedRecruit', [RecruitController::class, 'storePlannedRecruit']);
     Route::get('trainingYears/{trainingYear}/batches', [TrainingYearController::class, 'getBatch']);
     Route::resource('recruit', RecruitController::class);
+
+
+
+
 });
 
 Route::group(['middleware' => ['auth']], function () {
@@ -902,7 +910,11 @@ Route::group(['middleware' => ['auth', 'canAny:si']], function () {
     Route::get('unlockRequest', [UnlockRequestController::class, 'index']);
     Route::post('unlockRequest/unlock', [UnlockRequestController::class, 'unlock']);
     Route::post('unlockRequest/deny', [UnlockRequestController::class, 'deny']);
-    
+
+    Route::get('unlockCharacterAssessmentRequest', [UnlockCharacterAssessmentRequestController::class, 'index']);
+    Route::post('unlockCharacterAssessmentRequest/unlock', [UnlockCharacterAssessmentRequestController::class, 'unlock']);
+    Route::post('unlockCharacterAssessmentRequest/deny', [UnlockCharacterAssessmentRequestController::class, 'deny']);
+
     Route::get('unlock-rct-position-request', [UnlockRctPositionRequestController::class, 'index']);
     Route::post('unlock-rct-position-request/unlock', [UnlockRctPositionRequestController::class, 'unlock']);
     Route::post('unlock-rct-position-request/deny', [UnlockRctPositionRequestController::class, 'deny']);
@@ -965,7 +977,7 @@ Route::group(['middleware' => ['auth', 'can:rect_oic']], function () {
     Route::post('observationMksRectOic/getRecruit', [ObservationMksRectOicController::class, 'getRecruit']);
     Route::post('observationMksRectOic/save', [ObservationMksRectOicController::class, 'save']);
     Route::post('observationMksRectOic/unlockRequest', [ObservationMksRectOicController::class, 'unlockRequest']);
-    Route::post('observationMksRectOic/forwrdedStatus', [ObservationMksRectOicController::class, 'forwrdedStatus']);
+    Route::post('observationMksRectOic/forwardedStatus', [ObservationMksRectOicController::class, 'forwardedStatus']);
 });
 
 //Observation marking SI

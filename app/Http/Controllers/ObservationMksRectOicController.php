@@ -69,11 +69,10 @@ class ObservationMksRectOicController extends Controller
 
         if ($batchId != null) {
             $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
-                                                                            ->where('battery_to_squad.batch_id', $batchId)
-                                                                            ->pluck('battery.name', 'battery.id')->toArray();
-                                                                    }
+                ->where('battery_to_squad.batch_id', $batchId)
+                ->pluck('battery.name', 'battery.id')->toArray();
+        }
         return $batteryList;
-
     }
 
     private function getSquad($batchId = null, $batteryId = null)
@@ -81,9 +80,9 @@ class ObservationMksRectOicController extends Controller
         $squadList = [];
         if ($batchId != null) {
             $squadList = ['0' => __('label.ALL_SQUAD')] +
-            SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
-                ->join('battery_to_squad', function($join)use($batchId){
-                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id',$batchId);
+                SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
+                ->join('battery_to_squad', function ($join) use ($batchId) {
+                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id', $batchId);
                 })
                 ->where('squad_to_batch.batch_id', $batchId)
                 ->when($batteryId, function ($query, $batteryId) {
@@ -101,8 +100,8 @@ class ObservationMksRectOicController extends Controller
 
         //last term
         $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
-                                    ->where('term_to_batch.batch_id', $batchId)
-                                    ->pluck('term.id')->last();
+            ->where('term_to_batch.batch_id', $batchId)
+            ->pluck('term.id')->last();
 
         $html = $errorMsg = $viewSquad = '';
         $recruitArr = $termArr = $totalMark = $squadList = [];
@@ -112,9 +111,9 @@ class ObservationMksRectOicController extends Controller
         $viewSquad = view('observationMksRectOic.showSquad', compact('squadList'))->render();
 
         $squadCountList = RecruitToSquad::join('squad', 'recruit_to_squad.squad_id', 'squad.id')
-                                        ->where('recruit_to_squad.batch_id', $batchId)
-                                        ->where('squad.status', '1')
-                                        ->distinct()->get('squad.id')->toArray();
+            ->where('recruit_to_squad.batch_id', $batchId)
+            ->where('squad.status', '1')
+            ->distinct()->get('squad.id')->toArray();
 
         $squadList = Squad::pluck('name', 'id')->toArray();
 
@@ -127,31 +126,31 @@ class ObservationMksRectOicController extends Controller
 
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-                                    ->join('recruit', 'recruit.id','recruit_to_squad.recruit_id')
-                                    // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                    ->where('recruit_to_squad.batch_id', $batchId)
-                                    ->where('recruit_to_squad.term_id', $termId)
-                                    ->distinct('recruit_to_squad.recruit_id')
-                                    ->when($request->battery_id, function ($collection, $batteryId) {
-                                        $collection->where('battery_to_squad.battery_id', $batteryId);
-                                    })
-                                    ->when($request->squad_id, function ($collection, $squadId) {
-                                        $collection->where('recruit_to_squad.squad_id', $squadId);
-                                    })
-                                    // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
-                                    ->select('recruit.*','recruit_to_squad.squad_id')
-                                    ->orderBy('recruit_to_squad.squad_id', 'asc')
-                                    ->orderBy('recruit.recruit_no', 'asc')
-                                    ->get();
+            ->join('recruit', 'recruit.id', 'recruit_to_squad.recruit_id')
+            // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+            ->where('recruit_to_squad.batch_id', $batchId)
+            ->where('recruit_to_squad.term_id', $termId)
+            ->distinct('recruit_to_squad.recruit_id')
+            ->when($request->battery_id, function ($collection, $batteryId) {
+                $collection->where('battery_to_squad.battery_id', $batteryId);
+            })
+            ->when($request->squad_id, function ($collection, $squadId) {
+                $collection->where('recruit_to_squad.squad_id', $squadId);
+            })
+            // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
+            ->select('recruit.*', 'recruit_to_squad.squad_id')
+            ->orderBy('recruit_to_squad.squad_id', 'asc')
+            ->orderBy('recruit.recruit_no', 'asc')
+            ->get();
 
         //get event and particular mark / wt
         $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
-                                ->join('term_to_event', 'term_to_event.event_id', 'event.id')
-                                ->where('term_to_event.batch_id', $batchId)
-                                ->where('event_wt_distr.batch_id', $batchId)
-                                ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
-                                ->orderBy('order', 'asc')
-                                ->get();
+            ->join('term_to_event', 'term_to_event.event_id', 'event.id')
+            ->where('term_to_event.batch_id', $batchId)
+            ->where('event_wt_distr.batch_id', $batchId)
+            ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
+            ->orderBy('order', 'asc')
+            ->get();
         $eventData = [];
         if (!empty($eventArr)) {
             foreach ($eventArr as $event) {
@@ -164,7 +163,7 @@ class ObservationMksRectOicController extends Controller
         $particularArr = ParticularWtDistr::join('term_to_particular', 'term_to_particular.particular_id', 'particular_wt_distr.particular_id')
             ->where('term_to_particular.batch_id', $batchId)
             ->where('particular_wt_distr.batch_id', $batchId)
-        // ->where('term_to_particular.term_id',$termId)
+            // ->where('term_to_particular.term_id',$termId)
             ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
             ->groupBy('particular_wt_distr.event_id')
             ->get();
@@ -253,7 +252,6 @@ class ObservationMksRectOicController extends Controller
                 $characterAssessmentTotalWeightRange += $assessment['weight'];
                 $characMarkWtRangeRowCount++;
             }
-
         }
 
         $characterAssessmentData = CharacterAssessmentMarking::where('batch_id', $request->batch_id)
@@ -314,8 +312,8 @@ class ObservationMksRectOicController extends Controller
         if (!empty($recruitArr)) {
             foreach ($recruitArr as $data) {
                 $totalWeightArrForPosition['total_weight'][$data->id] = (isset($totalMark[$data->id]['event_total_weight']) ? $totalMark[$data->id]['event_total_weight'] : 0)
-                     + (isset($recruitTotalCharacWeight[$data->id]) ? $recruitTotalCharacWeight[$data->id] : 0)
-                     + (isset($obsnDataArr['weight'][$data->id]) ? $obsnDataArr['weight'][$data->id] : 0);
+                    + (isset($recruitTotalCharacWeight[$data->id]) ? $recruitTotalCharacWeight[$data->id] : 0)
+                    + (isset($obsnDataArr['weight'][$data->id]) ? $obsnDataArr['weight'][$data->id] : 0);
             }
         }
 
@@ -344,8 +342,14 @@ class ObservationMksRectOicController extends Controller
         $lockInfo = ObservationMarkingLock::join('users', 'observation_marking_lock.locked_by', 'users.id')
             ->join('rank', 'users.rank_id', 'rank.id')
             ->where('observation_marking_lock.batch_id', $batchId)->where('observation_marking_lock.observer_id', 1)
-            ->select('users.full_name as full_name', 'users.official_name as official_name'
-                , 'rank.name as rank', 'observation_marking_lock.id as id', 'observation_marking_lock.status as status', 'observation_marking_lock.locked_at as locked_at')->first();
+            ->select(
+                'users.full_name as full_name',
+                'users.official_name as official_name',
+                'rank.name as rank',
+                'observation_marking_lock.id as id',
+                'observation_marking_lock.status as status',
+                'observation_marking_lock.locked_at as locked_at'
+            )->first();
 
         //check next stage obsn marking lock info ('observer_id' = 2 SI)
         $lockInfoForNext = ObservationMarkingLock::where('batch_id', $batchId)->where('observer_id', 2)->first();
@@ -494,7 +498,6 @@ class ObservationMksRectOicController extends Controller
             DB::rollBack();
             return Response::json(['success' => false, 'message' => $e->getMessage()], 401);
         }
-
     }
 
     public function unlockRequest(Request $request)
@@ -528,185 +531,200 @@ class ObservationMksRectOicController extends Controller
         }
     }
 
-    public function forwrdedStatus(Request $request)
+    public function forwardedStatus(Request $request)
     {
-        $finalArr = $this->getForwrdedStatus($request->batch_id, $request->term_id, $request->squad_id);
-        $html = view('observationMksRectOic.showForwrdStatus', compact('finalArr'))->render();
+        $qpArr = $request->all();
+        $batchName = Batch::where('id', $request->batch_id)->pluck('name', 'id')->first();
+        $batteryName = Battery::where('id', $request->battery_id)->pluck('name', 'id')->first();
+        $squadName = Squad::where('id', $request->squad_id)->pluck('name', 'id')->first();
+
+        $targetArr = CharacterAssessment::where('status', 1)
+            ->select('character_assessment.*')
+            ->get()
+            ->toArray();
+
+        $charAssessmentMksArr = CharacterAssessmentMarkingLock::pluck('role_id');
+        $forwardedCharAssessment = CharacterAssessment::pluck('id')->intersect($charAssessmentMksArr);
+
+        $html = view('observationMksRectOic.showForwardedStatus', compact('forwardedCharAssessment', 'batchName', 'batteryName', 'squadName', 'qpArr', 'targetArr'))->render();
         return response()->json(['html' => $html]);
     }
-    private function getForwrdedStatus($batchId = null, $termId = null, $squadId = null)
-    {
+    // private function getForwrdedStatus($batchId = null, $termId = null, $squadId = null)
+    // {
 
-        $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
-        $batchInfo = Batch::find($batchId);
-        $termInfo = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-            ->where('term_to_batch.term_id', $termId)
-            ->where('term_to_batch.batch_id', $batchId)->first();
+    //     $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
+    //     $batchInfo = Batch::find($batchId);
+    //     $termInfo = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
+    //         ->where('term_to_batch.term_id', $termId)
+    //         ->where('term_to_batch.batch_id', $batchId)->first();
 
-        // start get all assigned branch
+    //     // start get all assigned branch
 
-        $branchArr = BranchToSubject::join('branch', 'branch.id', 'branch_to_subject.branch_id')
-            ->where('branch_to_subject.batch_id', $batchId)
-            ->select('branch.name', 'branch.id')
-            ->orderBy('branch.id')->get();
+    //     $branchArr = BranchToSubject::join('branch', 'branch.id', 'branch_to_subject.branch_id')
+    //         ->where('branch_to_subject.batch_id', $batchId)
+    //         ->select('branch.name', 'branch.id')
+    //         ->orderBy('branch.id')->get();
 
-        //start get total branch wise event (term_to_event table,branch_to_subject table)
-        $totalEvent = TermToEvent::join('event', 'event.id', 'term_to_event.event_id')
-            ->join('event_wt_distr', 'event_wt_distr.event_id', 'event.id')
-            ->join('branch_to_subject', 'branch_to_subject.subject_id', 'event_wt_distr.subject_id')
-            ->where('term_to_event.batch_id', $batchId);
+    //     //start get total branch wise event (term_to_event table,branch_to_subject table)
+    //     $totalEvent = TermToEvent::join('event', 'event.id', 'term_to_event.event_id')
+    //         ->join('event_wt_distr', 'event_wt_distr.event_id', 'event.id')
+    //         ->join('branch_to_subject', 'branch_to_subject.subject_id', 'event_wt_distr.subject_id')
+    //         ->where('term_to_event.batch_id', $batchId);
 
-        if (!empty($termId)) {
-            $totalEvent = $totalEvent->where('term_to_event.term_id', $termId);
-        }
+    //     if (!empty($termId)) {
+    //         $totalEvent = $totalEvent->where('term_to_event.term_id', $termId);
+    //     }
 
-        //Grouping by branch id and count event id
-        $totalEvent = $totalEvent ->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
-            ->groupBy('branch_to_subject.branch_id')->get();
+    //     //Grouping by branch id and count event id
+    //     $totalEvent = $totalEvent->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
+    //         ->groupBy('branch_to_subject.branch_id')->get();
 
-        $totalCellWiseEventArr = [];
+    //     $totalCellWiseEventArr = [];
 
-        //making branch wise total event array
-        foreach ($totalEvent as $value) {
-            $totalCellWiseEventArr[$value->branch_id] = $value->total_event;
-        }
+    //     //making branch wise total event array
+    //     foreach ($totalEvent as $value) {
+    //         $totalCellWiseEventArr[$value->branch_id] = $value->total_event;
+    //     }
 
-        //get locked event data (event_marking_lock table)
-        $totalLockedEventArr = EventMarkingLock::where('event_marking_lock.batch_id', $batchId);
-        if (!empty($termId)) {
-            $totalLockedEventArr = $totalLockedEventArr->where('event_marking_lock.term_id', $termId);
-        }
+    //     //get locked event data (event_marking_lock table)
+    //     $totalLockedEventArr = EventMarkingLock::where('event_marking_lock.batch_id', $batchId);
+    //     if (!empty($termId)) {
+    //         $totalLockedEventArr = $totalLockedEventArr->where('event_marking_lock.term_id', $termId);
+    //     }
 
-        $totalLockedEventArr = $totalLockedEventArr->where('event_marking_lock.status', '1')
-            ->select(
-                DB::raw('count(event_marking_lock.id) as total_locked_event'),
-                'event_marking_lock.branch_id'
-            )
-            ->groupBy('event_marking_lock.branch_id')
-            ->get();
-        $lockedEventArr = [];
-        if (!empty($totalLockedEventArr)) {
-            foreach ($totalLockedEventArr as $item) {
-                $lockedEventArr[$item->branch_id] = $item->total_locked_event;
-            }
-        }
+    //     $totalLockedEventArr = $totalLockedEventArr->where('event_marking_lock.status', '1')
+    //         ->select(
+    //             DB::raw('count(event_marking_lock.id) as total_locked_event'),
+    //             'event_marking_lock.branch_id'
+    //         )
+    //         ->groupBy('event_marking_lock.branch_id')
+    //         ->get();
+    //     $lockedEventArr = [];
+    //     if (!empty($totalLockedEventArr)) {
+    //         foreach ($totalLockedEventArr as $item) {
+    //             $lockedEventArr[$item->branch_id] = $item->total_locked_event;
+    //         }
+    //     }
 
-        // number of particular
-        $totalEventPartArr = TermToParticular::join('event', 'event.id', 'term_to_particular.event_id')
-            ->where('term_to_particular.batch_id', $batchId)
-            ->where('event.trade', '0');
-        if (!empty($termId)) {
-            $totalEventPartArr = $totalEventPartArr->where('term_to_particular.term_id', $termId);
-        }
-        $totalEventPartArr = $totalEventPartArr ->select(DB::raw('count(term_to_particular.id) as total_particular'), 'term_to_particular.event_id as event_id')
-            ->groupBy('term_to_particular.event_id')
-            ->pluck('total_particular', 'event_id')->toArray();
+    //     // number of particular
+    //     $totalEventPartArr = TermToParticular::join('event', 'event.id', 'term_to_particular.event_id')
+    //         ->where('term_to_particular.batch_id', $batchId)
+    //         ->where('event.trade', '0');
+    //     if (!empty($termId)) {
+    //         $totalEventPartArr = $totalEventPartArr->where('term_to_particular.term_id', $termId);
+    //     }
+    //     $totalEventPartArr = $totalEventPartArr->select(DB::raw('count(term_to_particular.id) as total_particular'), 'term_to_particular.event_id as event_id')
+    //         ->groupBy('term_to_particular.event_id')
+    //         ->pluck('total_particular', 'event_id')->toArray();
 
-        $eventInfo = Event::where('event.trade', '1')->first();
+    //     $eventInfo = Event::where('event.trade', '1')->first();
 
-        $rectList = RecruitToSquad::where('recruit_to_squad.batch_id', $batchId)
-            ->join("recruit_to_trade", function ($join) {
-                $join->on("recruit_to_trade.batch_id", "=", "recruit_to_squad.batch_id")
-                    ->on("recruit_to_trade.center_id", "=", "recruit_to_squad.center_id")
-                    ->on("recruit_to_trade.recruit_id", "=", "recruit_to_squad.recruit_id");
-            })
-            ->join("particular_wt_distr", function ($join) {
-                $join->on("particular_wt_distr.batch_id", "=", "recruit_to_trade.batch_id")
-                    ->on("particular_wt_distr.center_id", "=", "recruit_to_trade.center_id")
-                    ->on("particular_wt_distr.trade_id", "=", "recruit_to_trade.trade_id");
-            });
-        if (!empty($termId)) {
-            $rectList = $rectList->where('recruit_to_squad.term_id', $termId);
-        }
-        // if (!empty($squadId)) {
-        //     $rectList = $rectList->where('recruit_to_squad.squad_id', $squadId);
-        // }
+    //     $rectList = RecruitToSquad::where('recruit_to_squad.batch_id', $batchId)
+    //         ->join("recruit_to_trade", function ($join) {
+    //             $join->on("recruit_to_trade.batch_id", "=", "recruit_to_squad.batch_id")
+    //                 ->on("recruit_to_trade.center_id", "=", "recruit_to_squad.center_id")
+    //                 ->on("recruit_to_trade.recruit_id", "=", "recruit_to_squad.recruit_id");
+    //         })
+    //         ->join("particular_wt_distr", function ($join) {
+    //             $join->on("particular_wt_distr.batch_id", "=", "recruit_to_trade.batch_id")
+    //                 ->on("particular_wt_distr.center_id", "=", "recruit_to_trade.center_id")
+    //                 ->on("particular_wt_distr.trade_id", "=", "recruit_to_trade.trade_id");
+    //         });
+    //     if (!empty($termId)) {
+    //         $rectList = $rectList->where('recruit_to_squad.term_id', $termId);
+    //     }
+    //     // if (!empty($squadId)) {
+    //     //     $rectList = $rectList->where('recruit_to_squad.squad_id', $squadId);
+    //     // }
 
-        $rectList = $rectList->get(['particular_wt_distr.particular_id', 'recruit_to_squad.squad_id']);
+    //     $rectList = $rectList->get(['particular_wt_distr.particular_id', 'recruit_to_squad.squad_id']);
 
-        $recData = [];
-        foreach ($rectList as $rect) {
-            $recData[$rect->squad_id][$rect->particular_id] = $rect->particular_id;
-        }
+    //     $recData = [];
+    //     foreach ($rectList as $rect) {
+    //         $recData[$rect->squad_id][$rect->particular_id] = $rect->particular_id;
+    //     }
 
-        $totalTradeParticularArr = [];
-        if (!empty($eventInfo)) {
-            foreach ($recData as $pId => $rec) {
-                $totalTradeParticularArr[$pId][$eventInfo->id] = count($rec);
-            }
-        }
-        $totalParticularArr = [];
+    //     $totalTradeParticularArr = [];
+    //     if (!empty($eventInfo)) {
+    //         foreach ($recData as $pId => $rec) {
+    //             $totalTradeParticularArr[$pId][$eventInfo->id] = count($rec);
+    //         }
+    //     }
+    //     $totalParticularArr = [];
 
-        // foreach ($totalTradeParticularArr as $plId => $totalTradeParticular) {
-        //     $totalParticularArr[$plId] = $totalEventPartArr + $totalTradeParticular;
-        // }
+    //     // foreach ($totalTradeParticularArr as $plId => $totalTradeParticular) {
+    //     //     $totalParticularArr[$plId] = $totalEventPartArr + $totalTradeParticular;
+    //     // }
 
-        //get number of locked particular
-        $totalLockedParticular = ParticularMarkingLock::where('particular_marking_lock.batch_id', $batchId);
-        if (!empty($termId)) {
-            $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.term_id', $termId);
-        }
-        // if (!empty($squadId)) {
-        //     $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.squad_id', $squadId);
-        // }
-        $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.status', '1')
-            ->select(
-                DB::raw('count(particular_marking_lock.id) as total_locked_particular'),
-                'particular_marking_lock.branch_id',
-                'particular_marking_lock.event_id'
-            )
-            ->groupBy('particular_marking_lock.branch_id')
-            ->groupBy('particular_marking_lock.event_id')
-            ->get();
+    //     //get number of locked particular
+    //     $totalLockedParticular = ParticularMarkingLock::where('particular_marking_lock.batch_id', $batchId);
+    //     if (!empty($termId)) {
+    //         $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.term_id', $termId);
+    //     }
+    //     // if (!empty($squadId)) {
+    //     //     $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.squad_id', $squadId);
+    //     // }
+    //     $totalLockedParticular = $totalLockedParticular->where('particular_marking_lock.status', '1')
+    //         ->select(
+    //             DB::raw('count(particular_marking_lock.id) as total_locked_particular'),
+    //             'particular_marking_lock.branch_id',
+    //             'particular_marking_lock.event_id'
+    //         )
+    //         ->groupBy('particular_marking_lock.branch_id')
+    //         ->groupBy('particular_marking_lock.event_id')
+    //         ->get();
 
-        $lockedPartList = $branchWiseArr = $lockPartEventArr = [];
-        foreach ($totalLockedParticular as $item) {
-            $branchWiseArr[$item->branch_id][$item->event_id] = $item->total_locked_particular;
-        }
+    //     $lockedPartList = $branchWiseArr = $lockPartEventArr = [];
+    //     foreach ($totalLockedParticular as $item) {
+    //         $branchWiseArr[$item->branch_id][$item->event_id] = $item->total_locked_particular;
+    //     }
 
-        foreach ($branchWiseArr as $branchId => $data) {
-            $i = 1;
-            foreach ($data as $eventId => $item) {
-                if (!empty($totalEventPartArr[$eventId])) {
-                    if ($totalEventPartArr[$eventId] == $item) {
-                        $lockPartEventArr[$branchId] = $i++;
-                    }
-                }
-            }
-        }
+    //     foreach ($branchWiseArr as $branchId => $data) {
+    //         $i = 1;
+    //         foreach ($data as $eventId => $item) {
+    //             if (!empty($totalEventPartArr[$eventId])) {
+    //                 if ($totalEventPartArr[$eventId] == $item) {
+    //                     $lockPartEventArr[$branchId] = $i++;
+    //                 }
+    //             }
+    //         }
+    //     }
 
-        //join two array
+    //     //join two array
 
-        $myArray = [$lockedEventArr, $lockPartEventArr];
+    //     $myArray = [$lockedEventArr, $lockPartEventArr];
 
-        $totalLockedEventList = [];
-        foreach ($myArray as $k => $subArray) {
-            foreach ($subArray as $id => $value) {
-                $totalLockedEventList[$id] = !empty($totalLockedEventList[$id]) ? $totalLockedEventList[$id] : 0;
-                $totalLockedEventList[$id] += $value;
-            }
-        }
+    //     $totalLockedEventList = [];
+    //     foreach ($myArray as $k => $subArray) {
+    //         foreach ($subArray as $id => $value) {
+    //             $totalLockedEventList[$id] = !empty($totalLockedEventList[$id]) ? $totalLockedEventList[$id] : 0;
+    //             $totalLockedEventList[$id] += $value;
+    //         }
+    //     }
 
-        //make final array
-        $targetArr = [];
-        $pending = '';
-        if (!empty($branchArr)) {
-            foreach ($branchArr as $branch) {
-                $targetArr[$branch->id]['branch'] = $branch->name;
-                $targetArr[$branch->id]['total_event'] = !empty($totalCellWiseEventArr[$branch->id]) ? $totalCellWiseEventArr[$branch->id] : 0;
-                $targetArr[$branch->id]['forwarded_event'] = isset($totalLockedEventList[$branch->id]) ? $totalLockedEventList[$branch->id] : 0;
-                $targetArr[$branch->id]['pending_event'] = $targetArr[$branch->id]['total_event'] - $targetArr[$branch->id]['forwarded_event'];
+    //     //make final array
+    //     $targetArr = [];
+    //     $pending = '';
+    //     if (!empty($branchArr)) {
+    //         foreach ($branchArr as $branch) {
+    //             $targetArr[$branch->id]['branch'] = $branch->name;
+    //             $targetArr[$branch->id]['total_event'] = !empty($totalCellWiseEventArr[$branch->id]) ? $totalCellWiseEventArr[$branch->id] : 0;
+    //             $targetArr[$branch->id]['forwarded_event'] = isset($totalLockedEventList[$branch->id]) ? $totalLockedEventList[$branch->id] : 0;
+    //             $targetArr[$branch->id]['pending_event'] = $targetArr[$branch->id]['total_event'] - $targetArr[$branch->id]['forwarded_event'];
 
-                //get total squad pending status
-                $pending = !empty($pending) ? $pending : 0;
-                $pending += $targetArr[$branch->id]['pending_event'];
-            }
-        }
+    //             //get total squad pending status
+    //             $pending = !empty($pending) ? $pending : 0;
+    //             $pending += $targetArr[$branch->id]['pending_event'];
+    //         }
+    //     }
 
-        $finalArr = [];
-        return $finalArr = [
-            'targetArr' => $targetArr, 'pending' => $pending, 'activeTrainingYearInfo' => $activeTrainingYearInfo, 'batchInfo' => $batchInfo, 'termInfo' => $termInfo,
-        ];
-    }
-
+    //     $finalArr = [];
+    //     return $finalArr = [
+    //         'targetArr' => $targetArr,
+    //         'pending' => $pending,
+    //         'activeTrainingYearInfo' => $activeTrainingYearInfo,
+    //         'batchInfo' => $batchInfo,
+    //         'termInfo' => $termInfo,
+    //     ];
+    // }
 }

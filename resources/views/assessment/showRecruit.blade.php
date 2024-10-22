@@ -81,7 +81,7 @@
                                     @endif
                                 </td>
 
-                                <td class="vcenter">{!! $target->full_name . (!empty($recruit->nick_name) ?' (' . $recruit->nick_name . ')':'' ) !!}</td>
+                                <td class="vcenter">{!! $target->full_name . (!empty($recruit->nick_name) ? ' (' . $recruit->nick_name . ')' : '') !!}</td>
                                 {{-- <td class="vcenter text-center">{!! $target->arms_service !!}</td> --}}
                                 @if (!empty($bayonetFightingEvent))
                                     <td class="vcenter">
@@ -153,12 +153,12 @@
                                             <!-- check prev data for specific remarks-->
                                         </span>
                                     @else
-
-
-
-
                                         {!! Form::select(
-                                            'remarks_id[' . $target->id . ']', $recruitArr['remarks'], !empty($recruitArr['prevDataArr']['remarks_id'][$target->id])  ? $recruitArr['prevDataArr']['remarks_id'][$target->id]   : null,
+                                            'remarks_id[' . $target->id . ']',
+                                            $recruitArr['remarks'],
+                                            !empty($recruitArr['prevDataArr']['remarks_id'][$target->id])
+                                                ? $recruitArr['prevDataArr']['remarks_id'][$target->id]
+                                                : null,
                                             [
                                                 'class' => 'form-control remarks',
                                                 'data-recruit' => $target->id,
@@ -320,11 +320,10 @@
                         <button type="button" class="btn blue" id="saveAsDraft" value="1">
                             @lang('label.SAVE_AS_DRAFT')</button>
                         @canany(['br_oic', 'rect_oic'])
-                        @if (empty($request->squad_id) && empty($request->battery_id))
-
-                            <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
-                                @lang('label.LOCK_AND_FORWARD')</button>
-                        @endif
+                            @if (empty($request->squad_id) && empty($request->battery_id))
+                                <button type="button" class="btn green" id="submitBtn" value="2" data-remote="false">
+                                    @lang('label.LOCK_AND_FORWARD')</button>
+                            @endif
                         @endcanany
 
                     </div>
@@ -332,11 +331,14 @@
                     <div class="col-md-offset-5 col-md-5">
                         @canany(['br_oic', 'rect_oic'])
                             @if (empty($recruitArr['lockStatus1']))
-                                <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
-                                    href="#unlockForMark-{!! $eventPartId !!}" data-placement="top" data-rel="tooltip"
-                                    data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i class="fa fa-unlock text-white"></i>
-                                    @lang('label.REQUEST_TO_UNLOCK')
-                                </a>
+                                @if (empty($request->squad_id) && empty($request->battery_id))
+                                    <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
+                                        href="#unlockForMark-{!! $eventPartId !!}" data-placement="top"
+                                        data-rel="tooltip" data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i
+                                            class="fa fa-unlock text-white"></i>
+                                        @lang('label.REQUEST_TO_UNLOCK')
+                                    </a>
+                                @endif
                             @else
                                 <span class='label label-danger'>
                                     @lang('label.CHARACTER_ASSESSMENT_MARK_HAS_BEEN_LOCKED')
@@ -361,11 +363,11 @@
                                         <div class="col-md-12">
 
                                             <div>
-                                             
+
                                                 <i class="fa fa-exclamation-triangle fa-fw"></i> @lang('label.UNLOCK_INSTRUCTION_FOR_MARK_INFO')
                                                 <span class="text-danger"> *</span>
                                             </div>
-                                           
+
                                             {{ Form::textarea('unlock_message', null, ['class' => 'form-control', 'required', 'id' => 'unlockMessage']) }}
 
                                         </div>
@@ -380,8 +382,6 @@
                             </div>
                         </div>
                     </div>
-
-
                 @elseif(!empty($recruitArr['lockInfo']) && $recruitArr['lockInfo']->status == '2')
                     <div class="col-md-12">
                         <span class="label label-danger">
@@ -399,6 +399,8 @@
         </div>
     </div>
 </div>
+
+
 <script src="{{ asset('public/js/custom.js') }}" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).ready(function() {
@@ -410,20 +412,19 @@
         });
 
         $('.form-control.remarks').on('change', function() {
-        var targetId = $(this).data('recruit');
-        var selectedValue = $(this).val().toLowerCase();
+            var targetId = $(this).data('recruit');
+            var selectedValue = $(this).val().toLowerCase();
 
-        if (selectedValue !== '1' && selectedValue !== '2') {
-            $('#mark-' + targetId).val('0.00');
-            $('#weight_2-' + targetId).val('0.00');
-            $('#weight_6-' + targetId).val('0.00');
+            if (selectedValue !== '1' && selectedValue !== '2') {
+                $('#mark-' + targetId).val('0.00');
+                $('#weight_2-' + targetId).val('0.00');
+                $('#weight_6-' + targetId).val('0.00');
 
-        }
-        else {
-            $('#mark-' + targetId).val('');
-            $('#weight_2-' + targetId).val('');
-            $('#weight_6-' + targetId).val('');
-        }
+            } else {
+                $('#mark-' + targetId).val('');
+                $('#weight_2-' + targetId).val('');
+                $('#weight_6-' + targetId).val('');
+            }
+        });
     });
-});
 </script>

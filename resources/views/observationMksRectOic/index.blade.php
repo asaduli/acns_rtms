@@ -69,13 +69,17 @@
                                 <div class="form-group">
                                     <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD') :</label>
                                     <div class="col-md-8">
-                                        {!! Form::select('squad_id', $squadList, Request::get('squad_id') ?? null, ['class' => 'form-control js-source-states', 'id' => 'squadId']) !!}
+                                        {!! Form::select('squad_id', $squadList, Request::get('squad_id') ?? null, [
+                                            'class' => 'form-control js-source-states',
+                                            'id' => 'squadId',
+                                        ]) !!}
                                     </div>
                                 </div>
                             @endif
                         </div>
                     </div>
                 </div>
+
                 {{-- <div class="row">
                 <div class="col-md-offset-4 col-md-2">
                     <label class="control-label col-md-4" for="">&nbsp;</label>
@@ -295,13 +299,14 @@
                 });
             });
 
-            $(document).on('click', '#forwrdedStatus', function(e) {
+            $(document).on('click', '#forwardedStatus', function(e) {
                 e.preventDefault();
-                var termId = $(this).data('id');
+                // var termId = $(this).data('id');
                 var batchId = $("#batchId").val();
+                var batteryId = $("#batteryId").val();
                 var squadId = $("#squadId").val();
                 $.ajax({
-                    url: "{!! URL::to('observationMksRectOic/forwrdedStatus') !!}",
+                    url: "{!! URL::to('observationMksRectOic/forwardedStatus') !!}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -309,7 +314,7 @@
                     },
                     data: {
                         batch_id: batchId,
-                        term_id: termId,
+                        battery_id: batteryId,
                         squad_id: squadId
                     },
                     success: function(res) {
