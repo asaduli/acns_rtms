@@ -89,12 +89,10 @@ class UnlockRequestController extends Controller
 
         $activeBatch = Batch::where('status', '1')->first();
 
-        $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->first();
-
-
+        $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->where('active', '1')->first();
 
         $target = !empty($request->particular_id) ? ParticularMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->get() : EventMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->get();
-        
+
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
         }
@@ -106,36 +104,9 @@ class UnlockRequestController extends Controller
             EventMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->delete();
         }
 
-        // BatteryInstObservationMarkingLock::where('batch_id', $activeBatch->id)
-        // ->where('center_id', 1)
-        // ->where('term_id', $activeTerm->term_id)
-        // ->delete();
+        
+        return Response::json(['success' => true, 'message' =>  __('label.REQUEST_HAS_BEEN_UNLOCKED')], 200);
 
-        // SquadInstObservationMarkingLock::where('batch_id', $activeBatch->id)
-        // ->where('center_id', 1)
-        // ->where('term_id', $activeTerm->term_id)
-        // ->delete();
-        // MutualAssessmentMarkingLock::where('batch_id', $activeBatch->id)
-        // ->where('center_id', 1)
-        // ->where('term_id', $activeTerm->term_id)
-        // ->delete();
-
-        //  //get active instr parameter id list
-        //  $activeInstrArr = InstructorParameterConfiguration::where('batch_id', $activeBatch->id)->pluck('instr_parameter_id');
-
-        //  foreach($activeInstrArr As $roleId){
-        //            (Helper::getCoyPlInfo($roleId))::where('batch_id', $activeBatch->id)
-        //                                                 ->where('center_id', 1)
-        //                                                 ->where('term_id', $activeTerm->term_id)
-        //                                                 ->delete();
-
-                                    //   }
-
-        // MutualAssessment::where('batch_id', $activeBatch->id)
-        // ->where('center_id', 1)
-        // ->where('term_id', $activeTerm->term_id)
-        // ->delete();
-        // return Response::json(['success' => true], 200);
     }
 
     public function deny(Request $request)

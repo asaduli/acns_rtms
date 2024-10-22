@@ -10,13 +10,9 @@
 <br />
 <div class="row">
     <div class="col-md-6">
-        {{-- @if (!empty($termArr))
-            @foreach ($termArr as $term)
-                <button class='label label-primary' href="#showStatusModal" id="forwrdedStatus"
-                    data-id="{!! $term->id !!}" data-toggle="modal" title="">@lang('label.EVENT_STATUS')
-                    {!! $term->name !!}</button>
-            @endforeach
-        @endif --}}
+        <button class='label label-primary' href="#showChAssStatusModal" id="forwardedStatus"
+            data-toggle="modal" title="">@lang('label.CHARACTER_ASSESSMENT_STATUS')
+        </button>
     </div>
 
     @if (empty($lockInfo))
@@ -473,10 +469,12 @@
 </div>
 
 <!-- Modal start -->
-<div class="modal fade" id="showStatusModal" tabindex="-1" role="basic" aria-hidden="true">
+<div class="modal fade" id="showChAssStatusModal" tabindex="-1" role="basic" aria-hidden="true">
     <div id="showStatus"></div>
 </div>
 <!-- Modal end-->
+
+
 {!! Form::close() !!}
 
 <script src="{{ asset('public/js/custom.js') }}" type="text/javascript"></script>

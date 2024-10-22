@@ -186,7 +186,7 @@
                                                     'class' => 'form-control integer-decimal-only text-right mark  donation-mark-wt ',
                                                     'data-rect-id' => $target->id,
                                                     'autocomplete' => 'off',
-                                                   
+
                                                     // $readonly,
                                                 ],
                                             ) !!}
@@ -206,7 +206,7 @@
                                                     'data-rect-id' => $target->id,
                                                     'autocomplete' => 'off',
                                                     'readonly',
-                                                    'tabindex'=>-1
+                                                    'tabindex' => -1,
                                                 ],
                                             ) !!}
                                             {!! Form::hidden(
@@ -253,7 +253,6 @@
                                                     $total_weight =
                                                         ($previousDataArr[$target->id]['weight'] ?? 0.0) +
                                                         ($eventTotal[$target->id]['total_weight'] ?? 0.0);
-
                                                 @endphp
                                                 <!-- default show total achived mark. than show oic total mark thats save in database-->
                                                 {!! Form::text(
@@ -326,7 +325,6 @@
                             <button type="button" class="btn blue" id="saveAsDraft" value="1">
                                 @lang('label.SAVE_AS_DRAFT')</button>
 
-
                             @if (empty($request->squad_id) && empty($request->battery_id))
                                 <button type="button" class="btn green" id="submitBtn" value="2"
                                     data-remote="false">
@@ -335,15 +333,18 @@
                         </div>
                     </div>
                 </div>
-            @elseif(isset($lockInfo))
+            @elseif(!empty($lockInfo) && $lockInfo->status == 1)
                 <div class="col-md-offset-5 col-md-5">
                     @canany(['br_oic', 'rect_oic'])
                         @if (empty($brOicMarkingLockStatus))
-                            <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
-                                href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top" data-rel="tooltip"
-                                data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i class="fa fa-unlock text-white"></i>
-                                @lang('label.REQUEST_TO_UNLOCK')
-                            </a>
+                            @if (empty($request->squad_id) && empty($request->battery_id))
+                                <a class="btn btn-md btn-danger tooltips" data-toggle="modal"
+                                    href="#unlockForMark-{!! $lockInfo->id !!}" data-placement="top"
+                                    data-rel="tooltip" data-original-title="@lang('label.REQUEST_TO_UNLOCK')"><i
+                                        class="fa fa-unlock text-white"></i>
+                                    @lang('label.REQUEST_TO_UNLOCK')
+                                </a>
+                            @endif
                         @else
                             <span class='label label-danger'>
                                 @lang('label.OBSERVATION_MARK_HAS_BEEN_LOCKED')
@@ -364,12 +365,8 @@
                             <div class="modal-body">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="request-to-unlock">
-                                            <i class="fa fa-exclamation-triangle fa-fw"></i>@lang('label.ALERT_MESSAGE_FOR_MUTUAL_ASSESSMENT_COMD')
-                                        </div>
                                         <p>@lang('label.UNLOCK_INSTRUCTION_FOR_MARK_INFO') <span class="text-danger"> *</span></p>
                                         {{ Form::textarea('unlock_message', null, ['class' => 'form-control', 'required', 'id' => 'unlockMessage']) }}
-
                                     </div>
                                 </div>
                             </div>
@@ -395,12 +392,10 @@
 </div>
 <!-- Modal start -->
 <div class="modal fade" id="showStatusModal" tabindex="-1" role="basic" aria-hidden="true">
-    <div id="showStatus"></div>
+    <div id="showCharAssessmentStatus"></div>
 </div>
 <!-- Modal end-->
 
 <script src="{{ asset('public/js/custom.js') }}" type="text/javascript"></script>
 
-<script type='text/javascript'>
- 
-</script>
+<script type='text/javascript'></script>

@@ -76,7 +76,7 @@ class UnlockInstructorRequestController extends Controller
             ->where('term_to_batch.active', '1')
             ->select('term.name', 'term.id')->first();
 
-        // dd($activeTrainingYearInfo->id, $batchInfo->id, $termInfo->id);
+     // dd($activeTrainingYearInfo->id, $batchInfo->id, $termInfo->id);
 
      // -- Security Check ------ access only Bn Comd
         if (!in_array(Auth::user()->group_id, [6])) {

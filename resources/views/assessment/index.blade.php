@@ -39,7 +39,6 @@
                             </strong></div>
                     </div>
                 </div>
-
             </div>
             <div class="row">
                 <div class="col-md-12">
@@ -984,7 +983,7 @@
                                             App.unblockUI();
                                         }
                                     }); //ajax
-                                    
+
                                 App.unblockUI();
                             },
                             error: function(jqXhr, ajaxOptions, thrownError) {

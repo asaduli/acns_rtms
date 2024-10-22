@@ -110,7 +110,8 @@
 						   App.blockUI({boxed: true});
 						},
 						success: function (res) {
-							toastr.success('@lang("label.REQUEST_HAS_BEEN_UNLOCKED")', options);
+                            toastr.success(res, res.message, options);
+							// toastr.success('@lang("label.REQUEST_HAS_BEEN_UNLOCKED")', options);
 							setTimeout(function () {
 								location.reload();
 							}, 1000)
