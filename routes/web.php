@@ -78,7 +78,14 @@ use App\Http\Controllers\SquadController;
 use App\Http\Controllers\SquadToBatchController;
 use App\Http\Controllers\SquadWiseGradingSystemController;
 use App\Http\Controllers\DetailEventResultReportController;
+use App\Http\Controllers\DynamicSearchController;
+use App\Http\Controllers\MarkWtDistrReportController;
+use App\Http\Controllers\NominalRollReportController;
+use App\Http\Controllers\RecruitBioDataReportController;
+use App\Http\Controllers\RecruitProfileReportController;
 use App\Http\Controllers\RecruitPunishmentReportController;
+use App\Http\Controllers\RevisedEventController;
+use App\Http\Controllers\RevisedNoOfParticularController;
 use App\Http\Controllers\StateWiseDetailsReportController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\SubjectToModuleController;
@@ -93,6 +100,7 @@ use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeDistributionController;
 use App\Http\Controllers\TrainingYearController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UnitDistributionDemandController;
 use App\Http\Controllers\UnlockDonationMarkController;
 use App\Http\Controllers\UnlockInstructorRequestController;
 use App\Http\Controllers\UnlockMutualAssessmentRequestController;
@@ -105,7 +113,9 @@ use App\Models\Batch;
 use App\Models\EduLevel;
 use App\Models\ModifyRctPosition;
 use App\Models\Recruit;
+use App\Models\RecruitToTrade;
 use App\Models\Trade;
+use App\Models\UnitDistributionDemand;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Fluent;
@@ -119,6 +129,40 @@ Route::get('/', function () {
         return view('auth.login');
     }
 });
+
+
+
+
+// Route::get('unitDummy',function(){
+
+
+//            $recruitData= Recruit::where('batch_id',Batch::active()->first()->id)->pluck('full_name','id');
+
+
+//            $tradeList= Trade::where('type', '1')->orderBy('order')->pluck('name','id');
+
+//            $demandList =[8,5,23,9,63,227,277,154,97];
+//            $i=0;
+//             foreach($tradeList as $tradeId=>$trade){
+//                 $recruitForTrade = $recruitData->take($demandList[$i]);
+                
+//                       $recruitForTrade->each(function ($item,$key) use($tradeId){
+
+//                                 $dataForInsert = new RecruitToTrade() ;
+//                                 $dataForInsert->trade_id = $tradeId;
+//                                 $dataForInsert->recruit_id = $key;
+//                                 $dataForInsert->updated_by = Auth::id();
+//                                 $dataForInsert->updated_at = date('Y-m-d H:i:s');
+//                                 $dataForInsert->save();  
+
+//                 });
+//                 $recruitData= $recruitData->diffKeys($recruitForTrade);
+//                 $i++;
+    
+
+//             }
+//             return ('Successful');
+// });
 
 
 
@@ -928,9 +972,17 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
 
     Route::group(['middleware' => ['active.batch']], function(){
         Route::get('tradeDistribution', [TradeDistributionController::class, 'index']);
-        Route::post('tradeDistribution/saveDistribution', [TradeDistributionController::class, 'saveDistribution']);
+        Route::post('tradeDistribution/saveDemand', [TradeDistributionController::class, 'saveDemand']);
+        Route::get('tradeDistribution/distribute', [TradeDistributionController::class, 'distribute']);
     });
 
+    Route::group(['middleware' => ['active.batch']], function(){
+        Route::get('unitDistributionDemand', [UnitDistributionDemandController::class, 'index']);
+        Route::post('unitDistributionDemand/saveDistributionDemand', [UnitDistributionDemandController::class, 'saveDistribution']);
+        Route::get('unitDistributionDemand/distribution', [UnitDistributionDemandController::class,'distribution']);
+    });
+
+    
     // Route::get('recruitPunishment', [RecruitPunishmentController::class, 'index']);
     // Route::get('recruitPunishment/create', [RecruitPunishmentController::class, 'create']);
     // Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);
