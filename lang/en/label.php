@@ -2246,6 +2246,8 @@ return [
     'YOU_CAN_NOT_CLONE_TERM_RIGHT_NOW' => 'You cannot clone term right now as all the terms are assigned with recruit',
     'RECRUIT_COULD_NOT_BE_CLONED_TO_TERM' => 'Recruit could not be cloned to term',
     'UNABLE_TO_CLONE_ALL_TERM_RECRUIT_ARE_NOT_ASSIGNED' => 'Unable to clone, as no recruit is assined to any term ',
-    '' => '',
-    '' => '',
+    'UNIT_DISTRIBUTION'=>'Unit Distribution',
+    'DEMAND_HAS_BEEN_LOCKED'=>'Demand has been locked',
+    'UNIT_DISTRIBUTION_DEMAND'=>'Unit Distribution Demand'
+
 ];
