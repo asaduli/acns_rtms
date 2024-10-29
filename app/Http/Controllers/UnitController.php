@@ -11,12 +11,14 @@ use Redirect;
 use Helper;
 use Response;
 use App;
+use App\Models\UnitBranch;
 use View;
 use PDF;
 use Auth;
 use Input;
 use Common;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 
 class UnitController extends Controller
 {
@@ -35,8 +37,7 @@ class UnitController extends Controller
         //passing param for custom function
         $qpArr = $request->all();
 
-        $targetArr = Unit::select('unit.id', 'unit.name', 'unit.order', 'unit.status')
-            ->orderBy('unit.order', 'asc');
+        $targetArr = Unit::with('unitBranch')->orderBy('unit.order', 'asc');
 
         //begin filtering
         $searchText = $request->fil_search;
@@ -45,7 +46,6 @@ class UnitController extends Controller
                 $query->where('unit.name', 'LIKE', '%' . $searchText . '%');
             });
         }
-
 
         //end filtering
         $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
@@ -65,10 +65,12 @@ class UnitController extends Controller
     {
         //passing param for custom function
         $qpArr = $request->all();
+        $branchList = UnitBranch::active()->pluck('name','id')->prepend(__('label.SELECT_BRANCH_OPT'),0);
+
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->controller, 1);
         $lastOrderNumber = Helper::getLastOrder($this->controller, 1);
 
-        return view('unit.create')->with(compact('qpArr', 'orderList', 'lastOrderNumber'));
+        return view('unit.create')->with(compact('qpArr', 'orderList', 'lastOrderNumber','branchList'));
     }
 
     public function store(Request $request)
@@ -80,6 +82,7 @@ class UnitController extends Controller
         $messages = [];
         $validator = Validator::make($request->all(), [
             'name' => 'required|unique:unit',
+            'unit_branch_id' => 'required|not_in:0',
             'order' => 'required|not_in:0'
         ], $messages);
 
@@ -93,6 +96,7 @@ class UnitController extends Controller
 
         $target = new Unit;
         $target->name = $request->name;
+        $target->unit_branch_id= $request->unit_branch_id;
         $target->order = 0;
         $target->status = $request->status;
 
@@ -109,6 +113,9 @@ class UnitController extends Controller
     public function edit(Request $request, $id)
     {
         $target = Unit::find($id);
+        ;
+        $branchList = UnitBranch::active()->pluck('name','id')->prepend(__('label.SELECT_BRANCH_OPT'),0)->toArray();
+
         $orderList = array('0' => __('label.SELECT_ORDER_OPT')) + Helper::getOrderList($this->controller, 2);
 
         if (empty($target)) {
@@ -119,7 +126,7 @@ class UnitController extends Controller
         //passing param for custom function
         $qpArr = $request->all();
 
-        return view('unit.edit')->with(compact('target', 'qpArr', 'orderList'));
+        return view('unit.edit')->with(compact('target', 'qpArr', 'orderList','branchList'));
     }
 
     public function update(Request $request, $id)
@@ -134,6 +141,7 @@ class UnitController extends Controller
         $messages = [];
         $validator = Validator::make($request->all(), [
             'name' => 'required|unique:unit,name,' . $id,
+            'unit_branch_id' => 'required|not_in:0',
             'order' => 'required|not_in:0'
         ], $messages);
 
@@ -144,6 +152,7 @@ class UnitController extends Controller
         }
 
         $target->name = $request->name;
+        $target->unit_branch_id = $request->unit_branch_id;
         $target->order = $request->order;
         $target->status = $request->status;
 

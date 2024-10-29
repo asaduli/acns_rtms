@@ -1895,3 +1895,4 @@ INSERT INTO `rec_division` (`id`, `name`, `category`, `order`, `status`) VALUES
 	(4, 'Technical', '2', 4, '1'),
 	(5, 'Other', '2', 5, '1');
 
+ALTER TABLE `unit` CHANGE COLUMN `unit_branch_id` `unit_branch_id` INT(11) NOT NULL AFTER `id`;

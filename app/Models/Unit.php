@@ -23,4 +23,9 @@ class Unit extends Model {
         });
     }
 
+    public function unitBranch(){
+
+        return $this->belongsTo(UnitBranch::class);
+    }
+
 }

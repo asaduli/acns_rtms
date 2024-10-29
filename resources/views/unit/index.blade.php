@@ -54,6 +54,7 @@
                         <tr>
                             <th class="text-center vcenter">@lang('label.SL_NO')</th>
                             <th class="vcenter">@lang('label.NAME')</th>
+                            <th class="vcenter">@lang('label.BRANCH_NAME')</th>
                             <th class="text-center vcenter">@lang('label.ORDER')</th>
                             <th class="text-center vcenter">@lang('label.STATUS')</th>
                             <th class="td-actions text-center vcenter">@lang('label.ACTION')</th>
@@ -67,9 +68,12 @@
                         $sl = ($page - 1) * Session::get('paginatorCount');
                         ?>
                         @foreach($targetArr as $target)
+
+
                         <tr>
                             <td class="text-center vcenter">{{ ++$sl }}</td>
                             <td class="vcenter">{{ $target->name }}</td>
+                            <td class="vcenter">{{ $target->unitBranch->name ??''}}</td>
                             <td class="text-center vcenter">{{ $target->order }}</td>
                             <td class="text-center vcenter">
                                 @if($target->status == '1')

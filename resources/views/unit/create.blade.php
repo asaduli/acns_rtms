@@ -21,6 +21,15 @@
                                 <span class="text-danger">{{ $errors->first('name') }}</span>
                             </div>
                         </div>
+                        <div id="branch">
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="branchId">@lang('label.BRANCH') :<span class="text-danger"> *</span></label>
+                                <div class="col-md-8">
+                                    {!! Form::select('unit_branch_id', $branchList, null, ['class' => 'form-control js-source-states', 'id' => 'branchId']) !!}
+                                    <span class="text-danger">{{ $errors->first('unit_branch_id') }}</span>
+                                </div>
+                            </div>
+                        </div>
                         <div id="order">
                             <div class="form-group">
                                 <label class="control-label col-md-4" for="order">@lang('label.ORDER') :<span class="text-danger"> *</span></label>
