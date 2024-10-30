@@ -1895,3 +1895,32 @@ INSERT INTO `rec_division` (`id`, `name`, `category`, `order`, `status`) VALUES
 	(4, 'Technical', '2', 4, '1'),
 	(5, 'Other', '2', 5, '1');
 
+DROP TABLE IF EXISTS `recruit_to_trade`;
+CREATE TABLE IF NOT EXISTS `recruit_to_trade` (
+  `recruit_id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `trade_id` int(11) unsigned NOT NULL,
+  `trade_allocation_type` enum('1','2','3') NOT NULL COMMENT '1 : on-admission, 2 : requested, 3 : system',
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`recruit_id`) USING BTREE,
+  KEY `trade_id` (`trade_id`),
+  CONSTRAINT `FK_recruit_to_trade_recruit` FOREIGN KEY (`recruit_id`) REFERENCES `recruit` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `FK_recruit_to_trade_trades` FOREIGN KEY (`trade_id`) REFERENCES `trades` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci ROW_FORMAT=COMPACT;
+
+DELETE FROM `recruit_to_trade`;
+
+DROP TABLE IF EXISTS `trade_distributions`;
+CREATE TABLE IF NOT EXISTS `trade_distributions` (
+  `batch_id` int(11) unsigned NOT NULL,
+  `demand` text NOT NULL,
+  `distribution` longblob DEFAULT NULL,
+  `status` enum('1','2') NOT NULL COMMENT '1 : drafted, 2 = locked',
+  `created_at` datetime NOT NULL,
+  `created_by` int(11) unsigned NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `updated_by` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`batch_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC;
+
+DELETE FROM `trade_distributions`;

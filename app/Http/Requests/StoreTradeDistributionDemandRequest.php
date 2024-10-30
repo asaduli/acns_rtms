@@ -32,20 +32,20 @@ class StoreTradeDistributionDemandRequest extends FormRequest
         return [
             'demands.*' => 'array',
             'demands.*.trade_id' => 'required|exists:trades,id',
-            'demands.*.trade' => 'required|exists:trades,name',
-            'demands.*.allocation' => 'array',
-            'demands.*.allocation.*.division_category_id' => 'required|in:1,2',
-            'demands.*.allocation.*.division_category' => 'required|in:science,non_science',
-            'demands.*.allocation.*.number' => 'nullable|gt:0',
+            // 'demands.*.trade_name' => 'required|exists:trades,name',
+            'demands.*.allocations' => 'array',
+            // 'demands.*.allocations.*.division_category_id' => 'required|in:1,2',
+            'demands.*.allocations.*.division_category' => 'required|in:science,non-science',
+            'demands.*.allocations.*.number' => 'nullable|gt:0',
             'demands.*.player_acquisition' => 'boolean',
-            'trigger' => 'required|in:draft,save_and_start_distribution',
+            // 'trigger' => 'required|in:draft,save_and_start_distribution',
         ];
     }
 
     public function messages()
     {
         return [
-            'demands.*.allocation.*.number.gt' => __('label.0_IS_NOT_ALLOWED_INSTEAD_LEAVE_EMPTY'),
+            'demands.*.allocations.*.number.gt' => __('label.0_IS_NOT_ALLOWED_INSTEAD_LEAVE_EMPTY'),
         ];
     }
 
@@ -55,7 +55,7 @@ class StoreTradeDistributionDemandRequest extends FormRequest
         $validator->after(function ($validator) {
 
             #region validation: at least one divison
-            $this->collect('demands')->pluck('allocation')->each(function($item, $key) use($validator){
+            $this->collect('demands')->pluck('allocations')->each(function($item, $key) use($validator){
                 if(collect($item)->pluck('number')->filter(fn($item) => $item)->isEmpty()){
                     $validator->errors()->add(
                         'division', __('label.YOU_MUST_ENTER_DEMAND_TO_AT_LEAST_ONE_DIVISION_FOR_EACH_TRADE')
@@ -96,15 +96,15 @@ class StoreTradeDistributionDemandRequest extends FormRequest
                                                         ->filter(fn($item) => $item->academic_level_id == 1)
                                                         ->map(function($item){
                                                             $item->getRelationValue('division')->category == 1 ?
-                                                            $item->getRelationValue('division')->category_name = 'science' : $item->getRelationValue('division')->category_name = 'non_science';
+                                                            $item->getRelationValue('division')->category_name = 'science' : $item->getRelationValue('division')->category_name = 'non-science';
                                                             return $item->getRelationValue('division');
                                                         })
                                                         ->countBy('category_name')
-                                                        ->union(['science' => 0, 'non_science' => 0]);
+                                                        ->union(['science' => 0, 'non-science' => 0]);
 
 
             $divisionWiseAllocationFromDemand = $this->collect('demands')
-                                        ->pluck('allocation')
+                                        ->pluck('allocations')
                                         ->collapse()
                                         ->mapToGroups(fn($item, $key) => [ $item['division_category'] => $item['number'] ])
                                         ->transform(fn($item, $key) => $item->sum())
@@ -112,7 +112,7 @@ class StoreTradeDistributionDemandRequest extends FormRequest
 
                                             if( $divisionWiseAllocationFromSystem->get($division) < $count ){
                                                 $validator->errors()->add(
-                                                    'allocation', __('label.DIVISION_WISE_TOTAL_TRADE_ALLOCATION_MUST_BE_EQUAL_OR_LESS_THAN_DIVISION_WISE_TOTAL_RECRUIT_NUMBER')
+                                                    'allocations', __('label.SYSTEM_HAS_X_NUMBER_OF_RECRUITS_IN_SCIENCE_AND_X_NUMBER_OF_RECRUITS_IN_NON_SCIECNE_DEMAND_HAS_BEEN_OVERFLOWN', ['total_recruits_of_science' => $divisionWiseAllocationFromSystem->get('science'), 'total_recruits_of_non_scienc' => $divisionWiseAllocationFromSystem->get('non-science')])
                                                 );
                                             };
 

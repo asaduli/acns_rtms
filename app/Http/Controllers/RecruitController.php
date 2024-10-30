@@ -156,17 +156,14 @@ class RecruitController extends Controller {
         $rules = [
             'batch_id' => ['required', 'not_in:0', Rule::exists(Batch::class, 'id')->where('status', '1')],
             'bru_id' => 'required|not_in:0',
-            // 'arms_svc_id' => 'required|not_in:0',
             'trade_id' => ['nullable', Rule::exists(Trade::class, 'id')],
             'recruit_no' => 'required|numeric|unique:recruit',
             'army_no' => 'nullable|numeric|unique:recruit',
             'full_name' => 'required',
-            // 'date_of_birth' => 'required|date',
             'religion_id' => 'required|not_in:0',
             'mobile_no' => 'nullable',
             'height_feet' => ['nullable', 'required_with:height_inch'],
             'height_inch' => ['nullable', 'required_with:height_feet'],
-            // 'blood_group_id' => 'required|not_in:0',
             'is_player' => 'sometimes|accepted',
             'photo' => 'sometimes|nullable|max:250|mimes:jpeg,png,jpg',
             'status' => 'required|in:0,1'
@@ -188,40 +185,41 @@ class RecruitController extends Controller {
             $file->move('public/uploads/recruit', $fileName);
         }
 
-        $target = new Recruit;
-        $target->batch_id = $validatedData->get('batch_id');
-        // $target->appointment_id = $validatedData->appointment_id;
-        // $target->arms_svc_id = $validatedData->arms_svc_id;
-        $target->bru_id = $validatedData->get('bru_id');
-        $target->trade_id = $validatedData->get('trade_id');
-        $target->recruit_no = $validatedData->get('recruit_no');
-        $target->army_no = $validatedData->get('army_no');
-        $target->full_name = $validatedData->get('full_name');
-        // $target->nick_name = $validatedData->nick_name;
-        // $target->date_of_birth = $validatedData->date_of_birth;
-        // $target->nid_no = !empty($validatedData->nid_no) ? $validatedData->nid_no : null;
-        // $target->birth_certificate_no = $validatedData->birth_certificate_no;
-        $target->religion_id = $validatedData->get('religion_id');
-        // $target->email = $validatedData->email;
-        $target->mobile_no = $validatedData->get('mobile_no');
-        $target->height_feet = $validatedData->get('height_feet');
-        $target->height_inch = $validatedData->get('height_inch');
-        // $target->transferred_unit = $validatedData->transferred_unit;
-        // $target->indentification_mark = $validatedData->indentification_mark;
-        // $target->cast = $validatedData->cast;
-        // $target->interview_taken = !empty($validatedData->interview_taken) ?  $validatedData->interview_taken : '0';
-        // $target->interview_remarks = $validatedData->interview_remarks;
-        $target->is_player = $validatedData->get('is_player', '0');
-        $target->status = $validatedData->get('status');
-        $target->photo = $fileName;
+        DB::beginTransaction();
+        try {
+            $target = new Recruit;
+            $target->batch_id = $validatedData->get('batch_id');
+            $target->bru_id = $validatedData->get('bru_id');
+            // $target->trade_id = $validatedData->get('trade_id');
+            $target->recruit_no = $validatedData->get('recruit_no');
+            $target->army_no = $validatedData->get('army_no');
+            $target->full_name = $validatedData->get('full_name');
+            $target->religion_id = $validatedData->get('religion_id');
+            $target->mobile_no = $validatedData->get('mobile_no');
+            $target->height_feet = $validatedData->get('height_feet');
+            $target->height_inch = $validatedData->get('height_inch');
+            $target->is_player = $validatedData->get('is_player', '0');
+            $target->status = $validatedData->get('status');
+            $target->photo = $fileName;
+            $target->save();
 
-        if ($target->save()) {
-            Session::flash('success', __('label.RECRUIT_CREATED_SUCCESSFULLY'));
-            return redirect('recruit');
-        } else {
+            $target->recruitToTrade()->create([
+                'trade_id' => $validatedData->get('trade_id'),
+                'trade_allocation_type' => '1',
+            ]);
+
+            $target->push();
+            DB::commit();
+        } catch (\Exception $e) {
+            File::delete(public_path("uploads/recruit/$fileName"));
+            DB::rollback();
+            throw $e;
             Session::flash('error', __('label.RECRUIT_COULD_NOT_BE_CREATED'));
             return redirect('recruit/create' . $pageNumber);
         }
+
+        Session::flash('success', __('label.RECRUIT_CREATED_SUCCESSFULLY'));
+        return redirect('recruit');
     }
 
     public function edit(Request $request, $id) {
@@ -289,17 +287,14 @@ class RecruitController extends Controller {
         $rules = [
             'batch_id' => ['required', 'not_in:0', Rule::exists(Batch::class, 'id')->where('status', '1')],
             'bru_id' => 'required|not_in:0',
-            // 'arms_svc_id' => 'required|not_in:0',
             'trade_id' => ['nullable', Rule::exists(Trade::class, 'id')],
             'recruit_no' => ['required', 'numeric', Rule::unique(Recruit::class)->ignore($target)],
             'army_no' => ['nullable', 'numeric', Rule::unique(Recruit::class)->ignore($target)],
             'full_name' => 'required',
-            // 'date_of_birth' => 'required|date',
             'religion_id' => 'required|not_in:0',
             'mobile_no' => 'nullable',
             'height_feet' => ['nullable', 'required_with:height_inch'],
             'height_inch' => ['nullable', 'required_with:height_feet'],
-            // 'blood_group_id' => 'required|not_in:0',
             'is_player' => 'sometimes|accepted',
             'photo' => 'sometimes|nullable|max:250|mimes:jpeg,png,jpg',
             'status' => 'required|in:0,1'
@@ -322,40 +317,38 @@ class RecruitController extends Controller {
             $file->move('public/uploads/recruit', $fileName);
         }
 
-        $target->batch_id = $validatedData->get('batch_id');
-        // $target->appointment_id = $validatedData->appointment_id;
-        // $target->arms_svc_id = $validatedData->arms_svc_id;
-        $target->bru_id = $validatedData->get('bru_id');
-        $target->trade_id = $validatedData->get('trade_id');
-        $target->recruit_no = $validatedData->get('recruit_no');
-        $target->army_no = $validatedData->get('army_no');
-        $target->full_name = $validatedData->get('full_name');
-        // $target->nick_name = $validatedData->nick_name;
-        // $target->date_of_birth = $validatedData->date_of_birth;
-        // $target->nid_no = !empty($validatedData->nid_no) ? $validatedData->nid_no : null;
-        // $target->birth_certificate_no = $validatedData->birth_certificate_no;
-        $target->religion_id = $validatedData->get('religion_id');
-        // $target->email = $validatedData->email;
-        $target->mobile_no = $validatedData->get('mobile_no');
-        $target->height_feet = $validatedData->get('height_feet');
-        $target->height_inch = $validatedData->get('height_inch');
-        // $target->transferred_unit = $validatedData->transferred_unit;
-        // $target->indentification_mark = $validatedData->indentification_mark;
-        // $target->cast = $validatedData->cast;
-        // $target->interview_taken = !empty($validatedData->interview_taken) ?  $validatedData->interview_taken : '0';
-        // $target->interview_remarks = $validatedData->interview_remarks;
-        // $target->blood_group_id = $validatedData->blood_group_id;
-        $target->is_player = $validatedData->get('is_player', '0');
-        $target->status = $validatedData->get('status');
-        $target->photo = $fileName ?? $target->photo;
 
-        if ($target->save()) {
-            Session::flash('success', __('label.RECRUIT_UPDATED_SUCCESSFULLY'));
-            return redirect('recruit' . $pageNumber);
-        } else {
+        DB::beginTransaction();
+        try {
+            $target->batch_id = $validatedData->get('batch_id');
+            $target->bru_id = $validatedData->get('bru_id');
+            // $target->trade_id = $validatedData->get('trade_id');
+            $target->recruit_no = $validatedData->get('recruit_no');
+            $target->army_no = $validatedData->get('army_no');
+            $target->full_name = $validatedData->get('full_name');
+            $target->religion_id = $validatedData->get('religion_id');
+            $target->mobile_no = $validatedData->get('mobile_no');
+            $target->height_feet = $validatedData->get('height_feet');
+            $target->height_inch = $validatedData->get('height_inch');
+            $target->is_player = $validatedData->get('is_player', '0');
+            $target->status = $validatedData->get('status');
+            $target->photo = $fileName ?? $target->photo;
+
+            $target->recruitToTrade->trade_id = $validatedData->get('trade_id');
+
+            $target->push();
+
+            DB::commit();
+        } catch (\Exception $e) {
+            File::delete(public_path("uploads/recruit/$fileName"));
+            DB::rollback();
+            throw $e;
             Session::flash('error', __('label.RECRUIT_COULD_NOT_BE_UPDATED'));
             return redirect('recruit/' . $id . '/edit' . $pageNumber);
         }
+
+        Session::flash('success', __('label.RECRUIT_UPDATED_SUCCESSFULLY'));
+        return redirect('recruit' . $pageNumber);
     }
 
     public function destroy(Request $request, $id) {
