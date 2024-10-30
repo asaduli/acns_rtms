@@ -117,11 +117,11 @@ use App\Models\Recruit;
 use App\Models\RecruitToTrade;
 use App\Models\Trade;
 use App\Models\UnitDistributionDemand;
+use App\Models\TradeDistribution;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
-use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Averages;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -171,68 +171,59 @@ Route::get('/', function () {
 
 
 
-// Route::get('recruit-modify', function(){
-//     $recruits = Batch::active()
-//                     ->with('recruits')
-//                     ->first()
-//                     ->recruits
-//                     // ->random(400)  /* for hsc insertion */
-//                     ->each(function($item, $key){
-//                         // echo $item->full_name;
-//                         $education = new EduLevel;
-//                         $education->recruit_id = $item['id'];
-//                         $education->academic_level_id = 2;
-//                         $education->division = rand(1,5);
-//                         $education->grade_id = rand(1,11);
-//                         $education->board_id = rand(1,11);
-//                         $education->save();
-//                     });
-
-//     // dd($recruits);
-// });
 
 
 
 
 
-// Route::get('recruit-data-scaffolding', function () {
-//     $trades = Trade::all();
-//     $trade1 = $trades->where('type', '1');
-
-//     $recruitData = collect(range(1, 988))->transform(function ($value, $index) {
-//         return [
-//             "merit" => $value,
-//             ...(in_array(rand(1, 10), [2, 5, 7, 9]) ? ["division" => "science"] : ["division" => "non-science"]),
-//             "trade" => null,
-//         ];
-//     })
-//         ->transform(function ($value, $index) use ($trades) {
-//             //DMT assigning
-//             $value['trade'] = in_array(rand(1, 15), [6]) ? $trades->where('name', 'DMT')->first()->name : null;
-//             return $value;
-//         })
-//         ->transform(function ($value, $index) use ($trade1) {
-//             //trade1 assigning (recommendation, request)
-//             if (is_null($value['trade'])) {
-//                 $value['trade'] = in_array(rand(1, 200), [6]) ? $trade1->shuffle()->first()->name : null;
-//             }
-//             return $value;
-//         });
-//     // ->pluck('trade')
-//     // ->unique()
-//     // ->dd();
-
-//     file_put_contents(public_path('recruit data.json'), $recruitData->toJson(JSON_PRETTY_PRINT));
-// });
 
 
 
-// Route::get('position-setter', function(){
+Route::get('test', function(){
+    // RecruitToTrade::all()->each(function($item, $key){
+    //     $recruit = Recruit::find($item->recruit_id);
+    //     $recruit->trade_id = $item->trade_id;
+    //     $recruit->save();
+    // });
+});
+
+Route::get('recruit-to-trade-fillup-from-recruit', function(){
+
+    // Recruit::whereNotNull('trade_id')->get()->each(function($item, $key){
+    //     $item->recruitToTrade()->create([
+    //         'trade_id' => $item->trade_id,
+    //     ]);
+    //     $item->push();
+    // });
+
+});
+
+Route::get('recruit-modify', function(){
+    // $recruits = Batch::active()
+    //                 ->with('recruits')
+    //                 ->first()
+    //                 ->recruits
+    //                 // ->random(400)  /* for hsc insertion */
+    //                 ->each(function($item, $key){
+    //                     // echo $item->full_name;
+    //                     $education = new EduLevel;
+    //                     $education->recruit_id = $item['id'];
+    //                     $education->academic_level_id = 2;
+    //                     $education->division = rand(1,5);
+    //                     $education->grade_id = rand(1,11);
+    //                     $education->board_id = rand(1,11);
+    //                     $education->save();
+    //                 });
+
+    // dd($recruits);
+});
+
+Route::get('position-setter', function(){
     // Recruit::all()
     //         ->each(function($item, $key){
     //             $recruitPosition = new ModifyRctPosition;
     //             $recruitPosition->batch_id = $item->batch_id;
-    //             $recruitPosition->term_id = 1;
+    //             // $recruitPosition->term_id = 1;
     //             $recruitPosition->rect_id = $item->id;
     //             $recruitPosition->system_position = rand(1, 863);
     //             $recruitPosition->actual_position = ++$key;
@@ -240,136 +231,6 @@ Route::get('/', function () {
     //             $recruitPosition->updated_at = date('Y-m-d H:i:s');
     //             $recruitPosition->save();
     //         });
-// });
-
-
-
-Route::get('test', function () {
-
-    // ini_set('max_execution_time', '0');
-    // $recruitData = collect(json_decode(file_get_contents(public_path('recruit data.json')), true));
-    // $demandList = collect(json_decode(file_get_contents(public_path('demand list.json')), true))
-    //                     ->transform(function($item, $key) use($recruitData){
-    //                         // dd($item['demands']['number']);
-    //                         $item['target_average'] = $recruitData->avg('merit');
-    //                         $item['total_target_merit'] = round($item['demands']['number'] * $recruitData->avg('merit'));
-    //                         return $item;
-    //                     });
-
-    // // dd($demandList);
-    // // dd($demandList->pluck('demands')->collapse()->sum('number'));
-
-    // $demandList = $demandList->pipe(function($demandList){
-    //                             return $demandList->whereNotIn('trade', $demandList->duplicates('trade'))
-    //                                             ->shuffle()
-    //                                             ->keyBy(fn($item) => "{$item['trade']}++{$item['demands']['division']}")
-    //                                             ->merge($demandList->keyBy(fn($item) => "{$item['trade']}++{$item['demands']['division']}"))
-    //                                             ->values();
-    //                         })
-    //                         ->transform(function ($item, $index) use (&$recruitData) {
-
-
-    //     [$nominatedForThisTrade, $alreadyHasThisTrade] = $recruitData->whereIn('division', $item['demands']['division'])
-    //                                                                 ->reject(fn($recruit, $index) => isset($recruit['alotted_trade']) && $recruit['alotted_trade'] != $item['trade'])
-    //                                                                 ->when($item['player_acquisition'] == false, fn($recruits) => $recruits->reject(fn($recruit, $key) => $recruit['is_player']))
-    //                                                                 ->keyBy('merit')
-    //                                                                 ->partition(function($value, $index){
-    //                                                                     return is_null($value['alotted_trade']);
-    //                                                                 });
-    //     // dd($nominatedForThisTrade, $alreadyHasThisTrade);
-
-    //     $distributedRecruitDataForPluck = $recruitData->pipe(function($collection) use($item){
-    //                                                     return $collection->splitIn($item['demands']['number'])
-    //                                                                     ->transform(fn($item, $key) => $item->keyBy('merit'))
-    //                                                                     ->keyBy(fn($item, $key) => "{$item->first()['merit']}-{$item->last()['merit']}");
-    //                                                 });
-
-    //     $distributedRecruitDataAfterSelection = $distributedRecruitDataForPluck->map(fn($item, $value) => []);
-
-    //     $distributedRecruitDataForPluck = $distributedRecruitDataForPluck->transform(function($item, $key) use($nominatedForThisTrade){
-    //                                         $item = collect($item)->intersectByKeys($nominatedForThisTrade);
-    //                                         return $item;
-    //                                     })
-    //                                     ->filter(fn($item, $key) => $item->isNotEmpty());
-
-
-    //     $alreadyHasThisTrade->each(function($val, $ind) use(&$distributedRecruitDataAfterSelection){
-    //         $distributedRecruitDataAfterSelection->transform(function($item, $index) use($val, $ind) {
-    //             if($ind >= Str::of($index)->explode('-')->first() && $ind <= Str::of($index)->explode('-')->last()){
-    //                 $item[$ind] = $val;
-    //             }
-    //             return $item;
-    //         });
-    //     });
-    //     // $item['total_target_merit'] -= $distributedRecruitDataAfterSelection->collapse()->sum('merit');
-    //     // dd($distributedRecruitDataForPluck, $distributedRecruitDataAfterSelection);
-    //     // dd($nominatedForThisTrade, $alreadyHasThisTrade, $distributedRecruitDataAfterSelection->collapse());
-
-
-
-
-
-
-
-
-
-
-
-    //     // $merit = false;
-    //     // $meritFromCurrentDistribution = [];
-    //     while($distributedRecruitDataAfterSelection->collapse()->count() < $item['demands']['number']){
-
-    //         $distributedRecruitDataForPluck->each(function($item1, $key) use(&$distributedRecruitDataAfterSelection,$item){
-
-    //             if($item1->isEmpty()){
-    //                 return true;
-    //             }
-
-    //             $step = 0;
-    //             $index = 0;
-    //             $merit = false;
-    //             while(!$merit){
-    //                 $merit = $item1->pull(round($item1->avg('merit')) + $step) ?? $item1->pull(round($item1->avg('merit')) - $step);
-
-    //                 // $merit = $index%2 ? $item1->get(round($item1->avg('merit')) + $step) : $item1->get(round($item1->avg('merit')) - $step);
-    //                 // $meritFromCurrentDistribution[] = $merit;
-
-    //                 if($merit){
-    //                     $distributedRecruitDataAfterSelection->transform(function($item, $index) use($merit){
-    //                         if($merit['merit'] >= Str::of($index)->explode('-')->first() && $merit['merit'] <= Str::of($index)->explode('-')->last()){
-    //                             $item[$merit['merit']] = $merit;
-    //                         }
-    //                         return $item;
-    //                     });
-    //                 }
-
-    //                 // $index++;
-    //                 $step++;
-    //                 // dump('trying');
-
-    //             }
-
-    //             if($distributedRecruitDataAfterSelection->collapse()->count() == $item['demands']['number']){
-    //                 return false;
-    //             }
-    //         });
-
-    //     }
-
-    //     $recruitData = $recruitData->keyBy('merit')->diffKeys($distributedRecruitDataAfterSelection->mapWithKeys(fn($item) => $item));
-    //     // dump($meritFromCurrentDistribution);
-
-    //     $item['distribution'] = $distributedRecruitDataAfterSelection->collapse()->pluck('merit');
-    //     $item['distribution_avg'] = $distributedRecruitDataAfterSelection->collapse()->avg('merit');
-    //     return $item;
-
-    // });
-
-
-    // dump(['result' => $demandList, 'recruitData' => $recruitData->groupBy('division')]);
-
-
-
 });
 
 
@@ -986,6 +847,7 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
         Route::get('tradeDistribution', [TradeDistributionController::class, 'index']);
         Route::post('tradeDistribution/saveDemand', [TradeDistributionController::class, 'saveDemand']);
         Route::get('tradeDistribution/distribute', [TradeDistributionController::class, 'distribute']);
+        Route::post('tradeDistribution/saveDistribution', [TradeDistributionController::class, 'saveDistribution']);
     });
 
     Route::group(['middleware' => ['active.batch']], function(){

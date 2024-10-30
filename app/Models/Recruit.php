@@ -54,9 +54,9 @@ class Recruit extends Model {
         return $this->batch->trainingYear();
     }
 
-    public function trade(){
-        return $this->belongsTo(Trade::class);
-    }
+    // public function trade(){
+    //     return $this->belongsTo(Trade::class);
+    // }
 
     public function education(){
         return $this->hasMany(EduLevel::class);
@@ -67,4 +67,16 @@ class Recruit extends Model {
     //         'year_achivement' => 'max',
     //     ]);
     // }
+
+    // public function trade(){
+    //     return $this->recruitToTrade;
+    // }
+
+    public function trade(){
+        return $this->recruitToTrade->trade();
+    }
+    public function recruitToTrade(){
+        return $this->hasOne(RecruitToTrade::class);
+    }
+
 }
