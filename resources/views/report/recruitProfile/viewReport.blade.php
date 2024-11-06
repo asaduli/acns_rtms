@@ -124,7 +124,7 @@
                                                 @endforeach
                                                 <tr class="bg-default">
                                                     <?php
-                                                    $totalPercentage = Helper::numberFormat($headerMksWtTotalArr['total_weight'] == 0.0 ? null : ((isset($markArr['weight']) ? $markArr->sum('weight') : 0) * 100) / $headerMksWtTotalArr['total_weight']);
+                                                    $totalPercentage = Helper::numberFormat($headerMksWtTotalArr['total_weight'] == 0.0 ? null : ((isset($mark['weight']) ? $mark['weight'] : 0) * 100) / $headerMksWtTotalArr['total_weight']);
                                                     ?>
                                                     <td class="vcenter text-right" colspan="2">
                                                         <strong>@lang('label.TOTAL')</strong>

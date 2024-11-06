@@ -15,9 +15,9 @@
     </div>
     <div class="col-md-12 margin-top-10">
         <div class="table-responsive">
-            <table class="table table-bordered table-hover">
+            <table class="table table-bordered table-hover" style="border-collapse: separate; border-spacing: 0px 1px;">
                 <thead>
-                    <tr>
+                    <tr style="outline: 0.5px solid #c3c3c3;">
                         <th class="vcenter">@lang('label.SL_NO')</th>
                         <th class="text-center vcenter">@lang('label.CHEST_NO')</th>
                         <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
@@ -58,8 +58,11 @@
                         $eventPartId = !empty($recruitArr['lockInfo']) ? $recruitArr['lockInfo']->id : null;
                         ?>
                         @foreach ($recruitArr['recruit'] as $target)
+                        @php
+                        $rowOutline = in_array($target->id, $dropRct) ? 'outline: 1px solid red;' : '';
+                        @endphp
                             <!-- foreach recruitArr -->
-                            <tr>
+                            <tr style="{{ $rowOutline }}">
                                 <td class="vcenter">{!! ++$sl !!}</td>
                                 <td class="vcenter text-center">{!! $target->army_no !!}</td>
                                 <td class="vcenter text-center">

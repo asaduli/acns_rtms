@@ -150,10 +150,9 @@
                                 <tr>
                                     <th class="vcenter" rowspan="2">@lang('label.SL_NO')</th>
                                     <th class="text-center vcenter" rowspan="2" >@lang('label.PHOTO')</th>
-                                    <th class="text-center vcenter" rowspan="2">@lang('label.CHEST_NO')</th>
+                                    <th class="text-center vcenter" rowspan="2">@lang('label.ARMY_NO')</th>
                                     <th class="text-center vcenter" rowspan="2">@lang('label.RECRUIT_NO')</th>
                                     <th class="text-center vcenter" rowspan="2">@lang('label.NAME')</th>
-                                    {{-- <th class="text-center vcenter" rowspan="2" >@lang('label.ARMS_SVC')</th> --}}
                                     <th class="text-center vcenter" rowspan="2">@lang('label.BATCH')</th>
                                     <th class=" vcenter text-center" colspan="3">@lang('label.WT')</th>
                                 </tr>
@@ -176,7 +175,6 @@
                                             <td class="vcenter text-center">{{ $student->army_no }}</td>
                                             <td class="vcenter text-center">{{ $student->recruit_no }}</td>
                                             <td class="vcenter">{{ $student->full_name }}</td>
-                                            {{-- <td class="vcenter text-center">{{ $student->arms_svc }}</td> --}}
                                             <td class="vcenter">{{ $student->batch }}</td>
                                             <td class="vcenter text-center">{{ $curatedWeight }}</td>
                                             <td class="vcenter text-center">{{ $student->total_achived_weight }}</td>

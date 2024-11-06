@@ -1937,6 +1937,10 @@ background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
     gap: 5px;
 }
 
+#punishmentModal i.fa.fa-eye {
+    color: #1e1e28;
+}
+
 .clone-modal-footer {
     margin-top: 10px;
 }

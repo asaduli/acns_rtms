@@ -58,18 +58,17 @@ class CharacterAssessmentMarkingController extends Controller
         $characterAssessmentList = CharacterAssessment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->prepend(__('label.SELECT_ASSESSMENT_ROLE'), 0);
 
         $characterRoleId = '';
-        if ( Gate::allows('br_oic')) {
-            $characterRoleId = CharacterAssessment::join('character_assessment_to_br_oic',function($join) use($activeBatchInfo){
-                                                         $join->on('character_assessment_to_br_oic.instr_role_id','character_assessment.id')
-                                                          ->where('character_assessment_to_br_oic.batch_id',$activeBatchInfo->id)
-                                                          ->where('character_assessment_to_br_oic.branch_oic_id',Auth::user()->id);
-                                                     })->orderBy('order', 'asc')->select('character_assessment.name', 'character_assessment.id')->first();
-
+        if (Gate::allows('br_oic')) {
+            $characterRoleId = CharacterAssessment::join('character_assessment_to_br_oic', function ($join) use ($activeBatchInfo) {
+                $join->on('character_assessment_to_br_oic.instr_role_id', 'character_assessment.id')
+                    ->where('character_assessment_to_br_oic.batch_id', $activeBatchInfo->id)
+                    ->where('character_assessment_to_br_oic.branch_oic_id', Auth::user()->id);
+            })->orderBy('order', 'asc')->select('character_assessment.name', 'character_assessment.id')->first();
         }
 
         // dd($characterRoleId);
 
-        return view('characterAssessmentMarking.index', compact('activeTrainingYearInfo', 'activeBatchInfo', 'characterAssessmentList','characterRoleId'));
+        return view('characterAssessmentMarking.index', compact('activeTrainingYearInfo', 'activeBatchInfo', 'characterAssessmentList', 'characterRoleId'));
     }
     public function getRecruitInfo(Request $request)
     {
@@ -92,15 +91,18 @@ class CharacterAssessmentMarkingController extends Controller
         $viewBattery = $this->getBattery($request->batch_id);
 
         //get last term
-                $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
-                ->where('term_to_batch.batch_id',  $request->batch_id)
-                ->pluck('term.id')->last();
+        $termId = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+            ->where('term_to_batch.batch_id',  $request->batch_id)
+            ->pluck('term.id')->last();
 
 
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
             ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
             // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+            ->leftJoin('drop_logs', function ($join) {
+                $join->on('drop_logs.recruit_id', 'recruit.id');
+            })
             ->where('recruit_to_squad.batch_id', $request->batch_id)
             ->where('recruit_to_squad.term_id', $termId)
             ->when($request->battery_id, function ($collection, $batteryId) {
@@ -109,8 +111,12 @@ class CharacterAssessmentMarkingController extends Controller
             ->when($request->squad_id, function ($collection, $squadId) {
                 $collection->where('recruit_to_squad.squad_id', $squadId);
             })
+            ->where(function ($query) {
+                $query->whereNull('drop_logs.status') // Include only those without drop_logs
+                    ->orWhere('drop_logs.status', '!=', 2); // Exclude drop_logs with status = 2
+            })
             // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
-            ->select('recruit.*','recruit_to_squad.squad_id')
+            ->select('recruit.*', 'recruit_to_squad.squad_id')
             ->orderBy('recruit.recruit_no', 'asc')
             ->orderBy('recruit_to_squad.squad_id', 'asc')
             ->get();
@@ -118,30 +124,30 @@ class CharacterAssessmentMarkingController extends Controller
 
 
         $particularData = ParticularWtDistr::where('particular_wt_distr.batch_id', $request->batch_id)
-                                            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
-                                            ->groupBy('particular_wt_distr.event_id')
-                                            ->get()->keyBy('event_id')->map(function ($item) {
-                                                return ['mark' => $item->mark, 'weight' => $item->weight];
-                                            });
+            ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
+            ->groupBy('particular_wt_distr.event_id')
+            ->get()->keyBy('event_id')->map(function ($item) {
+                return ['mark' => $item->mark, 'weight' => $item->weight];
+            });
 
         //get event and particular mark / wt
         $eventWtDistrData = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
-                                        ->where('event_wt_distr.batch_id', $request->batch_id)
-                                        ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
-                                        ->orderBy('order', 'asc')
-                                        ->get()->keyBy('id')->map(function ($item, $eventId) use ($particularData) {
-                                            return ['mark' => $item->mark ?? $particularData[$eventId]['mark'], 'weight' => $item->weight];
-                                        });
+            ->where('event_wt_distr.batch_id', $request->batch_id)
+            ->select('event.id', 'event_wt_distr.mark', 'event_wt_distr.weight')
+            ->orderBy('order', 'asc')
+            ->get()->keyBy('id')->map(function ($item, $eventId) use ($particularData) {
+                return ['mark' => $item->mark ?? $particularData[$eventId]['mark'], 'weight' => $item->weight];
+            });
 
 
 
         $markArr = Marking::where('batch_id', $request->batch_id)
-                        ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id', 'event_id'])
-                        ->map(function ($item, $recruitId) {
-                            return $item->map(function ($eventInfo, $eventId) {
-                                return ['mark' => $eventInfo->sum('mark'), 'weight' => $eventInfo->sum('weight')];
-                            });
-                        });
+            ->select('marking.recruit_id', 'marking.mark', 'marking.weight', 'marking.event_id')->get()->groupBy(['recruit_id', 'event_id'])
+            ->map(function ($item, $recruitId) {
+                return $item->map(function ($eventInfo, $eventId) {
+                    return ['mark' => $eventInfo->sum('mark'), 'weight' => $eventInfo->sum('weight')];
+                });
+            });
 
         $eventTotal = $markArr->map(function ($item, $recruitId) {
             return ['total_mark' => $item->sum('mark'), 'total_weight' => $item->sum('weight')];
@@ -165,13 +171,11 @@ class CharacterAssessmentMarkingController extends Controller
 
         //get lock info
         $lockInfo = CharacterAssessmentMarkingLock::leftJoin('users', 'users.id', '=', 'character_assessment_marking_lock.locked_by')
-                                                    ->join('rank', 'rank.id', '=', 'users.rank_id')
-                                                    ->where('character_assessment_marking_lock.batch_id', $request->batch_id)
-                                                    ->where('character_assessment_marking_lock.role_id', $request->role_id)
-                                                    ->select('character_assessment_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
-                                                    ->first();
-
-        // dd($lockInfo);
+            ->join('rank', 'rank.id', '=', 'users.rank_id')
+            ->where('character_assessment_marking_lock.batch_id', $request->batch_id)
+            ->where('character_assessment_marking_lock.role_id', $request->role_id)
+            ->select('character_assessment_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
+            ->first();
 
         $brOicMarkingLockStatus =  ObservationMarkingLock::where('batch_id', $request->batch_id)->where('observer_id', 1)->first();
 
@@ -184,7 +188,6 @@ class CharacterAssessmentMarkingController extends Controller
         //sorting associative totalWeightForPosition Array with recruitId as key in descending order
         uasort($totalWeightForPosition, function ($a, $b) {
             return $b <=> $a;
-
         });
 
 
@@ -204,6 +207,14 @@ class CharacterAssessmentMarkingController extends Controller
             $prev = $totalWeight;
         }
 
+        $dropRct = Recruit::join('drop_logs', function ($join) {
+            $join->on('drop_logs.recruit_id', 'recruit.id');
+        })
+            ->where('recruit.batch_id', $request->batch_id)
+            ->where('drop_logs.status', 1)
+            ->pluck('recruit.id')
+            ->toArray();
+
 
         $html = view('characterAssessmentMarking.showRecruit', compact(
             'recruitArr',
@@ -221,6 +232,7 @@ class CharacterAssessmentMarkingController extends Controller
             'lockInfo',
             'brOicMarkingLockStatus',
             'positionArr',
+            'dropRct'
 
         ))->render();
         return response()->json(['html' => $html, 'squad_view' => $viewSquad, 'battery_view' => $viewBattery]);
@@ -232,8 +244,8 @@ class CharacterAssessmentMarkingController extends Controller
         if ($batchId != null) {
             $squadList = ['0' => __('label.ALL_SQUAD')] +
                 SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
-                ->join('battery_to_squad',function($join)use($batchId){
-                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id',$batchId);
+                ->join('battery_to_squad', function ($join) use ($batchId) {
+                    $join->on('battery_to_squad.squad_id', 'squad.id')->where('battery_to_squad.batch_id', $batchId);
                 })
                 ->where('squad_to_batch.batch_id', $batchId)
                 ->when($batteryId, function ($query, $batteryId) {
@@ -271,8 +283,6 @@ class CharacterAssessmentMarkingController extends Controller
         $markLimit = $request->mark_limit;
         $weightLimit = $request->weight_limit;
 
-
-
         $recruitInfoArr = Recruit::whereIn('id', $recruitArr)->pluck('recruit_no', 'id')->toArray();
 
         // validation when mark submit and lock
@@ -293,25 +303,22 @@ class CharacterAssessmentMarkingController extends Controller
 
         $insertionData = [];
 
-
-
-
-            //preparing data array for store or update
-            if (!empty($recruitArr)) {
-                foreach ($recruitArr as $recruitId) {
-                    $insertionData[]  = [
-                        'batch_id' => $request->batch_id,
-                        'recruit_id' => $recruitId,
-                        'role_id' => $request->role_id,
-                        'mark' => $markArr[$recruitId] ?? null,
-                        'weight' => $weightArr[$recruitId] ?? null,
-                        'updated_at' => date('Y-m-d H:i:s'),
-                        'updated_by' => Auth::user()->id
-                    ];
-                }
+        //preparing data array for store or update
+        if (!empty($recruitArr)) {
+            foreach ($recruitArr as $recruitId) {
+                $insertionData[]  = [
+                    'batch_id' => $request->batch_id,
+                    'recruit_id' => $recruitId,
+                    'role_id' => $request->role_id,
+                    'mark' => $markArr[$recruitId] ?? null,
+                    'weight' => $weightArr[$recruitId] ?? null,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'updated_by' => Auth::user()->id
+                ];
             }
+        }
 
-            try {
+        try {
 
             //for chunk wise updateOrInsert
             /*
@@ -345,7 +352,7 @@ class CharacterAssessmentMarkingController extends Controller
             }
         } catch (\Exception $e) {
 
-            return Response::json(array('success' => false, 'message' =>$e->getMessage()), 401);
+            return Response::json(array('success' => false, 'message' => $e->getMessage()), 401);
         }
     }
     public function getPendingInfo($batchId = null)
@@ -356,11 +363,7 @@ class CharacterAssessmentMarkingController extends Controller
 
         $totalEventList  =  EventWtDistr::where('batch_id', $batchId)->where('particular', '0')->count('event_id');
 
-
-
-
         $totalDetailEventList = ParticularWtDistr::where('batch_id', $batchId)->count('particular_id');
-
 
         $totalLockedEventList = EventMarkingLock::where('batch_id', $batchId)->count('event_id');
 
@@ -385,29 +388,29 @@ class CharacterAssessmentMarkingController extends Controller
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
         $batchInfo = Batch::find($batchId);
         $termInfo = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-                                ->where('term_to_batch.term_id', $termId)
-                                ->where('term_to_batch.batch_id', $batchId)->first();
+            ->where('term_to_batch.term_id', $termId)
+            ->where('term_to_batch.batch_id', $batchId)->first();
 
 
 
         // start get all assigned branch
 
-        $branchArr = BranchToBatch::join('branch',function($join)use($batchId){
-                                           $join->on('branch.id','branch_to_batch.branch_id')->where('branch_to_batch.batch_id',$batchId);
-                                     })->select('branch.name', 'branch.id')
-                                    ->orderBy('branch.id')->get();
+        $branchArr = BranchToBatch::join('branch', function ($join) use ($batchId) {
+            $join->on('branch.id', 'branch_to_batch.branch_id')->where('branch_to_batch.batch_id', $batchId);
+        })->select('branch.name', 'branch.id')
+            ->orderBy('branch.id')->get();
 
 
         //start get total branch wise event (term_to_event table,branch_to_subject table)
         $totalEvent = TermToEvent::join('event', 'event.id', 'term_to_event.event_id')
-                                    ->join('event_wt_distr', 'event_wt_distr.event_id', 'event.id')
-                                    ->join('branch_to_subject',function($join)use($batchId){
-                                        $join->on( 'branch_to_subject.subject_id', 'event_wt_distr.subject_id')->where('branch_to_subject.batch_id',$batchId);
-                                    })
-                                    ->where('term_to_event.batch_id', $batchId)
-                                    ->where('term_to_event.term_id', $termId)
-                                    ->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
-                                    ->groupBy('branch_to_subject.branch_id')->get();
+            ->join('event_wt_distr', 'event_wt_distr.event_id', 'event.id')
+            ->join('branch_to_subject', function ($join) use ($batchId) {
+                $join->on('branch_to_subject.subject_id', 'event_wt_distr.subject_id')->where('branch_to_subject.batch_id', $batchId);
+            })
+            ->where('term_to_event.batch_id', $batchId)
+            ->where('term_to_event.term_id', $termId)
+            ->select('branch_to_subject.branch_id', DB::raw('count(DISTINCT term_to_event.event_id) as total_event'))
+            ->groupBy('branch_to_subject.branch_id')->get();
 
         //    dd($totalEvent);
 
@@ -572,14 +575,28 @@ class CharacterAssessmentMarkingController extends Controller
             if ($validator->fails()) {
                 return Response::json(array('success' => false, 'heading' => 'Validation Error', 'message' => __('label.UNLOCK_MESSAGE_NOT_PUT')), 400);
             }
-          }
-            $target->status = '2';
-            $target->locked_by = Auth::user()->id;
-            $target->locked_at = date('Y-m-d H:i:s');
-            $target->unlock_message = $request->unlock_message;
+        }
+        $target->status = '2';
+        $target->locked_by = Auth::user()->id;
+        $target->locked_at = date('Y-m-d H:i:s');
+        $target->unlock_message = $request->unlock_message;
 
         if ($target->save()) {
             return Response::json(['success' => true, 'message' => __('label.UNLOCK_REQUEST_HAS_BEEN_SENT_TO_BN_COMD')], 200);
         }
+    }
+
+    public function getPunishmentInfo(Request $request)
+    {
+
+        $rctId = $request->rct_id;
+
+        $recruitArr = Recruit::where('recruit.id', $rctId)
+            ->with(['batch:id,training_year_id,name' => ['trainingYear'], 'punishments'])
+            ->select('recruit.id', 'recruit.full_name', 'recruit.photo', 'recruit.recruit_no', 'recruit.batch_id')
+            ->first();
+
+        $html = view('characterAssessmentMarking.showPunishment', compact('recruitArr'))->render();
+        return response()->json(['html' => $html]);
     }
 }

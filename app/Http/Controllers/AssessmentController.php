@@ -264,6 +264,9 @@ class AssessmentController extends Controller
                                      $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id',$batchId);
                                   })->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                                     // ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
+                                    ->leftJoin('drop_logs', function($join) {
+                                        $join->on('drop_logs.recruit_id', 'recruit.id');
+                                    })
                                     ->where('recruit_to_squad.batch_id', $batchId)
                                     ->where('recruit_to_squad.term_id', $termId)
                                     ->when($batteryId, function ($collection, $batteryId) {
@@ -271,6 +274,10 @@ class AssessmentController extends Controller
                                  })->when($squadId, function ($collection, $squadId) {
                                         $collection->where('recruit_to_squad.squad_id', $squadId);
                                  })->where('recruit.status', '1')
+                                 ->where(function($query) {
+                                    $query->whereNull('drop_logs.status') // Include only those without drop_logs
+                                          ->orWhere('drop_logs.status', '!=', 2); // Exclude drop_logs with status = 2
+                                })
                                     // ->select('recruit.*', 'arms_service.code as arms_service')
                                     ->select('recruit.*')
                                     ->orderBy('recruit.recruit_no')
@@ -278,7 +285,6 @@ class AssessmentController extends Controller
                                     ->get();
 
         $remarksList = Helper::remarksArray();
- 
         // get previous data
         $prevDataArr = Marking::where('batch_id', $batchId)
                                     ->where('term_id', $termId)
@@ -365,11 +371,17 @@ class AssessmentController extends Controller
             $request->squad_id,
             $request->battery_id,
         );
-
+        $dropRct = Recruit::join('drop_logs', function ($join) {
+            $join->on('drop_logs.recruit_id', 'recruit.id');
+        })
+        ->where('recruit.batch_id', $request->batch_id)
+        ->where('drop_logs.status', 1)
+        ->pluck('recruit.id')
+        ->toArray();
 
         if (!empty($recruitArr)) {
       
-            $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request'))->render();
+            $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request', 'dropRct'))->render();
         }
 
         if ($request->squad_id) {

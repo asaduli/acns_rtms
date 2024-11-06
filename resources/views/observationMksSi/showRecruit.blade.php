@@ -47,9 +47,9 @@
 <div class="row">
     <div class="col-md-12">
         <div class="table-responsive" style="max-height: 600px;">
-            <table class="table table-bordered table-hover table-head-fixer-color" id="headerFixer">
+            <table class="table table-bordered table-hover table-head-fixer-color" id="headerFixer" style="border-collapse: separate; border-spacing: 0px 1px;">
                 <thead>
-                    <tr>
+                    <tr style="outline: 0.5px solid #c3c3c3;">
                         <th class="vcenter" rowspan="3">@lang('label.SL_NO')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.RECRUIT_NO')</th>
                         <th class="text-center vcenter" rowspan="3">@lang('label.TRADE')</th>
@@ -207,8 +207,11 @@
                         }
                         ?>
                         @foreach ($recruitArr as $target)
+                        @php
+                        $rowOutline = in_array($target->id, $dropRct) ? 'outline: 1px solid red;' : '';
+                        @endphp
                             <!-- foreach recruitArr -->
-                            <tr>
+                            <tr style="{{ $rowOutline }}">
                                 <!--show recruit data-->
                                 <td class="vcenter">{!! ++$sl !!}</td>
                                 <td class="vcenter text-center">{!! $target->recruit_no !!}</td>

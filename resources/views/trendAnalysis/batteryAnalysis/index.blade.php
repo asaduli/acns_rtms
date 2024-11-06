@@ -11,16 +11,22 @@
             <div class="portlet-body">
 
                 <!-- Begin Filter-->
-                {!! Form::open(['group' => 'form', 'url' => 'batteryAnalysis/filter', 'class' => 'form-horizontal']) !!}
+                {!! Form::open([
+                    'group' => 'form',
+                    'url' => 'batteryAnalysis/filter',
+                    'class' => 'form-horizontal',
+                ]) !!}
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR'):<span
-                                    class="text-danger"> *</span></label>
+                            <label class="control-label col-md-4"
+                                for="trainingYearId">@lang('label.TRAINING_YEAR'):<span class="text-danger">
+                                    *</span></label>
                             @if (Auth::user()->group_id == '8')
                                 <!--check auth -->
                                 <div class="col-md-8">
-                                    <div class="control-label"></div> <strong> {{ $trainingYearInfo->name }}
+                                    <div class="control-label"></div> <strong>
+                                        {{ $trainingYearInfo->name }}
                                     </strong>
                                     {!! Form::hidden('training_year_id', $trainingYearInfo->id, ['id' => 'trainingYearId']) !!}
                                 </div>
@@ -28,10 +34,11 @@
                                 <div class="col-md-8">
                                     {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id'), [
                                         'class' => 'form-control
-                                                                js-source-states',
+                                                                                                    js-source-states',
                                         'id' => 'trainingYearId',
                                     ]) !!}
-                                    <span class="text-danger">{{ $errors->first('training_year_id') }}</span>
+                                    <span
+                                        class="text-danger">{{ $errors->first('training_year_id') }}</span>
                                 </div>
                             @endif
                             <!--check auth -->
@@ -44,7 +51,7 @@
                             <div class="col-md-8">
                                 {!! Form::select('batch_id', $batchList, Request::get('batch_id'), [
                                     'class' => 'form-control
-                                                            js-source-states',
+                                                                                            js-source-states',
                                     'id' => 'batchId',
                                 ]) !!}
                                 <span class="text-danger">{{ $errors->first('batch_id') }}</span>
@@ -60,7 +67,7 @@
                             <div class="col-md-8">
                                 {!! Form::select('term_id', $termList, Request::get('term_id'), [
                                     'class' => 'form-control
-                                                            js-source-states',
+                                                                                            js-source-states',
                                     'id' => 'termId',
                                 ]) !!}
                                 <span class="text-danger">{{ $errors->first('term_id') }}</span>
@@ -74,17 +81,22 @@
                     <div class="col-md-4">
                         <div id="subjectShow">
                             <div class="form-group">
-                                <label class="control-label col-md-4" for="subjectId">@lang('label.SUBJECT'): <span
-                                        class="text-danger">*</span></label>
+                                <label class="control-label col-md-4" for="subjectId">@lang('label.SUBJECT'):
+                                    <span class="text-danger">*</span></label>
                                 <div class="col-md-8">
                                     <span class="multiselect-native-select">
-                                        {!! Form::select('subject_id[]', $subjectList, !empty($subjectIdArr) ? $subjectIdArr : null, [
-                                            'class' => 'mt-multiselect
-                                                                            btn btn-default',
-                                            'id' => 'subjectId',
-                                            'multiple',
-                                            'data-width' => '100%',
-                                        ]) !!}
+                                        {!! Form::select(
+                                            'subject_id[]',
+                                            $subjectList,
+                                            !empty($subjectIdArr) ? $subjectIdArr : null,
+                                            [
+                                                'class' => 'mt-multiselect
+                                                                                                                    btn btn-default',
+                                                'id' => 'subjectId',
+                                                'multiple',
+                                                'data-width' => '100%',
+                                            ],
+                                        ) !!}
                                     </span><br />
                                     <span class="text-danger">{{ $errors->first('subject_id') }}</span>
                                 </div>
@@ -94,7 +106,8 @@
                     <div class="col-md-4">
                         <div id="eventShow">
                             <div class="form-group">
-                                <label class="control-label col-md-4" for="eventId">@lang('label.EVENT'):</label>
+                                <label class="control-label col-md-4"
+                                    for="eventId">@lang('label.EVENT'):</label>
                                 <div class="col-md-8">
                                     <span class="multiselect-native-select">
                                         {!! Form::select('event_id[]', $eventList, !empty($eventIdArr) ? $eventIdArr : null, [
@@ -113,15 +126,21 @@
                     <div class="col-md-4">
                         <div id="batteryShow">
                             <div class="form-group">
-                                <label class="control-label col-md-4" for="batteryId">@lang('label.BATTERY'):</label>
+                                <label class="control-label col-md-4"
+                                    for="batteryId">@lang('label.BATTERY'):</label>
                                 <div class="col-md-8">
                                     <span class="multiselect-native-select">
-                                        {!! Form::select('battery_id[]', $batteryList, !empty($batteryIdArr) ? $batteryIdArr : null, [
-                                            'class' => 'mt-multiselect btn btn-default',
-                                            'id' => 'batteryId',
-                                            'multiple',
-                                            'data-width' => '100%',
-                                        ]) !!}
+                                        {!! Form::select(
+                                            'battery_id[]',
+                                            $batteryList,
+                                            !empty($batteryIdArr) ? $batteryIdArr : null,
+                                            [
+                                                'class' => 'mt-multiselect btn btn-default',
+                                                'id' => 'batteryId',
+                                                'multiple',
+                                                'data-width' => '100%',
+                                            ],
+                                        ) !!}
                                     </span><br />
                                     <span class="text-danger">{{ $errors->first('battery_id') }}</span>
                                 </div>
@@ -158,10 +177,12 @@
                         <div class="row">
                             <!--1st chart-->
                             <div class="col-md-12 margin-bottom-20">
-                                <div id="batteryBarchart" style="width: 100%; height: 500px; margin: 0 auto;"></div>
+                                <div id="batteryBarchart"
+                                    style="width: 100%; height: 500px; margin: 0 auto;"></div>
                             </div>
                             <div class="col-md-12 margin-top-20">
-                                <div id="chart" style="width: 100%; height: 500px; margin: 0 auto;"></div>
+                                <div id="chart" style="width: 100%; height: 500px; margin: 0 auto;">
+                                </div>
                             </div>
                         </div>
                     @endif
@@ -217,7 +238,6 @@
             });
             $(document).on("change", "#trainingYearId", function() {
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
-                $('#centerId').html('<option value="0">@lang('label.SELECT_CENTER_OPT')</option>');
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
                 $('#eventId').html('<option value="0">@lang('label.SELECT_EVENT_OPT')</option>');
                 $('#reportBody').html('');
@@ -233,7 +253,8 @@
                     type: "POST",
                     dataType: "json",
                     headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
+                            'content')
                     },
                     data: {
                         training_year_id: trainingYearId,
@@ -248,12 +269,14 @@
                             $('#batchId').html(res.html);
                             $('.js-source-states').select2();
                         } else {
-                            toastr.error('@lang('label.THERE_IS_NO_ACTIVE_BATCH')', 'Error', options);
+                            toastr.error('@lang('label.THERE_IS_NO_ACTIVE_BATCH')', 'Error',
+                                options);
                         }
                         App.unblockUI();
                     },
                     error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error',
+                        options);
                         App.unblockUI();
                     }
                 }); //ajax
@@ -276,7 +299,8 @@
                     type: "POST",
                     dataType: "json",
                     headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
+                            'content')
                     },
                     data: {
                         batch_id: batchId,
@@ -298,7 +322,8 @@
                         App.unblockUI();
                     },
                     error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error',
+                        options);
                         App.unblockUI();
                     }
                 }); //ajax
@@ -320,7 +345,8 @@
                     type: "POST",
                     dataType: "json",
                     headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
+                            'content')
                     },
                     data: {
                         batch_id: batchId,
@@ -340,7 +366,8 @@
                         App.unblockUI();
                     },
                     error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error',
+                        options);
                         App.unblockUI();
                     }
                 }); //ajax
@@ -360,7 +387,8 @@
                     type: "POST",
                     dataType: "json",
                     headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
+                            'content')
                     },
                     data: {
                         batch_id: batchId,
@@ -381,7 +409,8 @@
                         App.unblockUI();
                     },
                     error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error',
+                        options);
                         App.unblockUI();
                     }
                 });
@@ -596,7 +625,8 @@
                 grid: {
                     borderColor: '#e7e7e7',
                     row: {
-                        colors: ['#f3f3f3', 'transparent'], // takes an array which will be repeated on columns
+                        colors: ['#f3f3f3',
+                        'transparent'], // takes an array which will be repeated on columns
                         opacity: 0.5
                     },
                 },

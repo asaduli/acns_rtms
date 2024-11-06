@@ -12,9 +12,9 @@
                 {!! Form::open(['group' => 'form', 'url' => '#', 'class' => 'form-horizontal', 'id' => 'submitForm']) !!}
 
                 <div class="row margin-bottom-10">
-                    <div class=" col-md-5 col-md-offset-1">
-                        <label class=" col-md-4 text-right" for="trainingYearId">@lang('label.TRAINING_YEAR') :</label>
-                        <div class="col-md-8 ">
+                    <div class=" col-md-3">
+                        <label class=" col-md-7 text-right" for="trainingYearId">@lang('label.TRAINING_YEAR') :</label>
+                        <div class="col-md-5">
                             <div class=" text-left"> <strong> {{ $activeTrainingYearInfo->name }} </strong>
                             </div>
                         </div>
@@ -23,7 +23,7 @@
                         <!-- check batchInfo -->
                         {!! Form::hidden('term_id', $termInfo->id, ['id' => 'termId']) !!}
                     @endif
-                    <div class="col-md-5">
+                    <div class="col-md-3">
                         <label class="control-label col-md-4" for="batchId">@lang('label.BATCH') :</label>
                         <div class="col-md-8">
                             @if (!empty($msg))
@@ -44,11 +44,7 @@
                             <!-- check msg -->
                         </div>
                     </div>
-
-                </div>
-
-                <div class="row">
-                    <div class="col-md-5 col-md-offset-1">
+                    <div class="col-md-3">
                         <div id="showBattery">
                             @if (!empty($batteryList))
                                 <div class="form-group">
@@ -63,7 +59,7 @@
                             @endif
                         </div>
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-md-3">
                         <div id="showSquad">
                             @if (!empty($squadList))
                                 <div class="form-group">

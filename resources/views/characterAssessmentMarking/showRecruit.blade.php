@@ -21,9 +21,9 @@
         @endif
         <div class="col-md-12">
             <div class="table-responsive" style="max-height: 600px;">
-                <table class="table table-bordered table-hover table-head-fixer-color" id="headerFixer">
+                <table class="table table-bordered table-hover table-head-fixer-color" id="headerFixer" style="border-collapse: separate; border-spacing: 0px 1px;">
                     <thead>
-                        <tr>
+                        <tr style="outline: 0.5px solid #c3c3c3;">
                             <th class="vcenter" rowspan="3">@lang('label.SL_NO')</th>
                             <th class="text-center vcenter" rowspan="3">@lang('label.RECRUIT_NO')</th>
                             <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
@@ -35,7 +35,7 @@
                             <th class=" vcenter text-center" rowspan="2" colspan="2">@lang('label.G_TOTAL')</th>
                             <th class="vcenter text-center" rowspan="3">@lang('label.POSITION')</th>
                             <th class="text-center vcenter" rowspan="3">@lang('label.PHOTO')</th>
-                            <th class=" vcenter" rowspan="3">@lang('label.CHEST_NO')/@lang('label.NAME')</th>
+                            <th class=" vcenter" rowspan="3">@lang('label.ARMY_NO')/@lang('label.NAME')</th>
                         </tr>
                         <tr>
                             <!-- show event name-->
@@ -121,8 +121,11 @@
                             }
                             ?>
                             @foreach ($recruitArr as $target)
+                            @php
+                            $rowOutline = in_array($target->id, $dropRct) ? 'outline: 1px solid red;' : '';
+                            @endphp
                                 <!-- foreach recruitArr -->
-                                <tr>
+                                <tr style="{{ $rowOutline }}">
                                     <!--show recruit data-->
                                     <td class="vcenter">{!! ++$sl !!}</td>
                                     <td class="vcenter text-center">{!! $target->recruit_no !!}</td>
@@ -283,7 +286,6 @@
                                         </td>
                                     @endif
 
-
                                     <td class="vcenter text-center">
 
                                         {{ isset($positionArr[$target->id]) ? $positionArr[$target->id] : '' }}
@@ -300,7 +302,13 @@
                                                 alt="{!! $target->full_name !!}" />
                                         @endif
                                     </td>
-                                    <td class="vcenter"><strong>{!! $target->army_no !!}</strong>
+                                    <td class="vcenter">
+                                    <a href="#showPunishmentModal" id="punishmentModal"
+                                        data-id="{!! $target->id !!}" data-toggle="modal" data-toggle="tooltip" 
+                                        title="Show Punishments">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                        <strong>{!! $target->army_no !!}</strong>
                                         <br />{!! $target->full_name . ' (' . $target->nick_name . ')' !!}
                                     </td>
 
@@ -396,6 +404,16 @@
 </div>
 <!-- Modal end-->
 
+<!-- Punishment Modal start -->
+<div class="modal fade" id="showPunishmentModal" tabindex="-1" role="basic" aria-hidden="true">
+    <div id="showPunishment"></div>
+</div>
+<!-- Punishment Modal end-->
+
 <script src="{{ asset('public/js/custom.js') }}" type="text/javascript"></script>
 
-<script type='text/javascript'></script>
+<script type='text/javascript'>
+$(document).ready(function(){
+    $('#punishmentModal').tooltip(); 
+});
+</script>

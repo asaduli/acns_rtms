@@ -934,6 +934,35 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         </a>
                     </li>
 
+                
+                    <li <?php $current = in_array($controllerName, ['squadanalysis', 'batteryanalysis', 'reportanalysis']) ? 'start active open' : '';
+                    ?> class="nav-item {{ $current }}">
+                        <a href="javascript:;" class="nav-link nav-toggle">
+                            <i class="fa fa-edit"></i>
+                            <span class="title">@lang('label.ANALYTICS_AND_STSTISTICS')</span>
+                            <span class="arrow"></span>
+                        </a>
+                        <ul class="sub-menu">
+
+                            <li <?php $current = in_array($controllerName, ['squadanalysis']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                                <a href="{{ url('/squadAnalysis') }}" class="nav-link">
+                                    <span class="title">@lang('label.SQUAD')</span>
+                                </a>
+                            </li>
+                            <li <?php $current = in_array($controllerName, ['batteryanalysis']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                                <a href="{{ url('/batteryAnalysis') }}" class="nav-link">
+                                    <span class="title">@lang('label.BATTERY')</span>
+                                </a>
+                            </li>
+                            <li <?php $current = in_array($controllerName, ['reportanalysis']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                                <a href="{{ url('/reportAnalysis') }}" class="nav-link">
+                                    <span class="title">@lang('label.REPORT_ANALYSIS')</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+
                     {{-- <li <?php
                     $current = in_array($controllerName, ['droprecruitlist', 'recruitlistreport', 'nominalrollreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'statewisedetailsreport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'borderdistancereport', 'subjectstate', 'recruithealthprofilereport']) ? 'start active open' : '';
                     ?> class="nav-item {{ $current }}">
