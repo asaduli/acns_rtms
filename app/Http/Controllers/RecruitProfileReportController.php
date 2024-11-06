@@ -47,7 +47,6 @@ class RecruitProfileReportController extends Controller
 
         $batteryList = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
             ->where('battery_to_squad.batch_id', $request->batch_id)
-            ->where('battery_to_squad.center_id', 1)
             ->pluck('battery.name', 'battery.id')->prepend(__('label.SELECT_BATTERY_OPT'), '0')->toArray();
 
         //        FILTER END
@@ -424,8 +423,6 @@ class RecruitProfileReportController extends Controller
         }
         return response()->json(['html' => $html]);
     }
-
-
 
     public function getRecruit(Request $request)
     {

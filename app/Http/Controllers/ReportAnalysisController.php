@@ -4,22 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Exports\ExcelExport;
 use App\Models\BonusPenaltyMks;
-use App\Models\CoyAdminJcoMarking;
-use App\Models\CoyComdMarking;
-use App\Models\CoyTrgCoordMarking;
-use App\Models\CoyTrgIncrgMarking;
 use App\Models\EventWtDistr;
 use App\Models\Marking;
 use App\Models\ModuleWtDistr;
-use App\Models\MutualAssessment;
 use App\Models\Batch;
+use App\Models\CharacterAssessmentMarking;
 use App\Models\TrainingYear;
 use App\Models\ObservationMarking;
-use App\Models\PlBmrInstrMarking;
-use App\Models\PlDrillInstrMarking;
-use App\Models\PlPtInstrMarking;
-use App\Models\PlTacInstrMarking;
-use App\Models\PlWpnInstrMarking;
 use App\Models\TermToEvent;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Helper;
@@ -33,17 +24,19 @@ use PHPExcel_Style_Border;
 use PHPExcel_Worksheet_Drawing;
 
 
-class ReportAnalysisController extends Controller {
+class ReportAnalysisController extends Controller
+{
 
-    public function index(Request $request) {
-        // dd($request->all());
+    public function index(Request $request)
+    {
 
-        $trainingYearSelect = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::whereNot('status', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchSelect = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
-                                                                            ->whereNot('status', '0')
-                                                                            ->orderBy('id', 'desc')
-                                                                            ->pluck('name', 'id')
-                                                                            ->toArray();
+        $trainingYearSelect = TrainingYear::whereNot('status', '0')->orderBy('id', 'desc')->pluck('name', 'id')->prepend(__('label.SELECT_TRAINING_YEAR_OPT'), '0')->toArray();
+        $batchSelect = Batch::where('training_year_id', $request->training_year_id)
+            ->whereNot('status', '0')
+            ->orderBy('id', 'desc')
+            ->pluck('name', 'id')
+            ->prepend(__('label.SELECT_BATCH_OPT'), '0')
+            ->toArray();
 
         $request->merge([
             'subject_id' => $request->subject_id ? explode(',', $request->subject_id) : null,
@@ -52,232 +45,134 @@ class ReportAnalysisController extends Controller {
 
 
         $subjectList = EventWtDistr::join('subject', 'subject.id', 'event_wt_distr.subject_id')
-                                    ->where('event_wt_distr.batch_id', $request->batch_id)
-                                    ->orderBy('subject.order', 'asc')
-                                    ->pluck('subject.name', 'subject.id')->toArray();
+            ->where('event_wt_distr.batch_id', $request->batch_id)
+            ->orderBy('subject.order', 'asc')
+            ->pluck('subject.name', 'subject.id')->toArray();
 
         $eventList = TermToEvent::join('event_wt_distr', 'event_wt_distr.event_id', 'term_to_event.event_id')
-                                ->join('event', 'event.id', 'term_to_event.event_id')
-                                ->where('term_to_event.batch_id', $request->batch_id)
-                                ->when($request->subject_id, function($query) use($request){
-                                    $query->whereIn('event_wt_distr.subject_id', $request->subject_id);
-                                })
-                                ->pluck('event.name', 'event.id')
-                                ->toArray();
+            ->join('event', 'event.id', 'term_to_event.event_id')
+            ->where('term_to_event.batch_id', $request->batch_id)
+            ->when($request->subject_id, function ($query) use ($request) {
+                $query->whereIn('event_wt_distr.subject_id', $request->subject_id);
+            })
+            ->pluck('event.name', 'event.id')
+            ->toArray();
 
 
         if ($request->generate == 'true') {
 
-
-
             $batchIdArr = Batch::whereTrainingYearId($request->training_year_id)
-                                        ->when($request->batch_id, function($query) use($request){
-                                            $query->whereId($request->batch_id);
-                                        })
-                                        ->pluck('id')
-                                        ->all();
+                ->when($request->batch_id, function ($query) use ($request) {
+                    $query->whereId($request->batch_id);
+                })
+                ->pluck('id')
+                ->all();
 
             #region weight calculation
             $curatedWeight = EventWtDistr::whereIn('batch_id', $batchIdArr)
-                                        ->selectRaw(' sum(weight) as total_weight')
-                                        ->when($request->subject_id, function($query) use($request){
-                                            $query->whereIn('subject_id', $request->subject_id);
-                                        })
-                                        ->when($request->event_id, function($query) use($request){
-                                            $query->whereIn('event_id', $request->event_id);
-                                        })
-                                        ->when(!$request->anyFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
-                                            $query->unionAll(
-                                                ModuleWtDistr::whereIn('batch_id', $batchIdArr)
-                                                                ->whereIn('module_id', [14,16]) //14 : character assessment, 16: observation
-                                                                ->selectRaw(' sum(weight) as total_weight ')
-                                            );
-                                        })
-                                        ->get()->sum('total_weight');
+                ->selectRaw(' sum(weight) as total_weight')
+                ->when($request->subject_id, function ($query) use ($request) {
+                    $query->whereIn('subject_id', $request->subject_id);
+                })
+                ->when($request->event_id, function ($query) use ($request) {
+                    $query->whereIn('event_id', $request->event_id);
+                })
+                ->when(!$request->anyFilled(['subject_id', 'event_id']), function ($query) use ($batchIdArr) {
+                    $query->unionAll(
+                        ModuleWtDistr::whereIn('batch_id', $batchIdArr)
+                            ->whereIn('module_id', [14, 16]) //14 : character assessment, 16: observation
+                            ->selectRaw(' sum(weight) as total_weight ')
+                    );
+                })
+                ->get()->sum('total_weight');
             #endregion weight calculation
 
             #region student mark calculation
             $allStudentsMarkingTupleFromAllTabel = Marking::whereIn('batch_id', $batchIdArr)
-                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                            ->when($request->subject_id, function($query) use($request){
-                                                                $query->whereIn('subject_id', $request->subject_id);
-                                                            })
-                                                            ->when($request->event_id, function($query) use($request){
-                                                                $query->whereIn('event_id', $request->event_id);
-                                                            })
-                                                            ->groupBy('recruit_id')
-                                                            #region battery instructor marking union
-                                                            ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
-                                                                $query->unionAll(
-                                                                            CoyAdminJcoMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        )
-                                                                        ->unionAll(
-                                                                            CoyComdMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        )
-                                                                        ->unionAll(
-                                                                            CoyTrgCoordMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        )
-                                                                        ->unionAll(
-                                                                            CoyTrgIncrgMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        );
-                                                            })
-                                                            #endregion battery instructor marking union
-                                                            #region squad instructor marking union
-                                                            ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
-                                                                $query->unionAll(
-                                                                            PlBmrInstrMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        )
-                                                                        ->unionAll(
-                                                                            PlDrillInstrMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        )
-                                                                        ->unionAll(
-                                                                            PlPtInstrMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        )
-                                                                        ->unionAll(
-                                                                            PlTacInstrMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        )
-                                                                        ->unionAll(
-                                                                            PlWpnInstrMarking::whereIn('batch_id', $batchIdArr)
-                                                                                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
-                                                                                            ->groupBy('recruit_id')
-                                                                        );
-                                                            })
-                                                            #endregion squad instructor marking union
-                                                            #region mutual assessment marking union
-                                                            ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
-                                                                $query->unionAll(
-                                                                            MutualAssessment::whereIn('batch_id', $batchIdArr)
-                                                                                                ->selectRaw(
-                                                                                                    'sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id'
-                                                                                                )
-                                                                                                ->groupBy('recruit_id')
-                                                                        );
-                                                            })
-                                                            #endregion mutual assessment marking union
-                                                            #region observation marking union
-                                                            ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
-                                                                $query->unionAll(
-                                                                            ObservationMarking::whereIn('batch_id', $batchIdArr)
-                                                                                                ->selectRaw(
-                                                                                                    'sum( COALESCE( bn_comd_weight, 0 ) + COALESCE( dy_comdt_weight, 0 )
-                                                                                                        + COALESCE( comdt_weight, 0 ) ) as achived_weight, recruit_id, batch_id'
-                                                                                                )
-                                                                                                ->groupBy('recruit_id')
-                                                                        );
-                                                            })
-                                                            #endregion observation marking union
-                                                            #region bonus penalty marking union
-                                                            ->when($request->isNotFilled(['subject_id', 'event_id']), function($query) use($batchIdArr){
-                                                                $query->unionAll(
-                                                                            BonusPenaltyMks::whereIn('batch_id', $batchIdArr)
-                                                                                                ->selectRaw(
-                                                                                                    'sum( COALESCE(additional_weight,0) ) as achived_weight, recruit_id, batch_id'
-                                                                                                )
-                                                                                                ->groupBy('recruit_id')
-                                                                        );
-                                                            });
-                                                            #endregion bonus penalty marking union
+                ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
+                ->when($request->subject_id, function ($query) use ($request) {
+                    $query->whereIn('subject_id', $request->subject_id);
+                })
+                ->when($request->event_id, function ($query) use ($request) {
+                    $query->whereIn('event_id', $request->event_id);
+                })
+                ->groupBy('recruit_id')
+                #endregion squad instructor marking union
+                #region mutual assessment marking union
+                ->when($request->isNotFilled(['subject_id', 'event_id']), function ($query) use ($batchIdArr) {
+                    $query->unionAll(
+                        CharacterAssessmentMarking::whereIn('batch_id', $batchIdArr)
+                            ->selectRaw('sum(COALESCE(weight,0)) as achived_weight, recruit_id, batch_id')
+                            ->groupBy('recruit_id')
+                    );
+                })
+                #endregion mutual assessment marking union
+                #region observation marking union
+                ->when($request->isNotFilled(['subject_id', 'event_id']), function ($query) use ($batchIdArr) {
+                    $query->unionAll(
+                        ObservationMarking::whereIn('batch_id', $batchIdArr)
+                            ->whereIn('observer_id', [1, 2, 3])
+                            ->selectRaw(
+                                'sum( COALESCE( weight, 0 )) as achived_weight, recruit_id, batch_id'
+                            )
+                            ->groupBy('recruit_id')
+                    );
+                });
+            #endregion observation marking union
 
 
             $perStudentsTotalMarking = DB::query()
-                                        ->fromSub($allStudentsMarkingTupleFromAllTabel, 'subquery')
-                                        ->join('recruit', 'recruit.id', 'subquery.recruit_id')
-                                        ->join('batches', 'batches.id', 'recruit.batch_id')
-                                        ->join('arms_service', 'arms_service.id', 'recruit.arms_svc_id')
-                                        ->selectRaw('subquery.batch_id as batch_id, batches.name as batch, subquery.recruit_id,
+                ->fromSub($allStudentsMarkingTupleFromAllTabel, 'subquery')
+                ->join('recruit', 'recruit.id', 'subquery.recruit_id')
+                ->join('batches', 'batches.id', 'recruit.batch_id')
+                ->selectRaw('subquery.batch_id as batch_id, batches.name as batch, subquery.recruit_id,
                                                     recruit.full_name,recruit.army_no, recruit.photo, round(sum(achived_weight), 2) as total_achived_weight, round(sum(achived_weight) / ? * 100, 2) as percentage,
-                                                    recruit.recruit_no, arms_service.code as arms_svc', [$curatedWeight])
-                                        ->groupBy('recruit_id')
-                                        ->when($request->check_id == '1', function($query) use($request){
-                                            $query->having('percentage', '>', $request->wt_above);
-                                        })
-                                        ->when($request->check_id == '2', function($query) use($request){
-                                            $query->havingBetween('percentage', [$request->wt_from, $request->wt_to]);
-                                        })
-                                        ->when($request->check_id == '3', function($query) use($request){
-                                            $query->having('percentage', '<', $request->wt_below);
-                                        })
-                                        ->orderBy('recruit_no')
-                                        ->get();
+                                                    recruit.recruit_no', [$curatedWeight])
+                ->groupBy('recruit_id')
+                ->when($request->check_id == '1', function ($query) use ($request) {
+                    $query->having('percentage', '>', $request->wt_above);
+                })
+                ->when($request->check_id == '2', function ($query) use ($request) {
+                    $query->havingBetween('percentage', [$request->wt_from, $request->wt_to]);
+                })
+                ->when($request->check_id == '3', function ($query) use ($request) {
+                    $query->having('percentage', '<', $request->wt_below);
+                })
+                ->orderBy('recruit_no')
+                ->get();
             #endregion student mark calculation
 
             if ($request->view == 'print') {
                 return view('trendAnalysis.reportAnalysis.print.index', compact('trainingYearSelect', 'batchSelect', 'curatedWeight', 'perStudentsTotalMarking'));
             } elseif ($request->view == 'pdf') {
                 return Pdf::loadView('trendAnalysis.reportAnalysis.print.index', compact('trainingYearSelect', 'batchSelect', 'subjectList', 'eventList', 'curatedWeight', 'perStudentsTotalMarking'))
-                        ->setPaper('a4', 'landscape')
-                        // ->setOption(['defaultFont' => 'Nirmala UI'])
-                        ->download('mks_analysis.pdf');
-
+                    ->setPaper('a4', 'landscape')
+                    // ->setOption(['defaultFont' => 'Nirmala UI'])
+                    ->download('mks_analysis.pdf');
             } elseif ($request->view == 'excel') {
 
-                $viewFile='trendAnalysis.reportAnalysis.print.index';
-                $downloadFileName='mks_analysis.xlsx';
+                $viewFile = 'trendAnalysis.reportAnalysis.print.index';
+                $downloadFileName = 'mks_analysis.xlsx';
 
-                $data['trainingYearSelect']=$trainingYearSelect;
-                $data['batchSelect']=$batchSelect;
-                $data['curatedWeight']=$curatedWeight;
-                $data['perStudentsTotalMarking']=$perStudentsTotalMarking;
+                $data['trainingYearSelect'] = $trainingYearSelect;
+                $data['batchSelect'] = $batchSelect;
+                $data['curatedWeight'] = $curatedWeight;
+                $data['perStudentsTotalMarking'] = $perStudentsTotalMarking;
 
-                return Excel::download(new ExcelExport($viewFile,$data),$downloadFileName);
-
+                return Excel::download(new ExcelExport($viewFile, $data), $downloadFileName);
             } else {
                 return view('trendAnalysis.reportAnalysis.index', compact('trainingYearSelect', 'batchSelect', 'subjectList', 'eventList', 'curatedWeight', 'perStudentsTotalMarking'));
             }
-
         }
 
         return view('trendAnalysis.reportAnalysis.index', compact('trainingYearSelect', 'batchSelect', 'subjectList', 'eventList'));
-
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    public function getBatch(Request $request) {
+    public function getBatch(Request $request)
+    {
         $batchList = Batch::where('training_year_id', $request->training_year_id)
-                        ->where('status', '!=', '0')->orderBy('id', 'desc')
-                        ->pluck('name', 'id')->toArray();
+            ->where('status', '!=', '0')->orderBy('id', 'desc')
+            ->pluck('name', 'id')->toArray();
 
         if (!empty($batchList)) {
             $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + $batchList;
@@ -286,24 +181,26 @@ class ReportAnalysisController extends Controller {
         return response()->json(['html' => $html]);
     }
 
-    public function getSubject(Request $request) {
+    public function getSubject(Request $request)
+    {
 
         $subjectList = EventWtDistr::join('subject', 'subject.id', '=', 'event_wt_distr.subject_id')
-                                    ->where('event_wt_distr.batch_id', $request->batch_id)
-                                    ->orderBy('subject.order', 'asc')
-                                    ->pluck('subject.name', 'subject.id')->toArray();
+            ->where('event_wt_distr.batch_id', $request->batch_id)
+            ->orderBy('subject.order', 'asc')
+            ->pluck('subject.name', 'subject.id')->toArray();
 
         $subject = view('trendAnalysis.reportAnalysis.showSubject', compact('subjectList'))->render();
 
         return response()->json(['subject' => $subject]);
     }
 
-    public function getEvent(Request $request) {
+    public function getEvent(Request $request)
+    {
         $html = '';
 
         $eventList = TermToEvent::join('event_wt_distr', 'event_wt_distr.event_id', '=', 'term_to_event.event_id')
-                ->join('event', 'event.id', '=', 'term_to_event.event_id')
-                ->where('term_to_event.batch_id', $request->batch_id);
+            ->join('event', 'event.id', '=', 'term_to_event.event_id')
+            ->where('term_to_event.batch_id', $request->batch_id);
         // if (!empty($request->center_id)) {
         //     $eventList = $eventList->where('term_to_event.center_id', $request->center_id);
         // } else if (Auth::user()->center_id) {
@@ -320,22 +217,20 @@ class ReportAnalysisController extends Controller {
         return response()->json(['html' => $html]);
     }
 
-    public function filter(Request $request) {
-
-        // dd($request->all());
-
+    public function filter(Request $request)
+    {
         $rules = [
-            'training_year_id' => ['required','not_in:0'],
+            'training_year_id' => ['required', 'not_in:0'],
             'wt_above' => [Rule::requiredIf($request->check_id == 1)],
             'wt_from' => [Rule::requiredIf($request->check_id == 2)],
             'wt_to' => [Rule::requiredIf($request->check_id == 2)],
             'wt_below' => [Rule::requiredIf($request->check_id == 3)],
         ];
 
-        $request->whenFilled('event_id', function($input) use($request){
+        $request->whenFilled('event_id', function ($input) use ($request) {
             $request->merge(['event_id' => Helper::arrayToString($input)]);
         });
-        $request->whenFilled('subject_id', function($input) use($request){
+        $request->whenFilled('subject_id', function ($input) use ($request) {
             $request->merge(['subject_id' => Helper::arrayToString($input)]);
         });
 

@@ -18,6 +18,7 @@ use App\Models\ObservationMarkingLock;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
+use App\Models\Recruit;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Squad;
@@ -124,11 +125,23 @@ class ObservationMksRectOicController extends Controller
 
         // $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
         //     ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+        
+        $dropRct = Recruit::join('drop_logs', function ($join) {
+            $join->on('drop_logs.recruit_id', 'recruit.id');
+        })
+        ->where('recruit.batch_id', $request->batch_id)
+        ->where('drop_logs.status', 1)
+        ->pluck('recruit.id')
+        ->toArray();
+
 
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
                                     ->join('recruit', 'recruit.id','recruit_to_squad.recruit_id')
                                     // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                    ->leftJoin('drop_logs', function($join) {
+                                        $join->on('drop_logs.recruit_id', 'recruit.id');
+                                    })
                                     ->where('recruit_to_squad.batch_id', $batchId)
                                     ->where('recruit_to_squad.term_id', $termId)
                                     ->distinct('recruit_to_squad.recruit_id')
@@ -137,6 +150,10 @@ class ObservationMksRectOicController extends Controller
                                     })
                                     ->when($request->squad_id, function ($collection, $squadId) {
                                         $collection->where('recruit_to_squad.squad_id', $squadId);
+                                    })
+                                    ->where(function($query) {
+                                        $query->whereNull('drop_logs.status') // Include only those without drop_logs
+                                              ->orWhere('drop_logs.status', '!=', 2); // Exclude drop_logs with status = 2
                                     })
                                     // ->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id')
                                     ->select('recruit.*','recruit_to_squad.squad_id')
@@ -376,6 +393,7 @@ class ObservationMksRectOicController extends Controller
             'positionArr',
             'termArr',
             'obsnDataArr',
+            'dropRct',
         ))->render();
         return response()->json(['html' => $html, 'squad_view' => $viewSquad, 'errorMsg' => $errorMsg]);
     }

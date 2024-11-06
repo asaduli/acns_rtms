@@ -15,6 +15,7 @@ use App\Models\ObservationMarking;
 use App\Models\ObservationMarkingLock;
 use App\Models\ObservationWtDistr;
 use App\Models\ParticularWtDistr;
+use App\Models\Recruit;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\Squad;
@@ -119,11 +120,22 @@ class ObservationMksSiController extends Controller
 
         $eventList = Event::pluck('name', 'id')->toArray();
 
+        $dropRct = Recruit::join('drop_logs', function ($join) {
+            $join->on('drop_logs.recruit_id', 'recruit.id');
+        })
+        ->where('recruit.batch_id', $request->batch_id)
+        ->where('drop_logs.status', 1)
+        ->pluck('recruit.id')
+        ->toArray();
+
 
         //get recruit data
         $recruitArr = RecruitToSquad::join('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
                                     ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
                                     // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                    ->leftJoin('drop_logs', function($join) {
+                                        $join->on('drop_logs.recruit_id', 'recruit.id');
+                                    })
                                     ->where('recruit_to_squad.batch_id', $batchId)
                                     ->where('recruit_to_squad.term_id', $termId)
                                     ->when($request->battery_id, function ($collection, $batteryId) {
@@ -131,6 +143,10 @@ class ObservationMksSiController extends Controller
                                     })
                                     ->when($request->squad_id, function ($collection, $squadId) {
                                         $collection->where('recruit_to_squad.squad_id', $squadId);
+                                    })
+                                    ->where(function($query) {
+                                        $query->whereNull('drop_logs.status') // Include only those without drop_logs
+                                              ->orWhere('drop_logs.status', '!=', 2); // Exclude drop_logs with status = 2
                                     })
                                     ->select('recruit.*', 'recruit_to_squad.squad_id')
                                     ->orderBy('recruit_to_squad.squad_id', 'asc')
@@ -410,6 +426,7 @@ class ObservationMksSiController extends Controller
             'termArr',
             'obsnDataArr',
             'rectOicObsnDataArr',
+            'dropRct'
         ))->render();
         return response()->json(['html' => $html, 'squad_view' => $viewSquad, 'errorMsg' => $errorMsg]);
     }

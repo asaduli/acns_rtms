@@ -1936,3 +1936,7 @@ background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
 .gap-5{
     gap: 5px;
 }
+
+#punishmentModal i.fa.fa-eye {
+    color: #1e1e28;
+}

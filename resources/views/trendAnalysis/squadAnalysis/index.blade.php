@@ -127,23 +127,10 @@
                             </div>
                         </div>
                     </div>
-                            {{--
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label class="control-label col-md-4" for="squadId">@lang('label.SQUAD'):</label>
-                                <div class="col-md-8">
-                                    {!! Form::select('squad_id', $squadList, !empty(Request::get('squad_id')), ['class'
-                                    =>'form-control js-source-states', 'id' => 'squadId']) !!}
-                                    <span class="text-danger">{{ $errors->first('squad_id') }}</span>
-                                </div>
-                            </div>
-                        </div> --}}
-
 
                 </div>
 
                 <div class="row">
-
                     <div class="text-center col-md-offset-4 col-md-4">
                         <button type="submit" class="btn btn-md green  filter-submit margin-bottom-20">
                             <i class="fa fa-search"></i> @lang('label.GENERATE')
@@ -216,7 +203,6 @@
             });
             $(document).on("change", "#trainingYearId", function() {
                 $('#batchId').html('<option value="0">@lang('label.SELECT_BATCH_OPT')</option>');
-                $('#centerId').html('<option value="0">@lang('label.SELECT_CENTER_OPT')</option>');
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
                 $('#eventId').html('<option value="0">@lang('label.SELECT_EVENT_OPT')</option>');
                 $('#reportBody').html('');
@@ -260,7 +246,7 @@
             $(document).on("change", "#batchId", function() {
                 $('#centerId').html('<option value="0">@lang('label.SELECT_CENTER_OPT')</option>');
             });
-            $(document).on("change", "#batchId,#centerId", function() {
+            $(document).on("change", "#batchId", function() {
 
                 $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
                 $('#eventId').html('<option value="0">@lang('label.SELECT_EVENT_OPT')</option>');
@@ -274,7 +260,7 @@
                     onclick: null
                 };
                 $.ajax({
-                    url: "{{ URL::to('squadAnalysis/getCenterTermSubject') }}",
+                    url: "{{ URL::to('squadAnalysis/getTermSubject') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {

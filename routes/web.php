@@ -5,6 +5,7 @@ use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\ArmsServiceController;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\BatchController;
+use App\Http\Controllers\BatteryAnalysisController;
 use App\Http\Controllers\BatteryController;
 use App\Http\Controllers\BatteryToSquadController;
 use App\Http\Controllers\BonusPenaltyConfigurationController;
@@ -78,7 +79,13 @@ use App\Http\Controllers\SquadController;
 use App\Http\Controllers\SquadToBatchController;
 use App\Http\Controllers\SquadWiseGradingSystemController;
 use App\Http\Controllers\DetailEventResultReportController;
+use App\Http\Controllers\DynamicSearchController;
+use App\Http\Controllers\MarkWtDistrReportController;
+use App\Http\Controllers\RecruitBioDataReportController;
+use App\Http\Controllers\RecruitProfileReportController;
 use App\Http\Controllers\RecruitPunishmentReportController;
+use App\Http\Controllers\ReportAnalysisController;
+use App\Http\Controllers\SquadAnalysisController;
 use App\Http\Controllers\StateWiseDetailsReportController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\SubjectToModuleController;
@@ -956,6 +963,7 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     Route::post('characterAssessmentMarking/removeAllMarks', [CharacterAssessmentMarkingController::class, 'removeAllMarks']);
     Route::post('characterAssessmentMarking/unlockRequest', [CharacterAssessmentMarkingController::class, 'unlockRequest']);
     Route::post('characterAssessmentMarking/forwardedStatus', [CharacterAssessmentMarkingController::class, 'forwardedStatus']);
+    Route::post('characterAssessmentMarking/getPunishmentInfo', [CharacterAssessmentMarkingController::class, 'getPunishmentInfo']);
 });
 
 
@@ -1221,31 +1229,31 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::post('sscHscCom/getBatch', [SscHscComReportController::class, 'getBatch']);
     // Route::post('sscHscCom/getCenter', [SscHscComReportController::class, 'getCenter']);
 
-    // Route::get('squadAnalysis', [SquadAnalysisController::class, 'index']);
-    // Route::post('squadAnalysis/filter', [SquadAnalysisController::class, 'filter']);
-    // Route::post('squadAnalysis/getBatch', [SquadAnalysisController::class, 'getBatch']);
-    // Route::post('squadAnalysis/getCenterTermSubject', [SquadAnalysisController::class, 'getCenterTermSubject']);
-    // Route::post('squadAnalysis/getEvent', [SquadAnalysisController::class, 'getEvent']);
-    // Route::post('squadAnalysis/getSquad', [SquadAnalysisController::class, 'getSquad']);
+    Route::get('squadAnalysis', [SquadAnalysisController::class, 'index']);
+    Route::post('squadAnalysis/filter', [SquadAnalysisController::class, 'filter']);
+    Route::post('squadAnalysis/getBatch', [SquadAnalysisController::class, 'getBatch']);
+    Route::post('squadAnalysis/getTermSubject', [SquadAnalysisController::class, 'getTermSubject']);
+    Route::post('squadAnalysis/getEvent', [SquadAnalysisController::class, 'getEvent']);
+    Route::post('squadAnalysis/getSquad', [SquadAnalysisController::class, 'getSquad']);
 
-    // Route::get('batteryAnalysis', [BatteryAnalysisController::class, 'index']);
-    // Route::post('batteryAnalysis/filter', [BatteryAnalysisController::class, 'filter']);
-    // Route::post('batteryAnalysis/getBatch', [BatteryAnalysisController::class, 'getBatch']);
-    // Route::post('batteryAnalysis/getTermSubject', [BatteryAnalysisController::class, 'getTermSubject']);
-    // Route::post('batteryAnalysis/getEvent', [BatteryAnalysisController::class, 'getEvent']);
-    // Route::post('batteryAnalysis/getBattery', [BatteryAnalysisController::class, 'getBattery']);
+    Route::get('batteryAnalysis', [BatteryAnalysisController::class, 'index']);
+    Route::post('batteryAnalysis/filter', [BatteryAnalysisController::class, 'filter']);
+    Route::post('batteryAnalysis/getBatch', [BatteryAnalysisController::class, 'getBatch']);
+    Route::post('batteryAnalysis/getTermSubject', [BatteryAnalysisController::class, 'getTermSubject']);
+    Route::post('batteryAnalysis/getEvent', [BatteryAnalysisController::class, 'getEvent']);
+    Route::post('batteryAnalysis/getBattery', [BatteryAnalysisController::class, 'getBattery']);
 
     // Route::get('armsSvcAnalysis', [ArmsSvcAnalysisController::class, 'index']);
     // Route::post('armsSvcAnalysis/filter', [ArmsSvcAnalysisController::class, 'filter']);
     // Route::post('armsSvcAnalysis/getBatch', [ArmsSvcAnalysisController::class, 'getBatch']);
     // Route::post('armsSvcAnalysis/getCenterEvent', [ArmsSvcAnalysisController::class, 'getCenterEvent']);
 
-    // Route::get('reportAnalysis', [ReportAnalysisController::class, 'index']);
-    // Route::post('reportAnalysis/filter', [ReportAnalysisController::class, 'filter']);
-    // Route::post('reportAnalysis/getSubject', [ReportAnalysisController::class, 'getSubject']);
-    // Route::post('reportAnalysis/getBatch', [ReportAnalysisController::class, 'getBatch']);
-    // Route::post('reportAnalysis/getCenter', [ReportAnalysisController::class, 'getCenter']);
-    // Route::post('reportAnalysis/getEvent', [ReportAnalysisController::class, 'getEvent']);
+    Route::get('reportAnalysis', [ReportAnalysisController::class, 'index']);
+    Route::post('reportAnalysis/filter', [ReportAnalysisController::class, 'filter']);
+    Route::post('reportAnalysis/getSubject', [ReportAnalysisController::class, 'getSubject']);
+    Route::post('reportAnalysis/getBatch', [ReportAnalysisController::class, 'getBatch']);
+    Route::post('reportAnalysis/getCenter', [ReportAnalysisController::class, 'getCenter']);
+    Route::post('reportAnalysis/getEvent', [ReportAnalysisController::class, 'getEvent']);
 
     // Route::get('recruitPerformance', [RecruitPerformanceController::class, 'index']);
     // Route::post('recruitPerformance/filter', [RecruitPerformanceController::class, 'filter']);

@@ -18,22 +18,22 @@
 
                 <div class="row margin-bottom-10 ">
                     <div class=" col-md-4">
-                        <label class=" col-md-6 text-right" for="trainingYearId">@lang('label.TRAINING_YEAR') :</label>
-                        <div class="col-md-6 ">
+                        <label class=" col-md-4 text-right" for="trainingYearId">@lang('label.TRAINING_YEAR') :</label>
+                        <div class="col-md-6">
                             <div class=" text-left"> <strong> {{ $activeTrainingYearInfo->name }} </strong>
                             </div>
                         </div>
                     </div>
-                    <div class=" col-md-4">
-                        <label class="col-md-6 text-right" for="batchId">@lang('label.BATCH') :</label>
+                    <div class=" col-md-3">
+                        <label class="col-md-4 text-right" for="batchId">@lang('label.BATCH') :</label>
                         <div class="col-md-6">
                             <div class="text-left"> <strong> {{ $activeBatchInfo->name }}
                                 </strong></div>
                         </div>
                     </div>
-                    <div class="form-group col-md-4">
+                    <div class="form-group col-md-5">
                         @if (Auth::user()->group_id == '6')
-                            <label class="control-label col-md-6" for="roleId">@lang('label.ROLE') :<span
+                            <label class="control-label col-md-4" for="roleId">@lang('label.ROLE') :<span
                                     class="text-danger"> *</span></label>
                             <div class="col-md-6">
                                 {!! Form::select('role_id', $characterAssessmentList, null, [
@@ -62,10 +62,9 @@
                 <div class="row">
                     <div class="col-md-4 " id="showBattery"></div>
                     <div class="col-md-4" id="showSquad"></div>
-
                 </div>
+                <div id="showRecruit"></div>
                 <div class="row">
-                        <div id="showRecruit"></div>
                         <div id="setMksModal" class="modal fade bs-modal-lg" tabindex="-1">
                             <div class="modal-dialog modal-dialog-centered modal-md">
                                 <div class="modal-content">
@@ -632,6 +631,29 @@
                             }
                         }); //ajax
                     };
+                });
+            });
+
+            $(document).on('click', '#punishmentModal', function(e) {
+                e.preventDefault();
+                var Id = $(this).data('id');
+                // alert(Id);
+                $.ajax({
+                    url: "{!! URL::to('characterAssessmentMarking/getPunishmentInfo') !!}",
+                    type: "POST",
+                    dataType: "json",
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {
+                        rct_id: Id,
+                    },
+                    success: function(res) {
+                        $('#showPunishment').html(res.html);
+                    },
+                    error: function(jqXhr, ajaxOptions, thrownError) {
+                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+                    }
                 });
             });
 

@@ -2236,5 +2236,6 @@ return [
     'CHARACTER_ASSESSMENT_MARK_WT_PENDING_STATUS_MESSAGE' => 'Since mark & weight not set yet, Character Assessment mks can not put',
     'CI_PENDING_STATUS_MESSAGE_FOR_MODIFY_POSITION'=>'CI Observation mark has not been forwarded yet, Position can not be put !',
     'UNLOCK_INSTRUCTION_FOR_MODIFIED_POSITION_INFO' =>'Please, put the reason why you want to unlock modified recruit position',
+    'ANALYTICS_AND_STSTISTICS' =>'Analytics and Statistics',
 
 ];
