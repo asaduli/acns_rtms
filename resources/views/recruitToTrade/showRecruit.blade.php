@@ -1,11 +1,17 @@
 <div class="row">
+    
+    @isset($checkTradeDistributionData)
+    <div class="text-center margin-bottom-20">
+        <p class="label label-danger">@lang('label.TRADE_DISTRIBUTION_COMPETED_MESSAGE')</p>
+    </div>
+    @endisset
     <div class="col-md-12">
         <span class="label label-danger" >@lang('label.TOTAL_RECRUIT'): {!! count($targetArr) !!}</span>
         <span class="label label-success" >@lang('label.TOTAL_TRADE'): {!! count($tradeArr) !!}</span>
-        @if(!empty($numberOfRecruit))
-        <button class="label label-primary tooltips" href="#modalAssingedRecruit" id="assingedRecruit"  data-toggle="modal" title="@lang('label.SHOW_ASSIGNED_RECRUIT')">@lang('label.SHOW_ASSIGNED_RECRUIT_IN_THIS_ALLOTTED_TRADE'): {!!$numberOfRecruit!!}</button>
+        @if($previousDataArr->isNotEmpty())
+        <button class="label label-primary tooltips" href="#modalAssingedRecruit" id="assingedRecruit"  data-toggle="modal" title="@lang('label.SHOW_ASSIGNED_RECRUIT')">@lang('label.SHOW_ASSIGNED_RECRUIT_IN_THIS_ALLOTTED_TRADE'): {!!$previousDataForThisTrade->count()!!}</button>
         @else
-        <span class="label label-warning" >@lang('label.ASSIGNED_IN_TRADE'): {!! $numberOfRecruit !!}</span>
+        <span class="label label-warning" >@lang('label.ASSIGNED_IN_TRADE'): {!! count($previousDataArr)!!}</span>
         @endif
     </div>
     <br/>
@@ -16,13 +22,12 @@
                 <tr>
                     <th class="vcenter text-center">&nbsp;</th>
                     {{-- <th class="vcenter">@lang('label.SL_NO')</th> --}}
-                    <th class="vcenter">@lang('label.CHEST_NO')</th>
                     <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                     <th class=" vcenter text-center">@lang('label.PHOTO')</th>
                     <th class=" vcenter">@lang('label.NAME')</th>
+                    {{-- <th class=" vcenter">@lang('label.EDUCATIONAL_DIVISION')</th> --}}
                     <th class=" vcenter">@lang('label.SQUAD')</th>
-                    {{-- <th class=" vcenter text-center">@lang('label.ARMS_SERVICES')</th> --}}
-                    <th class=" vcenter text-center">@lang('label.ASSIGNED_TRADE_LIST')</th>
+                    <th class=" vcenter text-center">@lang('label.ASSIGNED_TRADE')</th>
                 </tr>
             </thead>
             <tbody>
@@ -30,13 +35,19 @@
                 <?php $sl = 0; ?>
                 @foreach($targetArr as $target)
                 <?php
-                $disabled = isset($previousDataList['trade_id'][$target->id]) && $previousDataList['trade_id'][$target->id] != Request::get('trade_id') ? 'disabled' : '';
-                $title = isset($previousDataList['trade_id'][$target->id]) && $previousDataList['trade_id'][$target->id] != Request::get('trade_id') ? 'Assign in ' . $tradeArr[$previousDataList['trade_id'][$target->id]] : '';
+
+                 if($checkTradeDistributionData->isNotEmpty()){
+                    $disabled = 'disabled';
+                 }else{
+                    $disabled = isset($previousDataArr[$target->id]) && $previousDataArr[$target->id]['trade_id'] != Request::get('trade_id') ? 'disabled' : '';
+                 }
+                
+                $title = isset($previousDataArr[$target->id]) && $previousDataArr[$target->id] != Request::get('trade_id') ? 'Assign in ' .$previousDataArr[$target->id]['trade_name'] : '';
                 ?>
                 <tr>
                     <td class="vcenter">
                         <div class="md-checkbox has-success tooltips" title="{!! $title !!}" >
-                            {!! Form::checkbox('recruit_id['.$target->id.']',$target->id, isset($previousDataList['recruit_id'][$target->id]) ? 'checked' : null, ['id' => $target->id, 'class'=> 'md-check student-check', $disabled]) !!}
+                            {!! Form::checkbox('recruit_id['.$target->id.']',$target->id, isset($previousDataArr[$target->id]) ? 'checked' : null, ['id' => $target->id, 'class'=> 'md-check student-check', $disabled]) !!}
                             <label for="{!! $target->id !!}">
                                 <span class="inc"></span>
                                 <span class="check mark-caheck"></span>
@@ -45,7 +56,7 @@
                         </div>
                     </td>
                     {{-- <td class="vcenter">{!! ++$sl !!}</td> --}}
-                    <td class="vcenter text-center">{!! $target->army_no !!} </td>
+                    {{-- <td class="vcenter text-center">{!! $target->army_no !!} </td> --}}
                     <td class="vcenter text-center">{!! $target->recruit_no !!} </td>
                     <td class="vcenter text-center">
                         @if(!empty($target->photo))
@@ -56,10 +67,11 @@
                     </td>
 
                     <td class="vcenter">{!! $target->full_name .' ('. $target->nick_name .')' !!}</td>
+                    {{-- <td class="vcenter">{!! $target->educationSsc->getRelationValue('division')->category!!}</td> --}}
                     <td class="vcenterr">{{!empty($squadArr[$target->id])?$squadArr[$target->id]:__('label.NOT_ASSIGNED_YET')}}</td>
                     {{-- <td class="vcenter text-center">{{!empty($recruitEduDivArr[$target->id])?$recruitEduDivArr[$target->id]:''}}</td> --}}
                     {{-- <td class="vcenter text-center">{!! $target->arms_service !!}</td> --}}
-                    <td class="vcenter text-center">{!! isset($previousDataList['trade_id'][$target->id]) ? $tradeArr[$previousDataList['trade_id'][$target->id]] : null !!}</td>
+                    <td class="vcenter text-center">{!! isset($previousDataArr[$target->id]) ? $previousDataArr[$target->id]->trade_name : null !!}</td>
                 </tr>
                 @endforeach
                 @else
@@ -69,6 +81,7 @@
                 @endif
             </tbody>
         </table>
+        @if($checkTradeDistributionData->isEmpty())
         <div class="form-actions">
             <div class="row">
                 <div class="col-md-offset-5 col-md-5">
@@ -79,6 +92,7 @@
                 </div>
             </div>
         </div>
+       @endif 
     </div>
 </div>
 {!! Form::close() !!}

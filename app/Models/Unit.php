@@ -8,7 +8,7 @@ use Auth;
 class Unit extends Model {
 
     protected $primaryKey = 'id';
-    protected $table = 'unit';
+    protected $table = 'units';
     public $timestamps = true;
 
     public static function boot() {

@@ -124,7 +124,7 @@
                                     {!! Form::hidden(
                                         'weight[' . $target->id . ']',
                                         isset($recruitArr['prevDataArr']['weight'][$target->id]) ? $recruitArr['prevDataArr']['weight'][$target->id] : null,
-                                        ['id' => 'weight_6-' . $target->id],
+                                        ['id' => 'weight_6-' . $target->id,'tabindex'=>-1],
                                     ) !!}
 
                                     {{-- for View Purpose only --}}
@@ -133,7 +133,7 @@
                                         isset($recruitArr['prevDataArr']['weight'][$target->id])
                                             ? Helper::numberformatSpecial($recruitArr['prevDataArr']['weight'][$target->id], 2)
                                             : null,
-                                        ['id' => 'weight_2-' . $target->id, 'class' => 'form-control integer-decimal-only text-right w-75', 'readonly'],
+                                        ['id' => 'weight_2-' . $target->id, 'class' => 'form-control integer-decimal-only text-right w-75', 'readonly','tabindex'=>-1],
                                     ) !!}
                                 </td>
 
@@ -151,6 +151,7 @@
                                                 {!! $recruitArr['remarksArr'][$recruitArr['prevDataArr']['remarks_id'][$target->id]]['remarks'] !!}
                                                 {!! Form::hidden('remarks_id[' . $target->id . ']', $recruitArr['prevDataArr']['remarks_id'][$target->id], [
                                                     'id' => 'remarksId-' . $target->id,
+                                                    'tabindex'=>-1,
                                                 ]) !!}
                                             @endif
                                             <!-- check prev data for specific remarks-->
@@ -166,133 +167,13 @@
                                                 'class' => 'form-control remarks',
                                                 'data-recruit' => $target->id,
                                                 'id' => 'remarksId-' . $target->id,
+                                                'tabindex'=>-1,
                                             ],
                                         ) !!}
                                     @endif
                                     <!-- check lock -->
                                 </td>
 
-                                <!--needed for course report-->
-                                @if (!empty($boxingCourseEvent))
-                                    <td class="vcenter text-center">
-                                        @if (!empty($recruitArr['lockInfo']))
-                                            <!-- check lock -->
-                                            <span
-                                                class="label label-sm tooltips label-{!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['physical_id'][$target->id]]['label'] or '' !!} {!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['physical_id'][$target->id]]['primary'] or '' !!}">
-                                                @if (isset($recruitArr['valuesArr'][$recruitArr['prevDataArr']['physical_id'][$target->id]]['values']))
-                                                    <!-- check prev data for specific remarks-->
-                                                    {!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['physical_id'][$target->id]]['values'] !!}
-                                                    {!! Form::hidden('physical_id[' . $target->id . ']', $recruitArr['prevDataArr']['physical_id'][$target->id], [
-                                                        'id' => 'physicalId-' . $target->id,
-                                                    ]) !!}
-                                                @endif
-                                                <!-- check prev data for specific remarks-->
-                                            </span>
-                                        @else
-                                            {!! Form::select(
-                                                'physical_id[' . $target->id . ']',
-                                                $recruitArr['physicalArr'],
-                                                !empty($recruitArr['prevDataArr']['physical_id'][$target->id])
-                                                    ? $recruitArr['prevDataArr']['physical_id'][$target->id]
-                                                    : null,
-                                                [
-                                                    'class' => 'form-control js-source-states remarks',
-                                                    'data-recruit' => $target->id,
-                                                    'id' => 'physicalId-' . $target->id,
-                                                ],
-                                            ) !!}
-                                        @endif
-                                    </td>
-                                    <td class="vcenter text-center">
-                                        @if (!empty($recruitArr['lockInfo']))
-                                            <!-- check lock -->
-                                            <span
-                                                class="label label-sm tooltips label-{!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['mental_id'][$target->id]]['label'] or '' !!} {!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['mental_id'][$target->id]]['primary'] or '' !!}">
-                                                @if (isset($recruitArr['valuesArr'][$recruitArr['prevDataArr']['mental_id'][$target->id]]['values']))
-                                                    <!-- check prev data for specific remarks-->
-                                                    {!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['mental_id'][$target->id]]['values'] !!}
-                                                    {!! Form::hidden('mental_id[' . $target->id . ']', $recruitArr['prevDataArr']['mental_id'][$target->id], [
-                                                        'id' => 'mentalId-' . $target->id,
-                                                    ]) !!}
-                                                @endif
-                                                <!-- check prev data for specific remarks-->
-                                            </span>
-                                        @else
-                                            {!! Form::select(
-                                                'mental_id[' . $target->id . ']',
-                                                $recruitArr['mentalArr'],
-                                                !empty($recruitArr['prevDataArr']['mental_id'][$target->id])
-                                                    ? $recruitArr['prevDataArr']['mental_id'][$target->id]
-                                                    : null,
-                                                [
-                                                    'class' => 'form-control js-source-states remarks',
-                                                    'data-recruit' => $target->id,
-                                                    'id' => 'mentalId-' . $target->id,
-                                                ],
-                                            ) !!}
-                                        @endif
-                                    </td>
-                                    <td class="vcenter text-center">
-                                        @if (!empty($recruitArr['lockInfo']))
-                                            <!-- check lock -->
-                                            <span
-                                                class="label label-sm tooltips label-{!! $recruitArr['resultArr'][$recruitArr['prevDataArr']['state_id'][$target->id]]['label'] or '' !!} {!! $recruitArr['resultArr'][$recruitArr['prevDataArr']['state_id'][$target->id]]['primary'] or '' !!}">
-                                                @if (isset($recruitArr['resultArr'][$recruitArr['prevDataArr']['state_id'][$target->id]]['state']))
-                                                    <!-- check prev data for specific remarks-->
-                                                    {!! $recruitArr['resultArr'][$recruitArr['prevDataArr']['state_id'][$target->id]]['state'] !!}
-                                                    {!! Form::hidden('state_id[' . $target->id . ']', $recruitArr['prevDataArr']['state_id'][$target->id], [
-                                                        'id' => 'stateId-' . $target->id,
-                                                    ]) !!}
-                                                @endif
-                                                <!-- check prev data for specific remarks-->
-                                            </span>
-                                        @else
-                                            {!! Form::select(
-                                                'state_id[' . $target->id . ']',
-                                                $recruitArr['stateArr'],
-                                                !empty($recruitArr['prevDataArr']['state_id'][$target->id])
-                                                    ? $recruitArr['prevDataArr']['state_id'][$target->id]
-                                                    : null,
-                                                [
-                                                    'class' => 'form-control js-source-states remarks',
-                                                    'data-recruit' => $target->id,
-                                                    'id' => 'stateId-' . $target->id,
-                                                ],
-                                            ) !!}
-                                        @endif
-                                    </td>
-                                    <td class="vcenter text-center">
-                                        @if (!empty($recruitArr['lockInfo']))
-                                            <!-- check lock -->
-                                            <span
-                                                class="label label-sm tooltips label-{!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['overall_std_id'][$target->id]]['label'] or '' !!} {!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['overall_std_id'][$target->id]]['primary'] or '' !!}">
-                                                @if (isset($recruitArr['valuesArr'][$recruitArr['prevDataArr']['overall_std_id'][$target->id]]['values']))
-                                                    <!-- check prev data for specific remarks-->
-                                                    {!! $recruitArr['valuesArr'][$recruitArr['prevDataArr']['overall_std_id'][$target->id]]['values'] !!}
-                                                    {!! Form::hidden(
-                                                        'overall_std_id[' . $target->id . ']',
-                                                        $recruitArr['prevDataArr']['overall_std_id'][$target->id],
-                                                        ['id' => 'overallStdId-' . $target->id],
-                                                    ) !!}
-                                                @endif
-                                                <!-- check prev data for specific remarks-->
-                                            </span>
-                                        @else
-                                            {!! Form::select(
-                                                'overall_std_id[' . $target->id . ']',
-                                                $recruitArr['ovearllStArr'],
-                                                !empty($recruitArr['prevDataArr']['overall_std_id'][$target->id])
-                                                    ? $recruitArr['prevDataArr']['overall_std_id'][$target->id]
-                                                    : null,
-                                                [
-                                                    'class' => 'form-control js-source-states remarks',
-                                                    'data-recruit' => $target->id,
-                                                    'id' => 'overallStdId-' . $target->id,
-                                                ],
-                                            ) !!}
-                                        @endif
-                                    </td>
-                                @endif
 
                                 <td class="vcenter text-center">
                                     @if (!empty($recruitArr['prevDataArr']['mark'][$target->id]))

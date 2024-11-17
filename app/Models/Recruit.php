@@ -62,11 +62,13 @@ class Recruit extends Model {
         return $this->hasMany(EduLevel::class);
     }
 
-    // public function lastestEducation(){
-    //     return $this->hasOne(EduLevel::class)->ofMany([
-    //         'year_achivement' => 'max',
-    //     ]);
-    // }
+    public function educationSsc(){
+        return $this->hasOne(EduLevel::class)->ofMany([],
+            function($query){
+                $query->whereAcademicLevelId(1);
+            }
+        );
+    }
 
     // public function trade(){
     //     return $this->recruitToTrade;
