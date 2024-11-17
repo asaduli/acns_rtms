@@ -24,7 +24,7 @@
                     <div class="form-group">
                         <label class="control-label col-md-4" for="batchId">@lang('label.BATCH') :<span class="text-danger"> *</span></label>
                         <div class="col-md-4">
-                            {!! Form::select('batch_id', $batchList, Request::get('batch_id'),  ['class' => 'form-control js-source-states', 'id' => 'batchId']) !!}
+                            {!! Form::select('batch_id', $batchList, Request::get('batch_id') ??$activeBatchInfo->id,  ['class' => 'form-control js-source-states', 'id' => 'batchId']) !!}
                         </div>
                     </div>
 

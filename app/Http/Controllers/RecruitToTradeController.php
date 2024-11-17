@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DivisionCategory;
 use Validator;
 use App\Models\TrainingYear;
 use App\Models\Batch;
 use App\Models\CenterToBatch;
+use App\Models\RecDivision;
 use App\Models\User;
 use App\Models\Recruit;
 use App\Models\Trade;
@@ -27,122 +29,101 @@ class RecruitToTradeController extends Controller
         //get only active training year
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
         if (empty($activeTrainingYearInfo)) {
-            $void['header'] = __('label.RECRUIT_TO_TRADE');
-            $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
-            return view('layouts.void', compact('void'));
+                                        $void['header'] = __('label.RECRUIT_TO_TRADE');
+                                        $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
+                                        return view('layouts.void', compact('void'));
         }
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + CenterToBatch::join('batches', 'batches.id', '=', 'center_to_batch.batch_id')
-            ->where('batches.training_year_id', $activeTrainingYearInfo->id)
-            // ->where('center_to_batch.center_id', Auth::user()->center_id)
-            ->orderBy('batches.id', 'desc')
-            ->pluck('batches.name', 'batches.id')
-            ->toArray();
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('batches.training_year_id', $activeTrainingYearInfo->id)
+                                                                    ->orderBy('batches.id', 'desc')
+                                                                    ->pluck('batches.name', 'batches.id')
+                                                                    ->toArray();
+
+        $activeBatchInfo =   Batch::where('batches.training_year_id', $activeTrainingYearInfo->id)
+                                    ->where('status','1')
+                                    ->first();
+       
         $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] + Trade::orderBy('order', 'asc')
-            ->where('status', '1')
-            ->pluck('name', 'id')->toArray();
+                                                            ->where('status', '1')
+                                                            ->pluck('name', 'id')->toArray();
 
 
-        return view('recruitToTrade.index')->with(compact('request', 'activeTrainingYearInfo', 'batchList', 'tradeList'));
+        return view('recruitToTrade.index')->with(compact('request', 'activeTrainingYearInfo', 'batchList','activeBatchInfo', 'tradeList'));
     }
 
     public function getRecruit(Request $request)
     {
 
+     
+
         //recruit squad
         $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
-            ->where('status', '1')
-            ->select('term_id')->first();
+                                                ->where('status', '1')
+                                                ->select('term_id')->first();
 
 
         $lastCloseTerm = RecruitToSquad::join('term', 'term.id', '=', 'recruit_to_squad.term_id')
-            ->where('term.status', '1')
-            ->where('recruit_to_squad.batch_id', $request->batch_id)
-            ->orderBy('term.order', 'desc')
-            ->select('term.id as term_id')->first();
+                                        ->where('term.status', '1')
+                                        ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                        ->orderBy('term.order', 'desc')
+                                        ->select('term.id as term_id')->first();
 
             if (empty($activeTerm) && empty($lastCloseTerm)) {
                 $msg = __('label.THERE_IS_NO_ACTIVE_TERM');
                 return Response::json(array('success' => false, 'message' => $msg), 401);
             }
 
-        if (!empty($activeTerm)) {
-            $termId = $activeTerm->term_id;
-        } else {
-            $termId = $lastCloseTerm->term_id;
-        }
+            if (!empty($activeTerm)) {
+                $termId = $activeTerm->term_id;
+            } else {
+                $termId = $lastCloseTerm->term_id;
+            }
+
+
 
         $squadArr = RecruitToSquad::join('squad', 'squad.id', '=', 'recruit_to_squad.squad_id')
-            ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-            ->where('recruit_to_squad.batch_id', $request->batch_id)
-            ->where('recruit_to_squad.term_id', $termId)
-            // ->where('recruit_to_squad.center_id', Auth::user()->center_id)
-            ->where('recruit.status', '1')->where('recruit.drop_status', '0')
-            ->orderBy('recruit_to_squad.squad_id', 'asc')
-            ->pluck('squad.name', 'recruit.id')->toArray();
-        //recruit squad
-        // get recruit data
-        $targetArr = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->where('recruit.batch_id', $request->batch_id)
-            // ->where('recruit.center_id', Auth::user()->center_id)
-            ->where('recruit.status', '1')
-            ->where('recruit.drop_status', '0')
-            ->select('recruit.*', 'arms_service.code as arms_service')
-            ->orderBy('recruit.army_no', 'asc')
-            ->get();
+                                    ->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
+                                    ->where('recruit.batch_id', $request->batch_id)
+                                    ->where('recruit_to_squad.term_id', $termId)
+                                    ->where('recruit.status', '1')
+                                    ->orderBy('recruit_to_squad.squad_id', 'asc')
+                                    ->pluck('squad.name', 'recruit.id')->toArray();
+    
+         // get recruit data
 
-        $recruitEduDiv = Recruit::join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->leftJoin('rec_address', 'rec_address.recruit_id', '=', 'recruit.id')
-            ->leftJoin('rec_edu_level', 'rec_edu_level.recruit_id', '=', 'recruit.id')
-            ->leftJoin('rec_academic_level', 'rec_academic_level.id', '=', 'rec_edu_level.academic_level_id')
-            ->where('recruit.batch_id', $request->batch_id)
-            // ->where('recruit.center_id', Auth::user()->center_id)
-            ->where('recruit.status', '1')
-            ->where('recruit.drop_status', '0')
-            ->select('rec_edu_level.division', 'recruit.id', 'rec_academic_level.id as academic_level_id')
-            ->orderBy('recruit.recruit_no', 'asc')
-            ->orderBy('rec_academic_level.id', 'asc')
-            ->get();
-
-        $recruitEduDivArr = [];
-        if (!$recruitEduDiv->isEmpty()) {
-            foreach ($recruitEduDiv as $item) {
-                $recruitEduDivArr[$item->id] = !empty($item->division) ? Helper::eduDivision($item->division) : '';
-            }
-        }
-
-
+         $targetArr = Recruit::with(['educationSsc.division'])
+                                        ->where('recruit.batch_id',  $request->batch_id)
+                                        ->where('recruit.status', '1')
+                                        ->orderBy('recruit.recruit_no', 'asc')
+                                        ->get();                                 
+    
         // list of trade
         $tradeArr = Trade::orderBy('order', 'asc')
-            ->where('status', '1')
-            ->pluck('name', 'id');
+                            ->where('status', '1')
+                            ->pluck('name', 'id');
 
         // list of recruit assigned in the selected squad
-        $previousDataArr = RecruitToTrade::where('batch_id', $request->batch_id)
-            // ->where('center_id', Auth::user()->center_id)
-            // ->where('trade_id', $request->trade_id)
-            ->get();
-        $previousDataList = [];
-        if (!empty($previousDataArr)) {
-            foreach ($previousDataArr as $item) {
-                $previousDataList['recruit_id'][$item->recruit_id] = $item->recruit_id;
-                $previousDataList['trade_id'][$item->recruit_id] = $item->trade_id;
-            }
-        }
+        $previousDataArr = RecruitToTrade::join('recruit','recruit.id','recruit_to_trade.recruit_id')
+                                                 ->where('recruit.batch_id', $request->batch_id)
+                                                ->leftJoin('trades','trades.id','recruit_to_trade.trade_id')
+                                                ->select('recruit_to_trade.*','trades.name As trade_name')
+                                                ->get()
+                                                ->keyBy('recruit_id');
 
-        // number of assigned recruit selected squad
-        $numberOfRecruit = RecruitToTrade::where('batch_id', $request->batch_id)
-            // ->where('center_id', Auth::user()->center_id)
-            ->where('trade_id', $request->trade_id)
-            ->count();
+        $checkTradeDistributionData = $previousDataArr->where('trade_allocation_type','3');
+ 
+
+        $previousDataForThisTrade =  $previousDataArr->where('trade_id',$request->trade_id);
+
+                           
 
         $html = view('recruitToTrade.showRecruit', compact(
             'request',
             'targetArr',
-            'previousDataList',
+            'previousDataArr',
+            'previousDataForThisTrade',
             'tradeArr',
-            'numberOfRecruit',
             'squadArr',
-            'recruitEduDivArr'
+            'checkTradeDistributionData'
         ))->render();
         return response()->json(['html' => $html]);
     }
@@ -151,7 +132,6 @@ class RecruitToTradeController extends Controller
     {
 
         $recruitArr = $request->recruit_id;
-
         $rules = [
             'batch_id' => 'required|not_in:0',
             'trade_id' => 'required|not_in:0',
@@ -164,18 +144,15 @@ class RecruitToTradeController extends Controller
         $i = 0;
         if (!empty($recruitArr)) {
             foreach ($recruitArr as $key => $recruitId) {
-                $data[$i]['batch_id'] = $request->batch_id;
-                $data[$i]['center_id'] = 1;
                 $data[$i]['trade_id'] = $request->trade_id;
                 $data[$i]['recruit_id'] = $recruitId;
+                $data[$i]['trade_allocation_type'] = '2';
                 $data[$i]['updated_at'] = date('Y-m-d H:i:s');
                 $data[$i]['updated_by'] = Auth::user()->id;
                 $i++;
             }
         }
-        RecruitToTrade::where('batch_id', $request->batch_id)
-            // ->where('center_id', Auth::user()->center_id)
-            ->where('trade_id', $request->trade_id)->delete();
+        RecruitToTrade::where('batch_id', $request->batch_id)->where('trade_id', $request->trade_id)->delete();
 
         if (RecruitToTrade::insert($data)) {
             return Response::json(['success' => true], 200);
@@ -189,16 +166,19 @@ class RecruitToTradeController extends Controller
     {
 
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
+
         $batchInfo = Batch::where('id', $request->batch_id)->first();
+
         $tradeInfo = Trade::where('id', $request->trade_id)->first();
 
-        $targetArr = RecruitToTrade::join('recruit', 'recruit.id', '=', 'recruit_to_trade.recruit_id')
-            ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-            ->select('recruit.*', 'arms_service.code as arms_service')
-            ->where('recruit_to_trade.batch_id', $request->batch_id)
-            ->where('recruit_to_trade.trade_id', $request->trade_id)
-            ->where('recruit.drop_status', '0')
-            ->get();
+
+                // list of recruit assigned in the selected squad
+        $targetArr = RecruitToTrade::join('recruit','recruit.id','recruit_to_trade.recruit_id')
+                                        ->where('recruit.batch_id', $request->batch_id)
+                                        ->where('recruit_to_trade.trade_id', $request->trade_id)
+                                        ->leftJoin('trades','trades.id','recruit_to_trade.trade_id')
+                                        ->select('recruit_to_trade.*','trades.name As trade_name','recruit.*')
+                                        ->get();                                
 
         $html = view('recruitToTrade.showAssignedRecruit', compact(
             'targetArr',

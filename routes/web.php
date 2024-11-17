@@ -346,14 +346,15 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('courseDetailsResult/getBatch', [CourseDetailsResultReportController::class, 'getBatch']);
     Route::post('courseDetailsResult/getBattery', [CourseDetailsResultReportController::class, 'getBattery']);
 
-    Route::get('stateWiseDetails', [StateWiseDetailsReportController::class, 'index']);
-    Route::post('stateWiseDetails/filter', [StateWiseDetailsReportController::class, 'filter']);
-    Route::post('stateWiseDetails/getBatch', [StateWiseDetailsReportController::class, 'getBatch']);
-    Route::post('stateWiseDetails/getCenterTerm', [StateWiseDetailsReportController::class, 'getCenterTerm']);
-    Route::post('stateWiseDetails/getSquad', [StateWiseDetailsReportController::class, 'getSquad']);
+    // Route::get('stateWiseDetails', [StateWiseDetailsReportController::class, 'index']);
+    // Route::post('stateWiseDetails/filter', [StateWiseDetailsReportController::class, 'filter']);
+    // Route::post('stateWiseDetails/getBatch', [StateWiseDetailsReportController::class, 'getBatch']);
+    // Route::post('stateWiseDetails/getBattery', [StateWiseDetailsReportController::class, 'getBattery']);
+    // Route::post('stateWiseDetails/getTerm', [StateWiseDetailsReportController::class, 'getTerm']);
+    // Route::post('stateWiseDetails/getSquad', [StateWiseDetailsReportController::class, 'getSquad']);
+
 
     Route::get('userManual', [ManualController::class, 'softwareManual']);
-
     Route::get('dropRecruitList', [DropRecruitListController::class, 'index']);
     Route::post('dropRecruitList/filter/', [DropRecruitListController::class, 'filter']);
 
@@ -963,10 +964,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
     Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
 
-    // Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
-    // Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
-    // Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
-
     // Route::post('courseReport/loadRecruitName', [CourseReportController::class, 'loadRecruitName']);
     // Route::get('courseReport', [CourseReportController::class, 'index']);
     // Route::post('courseReport/filter', [courseReportController::class, 'filter']);
@@ -982,12 +979,7 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::get('courseReport/docxDownload/{id}', [CourseReportController::class, 'docxDownload']);
 });
 
-// Route::group(['middleware' => ['auth', 'canAny:rmo,super_admin,branch_oic,trg_nco_clerk,comdt,dy_comdt,bn_comd']], function () {
-//     Route::get('recuitHealthProfile', [RecruitHealthProfileReportController::class, 'index']);
-//     Route::post('recuitHealthProfile/filter', [RecruitHealthProfileReportController::class, 'filter']);
-//     Route::get('recuitHealthProfile/viewReport', [RecruitHealthProfileReportController::class, 'viewReport']);
 
-// });
 
 Route::group(['middleware' => ['auth']], function () {
     // Route::post('document/filter/', [DocumentController::class, 'filter']);

@@ -176,14 +176,19 @@
                 // $(".absent-period-count").each(function(index, element){
                 //     if(element.getAttribute('data-type') == '2') element.disabled = false
                 // });
-                $(".absent-period-count").prop('disabled', false);
+
+                $(".absent-period-count").each(function(){
+                 $(this).prop('disabled', false).val($('#dailyPeriod').text());;
+
+                });
+               
 
 
             } else {
                 // $(".absent-period-count").each(function(index, element){
                 //     if(element.getAttribute('data-type') == '2') element.disabled = true
                 // });
-                $(".absent-period-count").prop('disabled', true);
+                $(".absent-period-count").prop('disabled', true).val(null);
             }
         });
 

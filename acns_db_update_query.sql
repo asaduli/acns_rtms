@@ -2027,3 +2027,6 @@ CREATE TABLE IF NOT EXISTS `trade_distributions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC;
 
 DELETE FROM `trade_distributions`;
+
+RENAME TABLE `unit` TO `units`;
+ALTER TABLE `battery_to_squad` DROP COLUMN `center_id`;

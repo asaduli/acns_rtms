@@ -30,9 +30,9 @@
                                     <th class="text-center vcenter">@lang('label.PHOTO')</th>
                                     <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                                     <th class="vcenter">@lang('label.NAME')</th>
-                                    <th class="text-center vcenter">@lang('label.ARMS_SERVICES')</th>
-                                    <th class="text-center vcenter">@lang('label.EMAIL')</th>
+                                    {{-- <th class="text-center vcenter">@lang('label.ARMS_SERVICES')</th> --}}
                                     <th class="text-center vcenter">@lang('label.PHONE')</th>
+                                    <th class="text-center vcenter">@lang('label.EMAIL')</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -50,9 +50,9 @@
                                     </td>
                                     <td class="vcenter text-center">{!! $target->recruit_no !!} </td>
                                     <td class="vcenter">{!! $target->full_name .' ('. $target->nick_name .')' !!}</td>
-                                    <td class="vcenter text-center">{!! $target->arms_service !!}</td>
-                                    <td class="vcenter text-center">{!! $target->email !!}</td>
+                                    {{-- <td class="vcenter text-center">{!! $target->arms_service !!}</td> --}}
                                     <td class="vcenter text-center">{!! $target->mobile_no !!}</td>
+                                    <td class="vcenter text-center">{!! $target->email !!}</td>
                                 </tr>
                                 @endforeach
                                 @else

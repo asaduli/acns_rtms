@@ -817,29 +817,27 @@ class Helper
         $rctState = collect([
             'present' => [
                 '1' => __('label.ON_PARADE'),
-                '3' => __('label.PPGF'),
+               
             ],
             'absent' => [
-                '2' => __('label.CMH'), //name changed from "HOSP" to "CMH"
-                '4' => __('label.AWOL/OSL'), //merged into one category
-                '6' => __('label.COMD'),
-                '7' => __('label.LEAVE'),
-                //new added
-                '8' => __('label.TMC'),
-                '9' => __('label.ATTN_B'),
-                '10' => __('label.ATTN_C/LINE_SICK'),
+                '2' => __('label.CMH'),
+                '3' => __('label.MIFM'),
+                '4' => __('label.REPORT_TO_CMH'),
+                '5' => __('label.LINE_SICK'),
+                '6' => __('label.PPGF'),
+                '7' => __('label.AWOL'),
+                '8' => __('label.OSL'),
+                '9' => __('label.PLAYER'),
+                '10' => __('label.SWIMMING'),
+                '11' => __('label.WORKING'),
+                '12' => __('label.FIRING'),
+                '13' => __('label.GRENADE_FIRING'),
+                '14' => __('label.WEAK_PT'),
+                '15' => __('label.PRISONER'),
             ],
         ]);
 
-        /* previous state category array */
-        // $rctStateArr = ['1' => __('label.ON_PARADE')
-        // , '2' => __('label.HOSP')
-        // , '3' => __('label.PPGF')
-        // , '4' => __('label.AWOL')
-        // , '5' => __('label.OSL')
-        // , '6' => __('label.COMD')
-        // , '7' => __('label.LEAVE')];
-
+    
         if ($category == 'flatten') {
             $arr = [];
             $rctState->each(function ($value, $category) use (&$arr) {

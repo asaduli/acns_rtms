@@ -76,7 +76,6 @@ class RecruitController extends Controller {
                             ->when($request->fil_batch_id, fn($query, $batchId) => $query->where('army_no', $batchId))
                             ->when($request->battery_id, fn($query, $batteryId) => $query->where('battery.id', $batteryId))
                             ->when($request->fil_search, fn($query, $name) => $query->where('full_name', 'LIKE', "%$name%"))
-
                             ->when($request->army_no, fn($query, $armyNo) => $query->whereIn('army_no', explode(',', $armyNo)))
                             ->when($request->recruit_no, fn($query, $recruitNo) => $query->whereIn('recruit_no', explode(',', $recruitNo)))
 
