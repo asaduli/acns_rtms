@@ -29,7 +29,7 @@
     </table>
 </div>
 
-<div id="trade-distribution-container" class="flex overflow-auto gap-3rem items-start webkit-scrollbar max-h-50rem">
+<div id="trade-distribution-container" class="flex overflow-auto gap-3rem items-start webkit-scrollbar max-h-40rem">
     @foreach ($distributionResults as $distributionResult)
         <table class="table table-bordered trade-distribution-table opacity-0">
             <thead>
@@ -48,7 +48,7 @@
                 </tr>
             </thead>
             <tbody>
-                @for ($i = 0; $i < $threshold = $distributionResult->get('distribution')->reduce(fn($carry, $item) => max($carry, count($item)), 0); $i++)
+                @for ($i = 0; $i < $distributionResult->get('distribution')->reduce(fn($carry, $item) => max($carry, count($item)), 0); $i++)
                     <tr>
                         @foreach ($distributionResult->get('distribution') as $distribution)
                             <td @class([
@@ -62,34 +62,23 @@
                                 {{ $distribution->get($i)?->position }}
                             </td>
                         @endforeach
-
-                        {{-- <td>dd</td> --}}
-
-                        {{-- @php
-                            $distributionResult->get('distribution')->transform(function($item, $key){
-                                // dd(array_shift($item)->position);
-                                echo "<td>" . array_shift($item)->position . "</td>";
-                                // array_shift()
-                                return $item;
-                            })
-                        @endphp --}}
                     </tr>
-                    @if ($i == $threshold-1)
-                        <tr>
-                            <td class="text-right vcenter" colspan="{{ $distributionResult->get('distribution')->count() - 1 }}"> @lang('label.TOTAL_MERIT') </td>
-                            <td class="text-center vcenter">{{ $distributionResult->get('distribution')->collapse()->sum('position') }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-right vcenter" colspan="{{ $distributionResult->get('distribution')->count() - 1 }}"> @lang('label.TOTAL_RECRUIT') </td>
-                            <td class="text-center vcenter">{{ $distributionResult->get('distribution')->collapse()->count() }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-right vcenter" colspan="{{ $distributionResult->get('distribution')->count() - 1 }}"> @lang('label.AVERAGE_MERIT') </td>
-                            <td class="text-center vcenter">{{ round($distributionResult->get('distribution_avg'), 2) }}</td>
-                        </tr>
-                    @endif
                 @endfor
             </tbody>
+            <tfoot>
+                <tr>
+                    <td class="text-right vcenter" colspan="{{ $distributionResult->get('distribution')->count() - 1 }}"> @lang('label.TOTAL_MERIT') </td>
+                    <td class="text-center vcenter">{{ $distributionResult->get('distribution')->collapse()->sum('position') }}</td>
+                </tr>
+                <tr>
+                    <td class="text-right vcenter" colspan="{{ $distributionResult->get('distribution')->count() - 1 }}"> @lang('label.TOTAL_RECRUIT') </td>
+                    <td class="text-center vcenter">{{ $distributionResult->get('distribution')->collapse()->count() }}</td>
+                </tr>
+                <tr>
+                    <td class="text-right vcenter" colspan="{{ $distributionResult->get('distribution')->count() - 1 }}"> @lang('label.AVERAGE_MERIT') </td>
+                    <td class="text-center vcenter">{{ round($distributionResult->get('distribution_avg'), 2) }}</td>
+                </tr>
+            </tfoot>
         </table>
     @endforeach
 </div>

@@ -28,8 +28,8 @@ class TradeDistributionController extends Controller
         if($batch->tradeDistribution?->distribution){
             $batch->tradeDistribution->distribution = unserialize($batch->tradeDistribution->distribution)
                                                                 ->transform(function($item) use($trades){
-                                                                    $item->put('trade_name', $trades->keyBy('id')->get( $item->get('trade_id') )->name );
-                                                                    $item->put('trade_order', $trades->keyBy('id')->get( $item->get('trade_id') )->order );
+                                                                    $item['trade_name'] = $trades->keyBy('id')->get( $item->get('trade_id') )->name ;
+                                                                    $item['trade_order'] = $trades->keyBy('id')->get( $item->get('trade_id') )->order ;
                                                                     return $item;
                                                                 })
                                                                 ->sortBy(fn($item) => $item->get('trade_order'));
@@ -66,8 +66,7 @@ class TradeDistributionController extends Controller
                                         ->join('rec_division', 'rec_division.id', 'rec_edu_level.division')
                                         ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', 'recruit.id')
                                         ->leftJoin('trades', 'trades.id', 'recruit_to_trade.trade_id')
-                                        ->selectRaw('recruit.id, is_player, trades.id as alotted_trade_id,
-                                                    trades.name as alotted_trade_name,
+                                        ->selectRaw('recruit.id, is_player, trades.id as allotted_trade_id,
                                                     CASE
                                                         WHEN rec_division.category = 1 THEN "science"
                                                         WHEN rec_division.category = 2 THEN "non-science"
@@ -106,8 +105,7 @@ class TradeDistributionController extends Controller
                                                                                     ->leftJoin('trades', 'trades.id', 'recruit_to_trade.trade_id')
                                                                                     ->leftJoin('drop_logs', 'drop_logs.recruit_id', 'recruit.id')
                                                                                     ->whereNull('drop_logs.recruit_id')
-                                                                                    ->selectRaw('recruit.id, is_player, trades.id as alotted_trade_id,
-                                                                                                trades.name as alotted_trade_name,
+                                                                                    ->selectRaw('recruit.id, is_player, trades.id as allotted_trade_id,
                                                                                                 CASE
                                                                                                     WHEN rec_division.category = 1 THEN "science"
                                                                                                     WHEN rec_division.category = 2 THEN "non-science"
@@ -131,201 +129,110 @@ class TradeDistributionController extends Controller
 
         #region decoupling all demand trades by division category
         $demandList = collect(json_decode($tradeDistribution->demand, true))
-                            ->transform(function($item, $key){
-                                $item['allocations'] = collect($item['allocations'])
-                                                        ->filter(fn($item, $key) => $item['number'])
-                                                        ->transform(function($individual, $key) use($item){
-                                                            $individual['trade_id'] = $item['trade_id'];
-                                                            $individual['player_acquisition'] = $item['player_acquisition'];
-                                                            return $individual;
-                                                        })
-                                                        ->toArray();
-                                return $item['allocations'];
-                            })
-                            ->collapse()
                             ->transform(function($item, $key) use($recruitData){
-                                return [
-                                    'trade_id' => $item['trade_id'],
-                                    'allocation' => [
-                                        'division_category' => $item['division_category'],
-                                        'number' => $item['number'],
-                                    ],
-                                    'player_acquisition' => $item['player_acquisition'],
-
+                                return collect([
+                                    ...$item,
+                                    'allocations' => collect($item['allocations']),
                                     'target_average' => $recruitData->avg('position'),
-                                    'target_total_merit' => round($item['number'] * $recruitData->avg('position')),
-                                ];
+                                    'target_total_merit' => round( collect($item['allocations'])->sum('number') * $recruitData->avg('position') ),
+                                ]);
                             });
-        // dd($demandList, $recruitData->toArray());
+
         #endregion decoupling all demand trades by division category
 
         #region actual algorithm starts
-        $distributedTemplateforRecruitAfterSelection = $recruitData->splitIn($demandList->pluck('allocation')->min('number'))
-                                                            ->map(fn($item, $key) => $item->keyBy('position'))
-                                                            ->keyBy(fn($item, $key) => "{$item->first()['position']}-{$item->last()['position']}")
-                                                            ->keys()
-                                                            ->flip()
-                                                            ->map(fn() => []);
-        // dd($demandList);
-        // dd($demandList->pluck('demands')->collapse()->sum('number'));
+        $distributedTemplateforRecruitAfterSelection = $recruitData->splitIn( $demandList->pluck('allocations')->map(fn($item) => $item->sum('number'))->min() )
+                                                                ->map(fn($item, $key) => $item->keyBy('position'))
+                                                                ->keyBy(fn($item, $key) => "{$item->first()['position']}-{$item->last()['position']}")
+                                                                ->keys()
+                                                                ->flip()
+                                                                ->map(fn() => []);
 
-        $demandList = $demandList->pipe(function($demandList){
-                                    return $demandList->shuffle()
-                                                    ->sortBy('player_acquisition')
-                                                    ->values();
-                                })
+        $demandListWithDistribution = $demandList
+                                ->shuffle()
+                                ->sortBy('player_acquisition')
+                                ->values()
                                 ->transform(function ($item, $index) use (&$recruitData, &$distributedTemplateforRecruitAfterSelection) {
                                     $distributedTemplateforRecruitAfterSelection->transform(fn() => []);
 
-                                    [$nominatedForThisTrade, $alreadyHasThisTrade] = $recruitData->whereIn('division_category', $item['allocation']['division_category'])
-                                                                                                ->reject(fn($recruit, $index) => isset($recruit['alotted_trade_id']) && $recruit['alotted_trade_id'] != $item['trade_id'])
-                                                                                                ->when($item['player_acquisition'] == false, fn($recruits) => $recruits->reject(fn($recruit, $key) => $recruit['is_player']))
-                                                                                                ->keyBy('position')
-                                                                                                ->partition(function($value, $index){
-                                                                                                    return is_null($value['alotted_trade_id']);
-                                                                                                });
-                                    // dd($nominatedForThisTrade->toArray(), $alreadyHasThisTrade->toArray());
+                                    foreach(collect($item['allocations'])->filter(fn($item) => $item['number']) as $allocation){
 
-                                    $distributedRecruitDataForPluck = $recruitData->pipe(function($collection) use($item){
-                                                                                    return $collection->splitIn($item['allocation']['number'])
-                                                                                                    ->transform(fn($item, $key) => $item->keyBy('position'))
-                                                                                                    ->keyBy(fn($item, $key) => "{$item->first()['position']}-{$item->last()['position']}");
-                                                                                });
+                                        [$nominatedForThisTrade, $alreadyHasThisTrade] = $recruitData->whereIn('division_category', $allocation['division_category'])
+                                                                                                    ->reject(fn($recruit, $index) => isset($recruit['allotted_trade_id']) && $recruit['allotted_trade_id'] != $item['trade_id'])
+                                                                                                    ->when($item['player_acquisition'] == false, fn($recruits) => $recruits->reject(fn($recruit, $key) => $recruit['is_player']))
+                                                                                                    ->keyBy('position')
+                                                                                                    ->partition(function($value, $index){
+                                                                                                        return is_null($value['allotted_trade_id']);
+                                                                                                    });
 
-                                    // $distributedRecruitDataAfterSelection = $distributedRecruitDataForPluck->map(fn($item, $value) => []);
+                                        $distributedRecruitDataForPluck = $nominatedForThisTrade->splitIn($allocation['number']);
 
-                                    $distributedRecruitDataForPluck = $distributedRecruitDataForPluck->transform(function($item, $key) use($nominatedForThisTrade){
-                                                                        $item = collect($item)->intersectByKeys($nominatedForThisTrade);
-                                                                        return $item;
-                                                                    })
-                                                                    ->filter(fn($item, $key) => $item->isNotEmpty());
-
-                                    $alreadyHasThisTrade->each(function($val, $ind) use(&$distributedTemplateforRecruitAfterSelection){
-                                        $distributedTemplateforRecruitAfterSelection->transform(function($item, $index) use($val, $ind) {
-                                            if($ind >= Str::of($index)->explode('-')->first() && $ind <= Str::of($index)->explode('-')->last()){
-                                                $item[$ind] = $val;
-                                            }
-                                            return $item;
-                                        });
-                                    });
-                                    // $item['total_target_merit'] -= $distributedRecruitDataAfterSelection->collapse()->sum('merit');
-                                    // dd($distributedRecruitDataForPluck->toArray(), $distributedRecruitDataAfterSelection->toArray());
-                                    // dd($nominatedForThisTrade->toArray(), $alreadyHasThisTrade, $distributedRecruitDataAfterSelection->collapse());
-
-                                    // $merit = false;
-                                    // $meritFromCurrentDistribution = [];
-                                    while($distributedTemplateforRecruitAfterSelection->collapse()->count() < $item['allocation']['number']){
-
-                                        $distributedRecruitDataForPluck->each(function($item1, $key) use(&$distributedTemplateforRecruitAfterSelection,$item){
-                                            if($item1->isEmpty()){
-                                                return true;
-                                            }
-                                            $step = 0;
-                                            $index = 0;
-                                            $merit = false;
-                                            while(!$merit){
-                                                $merit = $item1->pull(round($item1->avg('position')) + $step) ?? $item1->pull(round($item1->avg('position')) - $step);
-                                                // $merit = $index%2 ? $item1->get(round($item1->avg('merit')) + $step) : $item1->get(round($item1->avg('merit')) - $step);
-                                                // $meritFromCurrentDistribution[] = $merit;
-                                                if($merit){
-                                                    $distributedTemplateforRecruitAfterSelection->transform(function($item, $index) use($merit){
-                                                        if($merit['position'] >= Str::of($index)->explode('-')->first() && $merit['position'] <= Str::of($index)->explode('-')->last()){
-                                                            $item[$merit['position']] = $merit;
-                                                        }
-                                                        return $item;
-                                                    });
+                                        $alreadyHasThisTrade->each(function($val, $ind) use(&$distributedTemplateforRecruitAfterSelection){
+                                            $distributedTemplateforRecruitAfterSelection->transform(function($item, $index) use($val, $ind) {
+                                                if($ind >= Str::of($index)->explode('-')->first() && $ind <= Str::of($index)->explode('-')->last()){
+                                                    $item[$ind] = $val;
                                                 }
-                                                // $index++;
-                                                $step++;
-                                                // dump('trying');
-                                            }
-                                            if($distributedTemplateforRecruitAfterSelection->collapse()->count() == $item['allocation']['number']){
-                                                return false;
-                                            }
+                                                return $item;
+                                            });
                                         });
+
+                                        while($distributedTemplateforRecruitAfterSelection->collapse()->where('division_category', $allocation['division_category'])->count() < $allocation['number']){
+
+                                            $distributedRecruitDataForPluck->each(function($item1, $key) use(&$distributedTemplateforRecruitAfterSelection,$item, $allocation){
+                                                if($item1->isEmpty()){
+                                                    return true;
+                                                }
+                                                $step = 0;
+                                                $index = 0;
+                                                $merit = false;
+                                                while(!$merit){
+                                                    $merit = $item1->pull(round($item1->avg('position')) + $step) ?? $item1->pull(round($item1->avg('position')) - $step);
+                                                    if($merit){
+                                                        $merit->distributed_trade_id = $item['trade_id'];
+                                                        $distributedTemplateforRecruitAfterSelection->transform(function($item, $index) use($merit){
+                                                            if($merit['position'] >= Str::of($index)->explode('-')->first() && $merit['position'] <= Str::of($index)->explode('-')->last()){
+                                                                $item[$merit['position']] = $merit;
+                                                            }
+                                                            return $item;
+                                                        });
+                                                    }
+                                                    $step++;
+                                                }
+                                                if($distributedTemplateforRecruitAfterSelection->collapse()->where('division_category', $allocation['division_category'])->count() == $allocation['number']){
+                                                    return false;
+                                                }
+                                            });
+                                        }
+
+                                        $recruitData = $recruitData->keyBy('position')->diffKeys($distributedTemplateforRecruitAfterSelection->mapWithKeys(fn($item) => $item));
                                     }
 
-                                    $recruitData = $recruitData->keyBy('position')->diffKeys($distributedTemplateforRecruitAfterSelection->mapWithKeys(fn($item) => $item));
-                                    // dump($meritFromCurrentDistribution);
 
-                                    $item['distribution'] = $distributedTemplateforRecruitAfterSelection->map(fn($item) => $item)->all();
+                                    $item['distribution'] = $distributedTemplateforRecruitAfterSelection->map(fn($item) => collect($item)->sortBy('position')->values());
                                     $item['distribution_avg'] = $distributedTemplateforRecruitAfterSelection->collapse()->avg('position');
                                     return $item;
-
                                 });
-
-        // dd(['result' => $demandList, 'recruitData' => $recruitData->groupBy('division_category')]);
 
         #endregion actual algorithm starts
 
-        #region merging trades
-        $tradeOfMultipleDivision = $demandList->pipe(function($collection){
-                                    return $collection->filter(fn($item) => $collection->duplicates('trade_id')->search($item['trade_id']));
-                                })
-                                ->groupBy('trade_id')
-                                ->transform(function($item){
 
-                                    return $item->transform(function($item){
-                                                    return [
-                                                        'trade_id' => $item['trade_id'],
-                                                        'allocations' => [$item['allocation']],
-                                                        'player_acquisition' => $item['player_acquisition'],
-                                                        'target_average' => $item['target_average'],
-                                                        'target_total_merit' => null,
-                                                        'distribution' => $item['distribution'],
-                                                        'distribution_avg' => null,
-                                                    ];
-                                                })
-                                                ->reduce(fn($carry, $item) => collect($carry)->mergeRecursive( $item ))
-                                                ->transform(function($item, $key){
-                                                    if(!in_array($key, ['allocations', 'distribution'])){
-                                                        $item = head($item);
-                                                    }
-                                                    return $item;
-                                                })
-                                                ->all();
+        if($tradeDistribution->distribution){
+            $tradeDistribution->distribution = serialize($demandListWithDistribution);
+            $tradeDistribution->save();
+        }else{
+            Cache::put('trade_distribution_results', $demandListWithDistribution, now()->addWeek());
+        }
 
-                                })
-                                ->transform(function($item, $key){
-                                    $item['target_total_merit'] = round(collect($item['allocations'])->sum('number') * $item['target_average']);
-                                    $item['distribution_avg'] = collect($item['distribution'])->collapse()->avg('position');
-
-                                    return $item;
-                                });
-
-
-        $demandList = $demandList->unique('trade_id')
-                    ->keyBy('trade_id')
-                    ->transform(function($item){
-                        return [
-                            'trade_id' => $item['trade_id'],
-                            'allocations' => [$item['allocation']],
-                            'player_acquisition' => $item['player_acquisition'],
-                            'target_average' => $item['target_average'],
-                            'target_total_merit' => $item['target_total_merit'],
-                            'distribution' => $item['distribution'],
-                            'distribution_avg' => $item['distribution_avg'],
-                        ];
-                    })
-                    ->replace($tradeOfMultipleDivision)
-                    ->transform(function($item) {
-                        $item['allocations'] = collect($item['allocations']);
-                        $item['distribution'] = collect($item['distribution'])->transform(fn($item, $key) => collect($item)->sortBy('position')->values());
-                        return collect($item);
-                    });
-
-        #endregion merging trades
-
-        Cache::put('distribution_results', $demandList, now()->addWeek());
         $trades = Trade::where('type', 1)->get(['id', 'name', 'order'])->keyBy('id');
-        $demandList = $demandList->transform(function($item) use($trades){
-                                        $item->put('trade_name', $trades->get( $item->get('trade_id') )->name );
-                                        $item->put('trade_order', $trades->get( $item->get('trade_id') )->order );
-                                        return $item;
-                                    })
-                                    ->sortBy(fn($item) => $item->get('trade_order'));
+        $demandListWithDistribution = $demandListWithDistribution->transform(function($item) use($trades){
+                                                                    $item['trade_name'] = $trades->get( $item['trade_id'] )->name;
+                                                                    $item['trade_order'] = $trades->get( $item['trade_id'] )->order;
+                                                                    // $item['distribution'] = collect($item['distribution'])->transform(fn($item, $key) => collect($item)->sortBy('position')->values());
+                                                                    return $item;
+                                                                })
+                                                                ->sortBy('trade_order');
 
-        return response(['html' =>  view('tradeDistribution.distribution', ['batch' => $batch, 'distributionResults' => $demandList])->render()]);
+        return response(['html' =>  view('tradeDistribution.distribution', ['batch' => $batch, 'distributionResults' => $demandListWithDistribution])->render()]);
     }
 
     public function saveDistribution(Request $request){
@@ -335,9 +242,7 @@ class TradeDistributionController extends Controller
         ]);
 
         $tradeDistribution = Batch::active()->first()->tradeDistribution;
-        $distribution = Cache::get('distribution_results', unserialize($tradeDistribution->distribution));
-
-
+        $distribution = Cache::get('trade_distribution_results');
 
         DB::beginTransaction();
         try {
@@ -364,25 +269,13 @@ class TradeDistributionController extends Controller
 
     public function applyDistributedTrade($distribution){
 
-        $recruitsTrade = $distribution->map(function($item, $key){
-                        $item->put('distribution', $item->get('distribution')->flatten(1));
-                        return $item;
-                    })
-                    ->transform(function($item, $key){
-
-                        $distributionWithTradeAppended = $item->get('distribution')->transform(function($recruit, $key) use($item){
-                            $recruit->distributedTradeId = $item->get('trade_id');
-                            return $recruit;
-                        });
-
-                        return $item->put('distribution', $distributionWithTradeAppended);
-                    })
+        $recruitsTrade = $distribution
                     ->pluck('distribution')
-                    ->collapse()
-                    ->transform(function($recruit, $key){
+                    ->flatten()
+                    ->map(function($recruit, $key){
                         return [
                             'recruit_id' => $recruit->id,
-                            'trade_id' => $recruit->distributedTradeId,
+                            'trade_id' => $recruit->distributed_trade_id ?? $recruit->allotted_trade_id,
                             'trade_allocation_type' => '3', // system allocation
                             'updated_by' => Auth::id(),
                             'updated_at' => date('Y-m-d H:i:s'),
@@ -391,8 +284,5 @@ class TradeDistributionController extends Controller
 
         RecruitToTrade::upsert($recruitsTrade->toArray(), [], ['trade_id', 'trade_allocation_type']);
     }
-
-    // public function unlockDistribution(Request $request){
-    // }
 
 }

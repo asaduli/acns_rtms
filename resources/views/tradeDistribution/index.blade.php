@@ -11,13 +11,11 @@
         <div class="portlet-body">
 
             {!! Form::open(['group' => 'form',
-                            'class' => ($batch->tradeDistribution?->status == '2') ? 'form-horizontal opacity-50' : 'form-horizontal',
-                            'id' => 'demandForm',
-                            ($batch->tradeDistribution?->status == '2') ? 'inert' : null,
+                            'class' => ($batch->tradeDistribution->distribution) ? 'form-horizontal opacity-50' : 'form-horizontal',
+                            'id' => 'tradeDemandForm',
+                            ($batch->tradeDistribution->distribution) ? 'inert' : null,
             ]) !!}
-
                 @php( $demandData = json_decode($batch->tradeDistribution?->demand) )
-
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
@@ -48,6 +46,7 @@
                                 @endforeach
                                 <td class="text-center vcenter" data-total-per-division="science"></td>
                             </tr>
+
                             <tr>
                                 <th class="text-center vcenter">@lang('label.NON_SCIENCE')</th>
                                 @foreach ($trades as $trade)
@@ -104,16 +103,13 @@
                         </tbody>
                     </table>
                 </div>
-
-                @if (is_null($batch->tradeDistribution) || $batch->tradeDistribution->status == '1')
+                @unless ($batch->tradeDistribution->distribution)
                     <div class="text-center">
                         <button type="submit" class="btn btn-circle blue-dark" value="save-demand">
                             @lang('label.SAVE')
                         </button>
                     </div>
-                @endif
-
-
+                @endunless
             {!! Form::close() !!}
 
             @if ($batch->tradeDistribution)
@@ -302,7 +298,6 @@
 
             $(`input[data-trade=${this.dataset.trade}]`).each(function(index, element){
                 totalPerTrade += parseInt(element.value ? element.value : 0);
-                // console.log(totalPerTrade)
             })
 
             $(`input[data-division='science']`).each(function(index, element){
@@ -325,11 +320,10 @@
             // console.log(sum)
         })
 
-        // $('#distributionResult').floatingScrollbar();
 
         $('input[data-trade]').trigger('keyup');
 
-        $(document).on('click', '#demandForm button[value="save-demand"], button[value$="-distribution"]', function(event) {
+        $(document).on('click', '#tradeDemandForm button[value="save-demand"], button[value$="-distribution"]', function(event) {
             event.preventDefault();
             isSavingDemand = this.value == 'save-demand'
             isStartingDistribution = this.value == 'start-distribution'
@@ -346,8 +340,8 @@
             : null;
 
 
-            // formData = new FormData($('#demandForm')[0]);
-            formData = isSavingDemand ? new FormData($('#demandForm')[0])
+            // formData = new FormData($('#tradeDemandForm')[0]);
+            formData = isSavingDemand ? new FormData($('#tradeDemandForm')[0])
             : isStartingDistribution ? null
             : isSavingDistribution ? (formData = new FormData(), formData.set('trigger', this.value), formData)
             : null;
