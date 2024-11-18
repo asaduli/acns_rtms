@@ -25,11 +25,4 @@ class TradeDistribution extends Model
             $post->updated_by = Auth::id();
         });
     }
-
-    // protected function demand(): Attribute
-    // {
-    //     return Attribute::make(
-    //         get: fn ($value) => is_countable(json_decode($value, true)) ? new Fluent(json_decode($value, true)) : null,
-    //     );
-    // }
 }

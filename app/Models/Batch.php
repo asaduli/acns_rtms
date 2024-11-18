@@ -35,6 +35,10 @@ class Batch extends Model
         return $this->hasOne(TradeDistribution::class);
     }
 
+    public function unitDistribution(){
+        return $this->hasOne(UnitDistribution::class);
+    }
+
     public function scopeActive($query){
         $query->where('status', '1');
     }

@@ -9,10 +9,8 @@ class UnitBranch extends Model
 {
     use HasFactory;
     protected $table = 'unit_branches';
-    public $timestamps = true;
 
-
-    public function unit(){
+    public function units(){
         return $this->hasMany(Unit::class);
     }
 

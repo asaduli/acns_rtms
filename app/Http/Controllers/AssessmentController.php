@@ -78,10 +78,10 @@ class AssessmentController extends Controller
                                                                                 ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
                                                                                 ->orderBy('subject.order', 'ASC')
                                                                                 ->pluck('subject.name', 'subject.id')->toArray();
-                
+
             if ($userGroupId == '7' ) {
 
-             
+
             $branchInfo = BranchToBatch::join('branch','branch_to_batch.branch_id','branch.id')
                                          ->where('branch_to_batch.batch_id',$activeBatchInfo->id)
                                          ->where('branch_to_batch.branch_oic_id',Auth::user()->id)
@@ -214,7 +214,7 @@ class AssessmentController extends Controller
 
             if (!empty($recruitArr)) {
 
-         
+
                 $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'eventWtInfo', 'request'))->render();
             }
             //get squad list
@@ -257,9 +257,6 @@ class AssessmentController extends Controller
                 ->first();
         }
 
-        $recruitIdArr = RecruitToTrade::where('batch_id', $batchId)
-            ->pluck('recruit_id')->toArray();
-
         $recruitArr = RecruitToSquad::join('battery_to_squad', function($join) use($batchId){
                                      $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id',$batchId);
                                   })->join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
@@ -285,6 +282,7 @@ class AssessmentController extends Controller
                                     ->get();
 
         $remarksList = Helper::remarksArray();
+
         // get previous data
         $prevDataArr = Marking::where('batch_id', $batchId)
                                     ->where('term_id', $termId)
@@ -493,7 +491,7 @@ class AssessmentController extends Controller
         // DB::beginTransction();
         // $result = DB::transaction(function () use ($request, $module, $subject, $recruitArr, $markArr,$weightArr,$remarksArr  ) {
         try {
-             
+
               DB::beginTransaction();
 
 
@@ -504,10 +502,10 @@ class AssessmentController extends Controller
                     ,[ 'mark' => $markArr[$recruitId] ?? null, 'weight' => $weightArr[$recruitId] ?? null,'remarks_id'=>$remarksArr[$recruitId] ?? null,  'updated_at' => date('Y-m-d H:i:s'),'updated_by' => Auth::user()->id]);
                 }
             }
-        
-             
+
+
           DB::commit();
-          
+
             if (isset($request->submit_to_oic)) {
                 if (!empty($request->particular_id)) {
                     $particularData = new ParticularMarkingLock;
@@ -538,7 +536,7 @@ class AssessmentController extends Controller
                 return Response::json(['success' => true, 'message' =>  __('label.ASSESSMENT_MARK_HAS_BEEN_LOCKED')], 200);
             } elseif ($updateOrInsert) {
                 return Response::json(['save_as_draft' => '1', 'success' => true], 200);
-            }     
+            }
          DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -554,7 +552,7 @@ class AssessmentController extends Controller
         // Commit the queries!
         // DB::commit();
         // });
-       
+
     }
     public function removeAllMarks(Request $request)
     {

@@ -1979,13 +1979,35 @@ background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
         position: sticky;
         top: 0;
     }
+    & tfoot{
+        position: sticky;
+        bottom: 0;
+        background-color: white;
+    }
     & th, td{
         border: 1px solid rgb(0 0 0 / 50%) !important;
         padding: 4px !important;
     }
 }
 
-#demandForm{
+.unit-distribution-table{
+    border-collapse: separate;
+    & thead{
+        position: sticky;
+        top: 0;
+    }
+    & tfoot{
+        position: sticky;
+        bottom: 0;
+        background-color: white;
+    }
+    & th, td{
+        border: 1px solid rgb(0 0 0 / 50%) !important;
+        padding: 4px !important;
+    }
+}
+
+#tradeDemandForm{
     & ::placeholder {
         text-align: center;
     }
@@ -2015,8 +2037,8 @@ background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
     background-color: #FFFF00;
 }
 
-.max-h-50rem{
-    max-height: 50rem;
+.max-h-40rem{
+    max-height: 40rem;
 }
 
 #table-distribution-legends{
@@ -2068,4 +2090,9 @@ background: #d2d2d2 url(../img/rtms-left-sidebar.png) center center no-repeat;
 
 .rounded-20px{
     border-radius: 20px !important;
+}
+
+.mx-auto{
+    margin-left: auto;
+    margin-right: auto;
 }
