@@ -100,6 +100,7 @@ use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeDistributionController;
 use App\Http\Controllers\TrainingYearController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UnitDistributionController;
 use App\Http\Controllers\UnlockCharacterAssessmentRequestController;
 use App\Http\Controllers\UnitDistributionDemandController;
 use App\Http\Controllers\UnlockDonationMarkController;
@@ -118,6 +119,7 @@ use App\Models\RecruitToTrade;
 use App\Models\Trade;
 use App\Models\UnitDistributionDemand;
 use App\Models\TradeDistribution;
+use App\Models\UnitDistribution;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Fluent;
@@ -146,7 +148,7 @@ Route::get('/', function () {
 //            $i=0;
 //             foreach($tradeList as $tradeId=>$trade){
 //                 $recruitForTrade = $recruitData->take($demandList[$i]);
-                
+
 //                       $recruitForTrade->each(function ($item,$key) use($tradeId){
 
 //                                 $dataForInsert = new RecruitToTrade() ;
@@ -154,12 +156,12 @@ Route::get('/', function () {
 //                                 $dataForInsert->recruit_id = $key;
 //                                 $dataForInsert->updated_by = Auth::id();
 //                                 $dataForInsert->updated_at = date('Y-m-d H:i:s');
-//                                 $dataForInsert->save();  
+//                                 $dataForInsert->save();
 
 //                 });
 //                 $recruitData= $recruitData->diffKeys($recruitForTrade);
 //                 $i++;
-    
+
 
 //             }
 //             return ('Successful');
@@ -180,11 +182,12 @@ Route::get('/', function () {
 
 
 Route::get('test', function(){
-    // RecruitToTrade::all()->each(function($item, $key){
-    //     $recruit = Recruit::find($item->recruit_id);
-    //     $recruit->trade_id = $item->trade_id;
-    //     $recruit->save();
-    // });
+    // $recruitsTrade = unserialize(UnitDistribution::first()->distribution);
+
+    // dd($recruitsTrade->pluck('distribution')->collapse()->pluck('recruits')->flatten()->first());
+                    // ->pluck('distribution')
+                    // ->flatten()
+                    // ->dd();
 });
 
 Route::get('recruit-to-trade-fillup-from-recruit', function(){
@@ -851,12 +854,13 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     });
 
     Route::group(['middleware' => ['active.batch']], function(){
-        Route::get('unitDistributionDemand', [UnitDistributionDemandController::class, 'index']);
-        Route::post('unitDistributionDemand/saveDistributionDemand', [UnitDistributionDemandController::class, 'saveDistribution']);
-        Route::get('unitDistributionDemand/distribution', [UnitDistributionDemandController::class,'distribution']);
+        Route::get('unitDistribution', [UnitDistributionController::class, 'index']);
+        Route::post('unitDistribution/saveDemand', [UnitDistributionController::class, 'saveDemand']);
+        Route::get('unitDistribution/distribute', [UnitDistributionController::class,'distribute']);
+        Route::post('unitDistribution/saveDistribution', [UnitDistributionController::class, 'saveDistribution']);
     });
 
-    
+
     // Route::get('recruitPunishment', [RecruitPunishmentController::class, 'index']);
     // Route::get('recruitPunishment/create', [RecruitPunishmentController::class, 'create']);
     // Route::post('recruitPunishment/filter', [RecruitPunishmentController::class, 'filter']);

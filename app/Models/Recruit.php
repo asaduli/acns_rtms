@@ -78,5 +78,8 @@ class Recruit extends Model {
     public function recruitToTrade(){
         return $this->hasOne(RecruitToTrade::class);
     }
+    public function recruitToUnit(){
+        return $this->hasOne(RecruitToUnit::class);
+    }
 
 }

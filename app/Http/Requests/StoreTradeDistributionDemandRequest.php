@@ -112,7 +112,10 @@ class StoreTradeDistributionDemandRequest extends FormRequest
 
                                             if( $divisionWiseAllocationFromSystem->get($division) < $count ){
                                                 $validator->errors()->add(
-                                                    'allocations', __('label.SYSTEM_HAS_X_NUMBER_OF_RECRUITS_IN_SCIENCE_AND_X_NUMBER_OF_RECRUITS_IN_NON_SCIECNE_DEMAND_HAS_BEEN_OVERFLOWN', ['total_recruits_of_science' => $divisionWiseAllocationFromSystem->get('science'), 'total_recruits_of_non_scienc' => $divisionWiseAllocationFromSystem->get('non-science')])
+                                                    "$division validation error", __('label.SYSTEM_HAS_X_NUMBER_OF_RECRUITS_IN_X_BUT_YOU_ARE_ASKING_X_DEMAND_HAS_BEEN_OVERFLOWN',
+                                                                            ['recruit_count' => $divisionWiseAllocationFromSystem->get($division),
+                                                                            'asking_count' => $count,
+                                                                            'pool' => $division])
                                                 );
                                             };
 

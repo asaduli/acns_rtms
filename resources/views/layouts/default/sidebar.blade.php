@@ -707,8 +707,8 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                         <span class="title">@lang('label.TRADE_DISTRIBUTION')</span>
                     </a>
                 </li>
-                <li <?php $current = in_array($controllerName, ['unitdistributiondemand']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
-                    <a href="{{ url('/unitDistributionDemand') }}" class="nav-link ">
+                <li <?php $current = in_array($controllerName, ['unitdistribution']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    <a href="{{ url('/unitDistribution') }}" class="nav-link ">
                         <i class="fa fa-sitemap"></i>
                         <span class="title">@lang('label.UNIT_DISTRIBUTION')</span>
                     </a>
