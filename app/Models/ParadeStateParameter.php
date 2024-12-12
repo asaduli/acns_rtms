@@ -25,4 +25,8 @@ class ParadeStateParameter extends Model
     // public function batches(){
     //     return $this->belongsToMany(Batch::class, 'parade_state_parameter_to_batch');
     // }
+
+    public function scopeAbsent($query){
+        $query->where('type', '2');
+    }
 }

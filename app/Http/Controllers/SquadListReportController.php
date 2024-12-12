@@ -6,16 +6,13 @@ use App\Models\CenterToBatch;
 use App\Models\Batch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
-use Auth;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ExcelExport;
-use DB;
-use Validator;
 use App\Models\BatteryToSquad;
 use App\Models\SquadToBatch;
-
+use Illuminate\Support\Facades\Validator;
 
 class SquadListReportController extends Controller
 {
@@ -23,28 +20,27 @@ class SquadListReportController extends Controller
     public function index(Request $request)
     {
 
-        $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
+        $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::whereNot('status', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
 
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
-            ->where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
+                                                                    ->whereNot('status', '0')
+                                                                    ->orderBy('id', 'desc')
+                                                                    ->pluck('name', 'id')
+                                                                    ->toArray();
         $centerList = $targetArr = $termArr = [];
-        //get center List before and after generate report
 
-        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
-            ->where('battery_to_squad.batch_id', $request->batch_id)
-            ->where('battery_to_squad.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                                    ->where('battery_to_squad.batch_id', $request->batch_id)
+                                    ->pluck('battery.name', 'battery.id')
+                                    ->toArray();
 
         $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
-
-
-        $termList = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-            ->where('term_to_batch.batch_id', $request->batch_id)
-            ->where('term_to_batch.center_id', 1)
-            ->pluck('term.name', 'term.id')->toArray();
+        $termList = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+                                ->where('term_to_batch.batch_id', $request->batch_id)
+                                // ->where('term_to_batch.center_id', 1)
+                                ->pluck('term.name', 'term.id')
+                                ->toArray();
 
         $termList = ['0' => __('label.SELECT_TERM_OPT')] + $termList;
 
@@ -55,14 +51,16 @@ class SquadListReportController extends Controller
 
                 //battery wise
                 $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
-                    ->where('battery_to_squad.battery_id', $request->battery_id)
-                    ->where('battery_to_squad.center_id', 1)
-                    ->pluck('battery_to_squad.squad_id')->toArray();
+                                                    ->where('battery_to_squad.battery_id', $request->battery_id)
+                                                    // ->where('battery_to_squad.center_id', 1)
+                                                    ->pluck('battery_to_squad.squad_id')
+                                                    ->toArray();
             }
             //battery wise
             $squadArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
-                ->where('squad_to_batch.batch_id', $request->batch_id)
-                ->where('squad_to_batch.center_id', 1)->where('squad_to_batch.center_id', 1);
+                                    ->where('squad_to_batch.batch_id', $request->batch_id);
+                                    // ->where('squad_to_batch.center_id', 1)
+                                    // ->where('squad_to_batch.center_id', 1);
 
             if (!empty($request->battery_id)) {
                 $squadArr = $squadArr->whereIn('squad_to_batch.squad_id', $batteryWiseSquad);
@@ -142,47 +140,46 @@ class SquadListReportController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function getCenter(Request $request)
-    {
-        $center = '';
-        //get center list
-        $centerList = ['0' => __('label.SELECT_CENTER_OPT')] + CenterToBatch::where('center_to_batch.batch_id', $request->batch_id)
-            ->join('center', 'center.id', '=', 'center_to_batch.center_id')
-            ->where('center.status', '1')
-            ->pluck('center.name', 'center.id')->toArray();
-        if (!empty($centerList)) {
-            $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + $centerList;
-            $center = view('report.squadList.showCenter', compact('centerList'))->render();
-        }
-        return response()->json(['center' => $center]);
-    }
+    // public function getCenter(Request $request)
+    // {
+    //     $center = '';
+    //     //get center list
+    //     $centerList = ['0' => __('label.SELECT_CENTER_OPT')] + CenterToBatch::where('center_to_batch.batch_id', $request->batch_id)
+    //         ->join('center', 'center.id', '=', 'center_to_batch.center_id')
+    //         ->where('center.status', '1')
+    //         ->pluck('center.name', 'center.id')->toArray();
+    //     if (!empty($centerList)) {
+    //         $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + $centerList;
+    //         $center = view('report.squadList.showCenter', compact('centerList'))->render();
+    //     }
+    //     return response()->json(['center' => $center]);
+    // }
 
-    public function getTerm(Request $request)
-    {
-        $termList = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
-            ->where('term_to_batch.batch_id', $request->batch_id);
-        if (!empty($request->center_id)) {
-            $termList = $termList->where('term_to_batch.center_id', $request->center_id);
-        } else {
-            $termList = $termList->where('term_to_batch.center_id', 1);
-        }
+    // public function getTerm(Request $request)
+    // {
+    //     $termList = TermToBatch::join('term', 'term.id', '=', 'term_to_batch.term_id')
+    //         ->where('term_to_batch.batch_id', $request->batch_id);
+    //     if (!empty($request->center_id)) {
+    //         $termList = $termList->where('term_to_batch.center_id', $request->center_id);
+    //     } else {
+    //         $termList = $termList->where('term_to_batch.center_id', 1);
+    //     }
 
-        $termList = $termList->pluck('term.name', 'term.id')->toArray();
-        $termList = ['0' => __('label.SELECT_TERM_OPT')] + $termList;
+    //     $termList = $termList->pluck('term.name', 'term.id')->toArray();
+    //     $termList = ['0' => __('label.SELECT_TERM_OPT')] + $termList;
 
-        $html = view('report.squadList.getTerm', compact('termList'))->render();
-        return response()->json(['html' => $html]);
-    }
+    //     $html = view('report.squadList.getTerm', compact('termList'))->render();
+    //     return response()->json(['html' => $html]);
+    // }
 
     public function getBattery(Request $request)
     {
         $battery = '';
-        //get center list
 
-        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
-            ->where('battery_to_squad.batch_id', $request->batch_id)
-            ->where('battery_to_squad.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
+        $batteryArr = BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
+                                    ->where('battery_to_squad.batch_id', $request->batch_id)
+                                    ->pluck('battery.name', 'battery.id')
+                                    ->toArray();
 
         $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
 
@@ -194,26 +191,23 @@ class SquadListReportController extends Controller
 
     public function filter(Request $request)
     {
-        $messages = [];
         $rules = [
             'training_year_id' => 'required|not_in:0',
             'batch_id' => 'required|not_in:0',
         ];
 
-        $validator = Validator::make($request->all(), $rules, $messages);
+        $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             return redirect('squadList?training_year_id='
-                . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id
-                . '&battery_id=' . $request->battery_id)
-                ->withInput()
-                ->withErrors($validator);
+                            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id
+                            . '&battery_id=' . $request->battery_id)
+                            ->withInput()
+                            ->withErrors($validator);
         }
 
         return redirect('squadList?generate=true&training_year_id='
-            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id
-            . '&battery_id=' . $request->battery_id);
+                        . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id . '&term_id=' . $request->term_id
+                        . '&battery_id=' . $request->battery_id);
     }
-
-    //excel file download function
 
 }

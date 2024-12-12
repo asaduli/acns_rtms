@@ -9,7 +9,7 @@
         <title>@lang('label.RTMS_TITLE')</title>
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta content="width=device-width, initial-scale=1" name="viewport" />
-        <meta content="@lang('label.ATMS_TITLE')" name="description" />
+        <meta content="@lang('label.RTMS_TITLE')" name="description" />
         <meta content="" name="author" />
         <meta name="csrf-token" content="{{ csrf_token() }}"/>
         <!-- BEGIN GLOBAL MANDATORY STYLES -->
@@ -35,7 +35,7 @@
         <!-- END PAGE LEVEL STYLES -->
         <!-- BEGIN THEME LAYOUT STYLES -->
         <!-- END THEME LAYOUT STYLES -->
-        <link rel="shortcut icon" href="{{URL::to('/')}}/public/img/favicon-stcs.png" /> 
+        <link rel="icon" type="image/x-icon" href="{{asset('public/img/favicon.png')}}" />
     </head>
     <!-- END HEAD -->
     <body class=" login">
@@ -44,7 +44,7 @@
                 <img src="#" alt="" /> </a>
         </div>
         <div class="content login-main-content">
-            
+
             @yield('login_content')
         </div>
         <!--[if lt IE 9]>

@@ -5,13 +5,13 @@
         <div class="portlet box green">
             <div class="portlet-title">
                 <div class="caption">
-                    <i class="fa fa-line-chart"></i>@lang('label.ARMS_SVC')
+                    <i class="fa fa-line-chart"></i>@lang('label.BRU')
                 </div>
             </div>
             <div class="portlet-body">
 
                 <!-- Begin Filter-->
-                {!! Form::open(['group' => 'form', 'url' => 'armsSvcAnalysis/filter', 'class' => 'form-horizontal']) !!}
+                {!! Form::open(['group' => 'form', 'url' => 'bruAnalysis/filter', 'class' => 'form-horizontal']) !!}
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
@@ -114,7 +114,7 @@
                     onclick: null
                 };
                 $.ajax({
-                    url: "{{ URL::to('armsSvcAnalysis/getBatch') }}",
+                    url: "{{ URL::to('bruAnalysis/getBatch') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -155,7 +155,7 @@
                     onclick: null
                 };
                 $.ajax({
-                    url: "{{ URL::to('armsSvcAnalysis/getCenterEvent') }}",
+                    url: "{{ URL::to('bruAnalysis/getCenterEvent') }}",
                     type: "POST",
                     dataType: "json",
                     headers: {
@@ -232,9 +232,9 @@
                     name: "@lang('label.MAXIMUM')",
                     data: [
                         <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        $maxVal = !empty($finalArmSvcArr[$svcId]['max']) ? Helper::numberformat($finalArmSvcArr[$svcId]['max']) : Helper::numberformat(0);
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        $maxVal = !empty($finalBruArr[$bruId]['max']) ? Helper::numberformat($finalBruArr[$bruId]['max']) : Helper::numberformat(0);
         ?> "{{ $maxVal }}",
                         <?php
     }
@@ -246,9 +246,9 @@ if (!empty($armsSvcList)) {
                     data: [
 
                         <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        $avgVal = !empty($finalArmSvcArr[$svcId]['average']) ? Helper::numberformat($finalArmSvcArr[$svcId]['average']) : Helper::numberformat(0);
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        $avgVal = !empty($finalBruArr[$bruId]['average']) ? Helper::numberformat($finalBruArr[$bruId]['average']) : Helper::numberformat(0);
         ?> "{{ $avgVal }}",
                         <?php
     }
@@ -259,9 +259,9 @@ if (!empty($armsSvcList)) {
                     name: "@lang('label.MINIMUM')",
                     data: [
                         <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        $minVal = !empty($finalArmSvcArr[$svcId]['min']) ? Helper::numberformat($finalArmSvcArr[$svcId]['min']) : Helper::numberformat(0);
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        $minVal = !empty($finalBruArr[$bruId]['min']) ? Helper::numberformat($finalBruArr[$bruId]['min']) : Helper::numberformat(0);
         ?> "{{ $minVal }}",
                         <?php
     }
@@ -275,9 +275,9 @@ if (!empty($armsSvcList)) {
                     },
                     categories: [
                         <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        ?> "{{ $armsSvcName }}",
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        ?> "{{ $bruName }}",
                         <?php
     }
 }
@@ -348,9 +348,9 @@ if (!empty($armsSvcList)) {
                         name: "@lang('label.MAXIMUM')",
                         data: [
                             <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        $maxVal = !empty($finalArmSvcArr[$svcId]['max']) ? Helper::numberformat($finalArmSvcArr[$svcId]['max']) : Helper::numberformat(0);
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        $maxVal = !empty($finalBruArr[$bruId]['max']) ? Helper::numberformat($finalBruArr[$bruId]['max']) : Helper::numberformat(0);
         ?> "{{ $maxVal }}",
                             <?php
     }
@@ -362,9 +362,9 @@ if (!empty($armsSvcList)) {
                         name: "@lang('label.AVERAGE')",
                         data: [
                             <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        $avgVal = !empty($finalArmSvcArr[$svcId]['average']) ? Helper::numberformat($finalArmSvcArr[$svcId]['average']) : Helper::numberformat(0);
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        $avgVal = !empty($finalBruArr[$bruId]['average']) ? Helper::numberformat($finalBruArr[$bruId]['average']) : Helper::numberformat(0);
         ?> "{{ $avgVal }}",
                             <?php
     }
@@ -376,9 +376,9 @@ if (!empty($armsSvcList)) {
                         name: "@lang('label.MINIMUM')",
                         data: [
                             <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        $minVal = !empty($finalArmSvcArr[$svcId]['min']) ? Helper::numberformat($finalArmSvcArr[$svcId]['min']) : Helper::numberformat(0);
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        $minVal = !empty($finalBruArr[$bruId]['min']) ? Helper::numberformat($finalBruArr[$bruId]['min']) : Helper::numberformat(0);
         ?> "{{ $minVal }}",
                             <?php
     }
@@ -405,9 +405,9 @@ if (!empty($armsSvcList)) {
                 xaxis: {
                     categories: [
                         <?php
-if (!empty($armsSvcList)) {
-    foreach ($armsSvcList as $svcId => $armsSvcName) {
-        ?> "{{ $armsSvcName }}",
+if (!empty($bruList)) {
+    foreach ($bruList as $bruId => $bruName) {
+        ?> "{{ $bruName }}",
                         <?php
     }
 }

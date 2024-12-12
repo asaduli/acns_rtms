@@ -121,9 +121,10 @@ class DetailEventResultReportController extends Controller
                 ->prepend(__('label.SELECT_EVENT_OPT'), '0')->toArray();
 
             //get trade list
-            $tradeList = RecruitToTrade::join('trade', 'trade.id', 'recruit_to_trade.trade_id')
-                ->where('recruit_to_trade.batch_id', $request->batch_id)
-                ->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+            $tradeList = RecruitToTrade::join('trades', 'trades.id', 'recruit_to_trade.trade_id')
+                                        ->join('recruit', 'recruit.id', 'recruit_to_trade.recruit_id')
+                                        ->where('recruit.batch_id', $request->batch_id)
+                                        ->pluck('trades.name', 'recruit_to_trade.recruit_id')->toArray();
 
             //get event mrk & wt value
             $eventInfo = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
@@ -147,22 +148,25 @@ class DetailEventResultReportController extends Controller
 
             //get recruit data
             $recruitArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
-                    $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
-                })
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit_to_squad.batch_id', $request->batch_id)
-                ->where('recruit_to_squad.term_id', $request->term_id)
-                ->when($request->battery_id, function ($query, $batteryId) {
-                    return $query->where('battery_to_squad.battery_id', $batteryId);
-                })->when($request->squad_id, function ($query, $squadId) {
-                return $query->where('recruit_to_squad.squad_id', $squadId);
-            })->select('recruit.*', 'arms_service.code as arms_service', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                ->when(($request->sort == 'recruit_no'), function ($query) {
-                    return $query->orderBy('recruit.recruit_no', 'asc');
-                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                return $query->orderBy('recruit.army_no', 'asc');
-            })->get();
+                                        ->leftJoin('battery_to_squad', function ($join) use ($batchId) {
+                                            $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')->where('battery_to_squad.batch_id', $batchId);
+                                        })
+                                        // ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                        ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                        ->where('recruit_to_squad.term_id', $request->term_id)
+                                        ->when($request->battery_id, function ($query, $batteryId) {
+                                            $query->where('battery_to_squad.battery_id', $batteryId);
+                                        })->when($request->squad_id, function ($query, $squadId) {
+                                            $query->where('recruit_to_squad.squad_id', $squadId);
+                                        })
+                                        ->when(($request->sort == 'recruit_no'), function ($query) {
+                                            $query->orderBy('recruit.recruit_no', 'asc');
+                                        })
+                                        // ->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
+                                        //     $query->orderBy('recruit.army_no', 'asc');
+                                        // })
+                                        ->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                                        ->get();
 
             //get recruitId Array
             $recruitIdArr = $recruitArr->map(function ($item) {

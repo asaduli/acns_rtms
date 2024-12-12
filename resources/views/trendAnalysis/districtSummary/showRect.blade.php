@@ -32,12 +32,10 @@
                             <tr class="center">
                                 <th class="vcenter text-center" >@lang('label.SL_NO')</th>
                                 <th class="text-center vcenter" >@lang('label.PHOTO')</th>
-                                <th class="text-center vcenter" >@lang('label.CHEST_NO')</th>
                                 <th class="text-center vcenter" >@lang('label.RECRUIT_NO')</th>
                                 <th class="vcenter text-center" >@lang('label.NAME')</th>
-                                {{-- <th class="vcenter text-center" >@lang('label.ARMS_SVC')</th> --}}
-                                <th class="vcenter text-center" >@lang('label.RECRUIT_TRADE')</th>
-                                <th class="vcenter text-center" >@lang('label.TRADE')</th>
+                                {{-- <th class="vcenter text-center" >@lang('label.RECRUIT_TRADE')</th> --}}
+                                {{-- <th class="vcenter text-center" >@lang('label.TRADE')</th> --}}
                                 <th class="text-center vcenter" >@lang('label.MOBILE')</th>
                             </tr>
                         </thead>
@@ -57,12 +55,10 @@
                                          alt="{!! $item->full_name !!}" />
                                     @endif
                                 </td>
-                                <td class="vcenter text-center">{!! $item->army_no !!}</td>
                                 <td class="vcenter text-center">{!! $item->recruit_no !!}</td>
                                 <td class="vcenter text-left">{!! $item->full_name !!}</td>
-                                {{-- <td class="vcenter text-left">{!! $item->arms_name !!}</td> --}}
-                                <td class="vcenter text-left">{!! !empty($recruitTradeArr[$item->recruit_trade]) ? $recruitTradeArr[$item->recruit_trade]: null!!}</td>
-                                <td class="vcenter text-left">{!! !empty($tradeArr[$item->id])?$tradeArr[$item->id]:__('label.NOT_ASSIGNED_TRADE')!!}</td>
+                                {{-- <td class="vcenter text-left">{!! !empty($recruitTradeArr[$item->recruit_trade]) ? $recruitTradeArr[$item->recruit_trade]: null!!}</td>
+                                <td class="vcenter text-left">{!! !empty($tradeArr[$item->id])?$tradeArr[$item->id]:__('label.NOT_ASSIGNED_TRADE')!!}</td> --}}
                                 <td class="vcenter text-left">{!! $item->mobile_no !!}</td>
                                 @endforeach
                                 @else

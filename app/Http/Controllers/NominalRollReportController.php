@@ -43,15 +43,15 @@ class NominalRollReportController extends Controller
                                         ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')->toArray();
 
         //get active training year info
-        $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();                              
+        $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        //get batchList 
+        //get batchList
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id ?? $activeTrainingYearInfo->id)
                                                                     ->where('status', '!=', '0')
                                                                     ->orderBy('id', 'desc')
                                                                     ->pluck('name', 'id')->toArray();
 
-        // get activeBatchInfo 
+        // get activeBatchInfo
         $activeBatch = Batch::where('training_year_id', $activeTrainingYearInfo->id)
                             ->where('status', '1')
                             ->first();
@@ -65,7 +65,7 @@ class NominalRollReportController extends Controller
                                })->join('battery','battery.id','battery_to_squad.battery_id')
                                 ->pluck('battery.name','battery.id')
                                 ->prepend(__('label.SELECT_BATTERY_OPT'),'0')->toArray();
-                                                       
+
         // //get empty term list
         // $termList = ['0' => __('label.SELECT_TERM_OPT')] ;
 
@@ -112,9 +112,11 @@ class NominalRollReportController extends Controller
 
             //get recruit unit
 
-            $unitArr=RecruitToUnit::join('unit','unit.id','recruit_to_unit.unit_id')
-                                        ->where('recruit_to_unit.batch_id',$request->batch_id)
-                                        ->pluck('unit.name','recruit_to_unit.recruit_id')->toArray();
+            $unitArr=RecruitToUnit::join('units','units.id','recruit_to_unit.unit_id')
+                                    ->join('recruit', 'recruit.id', 'recruit_to_unit.recruit_id')
+                                    ->where('recruit.batch_id', $request->batch_id)
+                                    ->pluck('units.name','recruit_to_unit.recruit_id')
+                                    ->toArray();
 
 
             //battery wise recruit
@@ -150,20 +152,22 @@ class NominalRollReportController extends Controller
 
             //get recruit list
                 $targetArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                                                ->leftJoin('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
+                                                // ->leftJoin('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
                                                 ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
                                                 ->leftJoin('rec_edu_level', 'rec_edu_level.recruit_id', 'recruit.id')
                                                 ->where('recruit_to_squad.batch_id', $request->batch_id)
                                                 ->where('recruit_to_squad.term_id', $termIds)
                                                 ->when($request->squad_id,function($query,$squadId){
-                                                    return $query->where('recruit_to_squad.squad_id', $squadId);
+                                                    $query->where('recruit_to_squad.squad_id', $squadId);
                                                 })->when($request->battery_id , function($query, $batteryId){
-                                                    return $query->where('battery_to_squad.battery_id', $batteryId);
-                                                })->select('recruit.*' , 'recruit_to_squad.squad_id', 'arms_service.code as arms_name','battery_to_squad.battery_id')
+                                                    $query->where('battery_to_squad.battery_id', $batteryId);
+                                                })
+                                                ->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
                                                 ->orderBy('recruit_to_squad.squad_id', 'asc')
                                                 ->orderBy('recruit.recruit_no', 'asc')
-                                                ->get()->keyBy('id');                                 
-                                                     
+                                                ->get()
+                                                ->keyBy('id');
+
             $eventMarkingArr = Marking::where('batch_id', $request->batch_id)
                                         ->groupBy('recruit_id')
                                         ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
@@ -182,8 +186,8 @@ class NominalRollReportController extends Controller
                                                                         ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
                                                                         ->get()
                                                                         ->keyBy('recruit_id');
-            
-                                                                                                                        
+
+
 
             foreach($targetArr AS $recruits){
 
@@ -194,7 +198,7 @@ class NominalRollReportController extends Controller
 
             // Here: Calculate overall positions based on 'total_weight'
 
-    
+
             $positionArr =$targetArr->sortBy([fn($a,$b)=>$b['total_weight']<=>$a['total_weight']]);
 
             $currentPosition = 1; // Start from position 1
@@ -288,7 +292,7 @@ class NominalRollReportController extends Controller
                 }
             }
 
-                                                   
+
         if ($request->view == 'print') {
             return view('report.nominalRoll.print.index')->with(compact( 'trainingYearList', 'batchList' , 'squadList', 'targetArr', 'tradeArr','unitArr'
                 , 'batteryList', 'batchTotalWtList'));
@@ -377,14 +381,15 @@ class NominalRollReportController extends Controller
 
     public function getSquad(Request $request)
     {
-        $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
-                                    ->leftJoin('battery_to_squad', 'squad.id', '=', 'battery_to_squad.squad_id')
+        $squadList = SquadToBatch::join('squad', 'squad.id', 'squad_to_batch.squad_id')
+                                    ->leftJoin('battery_to_squad', 'squad.id', 'battery_to_squad.squad_id')
                                     ->where('squad_to_batch.batch_id', $request->batch_id)
-                                    ->where('squad_to_batch.center_id', 1)
-                                    ->when($request->battery_id, function($query,$batteryId){
-                                    return $query->where('battery_to_squad.battery_id',$batteryId);
+                                    // ->where('squad_to_batch.center_id', 1)
+                                    ->when($request->battery_id, function($query, $batteryId){
+                                        $query->where('battery_to_squad.battery_id', $batteryId);
                                     })->pluck('squad.name', 'squad.id')
-                                    ->prepend(__('label.SELECT_SQUAD_OPT'),'0')->toArray();
+                                    ->prepend(__('label.SELECT_SQUAD_OPT'),'0')
+                                    ->toArray();
 
         $html = view('report.nominalRoll.getSquad', compact('squadList'))->render();
         return response()->json(['html' => $html]);

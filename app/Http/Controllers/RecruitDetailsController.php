@@ -93,18 +93,16 @@ class RecruitDetailsController extends Controller
         //  $bruList = Bru::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         //  $battalionAppointmentList = BattalionAppointment::where('status', '1')->orderBy('order', 'asc')->pluck('name', 'id')->toArray();
 
-        $recruitUnitArr = RecruitToUnit::join('unit', 'unit.id', '=', 'recruit_to_unit.unit_id')
-        ->where('unit.status','1')
-        ->pluck('unit.name','recruit_to_unit.recruit_id')->toArray();
+        $recruitUnitArr = RecruitToUnit::join('units', 'units.id', '=', 'recruit_to_unit.unit_id')
+                                        // ->where('units.status','1')
+                                        ->pluck('units.name','recruit_to_unit.recruit_id')->toArray();
 
         $recruitProfile = Recruit::join('bru', 'bru.id', 'recruit.bru_id')
-                                ->leftJoin('trades', 'trades.id', 'recruit.trade_id')
-                                // ->join('bru', 'bru.id', 'recruit.bru_id')
-                                ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
-                                // ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
-                                ->leftJoin('recruit_to_squad', 'recruit_to_squad.recruit_id', '=', 'recruit.id')
+                                ->join('batches', 'batches.id', 'recruit.batch_id')
+                                ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', 'recruit.id')
+                                ->leftJoin('trades', 'recruit_to_trade.trade_id', 'trades.id')
+                                ->leftJoin('recruit_to_squad', 'recruit_to_squad.recruit_id', 'recruit.id')
                                 ->select('recruit.*', 'bru.name as bru', 'trades.name as trade', 'batches.name as batch_name', 'recruit_to_squad.squad_id as squad_id')
-                                // ->selectRaw("CASE WHEN trades.type = 1 THEN 'Trade 1' WHEN trades.type = 2 THEN 'Trade 2' END as trade_type")
                                 ->where('recruit.id', $id)
                                 ->first();
 

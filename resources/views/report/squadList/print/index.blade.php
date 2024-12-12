@@ -84,7 +84,7 @@
                 <tr>
                     <td colspan="7" rowspan="2" class="text-center vcenter"
                         style="text-align : center; display: inline-block; vertical-align: middle;">
-                        {{ __('label.PASSOUT_STATE') }}
+                        {{ __('label.SQUAD_LIST') }}
                     </td>
                 </tr>
                 <tr></tr>

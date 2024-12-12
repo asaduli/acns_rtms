@@ -91,8 +91,8 @@ class DashboardController extends Controller
         // all center & all batches on-parade & absent :: Today Date
         $today = date('Y-m-d');
         $getRctStateDetails = RctState::where('state_date', $today)
-            ->where('center_id', 1)
-            ->select('rct_state.*')->get();
+                                        ->select('rct_state.*')
+                                        ->get();
 
         $RctStateinfoArr = [];
         foreach ($getRctStateDetails as $value) {
@@ -108,9 +108,6 @@ class DashboardController extends Controller
                 if ($item->parade_state == 1) {
                     $onParadeArr[] = $item->parade_state;
                     $onParadeCount = count($onParadeArr);
-                } else if ($item->parade_state == 3) {
-                    $ppgfArr[] = $item->parade_state;
-                    $ppgfCount = count($ppgfArr);
                 } else {
                     $otherAbsentArr[$item->parade_state][] = $recruitId;
                     $absentArr[] = $item->parade_state;

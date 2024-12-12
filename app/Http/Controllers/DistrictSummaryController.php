@@ -10,12 +10,11 @@ use App\Models\Recruit;
 use App\Models\Division;
 use App\Models\District;
 use App\Models\RecruitToTrade;
-use Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
-use DB;
 use Helper;
+use Illuminate\Support\Facades\Auth;
 
 class DistrictSummaryController extends Controller {
 
@@ -26,21 +25,16 @@ class DistrictSummaryController extends Controller {
                         ->orderBy('id', 'desc')
                         ->pluck('name', 'id')->toArray();
 
-        //get center List before and after generate trendAnalysis
         $centerList = $totalRectArr = $totalDivRectArr = [];
-
-
         $districtList = ['0' => __('label.SELECT_DISTRICT_OPT')] + District::where('division_id', $request->permanent_division_id)->pluck('name', 'id')->toArray();
         $divisionArr = Division::where('country_id', '18')->pluck('name', 'id')->toArray();
         $districtArr = District::pluck('name', 'id')->toArray();
 
-        //**** Summary ** data *****
         $batchId = Batch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
 
-        $zonalStateSummary = Recruit::join('rec_address', 'rec_address.recruit_id', '=', 'recruit.id')
-                ->join('divisions', 'divisions.id', '=', 'rec_address.permanent_division_id')
-                ->join('districts', 'districts.id', '=', 'rec_address.permanent_district_id')
-                ->where('recruit.center_id',1);
+        $zonalStateSummary = Recruit::join('rec_address', 'rec_address.recruit_id', 'recruit.id')
+                                    ->join('divisions', 'divisions.id', 'rec_address.permanent_division_id')
+                                    ->join('districts', 'districts.id', 'rec_address.permanent_district_id');
 
         if (!empty($request->training_year_id) && empty($request->batch_id)) {
             $zonalStateSummary = $zonalStateSummary->whereIn('recruit.batch_id', $batchId);
@@ -50,15 +44,11 @@ class DistrictSummaryController extends Controller {
         }
 
         $zonalStateSummary = $zonalStateSummary->groupBy('rec_address.permanent_district_id','rec_address.permanent_division_id')
-                        ->orderBy('districts.name', 'asc')
-                        ->select('districts.name as dist_name', 'rec_address.permanent_division_id','rec_address.permanent_district_id', DB::raw('COUNt(rec_address.id) as total_rect'))
+                                                ->orderBy('districts.name', 'asc')
+                                                ->selectRaw('districts.name as dist_name, rec_address.permanent_division_id, rec_address.permanent_district_id, COUNT(rec_address.id) as total_rect')
+                                                ->get();
 
-
-						->get();
-
-//echo '<pre>';print_r($zonalStateSummary->toArray());exit;
         $zonalStateArr = [];
-
         if (!$zonalStateSummary->isEmpty()) {
             $i = 1;
             $totalRectArr = [];
@@ -74,33 +64,26 @@ class DistrictSummaryController extends Controller {
             }
         }
 
-
-
-
-
-//        $rowspanArr = ;
         if (!empty($zonalStateArr)) {
             foreach ($zonalStateArr as $key => $item) {
                 $zonalStateArr[$key]['parcent'] = !empty($totalRectArr['total']) ? Helper::numberformat($zonalStateArr[$key]['no_of_rect'] * 100 / $totalRectArr['total']) : 0;
             }
         }
 
-            $centerId = 1;
-
+        $centerId = 1;
 
         $zonalStateInfo = '';
-
 
         if ($request->view == 'print') {
             return view('trendAnalysis.districtSummary.print.index')->with(compact('request', 'trainingYearList', 'batchList'
                                     , 'centerList', 'zonalStateArr', 'centerId', 'totalRectArr'));
         } elseif ($request->view == 'pdf') {
             $pdf = Pdf::loadView('trendAnalysis.districtSummary.print.index', compact('request', 'trainingYearList', 'batchList'
-                                    , 'centerList', 'zonalStateArr', 'centerId', 'totalRectArr'))
-                    ->setPaper('a4', 'landscape')
-                    ->setOption(['defaultFont' => 'sans-serif']);
+                                                                                    , 'centerList', 'zonalStateArr', 'centerId', 'totalRectArr'))
+                        ->setPaper('a4', 'landscape')
+                        ->setOption(['defaultFont' => 'sans-serif']);
             return $pdf->download('districtSummary.pdf');
-//                         return $pdf->stream();
+            // return $pdf->stream();
         } elseif ($request->view == 'excel') {
 
             $viewFile='trendAnalysis.districtSummary.print.index';
@@ -134,30 +117,10 @@ class DistrictSummaryController extends Controller {
         return response()->json(['html' => $html]);
     }
 
-    // public function getCenter(Request $request) {
-    //     $center = '';
-    //     //get center list
-    //     $centerList = ['0' => __('label.SELECT_CENTER_OPT')] + CenterToBatch::where('center_to_batch.batch_id', $request->batch_id)
-    //                     ->join('center', 'center.id', '=', 'center_to_batch.center_id')
-    //                     ->where('center.status', '1')
-    //                     ->pluck('center.name', 'center.id')->toArray();
-    //     if (!empty($centerList)) {
-    //         $centerList = array('0' => __('label.SELECT_CENTER_OPT')) + $centerList;
-    //         $center = view('trendAnalysis.districtSummary.showCenter', compact('centerList'))->render();
-    //     }
-    //     return response()->json(['center' => $center]);
-    // }
-
     public function getRect(Request $request) {
 
-
-        $center = '';
-        //get center list
-        $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
-        $zonalStateArr = Recruit::join('rec_address', 'rec_address.recruit_id', '=', 'recruit.id')
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->join('districts', 'districts.id', '=', 'rec_address.permanent_district_id')
-                ->where('recruit.center_id', 1);
+        $zonalStateArr = Recruit::join('rec_address', 'rec_address.recruit_id', 'recruit.id')
+                                ->join('districts', 'districts.id', 'rec_address.permanent_district_id');
 
         if (!empty($request->batch_id)) {
             $zonalStateArr = $zonalStateArr->where('recruit.batch_id', $request->batch_id);
@@ -168,53 +131,38 @@ class DistrictSummaryController extends Controller {
         }
 
         $zonalStateArr = $zonalStateArr->orderBy('recruit.id', 'asc')
-                        ->select('recruit.*', 'districts.name as dist_name'
-                                , 'rec_address.permanent_district_id', 'arms_service.code as arms_name')->get();
+                                        ->select('recruit.*', 'districts.name as dist_name', 'rec_address.permanent_district_id')
+                                        ->get();
 
 
-        $tradeArr = RecruitToTrade::join('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-                                        ->where('recruit_to_trade.center_id', 1);
+        $tradeArr = RecruitToTrade::join('trades', 'trades.id', 'recruit_to_trade.trade_id')
+                                    ->join('recruit', 'recruit.id', 'recruit_to_trade.recruit_id');
+
         if (!empty($request->batch_id)) {
-            $tradeArr = $tradeArr->where('recruit_to_trade.batch_id', $request->batch_id);
+            $tradeArr = $tradeArr->where('recruit.batch_id', $request->batch_id);
         }
 
-        $tradeArr = $tradeArr->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+        $tradeArr = $tradeArr->pluck('trades.name', 'recruit_to_trade.recruit_id')->toArray();
 
 
         if (!empty($zonalStateArr)) {
-            $view = view('trendAnalysis.districtSummary.showRect', compact('request', 'zonalStateArr', 'tradeArr', 'recruitTradeArr'))->render();
+            $view = view('trendAnalysis.districtSummary.showRect', compact('request', 'zonalStateArr'))->render();
         }
         return response()->json(['html' => $view]);
     }
 
     public function getRectPrint(Request $request) {
 
-        $center = '';
-        //district name
         $districtInfo = District::where('id', $request->dist_id)->first();
-        $trainingYearList = TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
+        $trainingYearList = TrainingYear::whereNot('status', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
         $batchList = Batch::where('training_year_id', $request->training_year_id)
-                        ->where('status', '!=', '0')
-                        ->orderBy('id', 'desc')
-                        ->pluck('name', 'id')->toArray();
+                            ->whereNot('status', '0')
+                            ->orderBy('id', 'desc')
+                            ->pluck('name', 'id')
+                            ->toArray();
 
-        //get center List before and after generate trendAnalysis
-        $centerList = [];
-        if (in_array(Auth::user()->group_id, ['1', '2'])) {
-            $centerList = CenterToBatch::where('batch_id', $request->batch_id)
-                            ->join('center', 'center.id', '=', 'center_to_batch.center_id')
-                            ->where('center.status', '1')
-                            ->pluck('center.name', 'center.id')->toArray();
-        }
-
-
-
-        //get center list
-        $recruitTradeArr = ['1' => __('label.TRADE_1'), '2' => __('label.TRADE_2')];
-        $zonalStateArr = Recruit::join('rec_address', 'rec_address.recruit_id', '=', 'recruit.id')
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->join('districts', 'districts.id', '=', 'rec_address.permanent_district_id')
-                ->where('recruit.center_id',1);
+        $zonalStateArr = Recruit::join('rec_address', 'rec_address.recruit_id', 'recruit.id')
+                                ->join('districts', 'districts.id', 'rec_address.permanent_district_id');
 
         if (!empty($request->batch_id)) {
             $zonalStateArr = $zonalStateArr->where('recruit.batch_id', $request->batch_id);
@@ -225,24 +173,21 @@ class DistrictSummaryController extends Controller {
         }
 
         $zonalStateArr = $zonalStateArr->orderBy('recruit.id', 'asc')
-                        ->select('recruit.*', 'districts.name as dist_name'
-                                , 'rec_address.permanent_district_id', 'arms_service.code as arms_name')->get();
+                                        ->select('recruit.*', 'districts.name as dist_name', 'rec_address.permanent_district_id')->get();
 
 
-        $tradeArr = RecruitToTrade::join('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-                                    ->where('recruit_to_trade.center_id',1);
+        $tradeArr = RecruitToTrade::join('trades', 'trades.id', 'recruit_to_trade.trade_id')
+                                    ->join('recruit', 'recruit.id', 'recruit_to_trade.recruit_id');
+
         if (!empty($request->batch_id)) {
-            $tradeArr = $tradeArr->where('recruit_to_trade.batch_id', $request->batch_id);
+            $tradeArr = $tradeArr->where('recruit.batch_id', $request->batch_id);
         }
 
-        $tradeArr = $tradeArr->pluck('trade.name', 'recruit_to_trade.recruit_id')->toArray();
+        $tradeArr = $tradeArr->pluck('trades.name', 'recruit_to_trade.recruit_id')->toArray();
 
 
         if ($request->view == 'print') {
-
-            return view('trendAnalysis.districtSummary.print.modalPrint')->with(compact('request', 'zonalStateArr', 'tradeArr'
-                                    , 'recruitTradeArr', 'districtInfo', 'trainingYearList'
-                                    , 'batchList', 'centerList'));
+            return view('trendAnalysis.districtSummary.print.modalPrint')->with(compact('request', 'zonalStateArr', 'districtInfo', 'trainingYearList', 'batchList'));
         } elseif ($request->view == 'pdf') {
             // $pdf = Pdf::loadView('trendAnalysis.districtSummary.print.modalPrint', compact('request', 'zonalStateArr'
             //                         , 'tradeArr', 'recruitTradeArr', 'districtInfo', 'trainingYearList'
@@ -250,14 +195,14 @@ class DistrictSummaryController extends Controller {
             //         ->setPaper('a4', 'landscape')
             //         ->setOption(['defaultFont' => 'sans-serif']);
             // return $pdf->download('recruit_list.pdf');
-//
+            //
             $mpdf = new \Mpdf\Mpdf([
                 'default_font' => 'nikosh',
                 'mode' => 'utf-8',
             ]);
             $html = view('trendAnalysis.districtSummary.print.modalPrint',  compact('request', 'zonalStateArr'
-            , 'tradeArr', 'recruitTradeArr', 'districtInfo', 'trainingYearList'
-            , 'batchList', 'centerList'))->render();
+                                                                                    , 'districtInfo', 'trainingYearList'
+                                                                                    , 'batchList'))->render();
 
             $mpdf->defaultfooterfontsize=7;
             $mpdf->defaultfooterfontstyle='R';
@@ -275,17 +220,13 @@ class DistrictSummaryController extends Controller {
             $data['request']=$request;
             $data['trainingYearList']=$trainingYearList;
             $data['batchList']=$batchList;
-            $data['centerList']=$centerList;
             $data['zonalStateArr']=$zonalStateArr;
-            $data['tradeArr']=$tradeArr;
-            $data['recruitTradeArr']=$recruitTradeArr;
             $data['districtInfo']=$districtInfo;
        return Excel::download(new ExcelExport($viewFile,$data),$downloadFileName);
         }
     }
 
     public function filter(Request $request) {
-        return redirect('districtSummary?generate=true&training_year_id='
-                . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id);
+        return redirect('districtSummary?generate=true&training_year_id='. $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id);
     }
 }

@@ -5,7 +5,7 @@
         <div class="portlet box green">
             <div class="portlet-title">
                 <div class="caption">
-                    <i class="fa fa-line-chart"></i>@lang('label.SQUAD_LIST')
+                    <i class="fa fa-line-chart"></i>@lang('label.BATCH_WISE_SQUAD')
                 </div>
                 @if (!empty($squadArr))
                     <div class="actions">
@@ -178,97 +178,96 @@
                     }
                 }); //ajax
             });
-            <?php if (in_array(Auth::user()->group_id, ['1', '2'])) { ?>
-            $(document).on("change", "#batchId", function() {
-                $('#reportBody').html('');
-                var batchId = $("#batchId").val();
-                if (batchId == '0') {
-                    $('#reportBody').html('');
-                    return false;
-                }
-                var options = {
-                    closeButton: true,
-                    debug: false,
-                    positionClass: "toast-bottom-right",
-                    onclick: null
-                };
-                $.ajax({
-                    url: "{{ URL::to('squadList/getCenter') }}",
-                    type: "POST",
-                    dataType: "json",
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: {
-                        batch_id: batchId,
-                    },
-                    beforeSend: function() {
-                        App.blockUI({
-                            boxed: true
-                        });
-                    },
-                    success: function(res) {
 
-                        if (res.center != '') {
-                            $('#centerId').html(res.center);
-                            $('.js-source-states').select2();
-                        } else {
-                            $('#reportBody').html('');
-                        }
-                        App.unblockUI();
-                    },
-                    error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
-                        App.unblockUI();
-                    }
-                }); //ajax
-            });
-            <?php } ?>
-            $(document).on("change", "#batchId,#centerId", function() {
-                var batchId = $("#batchId").val();
-                var centerId = $("#centerId").val();
-                $('#showRecruit').html('');
-                $('.js-source-states').select2();
-                var options = {
-                    closeButton: true,
-                    debug: false,
-                    positionClass: "toast-bottom-right",
-                    onclick: null
-                };
-                $.ajax({
-                    url: "{{ URL::to('squadList/getTerm') }}",
-                    type: "POST",
-                    dataType: "json",
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: {
-                        batch_id: batchId,
-                        center_id: centerId,
-                    },
-                    beforeSend: function() {
-                        App.blockUI({
-                            boxed: true
-                        });
-                    },
-                    success: function(res) {
-                        $('#termId').html(res.html);
-                        $('.js-source-states').select2();
-                        App.unblockUI();
-                    },
-                    error: function(jqXhr, ajaxOptions, thrownError) {
-                        toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
-                        App.unblockUI();
-                    }
-                }); //ajax
-            });
+            // $(document).on("change", "#batchId", function() {
+            //     $('#reportBody').html('');
+            //     var batchId = $("#batchId").val();
+            //     if (batchId == '0') {
+            //         $('#reportBody').html('');
+            //         return false;
+            //     }
+            //     var options = {
+            //         closeButton: true,
+            //         debug: false,
+            //         positionClass: "toast-bottom-right",
+            //         onclick: null
+            //     };
+            //     $.ajax({
+            //         url: "{{ URL::to('squadList/getCenter') }}",
+            //         type: "POST",
+            //         dataType: "json",
+            //         headers: {
+            //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            //         },
+            //         data: {
+            //             batch_id: batchId,
+            //         },
+            //         beforeSend: function() {
+            //             App.blockUI({
+            //                 boxed: true
+            //             });
+            //         },
+            //         success: function(res) {
+
+            //             if (res.center != '') {
+            //                 $('#centerId').html(res.center);
+            //                 $('.js-source-states').select2();
+            //             } else {
+            //                 $('#reportBody').html('');
+            //             }
+            //             App.unblockUI();
+            //         },
+            //         error: function(jqXhr, ajaxOptions, thrownError) {
+            //             toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+            //             App.unblockUI();
+            //         }
+            //     }); //ajax
+            // });
+
+            // $(document).on("change", "#batchId,#centerId", function() {
+            //     var batchId = $("#batchId").val();
+            //     var centerId = $("#centerId").val();
+            //     $('#showRecruit').html('');
+            //     $('.js-source-states').select2();
+            //     var options = {
+            //         closeButton: true,
+            //         debug: false,
+            //         positionClass: "toast-bottom-right",
+            //         onclick: null
+            //     };
+            //     $.ajax({
+            //         url: "{{ URL::to('squadList/getTerm') }}",
+            //         type: "POST",
+            //         dataType: "json",
+            //         headers: {
+            //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            //         },
+            //         data: {
+            //             batch_id: batchId,
+            //             center_id: centerId,
+            //         },
+            //         beforeSend: function() {
+            //             App.blockUI({
+            //                 boxed: true
+            //             });
+            //         },
+            //         success: function(res) {
+            //             $('#termId').html(res.html);
+            //             $('.js-source-states').select2();
+            //             App.unblockUI();
+            //         },
+            //         error: function(jqXhr, ajaxOptions, thrownError) {
+            //             toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
+            //             App.unblockUI();
+            //         }
+            //     }); //ajax
+            // });
 
             //get battery
-            $(document).on("change", "#batchId,#centerId", function() {
+            $(document).on("change", "#batchId", function() {
                 $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
                 $('#reportBody').html('');
                 var batchId = $("#batchId").val();
-                var centerId = $("#centerId").val();
                 if (batchId == '0') {
                     $('#reportBody').html('');
                     return false;
@@ -288,7 +287,6 @@
                     },
                     data: {
                         batch_id: batchId,
-                        center_id: centerId,
                     },
                     beforeSend: function() {
                         App.blockUI({

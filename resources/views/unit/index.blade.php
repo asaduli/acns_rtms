@@ -90,9 +90,11 @@
                                     <a class="btn btn-xs btn-primary tooltips " title="Edit" href="{{ URL::to('unit/' . $target->id . '/edit'.Helper::queryPageStr($qpArr)) }}">
                                         <i class="fa fa-edit"></i>
                                     </a>
-                                    <button class="btn btn-xs btn-danger delete tooltips" title="Delete" type="submit" data-placement="top" data-rel="tooltip" data-original-title="Delete">
+
+                                    {{-- functional but commented as keys are used in elsewhere --}}
+                                    {{-- <button class="btn btn-xs btn-danger delete tooltips" title="Delete" type="submit" data-placement="top" data-rel="tooltip" data-original-title="Delete">
                                         <i class="fa fa-trash"></i>
-                                    </button>
+                                    </button> --}}
                                     {{ Form::close() }}
                                 </div>
                             </td>

@@ -2124,3 +2124,119 @@ CREATE TABLE IF NOT EXISTS `unit_distributions` (
   PRIMARY KEY (`batch_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC;
 
+ALTER TABLE `recruit`
+	DROP COLUMN `appointment_id`,
+	DROP COLUMN `arms_svc_id`,
+	DROP COLUMN `trade_id`,
+	DROP COLUMN `nick_name`,
+	DROP COLUMN `date_of_birth`,
+	DROP COLUMN `email`,
+	DROP COLUMN `cast`,
+	DROP COLUMN `blood_group_id`,
+	DROP COLUMN `birth_certificate_no`,
+	DROP COLUMN `nid_no`,
+	DROP COLUMN `indentification_mark`,
+	DROP COLUMN `interview_taken`,
+	DROP COLUMN `interview_remarks`;
+
+ALTER TABLE `appointment` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `arms_service` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `batches` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `battery` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `battery_to_squad` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `board` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `branch` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `branch_to_batch` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `branch_to_subject` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `bru` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `center` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `character_assessment` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `character_assessment_marking` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `character_assessment_marking_lock` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `character_assessment_to_br_oic` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `character_assmt_wt_distr` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `configuration` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `country` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `course_report` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `dashboard_setup` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `districts` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `divisions` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `document` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `document_category` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `drop_category` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `drop_logs` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `event` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `event_marking_lock` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `event_wt_distr` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `gallery` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `instructor_wt_distr` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `major_event` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `marking` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `mark_limit` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `migrations` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `module` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `module_wt_distr` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `no_of_particular` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `observation_marking` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `observation_marking_lock` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `observation_wt_distr` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `observer` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `parade_state_parameters` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `parade_state_parameter_to_batch` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `particular` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `particular_marking_lock` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `particular_wt_distr` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `photo_album` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `post_code` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `punishments` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rank` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rct_modify_position` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rct_modify_position_lock` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rct_state` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `recruit` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `recruit_to_punishment` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `recruit_to_squad` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `recruit_to_trade` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `recruit_to_unit` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rect_oic_to_batch` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_academic_level` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_address` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_civil_case_category` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_division` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_edu_level` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_fm_close_relatives` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_fm_earning_info` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_fm_general_info` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_fm_member` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_fm_overseas_relatives` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_fm_serving_relatives` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_govt_job_experience` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_grade` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_health_profiles` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_profession` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_relations_close_relative` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_relations_family` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_skill` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_special_skill` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_student_academic_activities` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_student_political_activities` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `rec_verificaion_info` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `slider` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `squad` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `squad_inst_obsn_marking_lock` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `squad_to_batch` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `subject` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `subject_wt_distr` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `term` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `term_to_batch` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `term_to_event` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `term_to_particular` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `thana` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `trades` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `trade_distributions` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `training_year` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `units` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `unit_branches` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `unit_distributions` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `users` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';
+ALTER TABLE `user_group` COLLATE='utf8_unicode_ci', CONVERT TO CHARSET utf8 COLLATE 'utf8_unicode_ci';

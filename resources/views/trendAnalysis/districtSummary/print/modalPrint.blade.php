@@ -4,7 +4,7 @@
     <head>
         <title>@lang('label.RTMS_TITLE')</title>
         @if(Request::get('view') == 'print')
-        <link rel="shortcut icon" href="{{URL::to('/')}}/public/img/favicon.ico" />
+        <link rel="shortcut icon" href="{{URL::to('/')}}/public/img/favicon.png" />
         <link href="{{asset('public/assets/layouts/layout/css/downloadPdfPrint/print.css')}}" rel="stylesheet" type="text/css" />
         @elseif(Request::get('view') == 'pdf')
         <link rel="shortcut icon" href="{!! base_path() !!}/public/img/favicon.ico" />
@@ -36,12 +36,8 @@
                                 <tr class="center">
                                     <th class="vcenter text-center" >@lang('label.SL_NO')</th>
                                     <th class="text-center vcenter" >@lang('label.PHOTO')</th>
-                                    <th class="text-center vcenter" >@lang('label.CHEST_NO')</th>
                                     <th class="text-center vcenter" >@lang('label.RECRUIT_NO')</th>
                                     <th class="vcenter text-center" >@lang('label.NAME')</th>
-                                    {{-- <th class="vcenter text-center" >@lang('label.ARMS_SVC')</th> --}}
-                                    <th class="vcenter text-center" >@lang('label.RECRUIT_TRADE')</th>
-                                    <th class="vcenter text-center" >@lang('label.TRADE')</th>
                                     <th class="text-center vcenter" >@lang('label.MOBILE')</th>
                                 </tr>
                             </thead>
@@ -74,12 +70,8 @@
                                         @endif
                                     </td>
 
-                                    <td class="vcenter text-center">{!! $item->army_no !!}</td>
                                     <td class="vcenter text-center">{!! $item->recruit_no !!}</td>
                                     <td class="vcenter text-left">{!! $item->full_name !!}</td>
-                                    {{-- <td class="vcenter text-left">{!! $item->arms_name !!}</td> --}}
-                                    <td class="vcenter text-left">{!! !empty($recruitTradeArr[$item->recruit_trade]) ? $recruitTradeArr[$item->recruit_trade]: null!!}</td>
-                                    <td class="vcenter text-left">{!! !empty($tradeArr[$item->id])?$tradeArr[$item->id]:__('label.NOT_ASSIGNED_TRADE')!!}</td>
                                     <td class="vcenter text-left">{!! $item->mobile_no !!}</td>
                                     @endforeach
                                     @else
@@ -134,12 +126,8 @@
             <tr>
                 <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.SL_NO')</th>
                 <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.PHOTO')</th>
-                <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.CHEST_NO')</th>
                 <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.RECRUIT_NO')</th>
                 <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.NAME')</th>
-                {{-- <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.ARMS_AND_SERVICES')</th> --}}
-                <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.RECRUIT_TRADE')</th>
-                <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.TRADE')</th>
                 <th  style="border:1px solid #000; text-align : center;  vertical-align: middle;font-weight: bold;" >@lang('label.MOBILE')</th>
             </tr>
         </thead>
@@ -163,12 +151,8 @@
 
             </td>
 
-                <td style="border:1px solid #000; text-align : center; vertical-align: middle;">{!! $item->army_no !!}</td>
                 <td style="border:1px solid #000; text-align : center; vertical-align: middle;">{!! $item->recruit_no !!}</td>
                 <td style="border:1px solid #000; text-align : center; vertical-align: middle;">{!! $item->full_name !!}</td>
-                {{-- <td style="border:1px solid #000; text-align : center; vertical-align: middle;">{!! $item->arms_name !!}</td> --}}
-                <td style="border:1px solid #000; text-align : center; vertical-align: middle;">{!! !empty($recruitTradeArr[$item->recruit_trade]) ? $recruitTradeArr[$item->recruit_trade]: null!!}</td>
-                <td style="border:1px solid #000; text-align : center; vertical-align: middle;">{!! !empty($tradeArr[$item->id])?$tradeArr[$item->id]:__('label.NOT_ASSIGNED_TRADE')!!}</td>
                 <td style="border:1px solid #000; text-align : center; vertical-align: middle;">{!! $item->mobile_no !!}</td>
                 @endforeach
                 @else

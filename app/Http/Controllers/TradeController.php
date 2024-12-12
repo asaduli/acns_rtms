@@ -145,37 +145,38 @@ class TradeController extends Controller
         }
     }
 
-    public function destroy(Request $request, $id)
-    {
-        $target = Trade::find($id);
+    /* functional but commented as keys are used in elsewhere */
+    // public function destroy(Request $request, $id)
+    // {
+    //     $target = Trade::find($id);
 
-        //begin back same page after update
-        $qpArr = $request->all();
-        $pageNumber = !empty($qpArr['page']) ? '?page=' . $qpArr['page'] : '?page=';
-        //end back same page after update
+    //     //begin back same page after update
+    //     $qpArr = $request->all();
+    //     $pageNumber = !empty($qpArr['page']) ? '?page=' . $qpArr['page'] : '?page=';
+    //     //end back same page after update
 
-        if (empty($target)) {
-            Session::flash('error', __('label.INVALID_DATA_ID'));
-        }
-        //Check Dependency before deletion
-        $dependencyArr = ['RecruitToTrade' => 'trade_id', 'ParticularWtDistr' => 'trade_id'];
+    //     if (empty($target)) {
+    //         Session::flash('error', __('label.INVALID_DATA_ID'));
+    //     }
+    //     //Check Dependency before deletion
+    //     $dependencyArr = ['RecruitToTrade' => 'trade_id', 'ParticularWtDistr' => 'trade_id'];
 
-        foreach ($dependencyArr as $model => $key) {
-            $namespacedModel = '\\App\\Models\\' . $model;
-            $dependentData = $namespacedModel::where($key, $id)->first();
-            if (!empty($dependentData)) {
-                Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
-                return redirect('trades' . $pageNumber);
-            }
-        }
-        if ($target->delete()) {
-            Helper::deleteOrder($this->controller, $target->order);
-            Session::flash('error', __('label.TRADE_DELETED_SUCCESSFULLY'));
-        } else {
-            Session::flash('error', __('label.TRADE_COULD_NOT_BE_DELETED'));
-        }
-        return redirect('trades' . $pageNumber);
-    }
+    //     foreach ($dependencyArr as $model => $key) {
+    //         $namespacedModel = '\\App\\Models\\' . $model;
+    //         $dependentData = $namespacedModel::where($key, $id)->first();
+    //         if (!empty($dependentData)) {
+    //             Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
+    //             return redirect('trades' . $pageNumber);
+    //         }
+    //     }
+    //     if ($target->delete()) {
+    //         Helper::deleteOrder($this->controller, $target->order);
+    //         Session::flash('error', __('label.TRADE_DELETED_SUCCESSFULLY'));
+    //     } else {
+    //         Session::flash('error', __('label.TRADE_COULD_NOT_BE_DELETED'));
+    //     }
+    //     return redirect('trades' . $pageNumber);
+    // }
 
     public function filter(Request $request)
     {

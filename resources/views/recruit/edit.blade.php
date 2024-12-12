@@ -49,7 +49,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="tradeId">@lang('label.TRADE') :</label>
                             <div class="col-md-8">
-                                {!! Form::select('trade_id', [null => null] + $tradeArr, $target->recruitToTrade->trade_id, ['id' => 'tradeId', 'class' => 'form-control js-source-states', 'tabindex'=>'3']) !!}
+                                {!! Form::select('trade_id', [null => null] + $tradeArr, $target->recruitToTrade?->trade_id, ['id' => 'tradeId', 'class' => 'form-control js-source-states', 'tabindex'=>'3']) !!}
                                 <span class="text-danger">{{ $errors->first('trade_id') }}</span>
                                 <div class="clearfix margin-top-10">
                                     <span class="label label-info"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
