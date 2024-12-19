@@ -468,9 +468,13 @@ class Helper
             '10' => 'GMT Written',
             '11' => 'GMT Practical',
         ];
+
         if (!empty($courseParameterid)) {
             return $courseParameterArr[$courseParameterid];
+        }else if(empty(func_get_args())){
+            return $courseParameterArr;
         }
+
     }
 
     public static function physicalDrillGrade($value = 0)

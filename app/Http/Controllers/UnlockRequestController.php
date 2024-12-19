@@ -5,17 +5,13 @@ use App\Models\Batch;
 use App\Models\TermToBatch;
 use Validator;
 use App\Models\EventMarkingLock;
-use App\Models\InstructorParameterConfiguration;
-use App\Models\MutualAssessment;
-use App\Models\MutualAssessmentMarkingLock;
 use App\Models\ParticularMarkingLock;
-use App\Models\SquadInstObservationMarkingLock;
-use Response;
 use Auth;
 use DB;
 use Helper;
 use Session;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Response;
 
 class UnlockRequestController extends Controller
 {

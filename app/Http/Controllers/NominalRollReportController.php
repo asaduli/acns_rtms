@@ -112,9 +112,8 @@ class NominalRollReportController extends Controller
 
             //get recruit unit
 
-            $unitArr=RecruitToUnit::join('unit','unit.id','recruit_to_unit.unit_id')
-                                        ->where('recruit_to_unit.batch_id',$request->batch_id)
-                                        ->pluck('unit.name','recruit_to_unit.recruit_id')->toArray();
+            $unitArr=RecruitToUnit::join('units','units.id','recruit_to_unit.unit_id')
+                                        ->pluck('units.name','recruit_to_unit.recruit_id')->toArray();
 
 
             //battery wise recruit

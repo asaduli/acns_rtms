@@ -3,18 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\BonusPenaltyMks;
-use App\Models\CoyAdminJcoMarking;
-use App\Models\CoyComdMarking;
-use App\Models\CoyTrgCoordMarking;
-use App\Models\CoyTrgIncrgMarking;
 use App\Models\ModuleWtDistr;
 use App\Models\MutualAssessment;
-use App\Models\PlBmrInstrMarking;
-use App\Models\PlDrillInstrMarking;
-use App\Models\PlPtInstrMarking;
-use App\Models\PlTacInstrMarking;
-use App\Models\PlWpnInstrMarking;
-use App\Models\Batch;
+use App\Models\RecruitBatch;
 use App\Models\TermToBatch;
 use App\Models\TrainingYear;
 use App\Models\Recruit;
@@ -26,181 +17,191 @@ use App\Models\Marking;
 use App\Models\EventWtDistr;
 use App\Models\SpecialSkill;
 use App\Models\AcademicLevel;
+use App\Models\Batch;
 use App\Models\BatteryToSquad;
+use App\Models\CharacterAssessmentMarking;
+use App\Models\CompanyToPlatoon;
 use App\Models\InstructorParameterConfiguration;
+use App\Models\ModifyRctPosition;
+use App\Models\RecruitToPlatoon;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToUnit;
+use App\Models\SquadToBatch;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Helper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class CourseReportController extends Controller
 {
 
+    #region Properties declaration 
+
+    protected   $characterValueArr = ['1' => '1= Need Development', '2' => '2= Average', '3' => '3= Good', '4' => '4= Very Good', '5' => '5= Excellent'];
+
+    protected   $upperCaseAlpArr = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"];
+
+    protected  $drillArr = [
+                                '1' => 'Need development of basic knowledge',
+                                '2' => 'Need improvement on the saluting/Arms drill',
+                                '3' => 'Need improvement on the turn out bearing',
+                                '4' => 'If any greatest/dextrous',
+                                '5' => 'Unavailable',
+                          ];
+
+
+    #endregion  Properties declaration
+
     public function index(Request $request)
     {
 
-        $centerList  = $trainingYearList = $termList = $recruitList = $recruitInfoArr =
-            $batchDuration =  $trainingYearArr = [];
+        $recruitInfoArr = [];
 
-        $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id)
-            ->where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
+        //get training year list
+        $trainingYearList = TrainingYear::where('status', '!=', '0')
+                                        ->orderBy('id', 'desc')
+                                        ->pluck('name', 'id')
+                                        ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'), '0')
+                                        ->toArray();
 
-        //get center List before and after generate report
+        //get batchList before and after generate 
+        $batchList = Batch::where('training_year_id', $request->training_year_id)
+                            ->where('status', '!=', '0')
+                            ->orderBy('id', 'desc')
+                            ->pluck('name', 'id')
+                            ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')
+                            ->toArray();
 
+        //get batteryList before and after generate    
+        $batteryList =  BatteryToSquad::where('battery_to_squad.batch_id',$request->batch_id)
+                                        ->join('battery','battery.id','battery_to_squad.battery_id')
+                                        ->pluck('battery.name','battery.id')
+                                        ->prepend(__('label.SELECT_BATTERY_OPT'),'0')
+                                        ->toArray();
 
-        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
-            ->where('battery_to_squad.batch_id', $request->batch_id)
-            ->where('battery_to_squad.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
-
-        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
-
-        //        FILTER END
-
-        $religionList = array(
-            '0' => __('label.SELECT_RELIGION_OPT'),
-            '1' => __('label.ISLAM'), '2' => __('label.HINDUISM'), '3' => __('label.BUDDHISM'), '4' => __('label.CHRISTIANITY'), '5' => __('label.OTHERS')
-        );
+        //get squadList
+        $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+                                    ->leftJoin('battery_to_squad', 'squad.id', '=', 'battery_to_squad.squad_id')
+                                    ->where('squad_to_batch.batch_id', $request->batch_id)
+                                    ->when($request->battery_id, function($query,$batteryId){
+                                     return $query->where('battery_to_squad.battery_id',$batteryId);
+                                    })->pluck('squad.name', 'squad.id')
+                                    ->prepend(__('label.SELECT_SQUAD_OPT'),'0')->toArray();                                
 
         $targetArr = [];
         if ($request->generate == 'true') {
-            $trainingYearArr = TrainingYear::orderBy('id', 'desc')->pluck('name', 'id')->toArray();
-            //recruit info without drop recruit
-            $batchId = Batch::where('training_year_id', $request->training_year_id)->pluck('id')->toArray();
+           
+            $batchIdArray = Batch::where('training_year_id',$request->training_year_id)->pluck('id')->toArray();
+    
 
-            //battery wise recruit
-            $batteryWiseSquad = BatteryToSquad::where('battery_to_squad.batch_id', $request->batch_id)
-                ->where('battery_to_squad.battery_id', $request->battery_id)
-                ->where('battery_to_squad.center_id', 1)
-                ->pluck('battery_to_squad.squad_id')->toArray();
-
+            //get active or last close term id
 
             $activeTerm = TermToBatch::where('batch_id', $request->batch_id)
-                         ->where('center_id', 1)->where('status', '1')->first();
+                                     ->where('active', '1')
+                                     ->select('term_id')->first();
 
+            $lastCloseTerm = RecruitToSquad::join('term', 'term.id', '=', 'recruit_to_squad.term_id')
+                                                ->where('term.status', '1')
+                                                ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                                ->orderBy('term.order', 'desc')
+                                                ->select('term.id as term_id')->first();
 
-
-            $recruitToSquadArr = [];
+            $termId = '';
             if (!empty($activeTerm)) {
-                $recruitToSquadArr = RecruitToSquad::where('batch_id', $request->batch_id)
-                    ->where('term_id', $activeTerm->term_id)
-                    ->whereIn('squad_id', $batteryWiseSquad)->where('center_id', 1)->pluck('recruit_id')->toArray();
+                $termId = $activeTerm->term_id;
+            } else {
+                if (!empty($lastCloseTerm)) {
+                    $termId = $lastCloseTerm->term_id;
+                }
             }
 
 
-            // endOF Battery Wise Recruit Show
-
+            //End of get term Id
+            
             $recruitNo = '';
             if (!empty($request->recruit_no)) {
                 $recruitNo = explode(',', $request->recruit_no);
             }
-            $chestNo = '';
-            if (!empty($request->chest_no)) {
-                $chestNo = explode(',', $request->chest_no);
-            }
+         
 
-            $recruitInfoArr = Recruit::leftJoin('course_report', 'course_report.recruit_id', '=', 'recruit.id')
-                ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
-                ->leftJoin('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-                ->join('center', 'center.id', '=', 'recruit.center_id')
-                ->join('batches', 'batches.id', '=', 'recruit.batch_id')
-                ->join('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                ->where('recruit.drop_status', '0')
-                ->where('recruit.center_id', 1);
-
-            if (!empty($request->battery_id)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToSquadArr);
-            }
-
-            if (!empty($recruitNo)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.recruit_no', $recruitNo);
-            }
-            if (!empty($chestNo)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.army_no', $chestNo);
-            }
-            if (!empty($request->recruit_id)) {
-                $recruitInfoArr = $recruitInfoArr->where('recruit.id', $request->recruit_id);
-            }
-            if (!empty($request->training_year_id) && empty($request->batch_id)) {
-                $recruitInfoArr = $recruitInfoArr->whereIn('recruit.batch_id', $batchId);
-            }
-            if (!empty($request->batch_id)) {
-                $recruitInfoArr = $recruitInfoArr->where('recruit.batch_id', $request->batch_id);
-            }
-
-            $recruitInfoArr = $recruitInfoArr->select(
-                'recruit.id as recruit_id',
-                'recruit.recruit_no',
-                'recruit.army_no',
-                'recruit.full_name',
-                'recruit.photo',
-                'recruit.nick_name',
-                'course_report.status as course_report_status',
-                'trade.name as tradeName',
-                'recruit.recruit_trade',
-                'batches.name as batch_name',
-                'center.name as center_name',
-                'arms_service.code as arms_name',
-                'batches.training_year_id'
-            )
-
-                ->orderBy('recruit.id', 'asc')->get();
-
+            $recruitInfoArr = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
+                                        ->leftJoin('course_report', 'course_report.recruit_id', '=', 'recruit.id')
+                                        ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', '=', 'recruit.id')
+                                        ->leftJoin('trades', 'trades.id', '=', 'recruit_to_trade.trade_id')
+                                        ->leftJoin('recruit_to_unit',fn($join)=>$join->on('recruit_to_unit.recruit_id', '=', 'recruit.id'))
+                                        ->leftJoin('units', 'units.id', '=', 'recruit_to_unit.unit_id')
+                                        ->leftJoin('recruit_to_squad',function($join)use($termId){
+                                            $join->on('recruit_to_squad.recruit_id','recruit.id')
+                                            ->where('recruit_to_squad.term_id',$termId);
+                                        })
+                                        ->leftJoin('battery_to_squad','battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                                        ->when($recruitNo,fn($query)=>$query->whereIn('recruit.recruit_no', $recruitNo))
+                                        ->when($request->name_search, fn($query, $name) => $query->where('recruit.full_name', 'LIKE', "%$name%"))
+                                        ->when((!empty($request->training_year_id) && empty($request->batch_id)),fn($query)=>$query->whereIn('recruit.batch_id', $batchIdArray))
+                                        ->when($request->batch_id,fn($query,$batchId)=>$query->where('recruit.batch_id', $batchId))
+                                        ->when($request->battery_id, fn($query, $batteryId) => $query->where('battery_to_squad.battery_id', $batteryId))
+                                        ->when($request->squad_id, fn($query, $squadId) => $query->where('recruit_to_squad.squad_id',$squadId))
+                                        ->select(
+                                                'recruit.id as recruit_id',
+                                                'recruit.recruit_no',
+                                                'recruit.army_no',
+                                                'recruit.full_name',
+                                                'recruit.photo',
+                                                'recruit.nick_name',
+                                                'course_report.status as course_report_status',
+                                                'trades.name as tradeName',
+                                                'units.name as unitName',
+                                                'batches.name as batch_name',
+                                                'batches.training_year_id'
+                                            )->orderBy('recruit.id', 'asc')->get();
         } //if debug true
 
         return view('report.courseReport.index')->with(compact(
-            'request',
             'trainingYearList',
             'batchList',
-            'centerList',
-            'termList',
-            'recruitList',
             'recruitInfoArr',
-            'batchDuration',
-            'trainingYearArr',
-            'batteryList'
+            'batteryList',
+            'squadList',
         ));
     }
-
     public function getBatch(Request $request)
     {
-        $html = '';
         $batchList = Batch::where('training_year_id', $request->training_year_id)
-            ->where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
-        if (!empty($batchList)) {
-            $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + $batchList;
-            $html = view('report.courseReport.showBatch', compact('batchList'))->render();
-        }
-        return response()->json(['html' => $html]);
+                            ->where('status', '!=', '0')
+                            ->orderBy('id', 'desc')
+                            ->pluck('name', 'id')
+                            ->prepend(__('label.SELECT_BATCH_OPT'),'0')
+                            ->toArray();
+        return response()->json(['batchList' => $batchList]);
     }
-
-
     public function getBattery(Request $request)
     {
-        $battery = '';
-        //get center list
+      $batteryList = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
+                                    ->where('battery_to_squad.batch_id', $request->batch_id)
+                                    ->pluck('battery.name', 'battery.id')
+                                    ->prepend(__('label.SELECT_BATTERY_OPT'),'0')
+                                    ->toArray();                            
+        return response()->json(['batteryList' => $batteryList]);
+    }
 
-        $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
-            ->where('battery_to_squad.batch_id', $request->batch_id)
-            ->where('battery_to_squad.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
+    public function getSquad(Request $request){
 
-        $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;
-
-        if (!empty($batteryList)) {
-            $battery = view('report.recruitList.showBattery', compact('batteryList'))->render();
-        }
-        return response()->json(['battery' => $battery]);
+        $squadList = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
+                                   ->leftJoin('battery_to_squad', 'squad.id', '=', 'battery_to_squad.squad_id')
+                                    ->where('squad_to_batch.batch_id', $request->batch_id)
+                                    ->when($request->battery_id, function($query,$batteryId){
+                                    return $query->where('battery_to_squad.battery_id',$batteryId);
+                                    })->pluck('squad.name', 'squad.id')
+                                    ->prepend(__('label.SELECT_SQUAD_OPT'),'0')
+                                    ->toArray();
+        return response()->json(['squadList' => $squadList]);                           
     }
 
     public function filter(Request $request)
@@ -209,60 +210,59 @@ class CourseReportController extends Controller
         $chestNo = Helper::arrayToStringUseComma($request->chest_no);
         $recruitNo = Helper::arrayToStringUseComma($request->recruit_no);
         return redirect('courseReport?generate=true&training_year_id='
-            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=' . $request->center_id
-            . '&recruit_no=' . $recruitNo . '&chest_no=' . $chestNo . '&name_search=' . $request->name_search . '&recruit_id=' . $request->recruit_id
-            . '&battery_id=' . $request->battery_id);
+            . $request->training_year_id . '&batch_id=' . $request->batch_id  . '&recruit_no=' . $recruitNo 
+            . '&name_search=' . $request->name_search . '&recruit_id=' . $request->recruit_id. '&battery_id=' . $request->battery_id. '&squad_id=' .$request->squad_id);
     }
 
     public function reportGenerate($id)
     {
         $batchList = Batch::where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
-        $valueList = ['1' => 'Good', '2' => 'Satisfactory', '3' => 'Need Development'];
-        $valueList2 = ['1' => 'Winner', '2' => 'Vanquished'];
-        $characterValueArr = ['1' => '1= Need Development', '2' => '2= Average', '3' => '3= Good', '4' => '4= Very Good', '5' => '5= Excellent'];
-        $upperCaseAlpArr = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"];
+                                ->orderBy('id', 'desc')
+                                ->pluck('name', 'id')->toArray();
+
+
+        $characterValueArr = $this->characterValueArr;
+
+        $upperCaseAlpArr = $this->upperCaseAlpArr;
+
         $recruitInfo = Recruit::find($id);
-        $recruitTradeInfo = RecruitToTrade::join('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
-            ->select('trade.name')->first();
-
-        // dd($recruitInfo->id);
-
-
-        $recruitUnitInfo = RecruitToUnit::join('unit', 'unit.id', '=', 'recruit_to_unit.unit_id')
-            ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
-            ->select('unit.name')->first();
-
+        
+        //getting recruit's trade
+        $recruitTradeInfo = RecruitToTrade::join('trades', 'trades.id', '=', 'recruit_to_trade.trade_id')
+                                            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
+                                            ->select('trades.name')
+                                            ->first();
+        //getting recruit's Unit
+        $recruitUnitInfo = RecruitToUnit::join('units', 'units.id', '=', 'recruit_to_unit.unit_id')
+                                            ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
+                                            ->select('units.name')->first();
+      
+         //getting batch duration                                    
         $batchDuration = Batch::where('id', $recruitInfo->batch_id)->first();
 
-
+           
         $recruitDataArr = $this->getEventMarkingWt($id);
-        //echo '<pre>' ;print_r($recruitDataArr);exit;
-
+       
+        //getting recruit Education
         $educationLevelArr = EduLevel::join('rec_academic_level', 'rec_academic_level.id', '=', 'rec_edu_level.academic_level_id')
-            ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
-            ->where('rec_edu_level.recruit_id', $recruitInfo->id)
-            ->select(
-                'rec_academic_level.name as academic_name',
-                'rec_grade.name as grade',
-                'rec_edu_level.division',
-                'rec_edu_level.year_achivement',
-                'rec_edu_level.result',
-                'rec_edu_level.remarks'
-            )
-            ->get();
+                                        ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
+                                        ->where('rec_edu_level.recruit_id', $recruitInfo->id)
+                                        ->select(
+                                            'rec_academic_level.name as academic_name',
+                                            'rec_grade.name as grade',
+                                            'rec_edu_level.division',
+                                            'rec_edu_level.year_achivement',
+                                            'rec_edu_level.result',
+                                            'rec_edu_level.remarks'
+                                        )->get();
 
-        $academicLevelArr = AcademicLevel::where('status', '1')->pluck('name', 'id')->toArray();
+      $academicLevelArr = AcademicLevel::where('status', '1')->pluck('name', 'id')->toArray();
 
 
         return view('report.courseReport.reportGenerate')->with(compact(
             'batchList',
             'recruitInfo',
             'batchDuration',
-            'valueList',
-            'valueList2',
             'educationLevelArr',
             'characterValueArr',
             'recruitTradeInfo',
@@ -277,7 +277,32 @@ class CourseReportController extends Controller
     {
         $dataArr = $request->all();
 
-        // dd($dataArr);
+                #region Validation start
+                $rules  = $messages = [];
+
+                //define validation rules
+                $rules['boxing.physical_fitness'] = 'present';
+                $rules['boxing.mental_courage'] = 'present';
+                $rules['boxing.result'] = 'present';
+                $rules['boxing.overall_standard'] = 'present';
+        
+                //create customize message for validation
+                $messages = [
+                    
+                    'boxing.physical_fitness.present' => 'Please select boxing physical fitness standard',
+                    'boxing.mental_courage.present' => 'Please select boxing mental courage standard',
+                    'boxing.result.present' => 'Please select boxing result standard',
+                    'boxing.overall_standard.present' => 'Please select boxing overall standard',
+                ];
+        
+                $validator = Validator::make($request->all(), $rules, $messages);
+        
+                if ($validator->fails()) {
+                    return Response::json(array('success' => false, 'heading' => 'Validation Error', 'message' => $validator->errors()), 400);
+                }
+        
+                #endregion Validation End
+
 
         $specialistArr = [];
         if (!empty($request->specialist)) {
@@ -294,12 +319,13 @@ class CourseReportController extends Controller
         $data['drill'] = $request->drill;
         $data['firing'] = $request->firing;
         $data['assault'] = $request->assault;
-        $data['final_result'] = $request->final_result;
-        $data['gmt'] = $request->gmt;
+        $data['beyonet_fighting'] = $request->beyonet_fighting;
         $data['bmr'] = $request->bmr;
+        $data['boxing'] = $request->boxing;
+        $data['gmt'] = $request->gmt;
         $data['character'] = $request->character;
-        $data['specialist'] = $specialistArr;
-        $data['other_Info'] = $request->other_Info;
+        $data['specialist'] = $request->specialist;
+        $data['overall_evaluation'] = $request->overall_evaluation;
         $data = json_encode($data);
 
         $recruitId = $request->recruit_id;
@@ -309,7 +335,6 @@ class CourseReportController extends Controller
 
         $courseReport = new CourseReport;
         $courseReport->batch_id = $recruitInfo->batch_id;
-        $courseReport->center_id = $recruitInfo->center_id;
         $courseReport->recruit_id = $request->recruit_id;
         $courseReport->status = $request->status;
         $courseReport->report_obj = $data;
@@ -322,57 +347,59 @@ class CourseReportController extends Controller
             Session::flash('success', trans('label.COURSE_REPORT_CAN_NOT_BE_GENERATED'));
         }
     }
-
     public function reportEdit($id)
     {
         $batchList = Batch::where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
-        $valueList = ['1' => 'Good', '2' => 'Satisfactory', '3' => 'Need Development'];
-        $valueList2 = ['1' => 'Winner', '2' => 'Vanquished'];
-        $characterValueArr = ['1' => '1= Need Development', '2' => '2= Average', '3' => '3= Good', '4' => '4= Very Good', '5' => '5= Excellent'];
-
+                            ->orderBy('id', 'desc')
+                            ->pluck('name', 'id')->toArray();
+                        
+        $characterValueArr = $this->characterValueArr;
+        $upperCaseAlpArr = $this->upperCaseAlpArr;
 
         $recruitInfo = Recruit::find($id);
 
-        $recruitUnitInfo = RecruitToUnit::join('unit', 'unit.id', '=', 'recruit_to_unit.unit_id')
-            ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
-            ->select('unit.name')->first();
+        $recruitUnitInfo = RecruitToUnit::join('units', 'units.id', '=', 'recruit_to_unit.unit_id')
+                                        ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
+                                        ->select('units.name')
+                                        ->first();
 
-        $recruitTradeInfo = RecruitToTrade::join('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
-            ->select('trade.name')->first();
+        $recruitTradeInfo = RecruitToTrade::join('trades', 'trades.id', '=', 'recruit_to_trade.trade_id')
+                                            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
+                                            ->select('trades.name')
+                                            ->first();
 
         $batchDuration = Batch::where('id', $recruitInfo->batch_id)->first();
 
         $educationLevelArr = EduLevel::join('rec_academic_level', 'rec_academic_level.id', '=', 'rec_edu_level.academic_level_id')
-            ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
-            ->where('rec_edu_level.recruit_id', $recruitInfo->id)
-            ->select(
-                'rec_academic_level.name as academic_name',
-                'rec_grade.name as grade',
-                'rec_edu_level.division',
-                'rec_edu_level.year_achivement',
-                'rec_edu_level.result',
-                'rec_edu_level.remarks'
-            )
-            ->get();
+                                    ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
+                                    ->where('rec_edu_level.recruit_id', $recruitInfo->id)
+                                    ->select(
+                                        'rec_academic_level.name as academic_name',
+                                        'rec_grade.name as grade',
+                                        'rec_edu_level.division',
+                                        'rec_edu_level.year_achivement',
+                                        'rec_edu_level.result',
+                                        'rec_edu_level.remarks'
+                                    )
+                                    ->get();
 
         $academicLevelArr = AcademicLevel::where('status', '1')->pluck('name', 'id')->toArray();
         // function call
         $recruitDataArr = $this->getEventMarkingWt($id);
         // End function call
         //Generate course report info
-        $upperCaseAlpArr = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"];
+     
         $courseReportInfo = CourseReport::where('recruit_id', $recruitInfo->id)->first();
         $targetArr = json_decode($courseReportInfo->report_obj);
+
+        
+
+        // dd($targetArr);
 
         return view('report.courseReport.reportEdit')->with(compact(
             'batchList',
             'recruitInfo',
             'batchDuration',
-            'valueList',
-            'valueList2',
             'educationLevelArr',
             'characterValueArr',
             'targetArr',
@@ -388,6 +415,34 @@ class CourseReportController extends Controller
     {
         $dataArr = $request->all();
 
+        // dd($dataArr);
+
+                #region Validation start
+                $rules  = $messages = [];
+
+                //define validation rules
+                $rules['boxing.physical_fitness'] = 'present';
+                $rules['boxing.mental_courage'] = 'present';
+                $rules['boxing.result'] = 'present';
+                $rules['boxing.overall_standard'] = 'present';
+        
+                //create customize message for validation
+                $messages = [
+                    
+                    'boxing.physical_fitness.present' => 'Please select boxing physical fitness standard',
+                    'boxing.mental_courage.present' => 'Please select boxing mental courage standard',
+                    'boxing.result.present' => 'Please select boxing result standard',
+                    'boxing.overall_standard.present' => 'Please select boxing overall standard',
+                ];
+        
+                $validator = Validator::make($request->all(), $rules, $messages);
+        
+                if ($validator->fails()) {
+                    return Response::json(array('success' => false, 'heading' => 'Validation Error', 'message' => $validator->errors()), 400);
+                }
+        
+                #endregion Validation End
+
         $specialistArr = [];
         if (!empty($request->specialist)) {
             foreach ($request->specialist as $key => $item) {
@@ -397,18 +452,18 @@ class CourseReportController extends Controller
             }
         }
 
-        // report obj
         $data = [];
         $data['pt'] = $request->pt;
         $data['drill'] = $request->drill;
         $data['firing'] = $request->firing;
         $data['assault'] = $request->assault;
-        $data['gmt'] = $request->gmt;
+        $data['beyonet_fighting'] = $request->beyonet_fighting;
         $data['bmr'] = $request->bmr;
-        $data['final_result'] = $request->final_result;
+        $data['boxing'] = $request->boxing;
+        $data['gmt'] = $request->gmt;
         $data['character'] = $request->character;
-        $data['specialist'] = $specialistArr;
-        $data['other_Info'] = $request->other_Info;
+        $data['specialist'] = $request->specialist;
+        $data['overall_evaluation'] = $request->overall_evaluation;
         $data = json_encode($data);
 
         //data insert
@@ -419,7 +474,6 @@ class CourseReportController extends Controller
 
         $courseReport = new CourseReport;
         $courseReport->batch_id = $recruitInfo->batch_id;
-        $courseReport->center_id = $recruitInfo->center_id;
         $courseReport->recruit_id = $request->recruit_id;
         $courseReport->status = $request->status;
         $courseReport->report_obj = $data;
@@ -437,77 +491,51 @@ class CourseReportController extends Controller
     {
 
         $batchList = Batch::where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
-        $valueList = ['1' => 'Good', '2' => 'Satisfactory', '3' => 'Need Development'];
-        $valueList2 = ['1' => 'Winner', '2' => 'Vanquished'];
-        $characterValueArr = ['1' => '1= Need Development', '2' => '2= Average', '3' => '3= Good', '4' => '4= Very Good', '5' => '5= Excellent'];
+                            ->orderBy('id', 'desc')
+                            ->pluck('name', 'id')->toArray();
+
+        $characterValueArr = $this->characterValueArr;
+
+        $upperCaseAlpArr = $this->upperCaseAlpArr;
 
         $recruitInfo = Recruit::find($id);
 
-        $recruitUnitInfo = RecruitToUnit::join('unit', 'unit.id', '=', 'recruit_to_unit.unit_id')
-            ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
-            ->select('unit.name')->first();
+         $recruitUnitInfo = RecruitToUnit::join('units', 'units.id', '=', 'recruit_to_unit.unit_id')
+                                            ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
+                                            ->select('units.name')
+                                            ->first();
 
-        $recruitTradeInfo = RecruitToTrade::join('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
-            ->select('trade.name')->first();
+       
+        $recruitTradeInfo = RecruitToTrade::join('trades', 'trades.id', '=', 'recruit_to_trade.trade_id')
+                                            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
+                                            ->select('trades.name')
+                                            ->first();
 
         $batchDuration = Batch::where('id', $recruitInfo->batch_id)->first();
 
         $educationLevelArr = EduLevel::join('rec_academic_level', 'rec_academic_level.id', '=', 'rec_edu_level.academic_level_id')
-            ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
-            ->where('rec_edu_level.recruit_id', $recruitInfo->id)
-            ->select(
-                'rec_academic_level.name as academic_name',
-                'rec_grade.name as grade',
-                'rec_edu_level.division',
-                'rec_edu_level.year_achivement',
-                'rec_edu_level.result',
-                'rec_edu_level.remarks'
-            )
-            ->get();
+                                        ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
+                                        ->where('rec_edu_level.recruit_id', $recruitInfo->id)
+                                        ->select(
+                                            'rec_academic_level.name as academic_name',
+                                            'rec_grade.name as grade',
+                                            'rec_edu_level.division',
+                                            'rec_edu_level.year_achivement',
+                                            'rec_edu_level.result',
+                                            'rec_edu_level.remarks'
+                                        )
+                                        ->get();
         // function call
         $academicLevelArr = AcademicLevel::where('status', '1')->pluck('name', 'id')->toArray();
+
         $recruitDataArr = $this->getEventMarkingWt($id);
         // End function call
 
-        $drillArr = [
-            '1' => 'Basic knowledge need development',
-            '2' => 'Need improvement on the saluting/Arms drill',
-            '3' => 'Need improvement on the turn out bearing',
-            '4' => 'If any greatest/dextrous',
-            '5' => 'Unavailable',
-        ];
+        $drillArr = $this->drillArr;
 
         //Generate course report info
-        $upperCaseAlpArr = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"];
         $courseReportInfo = CourseReport::where('recruit_id', $recruitInfo->id)->first();
         $targetArr = json_decode($courseReportInfo->report_obj);
-
-
-
-        // final drill arr
-        $drillFinalArr = [];
-        if (!empty($targetArr->drill->val_2->remarks_1)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_1] = $drillArr[$targetArr->drill->val_2->remarks_1];
-        }
-        if (!empty($targetArr->drill->val_2->remarks_2)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_2] = $drillArr[$targetArr->drill->val_2->remarks_2];;
-        }
-        if (!empty($targetArr->drill->val_2->remarks_3)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_3] = $drillArr[$targetArr->drill->val_2->remarks_3];
-        }
-        if (!empty($targetArr->drill->val_2->remarks_4) && !empty($targetArr->drill->text)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_4] = $drillArr[$targetArr->drill->val_2->remarks_4] . ': ' . $targetArr->drill->text;
-        }
-        if (!empty($targetArr->drill->val_2->remarks_6)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_6] = $drillArr[$targetArr->drill->val_2->remarks_6];
-        }
-
-        // end final drill arr
-        $sportsArr = ['1' => 'Football', '2' => 'Volleyball', '3' => 'Basketball', '4' => 'Rugby', '5' => 'Boxing', '6' => 'Swimming', '7' => 'Others',];
-        $otherexpertArr = ['1' => 'Music', '2' => 'Dance', '3' => 'Instant Speech', '4' => 'Funny Comedy', '5' => 'Others',];
 
         if ($request->view == 'print') {
             return view('report.courseReport.print.index')->with(compact(
@@ -515,15 +543,11 @@ class CourseReportController extends Controller
                 'batchList',
                 'recruitInfo',
                 'batchDuration',
-                'valueList',
-                'valueList2',
                 'educationLevelArr',
                 'characterValueArr',
                 'targetArr',
                 'upperCaseAlpArr',
-                'drillFinalArr',
-                'sportsArr',
-                'otherexpertArr',
+                'drillArr',
                 'recruitTradeInfo',
                 'recruitDataArr',
                 'academicLevelArr',
@@ -535,15 +559,11 @@ class CourseReportController extends Controller
             //     'batchList',
             //     'recruitInfo',
             //     'batchDuration',
-            //     'valueList',
-            //     'valueList2',
             //     'educationLevelArr',
             //     'characterValueArr',
             //     'targetArr',
             //     'upperCaseAlpArr',
-            //     'drillFinalArr',
-            //     'sportsArr',
-            //     'otherexpertArr',
+            //     'drillArr',
             //     'recruitTradeInfo',
             //     'recruitDataArr',
             //     'academicLevelArr',
@@ -552,20 +572,44 @@ class CourseReportController extends Controller
             //     ->setPaper('a3', 'portrait')
             //     ->setOption(['defaultFont' => 'sans-serif']);
             // return $pdf->download('Course_Report.pdf');
-            // //               return $pdf->stream();
+            //               return $pdf->stream();
+
+
+            $defaultConfig = (new \Mpdf\Config\ConfigVariables())->getDefaults();
+            $fontDirs = $defaultConfig['fontDir'];
+
+            $defaultFontConfig = (new \Mpdf\Config\FontVariables())->getDefaults();
+            $fontData = $defaultFontConfig['fontdata'];
+
+             $url= public_path();
 
             $mpdf = new \Mpdf\Mpdf([
-                'default_font' => 'nikosh',
+                'fontDir' => array_merge($fontDirs, ["{$url}/fonts",]),
+                'fontdata' => $fontData + [ // lowercase letters only in font key
+                    'solaiman' => [
+                        'R' => "SolaimanLipi.ttf",
+                        'B' => "DejaVuSans-Bold.ttf",
+                        'useOTL' => 0xFF,
+                        // 'I' => 'FrutigerObl-Normal.ttf',
+                    ]
+                ],
+                'default_font' => 'solaiman',
                 'mode' => 'utf-8',
+                'format' => 'Legal',
             ]);
-            $html = view('report.courseReport.print.index',  compact('request','batchList', 'recruitInfo', 'batchDuration', 'valueList', 'valueList2',
-            'educationLevelArr','characterValueArr','targetArr','upperCaseAlpArr', 'drillFinalArr', 'sportsArr','otherexpertArr', 'recruitTradeInfo',
+
+            $html = view('report.courseReport.print.index',  compact('request','batchList', 'recruitInfo', 'batchDuration',
+            'educationLevelArr','characterValueArr','targetArr','upperCaseAlpArr', 'drillArr', 'recruitTradeInfo',
             'recruitDataArr','academicLevelArr', 'recruitUnitInfo'))->render();
 
-            $mpdf->defaultfooterfontsize=7;
-            $mpdf->defaultfooterfontstyle='R';
+            $mpdf->defaultfooterfontsize = 7;
+            $mpdf->defaultfooterfontstyle = 'R';
             $mpdf->defaultfooterline = 0;
-            $mpdf->setFooter('Page {PAGENO} of {nbpg}');
+            $mpdf->defaultheaderfontsize = 7;
+            $mpdf->defaultheaderfontstyle = 'R';
+            $mpdf->defaultheaderline = 0;
+            $mpdf->setHeader('|<h3>RESTRICTED</h3>|');
+            $mpdf->setFooter('|<h3>RESTRICTED</h3> <br> {PAGENO} |');
             $mpdf->AddPage();
             $mpdf->WriteHTML($html);
             $mpdf->OutputHttpDownload('Course_Report.pdf');
@@ -576,15 +620,11 @@ class CourseReportController extends Controller
             'batchList',
             'recruitInfo',
             'batchDuration',
-            'valueList',
-            'valueList2',
             'educationLevelArr',
             'characterValueArr',
             'targetArr',
             'upperCaseAlpArr',
-            'drillFinalArr',
-            'sportsArr',
-            'otherexpertArr',
+            'drillArr',
             'recruitDataArr',
             'recruitTradeInfo',
             'academicLevelArr',
@@ -603,12 +643,7 @@ class CourseReportController extends Controller
         } else {
             Session::flash('error', __('label.COURSE_REPORT_CAN_NOT_BE_DELETED'));
         }
-
-            $centerId = '';
-
-
-        return redirect('courseReport?generate=true&training_year_id='
-            . $trainingYear->training_year_id . '&batch_id=' . $recruitInfo->batch_id . '&center_id=' . $centerId);
+            return  Redirect::back();
     }
 
     private function getEventMarkingWt($recruitId = null)
@@ -616,260 +651,143 @@ class CourseReportController extends Controller
 
         $recruitInfo = Recruit::find($recruitId);
 
+        //get course Report Parameters
+        $courseParameterIds = array_keys(Helper::courseParameter());
 
 
+        #region Parameter wise mark wt distribution and result
+        //
+        $eventWtInfo = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
+                                    ->where('event_wt_distr.batch_id', $recruitInfo->batch_id)
+                                    ->whereIn('event.course_parameter_id', $courseParameterIds)  
+                                    ->select('event.id as event_id', 'event.name', 'event.course_parameter_id', 'event_wt_distr.weight')
+                                    ->get()
+                                    ->groupBy(fn($item)=>$item->course_parameter_id)
+                                    ->transform(function($item){
+                                        $totalWeightCount = $item->sum(fn($item)=>$item->weight);
+                                        return ['weight'=>$item,'total_weight'=>$totalWeightCount];
+                                    });
 
-
-        //---- Total Event Wt
-        $courseParameterId = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
-
-        // dd($courseParameterId);
-
-        $EventWtInfo = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
-            ->where('event_wt_distr.batch_id', $recruitInfo->batch_id)
-            ->whereIn('event.course_parameter_id', $courseParameterId)
-            ->select('event.id as event_id', 'event.name', 'event.course_parameter_id', 'event_wt_distr.weight')
-            ->get();
-
-
-
-        $EventTotalWtArr = [];
-        if (!$EventWtInfo->isEmpty()) {
-            foreach ($EventWtInfo as $item) {
-                $EventTotalWtArr['weight'][$item->course_parameter_id][$item->event_id] = $item->weight;
-                $EventTotalWtArr['total_weight'][$item->course_parameter_id] = array_sum($EventTotalWtArr['weight'][$item->course_parameter_id]);
-            }
-        }
-
-        // dd($EventWtInfo);
-
-        // dd($EventTotalWtArr);
-        //---- End Total Event Wt
-        // '1' => 'Physical Fitness','2' => 'Drill','3' => 'Firing (Small Arms)','4' => 'Firing (Grenade)','5' => 'Assault Course',
-        // '6' => 'Bayonet Fighting', '7' => 'Map Reading (BMR)', '8' => 'Boxing/Taekwondo/Karate',
 
         $markingTotalWtInfo = Marking::join('event', 'event.id', '=', 'marking.event_id')
-            ->where('marking.recruit_id', $recruitInfo->id)
-            ->whereIn('event.course_parameter_id', $courseParameterId)
-            ->groupBy('event.id')
-            ->groupBy('event.course_parameter_id')
-            ->select(
-                DB::raw('sum(marking.weight) as total_weight'),
-                'event.id as event_id',
-                'event.course_parameter_id'
-            )
-            ->get();
+                                        ->where('marking.recruit_id', $recruitInfo->id)
+                                        ->whereIn('event.course_parameter_id', $courseParameterIds)
+                                        ->groupBy('event.id')
+                                        ->select(
+                                            DB::raw('sum(marking.weight) as total_weight'),
+                                            'event.id as event_id',
+                                            'event.course_parameter_id'
+                                        )
+                                        ->get()
+                                        ->groupBy(fn($item)=>$item->course_parameter_id)
+                                    ->transform(function($item){
+                                        $totalWeightCount = $item->sum(fn($item)=>$item->total_weight);
+                                        return ['weight'=>$item,'total_weight'=>$totalWeightCount];
+                                    });
 
+        #endregion Parameter wise mark wt distribution and result
 
+        #region Course Parameter Result Percentage 
+         
+        //get Physical Fitness Result Percentage 
+        //for course report parameter id=1 ('1' => ' Fitness')
 
-
-        $markingTotalWtArr = [];
-        if (!$markingTotalWtInfo->isEmpty()) {
-            foreach ($markingTotalWtInfo as $item) {
-                $markingTotalWtArr['weight'][$item->course_parameter_id][$item->event_id] = $item->total_weight;
-                $markingTotalWtArr['total_weight'][$item->course_parameter_id] = array_sum($markingTotalWtArr['weight'][$item->course_parameter_id]);
-            }
+        $physicalFitnessResultPercentage = null;
+        if (isset($markingTotalWtInfo[1]['total_weight']) && isset($eventWtInfo[1]['total_weight'])) {
+            $physicalFitnessResultPercentage =Helper::numberformat($markingTotalWtInfo[1]['total_weight'] * 100 / $eventWtInfo[1]['total_weight']);
         }
-
-
-        // dd($markingTotalWtInfo, $markingTotalWtArr);
+        //End: Physical Fitness Result Percentage
 
 
 
-        // End Event & marking Total Wt
-        //---- Physical Fitness
-        $physicalFitness = 0;
-        $physicalFitnessResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][1]) && isset($EventTotalWtArr['total_weight'][1])) {
-            $physicalFitness = $markingTotalWtArr['total_weight'][1] * 100 / $EventTotalWtArr['total_weight'][1];
-            $physicalFitnessResult = Helper::physicalDrillGrade(Helper::numberformat($physicalFitness));
+        // Drill Exam Result percentage
+        //for course report parameter id=2 ('2' => 'Drill')
+        $drillResultPercentage = null;
+        if (isset($markingTotalWtInfo[2]['total_weight']) && isset($eventWtInfo[2]['total_weight'])) {
+            $drillResultPercentage = Helper::numberformat ($markingTotalWtInfo[2]['total_weight'] * 100 / $eventWtInfo[2]['total_weight']);
         }
-
-        // dd($physicalFitnessResult);
-
-
-
-        // Drill
-        $drill = 0;
-        $drillResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][2]) && isset($EventTotalWtArr['total_weight'][2])) {
-            $drill = $markingTotalWtArr['total_weight'][2] * 100 / $EventTotalWtArr['total_weight'][2];
-            $drillResult = Helper::physicalDrillGrade(Helper::numberformat($drill));
-        }
-
+       //End: Drill Exam Result Percentage
 
         // Firing Small Arms
-        $firingSmallArms = 0;
-        $firingSmallArmsResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][3]) && isset($EventTotalWtArr['total_weight'][3])) {
-            $firingSmallArms = $markingTotalWtArr['total_weight'][3] * 100 / $EventTotalWtArr['total_weight'][3];
-            $firingSmallArmsResult = Helper::firingGrade(Helper::numberformat($firingSmallArms));
+        //for course report parameter id=3 ('3' => 'Firing (Small Arms)')
+
+        $firingSmallArmsResultPercentage = null;
+        if (isset($markingTotalWtInfo[3]['total_weight']) && isset($eventWtInfo[3]['total_weight'])) {
+            $firingSmallArmsResultPercentage = Helper::numberformat ($markingTotalWtInfo[3]['total_weight'] * 100 / $eventWtInfo[3]['total_weight']);       
         }
+       //End Firing Small Arms Result Percentage
 
-
-        // grenade Firing
-        $grenadeFiring = 0;
-        $grenadeFiringResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][4]) && isset($EventTotalWtArr['total_weight'][4])) {
-            $grenadeFiring = $markingTotalWtArr['total_weight'][4] * 100 / $EventTotalWtArr['total_weight'][4];
-            $grenadeFiringResult = Helper::firingGrade(Helper::numberformat($grenadeFiring));
+        // grenade Firing Result percentage
+         //for course report parameter id=4
+        $grenadeFiringResultPercentage = null;
+        if (isset($markingTotalWtInfo[4]['total_weight']) && isset($eventWtInfo[4]['total_weight'])) {
+            $grenadeFiringResultPercentage =Helper::numberformat($markingTotalWtInfo[4]['total_weight'] * 100 / $eventWtInfo[4]['total_weight']);
         }
-        //Assault Course
-        $assaultCourse = 0;
-        $assaultCourseResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][5]) && isset($EventTotalWtArr['total_weight'][5])) {
-            $assaultCourse = $markingTotalWtArr['total_weight'][5] * 100 / $EventTotalWtArr['total_weight'][5];
-            $assaultCourseResult = Helper::assaultCourseGrade(Helper::numberformat($assaultCourse));
+        //End Grenade Firing Result Percentage
+
+
+        //----Assault Course Result Percentage
+        
+        $assaultCourseResultPercentage =null;
+        if (isset($markingTotalWtInfo[5]['total_weight']) && isset($eventWtInfo[5]['total_weight'])) {
+            $assaultCourseResultPercentage = Helper::numberformat($markingTotalWtInfo[5]['total_weight'] * 100 / $eventWtInfo[5]['total_weight']);
+           
         }
-
-
+        //---End Assault Course Result Percentage
+        
         //Bayonet Fighting
-        //        $bayonetFighting = $markingTotalWtArr['total_weight'][6] * 100 / $EventTotalWtArr['total_weight'][6];
-        //Map Reading (BMR)
-        $mapReadingBmr = 0;
-        $mapReadingBmrResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][7]) && isset($EventTotalWtArr['total_weight'][7])) {
-            $mapReadingBmr = $markingTotalWtArr['total_weight'][7] * 100 / $EventTotalWtArr['total_weight'][7];
-            $mapReadingBmrResult = Helper::mapReadingBmrGrade(Helper::numberformat($mapReadingBmr));
+    
+        // $bayonetFighting = $markingTotalWtInfo['total_weight'][6] * 100 / $eventWtInfo['total_weight'][6];
+
+
+        //---- BMR Written Exam Percentage
+        $bmrWrittenPercentage = null;
+        if (isset($markingTotalWtInfo[7]['total_weight']) && isset($eventWtInfo[7]['total_weight'])) {
+            $bmrWrittenPercentage = Helper::numberformat($markingTotalWtInfo[7]['total_weight'] * 100 / $eventWtInfo[7]['total_weight']);
+        }
+        //---End BMR Written Exam Percentage
+
+
+        //---- BMR Practical Exam Percentage
+        $bmrPracticalPercentage = null;
+        if (isset($markingTotalWtInfo[8]['total_weight']) && isset($eventWtInfo[8]['total_weight'])) {
+            $bmrPracticalPercentage = Helper::numberformat($markingTotalWtInfo[8]['total_weight'] * 100 / $eventWtInfo[8]['total_weight']);
         }
 
-        //Boxing/Taekwondo/Karate
-        //        $Boxing = $markingTotalWtArr['total_weight'][8] * 100 / $EventTotalWtArr['total_weight'][8];
-        //  end grade
-        //  '6' => 'Bayonet Fighting',
-        $bayonetFightingInfo = Marking::join('event', 'event.id', '=', 'marking.event_id')
-            ->where('marking.batch_id', $recruitInfo->batch_id)
-            ->where('marking.center_id', $recruitInfo->center_id)
-            ->where('event.course_parameter_id', 6)
-            ->select(
-                'marking.recruit_id',
-                'event.id as event_id',
-                'event.course_parameter_id',
-                'marking.completed_in_minute',
-                'marking.mark'
-            )
-            ->orderBy('mark', 'asc')
-            ->get();
+       //---End BMR Practical Exam Percentage
+       
 
-        $bayonetFightingArr = [];
-        if (!$bayonetFightingInfo->isEmpty()) {
-            foreach ($bayonetFightingInfo as $item) {
 
-                if (!isset($bayonetFightingArr['first_position_minute'][$item->mark]) || ($bayonetFightingArr['first_position_minute'][$item->mark] < $item->mark)) {
-                    $bayonetFightingArr['first_position_minute'] = $item->completed_in_minute;
-                    $bayonetFightingArr['first_position_mark'] = $item->mark;
-                }
-                $bayonetFightingArr['own_minute'][$item->recruit_id] = $item->completed_in_minute;
-            }
+          
+        //---- GMT Written Exam Percentage
+        $gmtWrittenPercentage = null;
+        if (isset($markingTotalWtInfo[10]['total_weight']) && isset($eventWtInfo[10]['total_weight'])) {
+            $gmtWrittenPercentage = Helper::numberformat($markingTotalWtInfo[10]['total_weight'] * 100 / $eventWtInfo[10]['total_weight']);
+           
         }
+        //---End GMT Written Exam Percentage
 
-
-        //  end Bayonet Fighting
-        // '7' => 'Map Reading (BMR)',
-        $BmrPositioninfo = Marking::join('event', 'event.id', '=', 'marking.event_id')
-            ->where('marking.batch_id', $recruitInfo->batch_id)
-            ->where('marking.center_id', $recruitInfo->center_id)
-            ->where('event.course_parameter_id', 7)
-            ->groupBy('marking.recruit_id')
-            ->select(DB::raw('sum(marking.weight) as total_weight'), 'marking.recruit_id')
-            ->get();
-        //get position
-        $positionData = [];
-        $positionArr = [];
-        $i = 0;
-        if (!$BmrPositioninfo->isEmpty()) {
-            foreach ($BmrPositioninfo as $key => $target) {
-                $positionData[$key] = Helper::numberFormat($target->total_weight);
-            }
+        //---- GMT Practical Exam Percentage
+        $gmtPracticalPercentage = null;
+        if (isset($markingTotalWtInfo[11]['total_weight']) && isset($eventWtInfo[11]['total_weight'])) {
+            $gmtPracticalPercentage = Helper::numberformat($markingTotalWtInfo[11]['total_weight'] * 100 / $eventWtInfo[11]['total_weight']);
         }
+        //----End GMT Practical Exam Percentage
 
-        if (!empty($positionData)) {
-            rsort($positionData);
-            foreach ($positionData as $totalWt) {
-                if (!array_key_exists($totalWt, $positionArr)) {
-                    ++$i;
-                }
-                $positionArr[$totalWt] = $i;
-            }
-        }
-        $bmrRecruitPosition = 0;
-        if (isset($markingTotalWtArr['total_weight'][7])) {
-            $bmrRecruitPosition = $positionArr[Helper::numberformat($markingTotalWtArr['total_weight'][7])];
-        }
+        #endregion Course Parameter Result Percentage
 
+        #region Calculation All recruits Achieved Weight
 
-
-
-
-        // End Position & BMR Position
-        // '8' => 'Boxing/Taekwondo/Karate',
-        $boxingInfo = Marking::join('event', 'event.id', '=', 'marking.event_id')
-            ->where('marking.recruit_id', $recruitInfo->id)
-            ->where('event.course_parameter_id', 8)
-            ->select(
-                'marking.recruit_id',
-                'marking.physical_id',
-                'marking.mental_id',
-                'marking.state_id',
-                'marking.overall_std_id'
-            )
-            ->first();
-
-
-        //---- GMT Written
-        $gmtWrittenPercentage = 0;
-        $gmtWrittenResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][10]) && isset($EventTotalWtArr['total_weight'][10])) {
-            $gmtWrittenPercentage = Helper::numberformat($markingTotalWtArr['total_weight'][10] * 100 / $EventTotalWtArr['total_weight'][10]);
-            $gmtWrittenResult = Helper::gmtWrittenGrade(Helper::numberformat($gmtWrittenPercentage));
-        }
-
-        // dd($gmtWritten);
-
-
-
-        //---- GMT Practical
-        $gmtPracticalPercentage = 0;
-        $gmtPracticalResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][11]) && isset($EventTotalWtArr['total_weight'][11])) {
-            $gmtPracticalPercentage = Helper::numberformat($markingTotalWtArr['total_weight'][11] * 100 / $EventTotalWtArr['total_weight'][11]);
-            $gmtPracticalResult = Helper::gmtPracticalGrade(Helper::numberformat($gmtPracticalPercentage));
-        }
-
-
-
-        //---- BMR Written
-        $bmrWrittenPercentage = 0;
-        $bmrWrittenResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][7]) && isset($EventTotalWtArr['total_weight'][7])) {
-            $bmrWrittenPercentage = Helper::numberformat($markingTotalWtArr['total_weight'][7] * 100 / $EventTotalWtArr['total_weight'][7]);
-            $bmrWrittenResult = Helper::bmrWrittenGrade(Helper::numberformat($bmrWrittenPercentage));
-        }
-
-
-        //---- BMR Practical
-        $bmrPracticalPercentage = 0;
-        $bmrPracticalResult = __('label.N_A');
-        if (isset($markingTotalWtArr['total_weight'][8]) && isset($EventTotalWtArr['total_weight'][8])) {
-            $bmrPracticalPercentage = Helper::numberformat($markingTotalWtArr['total_weight'][8] * 100 / $EventTotalWtArr['total_weight'][8]);
-            $bmrPracticalResult = Helper::bmrPracticalGrade(Helper::numberformat($bmrPracticalPercentage));
-        }
-
-
-        // dd($markingTotalWtArr, $EventTotalWtArr);
-
-
-        // End Boxing Arr
-        // Start All Event Total Weight And markin total Weight
+        // Start All Event Total Weight And marking total Weight
         $allEventWtInfo = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')
-            ->join('subject', 'subject.id', 'event_wt_distr.subject_id')
-            ->distinct('event_wt_distr.subject_id')
-            ->where('event_wt_distr.batch_id', $recruitInfo->batch_id)
-            ->select('event_wt_distr.batch_id', 'event_wt_distr.event_id', 'event_wt_distr.weight')
-            ->get();
+                                        ->join('subject', 'subject.id', 'event_wt_distr.subject_id')
+                                        ->distinct('event_wt_distr.subject_id')
+                                        ->where('event_wt_distr.batch_id', $recruitInfo->batch_id)
+                                        ->select('event_wt_distr.batch_id', 'event_wt_distr.event_id', 'event_wt_distr.weight')
+                                        ->get();
 
         $allEventTotalWtArr = [];
-        if (!$allEventWtInfo->isEmpty()) {
+        if ($allEventWtInfo->isNotEmpty()) {
             foreach ($allEventWtInfo as $item) {
                 $allEventTotalWtArr['weight'][$item->event_id] = $item->weight;
                 $allEventTotalWtArr['total_weight'] = array_sum($allEventTotalWtArr['weight']);
@@ -893,165 +811,79 @@ class CourseReportController extends Controller
 
         // End All Total Weight
 
-        $RectArr = Recruit::where('batch_id', $recruitInfo->batch_id)->where('drop_status', '0')->pluck('id');
+        $RectArr = Recruit::where('batch_id', $recruitInfo->batch_id)->pluck('id');
 
 
 
         // Final Exam Result
         $finalExamWtInfo = Marking::where('marking.batch_id', $recruitInfo->batch_id)
-            ->where('marking.center_id', $recruitInfo->center_id)
-            ->groupBy('marking.recruit_id')
-            ->select(DB::raw('sum(marking.weight) as total_weight'), 'marking.recruit_id')
-            ->get()->keyBy('recruit_id');
+                                    ->groupBy('marking.recruit_id')
+                                    ->select(DB::raw('sum(marking.weight) as total_weight'), 'marking.recruit_id')
+                                    ->get()->keyBy('recruit_id');
 
+      
+        #region calculating recruit position
+        
+        $recruitPositionArr = ModifyRctPosition::where('batch_id',$recruitInfo->batch_id) //get position from modified recruit position table if exist
+                                                ->pluck('actual_position','rect_id')
+                                                ->whenEmpty(function($collection)use($recruitInfo){  //when data not found from modify_rect_position table we will calculate position from all marking table
+                          
+                            //sum recruit total weight form all marking table
+                            $recruitsTotalWeight = Marking::where('batch_id', $recruitInfo->batch_id)
+                                                            ->selectRaw('recruit_id, SUM(weight) AS total_weight')
+                                                            ->groupBy('recruit_id')
+                                                            ->unionAll(
+                                                            CharacterAssessmentMarking::where('batch_id', $recruitInfo->batch_id)
+                                                                                        ->selectRaw('recruit_id, SUM(weight) AS total_weight')
+                                                                                        ->groupBy('recruit_id')
+                                                            )
+                                                            ->unionAll(
+                                                                ObservationMarking::where('batch_id', $recruitInfo->batch_id)
+                                                                                        ->selectRaw('recruit_id, SUM(weight) AS total_weight')
+                                                                                        ->groupBy('recruit_id')
+                                                            );
 
-        // Start: get all instr 1st term + Final term wt summary
-              //get active instr parameter id list
+                            //get position from total weight in descending order by mysql dense_rank() function. 
+                            $positionArr = DB::query()->fromSub($recruitsTotalWeight, 'table')
+                                                                ->selectRaw('recruit_id, dense_rank() over (order by total_weight desc) as position')
+                                                                ->pluck('position','recruit_id');
+                                                                    
+                                                  return $positionArr;
 
+                                            });
 
+        $rectPosition =  $recruitPositionArr[$recruitId];                                   
 
-              $activeInstrArr = InstructorParameterConfiguration::where('batch_id',$recruitInfo->batch_id)->pluck('instr_parameter_id');
-              $instrWtArr=[];
-              foreach($activeInstrArr As $roleId){
-                 $instrWtArr[$roleId] = (Helper::getCoyPlInfo($roleId))::where('batch_id', $recruitInfo->batch_id)->where('center_id', 1)
-                                                                        ->select(DB::raw('sum(weight) as weight ,recruit_id,term_id'))
-                                                                        ->groupBy('recruit_id')
-                                                                        ->get()->keyBy('recruit_id')->transform(function($value, $recruitId){
-                                                                            return $value->weight;
-                                                                        });
-              }
-
-
-
-
-
-
-         // End: get all instr 1st term + Final term wt summary
-
-
-         //sum of all instructor total weight
-
-        $allInstrTotalWt = [];
-
-        foreach($RectArr as $recruitId){
-            $allInstrTotalWt[$recruitId] = 0;
-            foreach($instrWtArr As $roleId=>$weightValueArr){
-                $allInstrTotalWt[$recruitId] +=isset($weightValueArr[$recruitId]  )? $weightValueArr[$recruitId]:0;
-
-        }
-    }
-
-
-        //End Calculating All Instructor total weight
-
-
-        //get Mua Assmt Wt
-
-        $mutualAssmtMarkData = MutualAssessment::where('batch_id',  $recruitInfo->batch_id)
-                             ->where('center_id', 1)->select(DB::raw('sum(weight) as weight ,recruit_id'))
-                             ->groupBy('recruit_id')->get()->keyBy('recruit_id');
-
-        $observationWt = ObservationMarking::where('batch_id', $recruitInfo->batch_id)
-                                         ->where('observation_marking.center_id', 1)
-                                        ->select(DB::raw('sum(bn_comd_weight + dy_comdt_weight + comdt_weight) as totalWeight ,recruit_id'))
-                                        ->groupBy('recruit_id')->get()->keyBy('recruit_id');
-
-        $bonusPenaltyAddlWtArr = BonusPenaltyMks::where('batch_id',  $recruitInfo->batch_id)
-                                            ->where('center_id', 1)
-                                            ->select(DB::raw('sum(additional_weight) as weight ,recruit_id'))
-                                            ->groupBy('recruit_id')->get()->keyBy('recruit_id');
-
-
-        $markingDataArr = [];
-        if (!$finalExamWtInfo->isEmpty()) {
-            foreach ($RectArr as $recruitId) {
-
-                // $markingDataArr['weight'][$item->recruit_id] = $item->total_weight;
-
-                $markingDataArr['total_weight'][$recruitId] = (isset($finalExamWtInfo[$recruitId]->total_weight) ? $finalExamWtInfo[$recruitId]->total_weight : 0 )
-                                                                    + (isset($allInstrTotalWt[$recruitId]) ? $allInstrTotalWt[$recruitId] :0)
-                                                                    +(isset($mutualAssmtMarkData[$recruitId]->weight)? $mutualAssmtMarkData[$recruitId]->weight : 0)
-                                                                    +(isset($observationWt[$recruitId]->totalWeight)? $observationWt[$recruitId]->totalWeight : 0)
-                                                                    +(isset($bonusPenaltyAddlWtArr[$recruitId]->weight)? $bonusPenaltyAddlWtArr[$recruitId]->weight : 0);
-
-            }
-        }
-
-
-        // ser no 8
-        $totalMarkinObjWt = !empty($markingDataArr['total_weight'][$recruitInfo->id]) ? Helper::numberformat($markingDataArr['total_weight'][$recruitInfo->id]) : 0;
-
-
-
-        if (!empty($totalMarkinObjWt) && !empty($totalWt)) {
-            $finalResultParcentage = Helper::numberFormat(($totalMarkinObjWt * 100) / $totalWt);
-        } else {
-            $finalResultParcentage = Helper::numberFormat(0);
-        }
-
-
-        // ser no 8
-        // for course Report 14 no line
-        $rectPosData = [];
-        if (!empty($markingDataArr)) {
-            foreach ($markingDataArr['total_weight'] as $key => $target) {
-
-                if (!in_array($target, $rectPosData)) {
-                    $rectPosData[$key] = $target;
-                }
-            }
-        }
-
-        rsort($rectPosData);
-
-
-
-        $ptn2 = 0;
-        $rectPosArr = [];
-        if (!empty($rectPosData)) {
-            foreach ($rectPosData as $totalWt) {
-                if (!empty($totalWt)) {
-                    if (!array_key_exists(strval($totalWt), $rectPosArr)) {
-                        $rectPosArr[strval($totalWt)] = ++$ptn2;
-                    }
-                    //$rectPosArr[$totalWt] = $i;
-                }
-            }
-        }
-
-        $rectPosData = $rectPosArr;
-
-
-        $rectPosition = isset($rectPosData[strval($markingDataArr['total_weight'][$recruitInfo->id])]) ? $rectPosData[strval($markingDataArr['total_weight'][$recruitInfo->id])] : '';
-
-        $totalRect = Recruit::where('batch_id', $recruitInfo->batch_id)->where('drop_status', '0')->count(); // for course Report 14 no ser
-        //End Final Exam Result
-        // ser no 11 sports and Expertss
+        #endregion calculating recruit position 
+       
+        /*Calculating Total Recruit */
+        $totalRect = Recruit::where('batch_id', $recruitInfo->batch_id)->count();
+       
+         #region Getting Recruit Skill 
         $rectSkill = SpecialSkill::join('rec_skill', 'rec_skill.id', '=', 'rec_special_skill.rec_skill_id')
-            ->where('rec_special_skill.recruit_id', $recruitInfo->id)
-            ->orderBy('rec_skill.order', 'asc')
-            ->select('rec_skill.name as skill')
-            ->get();
-
+                                    ->where('rec_special_skill.recruit_id', $recruitInfo->id)
+                                    ->orderBy('rec_skill.order', 'asc')
+                                    ->select('rec_skill.name as skill')
+                                    ->get();
+   
+        #endregion Recruit Skill 
+    
         return $targetArr = [
-            'physicalFitnessResult' => $physicalFitnessResult, 'drillResult' => $drillResult, 'firingSmallArmsResult' => $firingSmallArmsResult,
-            'grenadeFiringResult' => $grenadeFiringResult, 'assaultCourseResult' => $assaultCourseResult, 'mapReadingBmrResult' => $mapReadingBmrResult,
-            'bayonetFightingArr' => $bayonetFightingArr, 'mapReadingBmrPercent' => $mapReadingBmr, 'bmrRecruitPosition' => $bmrRecruitPosition, 'boxingInfo' => $boxingInfo,
-            'finalResultParcentage' => $finalResultParcentage, 'rectPosition' => $rectPosition, 'totalRect' => $totalRect, 'rectSkill' => $rectSkill,
-
-            'gmtWrittenResult' => $gmtWrittenResult, 'gmtWrittenPercentage' => $gmtWrittenPercentage, 'gmtPracticalResult' => $gmtPracticalResult, 'gmtPracticalPercentage' => $gmtPracticalPercentage,
-
-            'bmrWrittenResult' => $bmrWrittenResult, 'bmrWrittenPercentage' => $bmrWrittenPercentage,
-            'bmrPracticalResult' => $bmrPracticalResult, 'bmrPracticalPercentage' => $bmrPracticalPercentage,
+            'physicalFitnessResultPercentage' => $physicalFitnessResultPercentage, 'drillResultPercentage' => $drillResultPercentage, 'firingSmallArmsResultPercentage' => $firingSmallArmsResultPercentage,
+            'grenadeFiringResultPercentage' => $grenadeFiringResultPercentage, 'assaultCourseResultPercentage' => $assaultCourseResultPercentage, 'bmrWrittenPercentage' => $bmrWrittenPercentage,
+            'bmrPracticalPercentage' => $bmrPracticalPercentage,'gmtWrittenPercentage' => $gmtWrittenPercentage,'gmtPracticalPercentage' => $gmtPracticalPercentage,    'finalResultPercentage' => '', 
+             'rectPosition'=>$rectPosition,'totalRect' => $totalRect, 'rectSkill' => $rectSkill,
         ];
-    }
 
+    }
     public function loadRecruitName(Request $request)
     {
         $query = "%" . $request->search_keyword . "%";
-        $nameArr = Recruit::select('full_name', 'id')->where('status', '1')
-            ->where('full_name', 'like', $query)
-            ->orderBy('id', 'asc')->get();
+        $nameArr = Recruit::select('full_name', 'id')
+                            ->where('status', '1')
+                            ->where('full_name', 'like', $query)
+                            ->orderBy('id', 'asc')
+                            ->get();
 
 
         $view = view('report.courseReport.showName', compact('nameArr'))->render();
@@ -1063,78 +895,56 @@ class CourseReportController extends Controller
     {
 
         $batchList = Batch::where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
-        $valueList = ['1' => 'Good', '2' => 'Satisfactory', '3' => 'Need Development'];
-        $valueList2 = ['1' => 'Winner', '2' => 'Vanquished'];
-        $characterValueArr = ['1' => '1= Need Development', '2' => '2= Average', '3' => '3= Good', '4' => '4= Very Good', '5' => '5= Excellent'];
+                            ->orderBy('id', 'desc')
+                            ->pluck('name', 'id')->toArray();
+
+        $characterValueArr = $this->characterValueArr;
+        $upperCaseAlpArr = $this->upperCaseAlpArr;
+
+        $drillArr = $this->drillArr;
 
         $recruitInfo = Recruit::find($id);
-        $recruitTradeInfo = RecruitToTrade::join('trade', 'trade.id', '=', 'recruit_to_trade.trade_id')
-            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
-            ->select('trade.name')->first();
+          
+        $recruitTradeInfo = RecruitToTrade::join('trades', 'trades.id', '=', 'recruit_to_trade.trade_id')
+                                            ->where('recruit_to_trade.recruit_id', $recruitInfo->id)
+                                            ->select('trades.name')
+                                            ->first();
 
-        $recruitUnitInfo = RecruitToUnit::join('unit', 'unit.id', '=', 'recruit_to_unit.unit_id')
-            ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
-            ->select('unit.name')->first();
+        $recruitUnitInfo = RecruitToUnit::join('units', 'units.id', '=', 'recruit_to_unit.unit_id')
+                                        ->where('recruit_to_unit.recruit_id', $recruitInfo->id)
+                                        ->select('units.name')
+                                        ->first();
+
+
 
         $batchDuration = Batch::where('id', $recruitInfo->batch_id)->first();
 
         $educationLevelArr = EduLevel::join('rec_academic_level', 'rec_academic_level.id', '=', 'rec_edu_level.academic_level_id')
-            ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
-            ->where('rec_edu_level.recruit_id', $recruitInfo->id)
-            ->select(
-                'rec_academic_level.name as academic_name',
-                'rec_grade.name as grade',
-                'rec_edu_level.division',
-                'rec_edu_level.year_achivement',
-                'rec_edu_level.result',
-                'rec_edu_level.remarks'
-            )
-            ->get();
+                                        ->join('rec_grade', 'rec_grade.id', '=', 'rec_edu_level.grade_id')
+                                        ->where('rec_edu_level.recruit_id', $recruitInfo->id)
+                                        ->select(
+                                            'rec_academic_level.name as academic_name',
+                                            'rec_grade.name as grade',
+                                            'rec_edu_level.division',
+                                            'rec_edu_level.year_achivement',
+                                            'rec_edu_level.result',
+                                            'rec_edu_level.remarks'
+                                        )
+                                        ->get();
         // function call
         $academicLevelArr = AcademicLevel::where('status', '1')->pluck('name', 'id')->toArray();
+
         $recruitDataArr = $this->getEventMarkingWt($id);
         // End function call
 
-        $drillArr = [
-            '1' => 'Basic knowledge need development',
-            '2' => 'Need improvement on the saluting/Arms drill',
-            '3' => 'Need improvement on the turn out bearing',
-            '4' => 'If any greatest/dextrous',
-            '5' => 'Unavailable',
-        ];
-
         //Generate course report info
-        $upperCaseAlpArr = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"];
+      
         $courseReportInfo = CourseReport::where('recruit_id', $recruitInfo->id)->first();
+
         $targetArr = json_decode($courseReportInfo->report_obj);
 
-        // dd($targetArr);
-
-
-        // final drill arr
-        $drillFinalArr = [];
-        if (!empty($targetArr->drill->val_2->remarks_1)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_1] = $drillArr[$targetArr->drill->val_2->remarks_1];
-        }
-        if (!empty($targetArr->drill->val_2->remarks_2)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_2] = $drillArr[$targetArr->drill->val_2->remarks_2];;
-        }
-        if (!empty($targetArr->drill->val_2->remarks_3)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_3] = $drillArr[$targetArr->drill->val_2->remarks_3];
-        }
-        if (!empty($targetArr->drill->val_2->remarks_4) && !empty($targetArr->drill->text)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_4] = $drillArr[$targetArr->drill->val_2->remarks_4] . ': ' . $targetArr->drill->text;
-        }
-        if (!empty($targetArr->drill->val_2->remarks_6)) {
-            $drillFinalArr[$targetArr->drill->val_2->remarks_6] = $drillArr[$targetArr->drill->val_2->remarks_6];
-        }
-
-        // end final drill arr
-        $sportsArr = ['1' => 'Football', '2' => 'Volleyball', '3' => 'Basketball', '4' => 'Rugby', '5' => 'Boxing', '6' => 'Swimming', '7' => 'Others',];
-        $otherexpertArr = ['1' => 'Music', '2' => 'Dance', '3' => 'Instant Speech', '4' => 'Funny Comedy', '5' => 'Others',];
-
+    
+       
         //************************************DOCX FILE DOWNLOAD START ***********************************
         $phpWord = new \PhpOffice\PhpWord\PhpWord();
 
@@ -1180,8 +990,8 @@ class CourseReportController extends Controller
         $header = $section->addHeader();
         $header->addText('RESTRICTED', 'rHFStyle', 'pHFStyle');
         $footer = $section->addFooter();
-        //        $footer->addPreserveText('{PAGE}', 'rHFStyle', 'pHFStyle');
         $footer->addText('RESTRICTED', 'rHFStyle', 'pHFStyle');
+        $footer->addPreserveText('{PAGE}', 'rHFStyle', 'pHFStyle');
 
         //title
 
@@ -1210,7 +1020,7 @@ class CourseReportController extends Controller
         $section->addText(''); //null space
         \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html1);
 
-        // recruit basic info table
+        #region recruit basic info
         $tableStyle = array('borderSize' => 4, 'borderColor' => 'c3c3c3', 'cellMargin' => 0, 'alignment' => \PhpOffice\PhpWord\SimpleType\JcTable::CENTER, 'cellSpacing' => 0);
         $tableFirstRowStyle = array('borderBottomSize' => 6, 'borderBottomColor' => 'c3c3c3', 'bgColor' => 'ffffff');
         $cellVCentered = array('valign' => 'center');
@@ -1221,9 +1031,9 @@ class CourseReportController extends Controller
         $cellRowContinue = array('vMerge' => 'continue');
         //End of table style
 
-        if (!empty($recruitInfo->army_no)) {
-            $recruitNo = __('label.CHEST_NO') . ': ' . $recruitInfo->army_no;
-
+        if (!empty($recruitInfo->final_army_no)) {
+            $recruitNo = __('label.ARMY_NO') . ': ' . $recruitInfo->final_army_no;
+           
         } else {
             $recruitNo = __('label.RECRUIT_NO') . ': ' . $recruitInfo->recruit_no;
         }
@@ -1243,8 +1053,9 @@ class CourseReportController extends Controller
         $table->addCell(3500, $cellVCentered)->addText(__('label.HEIGHT') . ': ' . $recruitInfo->height . ' ' . __('label.FEET'), $tableFontStyle);
         $table->addCell(3500, $cellVCentered)->addText(__('label.TRANSFERRED_UNIT') . ': ' . $transferredUnit, $tableFontStyle);
 
-        // end table data
-        // Physical Fitness
+        #endregion recruit basic info
+
+        #region Physical Fitness 
         $unCheck = '&#9634;';
         $check = '&#9745;';
 
@@ -1256,123 +1067,130 @@ class CourseReportController extends Controller
         $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.STANDARD') . ": </b>";
 
 
-        if (strpos($recruitDataArr['physicalFitnessResult'], 'N/A') !== false) {
-            $NA = $recruitDataArr['physicalFitnessResult'];
-            $html2 .= "<span>$NA</span></p>";
+        if (!isset($targetArr->pt->val)) {
+           
+            $html2 .= "<span>".__('label.N_A')."</span></p>";
         } else {
-            if ($recruitDataArr['physicalFitnessResult'] == '1') {
+            if (isset($targetArr->pt->val) && ($targetArr->pt->val == '1')) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['physicalFitnessResult'] == '2') {
+            } else if (isset($targetArr->pt->val) && ($targetArr->pt->val == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['physicalFitnessResult'] == '3') {
+            } else if (isset($targetArr->pt->val) && ($targetArr->pt->val == '3')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
             }
         }
-
-
-
-
         $ptRemarks = !empty($targetArr->pt->remark) ? $targetArr->pt->remark . '.' : __('label.N_A');
         $html2 .= "<p>$space1 <span>B.</span>$space1<b>" . __('label.REMARKS_TITLE_ONE') . ": </b>" . $ptRemarks . "<br></br></p>";
 
-        //  Drill
+        #endregion Physical Fitness 
+
+        #region Drill Exam
         $sl = 1;
         $html2 .= "<p><b>2.$space2<u>" . __('label.DRILL') . ".</u></b></p>";
         $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.STANDARD') . ": </b>";
 
-        if (strpos($recruitDataArr['drillResult'], 'N/A') !== false) {
-            $NA = $recruitDataArr['drillResult'];
+        if (!isset($targetArr->drill->val)) {
+            $NA = __('label.N_A');
             $html2 .= "<span>$NA</span></p>";
         } else {
-            if ($recruitDataArr['drillResult'] == '1') {
+            if (isset($targetArr->drill->val) && ($targetArr->drill->val == '1')) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['drillResult'] == '2') {
+            } else if (isset($targetArr->drill->val) && ($targetArr->drill->val == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['drillResult'] == '3') {
+            } else if (isset($targetArr->drill->val) && ($targetArr->drill->val == '3')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
             }
         }
 
+        $html2 .= "<p>$space1 <span>B.</span>$space1<b>" . __('label.REMARKS_IF_ANY') . ": </b></p>";
 
-
-        $html2 .= "<p>$space1 <span>B.</span>$space1<b>" . __('label.REMARKS_TITLE_two') . ": </b></p>";
-        if (!empty($drillFinalArr)) {
-            foreach ($drillFinalArr as $item) {
-                $value = !empty($item) ? $item . '.' : __('label.N_A');
-                $html2 .= "<p>$space1 $space1 <span> (" . $sl++ . ")</span> " . $value . "</p>";
+        if (isset($targetArr->drill->remarks)) {
+            $i = 0;
+            foreach ($targetArr->drill->remarks as $item) {
+                if (!empty($item)) {
+                    $html2 .= "<p>$space1<span>" .++$i . ".</span>$space1$drillArr[$item].</p>";
+                }
             }
         } else {
-            $value = __('label.N_A');
-            $html2 .= "<p>$space1 $space1" . $value . "</p>";
+            $html2 .= "<p>$space1<span>" . __('label.N_A') . "</span></p>";
         }
 
-        //  Firing
+
+        // $value =  isset($targetArr->drill->remarks )? $drillArr[$targetArr->drill->remarks ]. (isset($targetArr->drill->text)? " : {$targetArr->drill->text} " :'')  : __('label.N_A');
+        // $html2 .= "<p>$space1 $space1" . $value . "</p>";
+        
+
+        #endregion Drill Exam 
+
+        #region Firing 
         $html2 .= "<br></br><p><b>3.$space2<u>" . __('label.FIRING') . ".</u></b></p>";
         $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.SMALL_ARMS') . ".</b></p>";
         $html2 .= "<p>$space1 $space1 <span>(1) </span><b>" . __('label.STANDARD') . ": </b>";
 
-        if (strpos($recruitDataArr['firingSmallArmsResult'], 'N/A') !== false) {
-            $NA = $recruitDataArr['firingSmallArmsResult'];
+        if ((!isset($targetArr->firing->small_val))) {
+            $NA =__('label.N_A');
             $html2 .= "<span>$NA</span></p>";
         } else {
-            if ($recruitDataArr['firingSmallArmsResult'] == '1') {
+            if (isset($targetArr->firing->small_val) && ($targetArr->firing->small_val == '1')) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['firingSmallArmsResult'] == '2') {
+            } else if (isset($targetArr->firing->small_val) && ($targetArr->firing->small_val == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['firingSmallArmsResult'] == '3') {
+            } else if (isset($targetArr->firing->small_val) && ($targetArr->firing->small_val == '3')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
             }
         }
 
         $firingRemarks = !empty($targetArr->firing->small_remarks) ? $targetArr->firing->small_remarks . '.' : __('label.N_A');
-        $html2 .= "<p>$space1 $space1 <span>(2) </span><b>" . __('label.REMARKS_TITLE_three') . ": </b>$firingRemarks</p>";
+        $html2 .= "<p>$space1 $space1 <span>(2) </span><b>" . __('label.REMARKS_IF_ANY') . ": </b>$firingRemarks</p>";
 
         $html2 .= "<p>$space1 <span>B.</span>$space1<b>" . __('label.GRENADE') . ".</b></p>";
         $html2 .= "<p>$space1 $space1 <span>(1) </span><b>" . __('label.STANDARD') . ": </b>";
 
-        if (strpos($recruitDataArr['grenadeFiringResult'], 'N/A') !== false) {
-            $NA = $recruitDataArr['grenadeFiringResult'];
+        if  (empty($recruitDataArr['grenadeFiringResultPercentage'])) {
+            $NA =__('label.N_A');
             $html2 .= "<span>$NA</span></p>";
         } else {
-            if ($recruitDataArr['grenadeFiringResult'] == '1') {
+            if ( isset($targetArr->firing->grenade_val) && ($targetArr->firing->grenade_val == '1')) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['grenadeFiringResult'] == '2') {
+            } else if ( isset($targetArr->firing->grenade_val) && ($targetArr->firing->grenade_val == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['grenadeFiringResult'] == '3') {
+            } else if ( isset($targetArr->firing->grenade_val) && ($targetArr->firing->grenade_val == '3')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
             }
         }
 
         $grenadeRemarks = !empty($targetArr->firing->grenade_remarks) ? $targetArr->firing->grenade_remarks . '.' : __('label.N_A');
-        $html2 .= "<p>$space1 $space1 <span>(2) </span><b>" . __('label.REMARKS_TITLE_three') . ": </b>$grenadeRemarks<br></br></p>";
+        $html2 .= "<p>$space1 $space1 <span>(2) </span><b>" . __('label.REMARKS_IF_ANY') . ": </b>$grenadeRemarks<br></br></p>";
+ 
+       #endregion Firing 
 
-        // Assault Course.
+        #region Assault Course
         $html2 .= "<p><b>4.$space2<u>" . __('label.ASSAULT_COURSE') . ".</u></b></p>";
         $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.STANDARD') . ": </b>";
 
-        if (strpos($recruitDataArr['assaultCourseResult'], 'N/A') !== false) {
-            $NA = $recruitDataArr['assaultCourseResult'];
+        if (!isset($targetArr->assault->val)) {
+            $NA = __('label.N_A');
             $html2 .= "<span>$NA</span></p>";
         } else {
-            if ($recruitDataArr['assaultCourseResult'] == '1') {
+            if (isset($targetArr->assault->val) && ($targetArr->assault->val == '1') ) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['assaultCourseResult'] == '2') {
+            } else if (isset($targetArr->assault->val) && ($targetArr->assault->val == '2') ) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
-            } else if ($recruitDataArr['assaultCourseResult'] == '3') {
+            } else if (isset($targetArr->assault->val) && ($targetArr->assault->val == '3') ) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
             }
@@ -1380,29 +1198,56 @@ class CourseReportController extends Controller
 
         $assaultRemarks = !empty($targetArr->assault->remarks) ? $targetArr->assault->remarks . '.' : __('label.N_A');
         $html2 .= "<p>$space1 <span>B.</span>$space1<b>" . __('label.REMARKS_TITLE_FOUR') . ": </b>$assaultRemarks<br></br></p>";
+        #endregion Assault Course
 
-        //Bayonet Fighting.
+        #region Beyonet Fighting 
         $html2 .= "<p><b>5.$space2<u>" . __('label.BAYONET_FIGHTING') . ".</u></b></p>";
-        $ownMinute = !empty($recruitDataArr['bayonetFightingArr']['own_minute'][$recruitInfo->id]) ? $recruitDataArr['bayonetFightingArr']['own_minute'][$recruitInfo->id] : 0;
-        $firstPosMinute = !empty($recruitDataArr['bayonetFightingArr']['first_position_minute']) ? $recruitDataArr['bayonetFightingArr']['first_position_minute'] : 0;
-        $html2 .= "<p>&#032;$space1" . __('label.FINISH_MINUTE') . " <b>$ownMinute</b> " . __('label.MINUTE') . ". <b>$firstPosMinute </b>" . __('label.1ST_PLACE_OCCUPATION') . "</p>";
 
-        //Map Reading (BMR).
-        $html2 .= "<p><b>6.$space2<u>" . __('label.MAP_STRUCTURE') . ".</u></b></p>";
-        // dd($recruitDataArr);
-        if(Str::contains($recruitDataArr['bmrWrittenResult'], 'N/A')){
-            $string = "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:result $space2 :label_OBTAINED_NUMBER: :marks </p>";
-            $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.WRITTEN'), $recruitDataArr['bmrWrittenResult'], __('label.OBTAINED_NUMBER'), $recruitDataArr['bmrWrittenPercentage']], $string);
+        $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.STANDARD') . ": </b>";
+
+        if (!isset($targetArr->beyonet_fighting->val)) {
+            $NA = __('label.N_A');
+            $html2 .= "<span>$NA</span></p>";
+        } else {
+            if ( isset($targetArr->beyonet_fighting->val) && ($targetArr->beyonet_fighting->val == '1')) {
+                $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
+                    . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
+            } else if (isset($targetArr->assault->val) && ($targetArr->assault->val == '2')) {
+                $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
+                    . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
+            } else if (isset($targetArr->assault->val) && ($targetArr->assault->val == '3'))  {
+                $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
+                    . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT') . "</p>";
+            }
+        }
+
+  
+        #endregion Beyonet Fighting 
+
+         #region BMR (MAP Reading)
+         $html2 .= "<p><b>6.$space2<u>" . __('label.MAP_STRUCTURE') . ".</u></b></p>";
+    
+        if((!isset($targetArr->bmr->written))){
+            $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.WRITTEN') . ": </b>";
+            $NA = __('label.N_A');
+            $html2 .= "<span>$NA</span></p>";
+
+            // $string = "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:result $space2 :label_OBTAINED_NUMBER: :marks </p>";
+            // $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.WRITTEN'), $targetArr->bmr->practical , __('label.OBTAINED_NUMBER'), $recruitDataArr['bmrWrittenPercentage']], $string);
         } else{
-            $string = $recruitDataArr['bmrWrittenResult'] == '1' ? "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
+            $string = isset($targetArr->bmr->written) && ($targetArr->bmr->written == '1')? "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
                                                                 : "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:label_PASS $unCheck $space2 :label_FAIL $check $space2 :label_OBTAINED_NUMBER: :marks </p>";
             $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.WRITTEN'), __('label.PASS'), __('label.FAIL'), __('label.OBTAINED_NUMBER'), $recruitDataArr['bmrWrittenPercentage']], $string);
         }
-        if(Str::contains($recruitDataArr['bmrPracticalResult'], 'N/A')){
-            $string = "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:result $space2 :label_OBTAINED_NUMBER: :marks </p>";
-            $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.PRACTICAL'), $recruitDataArr['bmrPracticalResult'], __('label.OBTAINED_NUMBER'), $recruitDataArr['bmrPracticalPercentage']], $string);
+        if(!isset($targetArr->bmr->practical)){
+
+            $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.PRACTICAL') . ": </b>";
+            $NA = __('label.N_A');
+            $html2 .= "<span>$NA</span></p>";
+            // $string = "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:result $space2 :label_OBTAINED_NUMBER: :marks </p>";
+            // $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.PRACTICAL'), $recruitDataArr['bmrPracticalResult'], __('label.OBTAINED_NUMBER'), $recruitDataArr['bmrPracticalPercentage']], $string);
         } else{
-            $string = $recruitDataArr['bmrPracticalResult'] == '1' ? "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
+            $string =  isset($targetArr->bmr->practical) && ($targetArr->bmr->practical == '1') ? "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
                                                                 : "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:label_PASS $unCheck $space2 :label_FAIL $check $space2 :label_OBTAINED_NUMBER: :marks </p>";
             $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.PRACTICAL'), __('label.PASS'), __('label.FAIL'), __('label.OBTAINED_NUMBER'), $recruitDataArr['bmrPracticalPercentage']], $string);
         }
@@ -1413,8 +1258,10 @@ class CourseReportController extends Controller
         // $mapBmrPercent = !empty($recruitDataArr['mapReadingBmrPercent']) ? helper::numberformat($recruitDataArr['mapReadingBmrPercent']) : 0;
         // $html2 .= "<p>$space1 <span>B.</span>$space1<b>" . __('label.OBTAINED_NUMBER') . ": </b>$mapBmrPercent" . __('label.PARCENTAGE') . ".</p>";
         // $html2 .= "<p>$space1 <span>C.</span>$space1<b>" . __('label.POSITION') . ": </b>" . $recruitDataArr['bmrRecruitPosition'] . ".<br></br></p>";
+         
+        #endregion BMR
 
-        //BOXING_KARATE
+        #region Boxing 
         $space3 = '&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;&#032;';
         $html2 .= "<p><b>7.$space2<u>" . __('label.BOXING_KARATE') . ".</u></b></p>";
         //        $physicalStatus = !empty($recruitDataArr['boxingInfo']->physical_id) ? Helper::boxingValue($recruitDataArr['boxingInfo']->physical_id) : __('label.N_A');
@@ -1425,16 +1272,16 @@ class CourseReportController extends Controller
         //        $html2 .= "<p>$space1 <span>C.</span>$space1<b>" . __('label.STATE') . ": </b>$state.$space3 <span>D.</span>$space1<b>" . __('label.OVERALL_STANDARD') . ": </b>$overAllStandard. <br></br></p>";
         $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.PHYSICAL_FITNESS') . ": </b>";
 
-        if (empty($recruitDataArr['boxingInfo']->physical_id)) {
+        if (!isset($targetArr->boxing->physical_fitness)) {
             $html2 .= "<span>" . __('label.N_A') . "</span>";
         } else {
-            if ($recruitDataArr['boxingInfo']->physical_id == '1') {
+            if (isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '1')) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT');
-            } else if ($recruitDataArr['boxingInfo']->physical_id == '2') {
+            } else if (isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT');
-            } else if ($recruitDataArr['boxingInfo']->physical_id == '3') {
+            } else if (isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '3')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT');
             }
@@ -1443,67 +1290,77 @@ class CourseReportController extends Controller
 
         $html2 .= "<p>$space1 <span>B.</span>$space1<b>" . __('label.MENTAL_COURAGE') . ": </b>";
 
-        if (empty($recruitDataArr['boxingInfo']->mental_id)) {
+        if (!isset($targetArr->boxing->mental_courage)) {
             $html2 .= "<span>" . __('label.N_A') . "</span>";
         } else {
-            if ($recruitDataArr['boxingInfo']->mental_id == '1') {
+            if ( isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '1') ) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT');
-            } else if ($recruitDataArr['boxingInfo']->mental_id == '2') {
+            } else if (isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT');
-            } else if ($recruitDataArr['boxingInfo']->mental_id == '3') {
+            } else if (isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '3')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT');
             }
         }
 
         $html2 .= "</p>";
-        $html2 .= "<p>$space1 <span>C.</span>$space1<b>" . __('label.STATE') . ": </b>";
-        if (empty($recruitDataArr['boxingInfo']->state_id)) {
+        $html2 .= "<p>$space1 <span>C.</span>$space1<b>" . __('label.RESULT') . ": </b>";
+        if (!isset($targetArr->boxing->result)) {
             $html2 .= "<span>" . __('label.N_A') . "</span>";
         } else {
-            if ($recruitDataArr['boxingInfo']->state_id == '1') {
+            if ( isset($targetArr->boxing->result) && ($targetArr->boxing->result == '1') ) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.WINNER') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.VANQUISHED');
-            } else if ($recruitDataArr['boxingInfo']->state_id == '2') {
+            } else if (isset($targetArr->boxing->result) && ($targetArr->boxing->result == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.WINNER') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.VANQUISHED');
             }
+        
         }
         $html2 .= "</p>";
         $html2 .= "<p>$space1 <span>D.</span>$space1<b>" . __('label.OVERALL_STANDARD') . ": </b>";
 
-        if (empty($recruitDataArr['boxingInfo']->overall_std_id)) {
+        if (!isset($targetArr->boxing->overall_standard)) {
             $html2 .= "<span>" . __('label.N_A') . "</span>";
         } else {
-            if ($recruitDataArr['boxingInfo']->overall_std_id == '1') {
+            if ( isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '1')) {
                 $html2 .= "<span style='font-size: 16px;'>$check</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT');
-            } else if ($recruitDataArr['boxingInfo']->overall_std_id == '2') {
+            } else if (isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '2')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$check</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.NEED_DEVELOPMENT');
-            } else if ($recruitDataArr['boxingInfo']->overall_std_id == '3') {
+            } else if (isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '3')) {
                 $html2 .= "<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.GOOD') . "$space4<b>&#824;</b>$space4<span style='font-size: 16px;'>$unCheck</span>$space4" . __('label.SATISFACTORY') . "$space4<b>&#824;</b>$space4"
                     . "<span style='font-size: 16px;'>$check</span>$space4" . __('label.NEED_DEVELOPMENT');
             }
         }
 
         $html2 .= "<br></br></p>";
-        //Final Result
+
+        #endregion Boxing
+
+        #region General Military Training
         $html2 .= "<p><b>8.$space2<u>" . __('label.GENERAL_MILITARY_TRAINING') . ".</u></b></p>";
         // dd($recruitDataArr);
-        if(Str::contains($recruitDataArr['gmtWrittenResult'], 'N/A')){
-            $string = "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2 :result $space2 :label_OBTAINED_NUMBER: :marks </p>";
-            $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.WRITTEN'), $recruitDataArr['gmtWrittenResult'], __('label.OBTAINED_NUMBER'), $recruitDataArr['gmtWrittenPercentage']], $string);
+        if(!isset($targetArr->gmt->written)){
+            $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.WRITTEN') . ": </b>";
+            $NA = __('label.N_A');
+            $html2 .= "<span>$NA</span></p>";
+            // $string = "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2 :result $space2 :label_OBTAINED_NUMBER: :marks </p>";
+            // $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.WRITTEN'), $recruitDataArr['gmtWrittenResult'], __('label.OBTAINED_NUMBER'), $recruitDataArr['gmtWrittenPercentage']], $string);
         } else{
-            $string = $recruitDataArr['gmtWrittenResult'] == '1' ? "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
+            $string =  isset($targetArr->gmt->written) && ($targetArr->gmt->written == '1') ? "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
                                                                 : "<p>$space1<span>A.</span>$space1<b>:label_WRITTEN: </b>$space2:label_PASS $unCheck $space2 :label_FAIL $check $space2 :label_OBTAINED_NUMBER: :marks </p>";
             $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.WRITTEN'), __('label.PASS'), __('label.FAIL'), __('label.OBTAINED_NUMBER'), $recruitDataArr['gmtWrittenPercentage']], $string);
         }
-        if(Str::contains($recruitDataArr['gmtPracticalResult'], 'N/A')){
-            $string = "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2 :result $space2 :label_OBTAINED_NUMBER: :marks </p>";
-            $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.PRACTICAL'), $recruitDataArr['gmtPracticalResult'], __('label.OBTAINED_NUMBER'), $recruitDataArr['gmtPracticalPercentage']], $string);
+        if(!isset($targetArr->gmt->practical)){
+            $html2 .= "<p>$space1 <span>A.</span>$space1<b>" . __('label.PRACTICAL') . ": </b>";
+            $NA = __('label.N_A');
+            $html2 .= "<span>$NA</span></p>";
+            // $string = "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2 :result $space2 :label_OBTAINED_NUMBER: :marks </p>";
+            // $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.PRACTICAL'), $recruitDataArr['gmtPracticalResult'], __('label.OBTAINED_NUMBER'), $recruitDataArr['gmtPracticalPercentage']], $string);
         } else{
-            $string = $recruitDataArr['gmtPracticalResult'] == '1' ? "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
+            $string = isset($targetArr->gmt->practical) && ($targetArr->gmt->practical == '1') ? "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:label_PASS $check $space2 :label_FAIL $unCheck $space2 :label_OBTAINED_NUMBER: :marks </p>"
                                                                 : "<p>$space1<span>B.</span>$space1<b>:label_PRACTICAL: </b>$space2:label_PASS $unCheck $space2 :label_FAIL $check $space2 :label_OBTAINED_NUMBER: :marks </p>";
             $html2 .= preg_replace_array('/:[a-zA-Z_]+/', [ __('label.PRACTICAL'), __('label.PASS'), __('label.FAIL'), __('label.OBTAINED_NUMBER'), $recruitDataArr['gmtPracticalPercentage']], $string);
         }
@@ -1513,9 +1370,10 @@ class CourseReportController extends Controller
 
         // $finalResultRemarks = !empty($targetArr->final_result->val_4) ? $targetArr->final_result->val_4 . '.' : __('label.N_A');
         // $html2 .= "<p>$space1 <span>C.</span>$space1<b>" . __('label.REMARKS_TITLE_FIVE') . ": </b>$finalResultRemarks<br></br></p>";
+       
+        #endregion General Military Training
 
-
-        // Academic.
+        #region  Academic Result
         $html2 .= "<p><b>9.$space2<u>" . __('label.ACADEMIC') . ".</u></b></p>";
         \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html2); //output code
 
@@ -1548,7 +1406,9 @@ class CourseReportController extends Controller
             $table->addRow();
             $table->addCell(2000, $cellColSpan5)->addText(__('label.N_A'));
         }
-        //SPECIAL_OBSERVATION
+        #endregion Academic Result
+
+        #region Character Observation
         $section->addText(''); //null space
         $html3 = "<p><b>10.$space2<u>" . __('label.SPECIAL_OBSERVATION') . ".</u></b></p>";
 
@@ -1563,7 +1423,7 @@ class CourseReportController extends Controller
                             <tbody>
                                 <tr>';
         foreach ($characterValueArr as $key => $item) {
-            if ($targetArr->character->val_1 == $key) {
+            if ($targetArr->character->loyalty == $key) {
                 $bgColor = "background-color: #e7505a; color:  #FFFFFF;";
             } else {
                 $bgColor = "background-color:  #FFFFFF;   color: #666666;";
@@ -1585,7 +1445,7 @@ class CourseReportController extends Controller
                             <tbody>
                                 <tr>';
         foreach ($characterValueArr as $key => $item) {
-            if ($targetArr->character->val_2 == $key) {
+            if ($targetArr->character->honesty == $key) {
                 $bgColor = "background-color: #e7505a; color:  #FFFFFF;";
             } else {
                 $bgColor = "background-color:  #FFFFFF;   color: #666666;";
@@ -1607,7 +1467,7 @@ class CourseReportController extends Controller
                             <tbody>
                                 <tr>';
         foreach ($characterValueArr as $key => $item) {
-            if ($targetArr->character->val_3 == $key) {
+            if ($targetArr->character->discipline == $key) {
                 $bgColor = "background-color: #e7505a; color:  #FFFFFF;";
             } else {
                 $bgColor = "background-color:  #FFFFFF;   color: #666666;";
@@ -1628,7 +1488,7 @@ class CourseReportController extends Controller
                             <tbody>
                                 <tr>';
         foreach ($characterValueArr as $key => $item) {
-            if ($targetArr->character->val_4 == $key) {
+            if ($targetArr->character->reliability == $key) {
                 $bgColor = "background-color: #e7505a; color:  #FFFFFF;";
             } else {
                 $bgColor = "background-color:  #FFFFFF;   color: #666666;";
@@ -1649,7 +1509,7 @@ class CourseReportController extends Controller
                             <tbody>
                                 <tr>';
         foreach ($characterValueArr as $key => $item) {
-            if ($targetArr->character->val_5 == $key) {
+            if ($targetArr->character->spontaneity == $key) {
                 $bgColor = "background-color: #e7505a; color:  #FFFFFF;";
             } else {
                 $bgColor = "background-color:  #FFFFFF;   color: #666666;";
@@ -1670,7 +1530,7 @@ class CourseReportController extends Controller
                             <tbody>
                                 <tr>';
         foreach ($characterValueArr as $key => $item) {
-            if ($targetArr->character->val_6 == $key) {
+            if ($targetArr->character->co_operation == $key) {
                 $bgColor = "background-color: #e7505a; color:  #FFFFFF;";
             } else {
                 $bgColor = "background-color:  #FFFFFF;   color: #666666;";
@@ -1687,8 +1547,10 @@ class CourseReportController extends Controller
             </table>';
 
         \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html4);  //output code
-        //ENDOF SPECIAL_OBSERVATION
-        //Sports and others Expertness.
+
+        #endregion Character Observation
+
+        #region Sports and others Expertness.
         $html5 = "<br></br><p><b>11.$space2<u>" . __('label.SPORTS_EXPERTNESS') . ".</u></b></p>";
         if (!$recruitDataArr['rectSkill']->isEmpty()) {
             $i = 0;
@@ -1699,7 +1561,9 @@ class CourseReportController extends Controller
             $html5 .= "<p>$space1<span>" . __('label.N_A') . "</span></p>";
         }
 
-        //Significant Special Individualism
+        #endregion Sports and others Expertness.
+
+        #region Significant Special Individualism
         $html5 .= "<br></br><p><b>12.$space2<u>" . __('label.SIGNIFICANT_SPECIAL_INDIVIDUALISM') . ".</u></b></p>";
         if (!empty($targetArr->specialist)) {
             $i = 0;
@@ -1712,8 +1576,9 @@ class CourseReportController extends Controller
             $html5 .= "<p>$space1<span>" . __('label.N_A') . "</span></p>";
         }
 
+        #endregion  Significant Special Individualism
 
-        //Final Result.
+        #region Final Result.
         $html5 .= "<br></br><p><b>13.$space2<u>" . __('label.FINAL_RESULT') . ".</u></b></p>";
         $html5 .= '<table align="center" style="width: 90%; border: 2px #c3c3c3 single;">
                 <thead>
@@ -1731,15 +1596,18 @@ class CourseReportController extends Controller
             </table>';
 
         \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html5);  //output code
-        //signature point.
-        $html6 = "<br></br><br></br><p>$space1 _____________ $space1$space1$space1$space1$space1$space1 ____________ $space1$space1$space1$space1$space1 _____________</p>";
-        $html6 .= "<p>" . __('label.BATTERY_COMD') . " $space1$space1$space1$space1$space1$space1$space1 " . __('label.OIC_COY') . " $space1$space1$space1$space1$space1$space1 " . __('label.HEAD_TEACHER') . "</p>";
+        #endregion Final Result
+        
+       #region Signature
+        $html6 = "<br></br><br></br><p>$space1 ____________ $space1$space1$space1$space1$space1 $space1 $space1$space1$space1$space1$space1$space1$space1 _____________</p>";
+        $html6 .= "<p>"."$space1$space1$space1". __('label.OIC_COY') . " $space1$space1$space1$space1$space1$space1$space1$space1$space1$space1$space1$space1$space1$space1 " . __('label.HEAD_TEACHER') . "</p>";
 
 
-        $html6 .= "<br></br><p>$space1 " . __('label.DATE') . ": <sub>_______________</sub>$space1$space1$space1$space1$space1 " . __('label.DATE') . ": <sub>_______________</sub> $space1$space1$space1$space1$space1 " . __('label.DATE') . ": <sub>_______________</sub> </p>";
+        $html6 .= "<br></br><p>$space1 ". __('label.DATE') . ": <sub>_______________</sub> $space1$space1$space1$space1$space1$space1$space1$space1$space1$space1$space1 " . __('label.DATE') . ": <sub>_______________</sub> </p>";
         \PhpOffice\PhpWord\Shared\Html::addHtml($section, $html6);  //output code
-        //ENDOF DATA
-        // Saving the document as OOXML file...
+        #endregion Signature
+      
+       // Saving the document as OOXML file...
         $objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
 
         try {

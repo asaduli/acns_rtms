@@ -11,7 +11,6 @@
 
         <div class="portlet-body">
             {!! Form::open(['group' => 'form', 'url' => '#', 'class' => 'form-horizontal', 'id' => 'submitForm']) !!}
-            {!! Form::hidden('module_id', $moduleId, ['id' => 'moduleId']) !!}
             {!! Form::hidden('batch_id', $activeBatchInfo->id, ['id' => 'batchId']) !!}
             {{ Form::hidden('term_id', $activeTermInfo->id, ['id' => 'termId']) }}
 
