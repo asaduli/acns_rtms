@@ -58,7 +58,7 @@ td.text-center{
     text-align: center;
 }
 
-table.no-border tr th,table.no-border tr td, td.no-border{
+table.no-border,table.no-border tr th,table.no-border tr td, td.no-border{
     border: 0;
 }
 

@@ -2293,4 +2293,5 @@ return [
     'WEAK_PT'=>'Weak PT',
     'PRISONER'=>'Prisoner',
     'ABSENT_CATEGORY'=>'Absent Category',
+    'LOG_REPORT'=>'Log Report',
 ];

@@ -3,16 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
-use App\User; //model class
-use App\UserGroup; //model class
-use App\Institute; //model class
-use App\DteBr; //model class
-use App\Service; //model class
-use App\Rank; //model class
-use App\Appointment; //model class
-use Auth; //model class
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class LoginController extends Controller {
     /*
@@ -64,7 +59,62 @@ use AuthenticatesUsers;
     public function authenticated(Request $request) {
 
         $request->session()->put('paginatorCount', __('label.PAGINATION_COUNT'));
+        $browser_ip = $request->ip();
 
+        $logInfo = [];
+
+        $uniqueId = uniqid();
+        $request->session()->put('log_id', $uniqueId);
+        $logInfo[$uniqueId]['browser_ip'] = $browser_ip;
+        $logInfo[$uniqueId]['login_datetime'] = date('Y-m-d H:i:s');
+        $logInfo[$uniqueId]['logout_datetime'] = '';
+
+        $userLogInfo = ActivityLog::where(['causer_id' => Auth::user()->id,'log_date' => date('Y-m-d')]) ->where('log_type_id',1)->first();
+
+        $preLogInfo=[];
+
+        if (!empty($userLogInfo->info)) {
+            $preLogInfo = json_decode($userLogInfo->info, true);
+        }
+
+        $mergedArray = array_merge($preLogInfo, $logInfo);
+
+        $logInfoJson = json_encode($mergedArray);
+
+       $updateOrInsert= ActivityLog::updateOrCreate(['causer_id' => Auth::user()->id,'causer_type_id'=>Auth::user()->group_id, 'log_date' => date('Y-m-d'),'log_type_id'=>1],['info' => $logInfoJson] );
+
+
+    }
+
+    public function logout(Request $request)
+    {
+        $userLogInfo = ActivityLog::where(['causer_id' => Auth::user()->id,'log_date' => date('Y-m-d')]) ->where('log_type_id',1)->first();
+
+        $preLogInfo = !empty($userLogInfo->info) ? $userLogInfo->info : '';
+        $preLogInfoArr = json_decode($preLogInfo, true);
+
+
+        $logOutArr = [];
+
+        if (!empty($preLogInfoArr)) {
+            foreach ($preLogInfoArr as $key => $preLogInfo) {
+                $logOutArr[$key]['browser_ip'] = $preLogInfo['browser_ip'];
+                $logOutArr[$key]['login_datetime'] = $preLogInfo['login_datetime'];
+                $logOutArr[$key]['logout_datetime']= $key == Session::get('log_id') ?date('Y-m-d H:i:s'):  $preLogInfo['logout_datetime'];
+             
+            }
+        }
+        if (!empty($logOutArr)) {
+            $finalData = json_encode($logOutArr);
+            $userLogInfo->log_date = date('Y-m-d');
+            $userLogInfo->info = $finalData;
+            $userLogInfo->save();
+        }
+
+        $this->guard()->logout();
+        $request->session()->flush();
+        $request->session()->regenerate();
+        return redirect('/');
     }
 
 }

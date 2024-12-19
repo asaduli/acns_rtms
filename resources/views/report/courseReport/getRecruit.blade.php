@@ -1,1 +1,0 @@
-  {!! Form::select('recruit_id', $recruitList, Request::get('recruit_id'), ['class' =>'form-control js-source-states', 'id' => 'recruitId']) !!}

@@ -17,6 +17,35 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `activity_log`
+--
+
+DROP TABLE IF EXISTS `activity_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `activity_log` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `log_type_id` int(10) unsigned DEFAULT NULL COMMENT '"1"=>"User Login, LogOut"',
+  `causer_type_id` int(10) unsigned DEFAULT NULL,
+  `causer_id` int(10) unsigned DEFAULT NULL,
+  `info` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  `log_date` date DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `causer` (`causer_type_id`,`causer_id`) USING BTREE,
+  KEY `log_type_id` (`log_type_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `activity_log`
+--
+
+LOCK TABLES `activity_log` WRITE;
+/*!40000 ALTER TABLE `activity_log` DISABLE KEYS */;
+/*!40000 ALTER TABLE `activity_log` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `appointment`
 --
 
@@ -27,7 +56,7 @@ CREATE TABLE `appointment` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   `code` varchar(255) NOT NULL,
-  `information` text DEFAULT NULL,
+  `information` mediumtext DEFAULT NULL,
   `type` enum('1','2') NOT NULL COMMENT '1 => general , 2 => battalion appointment',
   `order` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '1 => active , 2 => inactive',
@@ -36,7 +65,7 @@ CREATE TABLE `appointment` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -67,7 +96,7 @@ CREATE TABLE `arms_service` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -105,7 +134,7 @@ CREATE TABLE `batches` (
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `training_year_id` (`training_year_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -137,7 +166,7 @@ CREATE TABLE `battery` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -165,7 +194,7 @@ CREATE TABLE `battery_to_squad` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -189,7 +218,7 @@ CREATE TABLE `board` (
   `id` int(2) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(30) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -220,7 +249,7 @@ CREATE TABLE `branch` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -252,7 +281,7 @@ CREATE TABLE `branch_to_batch` (
   KEY `batch_id` (`batch_id`),
   KEY `cell_id` (`branch_id`) USING BTREE,
   KEY `cell_oic_id` (`branch_oic_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -283,7 +312,7 @@ CREATE TABLE `branch_to_subject` (
   KEY `batch_id` (`batch_id`),
   KEY `subject_id` (`subject_id`),
   KEY `cell_id` (`branch_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -313,7 +342,7 @@ CREATE TABLE `bru` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -337,8 +366,8 @@ CREATE TABLE `center` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   `location` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  `contact_info` text DEFAULT NULL,
+  `description` mediumtext DEFAULT NULL,
+  `contact_info` mediumtext DEFAULT NULL,
   `order` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
   `created_at` datetime NOT NULL,
@@ -346,7 +375,7 @@ CREATE TABLE `center` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -377,7 +406,7 @@ CREATE TABLE `character_assessment` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -411,7 +440,7 @@ CREATE TABLE `character_assessment_marking` (
   KEY `batch_id` (`batch_id`),
   KEY `role_id` (`role_id`),
   KEY `recruit_id` (`recruit_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -435,13 +464,13 @@ CREATE TABLE `character_assessment_marking_lock` (
   `batch_id` int(11) NOT NULL,
   `role_id` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '''1''=''Locked'', ''2''=''Unlock Request''',
-  `unlock_message` text DEFAULT NULL,
+  `unlock_message` mediumtext DEFAULT NULL,
   `locked_at` datetime NOT NULL,
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `role_id` (`role_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -471,7 +500,7 @@ CREATE TABLE `character_assessment_to_br_oic` (
   KEY `batch_id` (`batch_id`),
   KEY `instr_role_id` (`instr_role_id`),
   KEY `br_oic_id` (`branch_oic_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -504,7 +533,7 @@ CREATE TABLE `character_assmt_wt_distr` (
   KEY `batch_id` (`batch_id`),
   KEY `character_assessment_d` (`character_assessment_id`),
   KEY `module_id` (`module_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -534,7 +563,7 @@ CREATE TABLE `configuration` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -557,7 +586,7 @@ CREATE TABLE `country` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=246 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=246 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -580,14 +609,13 @@ DROP TABLE IF EXISTS `course_report`;
 CREATE TABLE `course_report` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
-  `center_id` int(11) NOT NULL,
   `recruit_id` int(11) NOT NULL,
-  `report_obj` text NOT NULL,
+  `report_obj` mediumtext NOT NULL,
   `status` enum('1','2','3') NOT NULL COMMENT '1=Not Generate,2=Generate but not Finalized,3=Finalize and view',
   `created_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -610,10 +638,10 @@ CREATE TABLE `dashboard_setup` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
   `group_id` int(11) NOT NULL,
-  `layout` text DEFAULT NULL,
+  `layout` mediumtext DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -644,7 +672,7 @@ CREATE TABLE `districts` (
   PRIMARY KEY (`id`),
   KEY `division_id` (`division_id`),
   CONSTRAINT `districts_ibfk_1` FOREIGN KEY (`division_id`) REFERENCES `divisions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -671,7 +699,7 @@ CREATE TABLE `divisions` (
   `bn_name` varchar(50) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `country_id` (`country_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -696,8 +724,8 @@ CREATE TABLE `document` (
   `center_id` int(11) NOT NULL,
   `docu_cat_id` int(11) NOT NULL,
   `title` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  `attachement` text NOT NULL,
+  `description` mediumtext DEFAULT NULL,
+  `attachement` mediumtext NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT ' ''1''=''Active'' , ''2'' => ''Inactive''',
   `created_by` int(11) NOT NULL,
   `created_at` datetime NOT NULL,
@@ -705,7 +733,7 @@ CREATE TABLE `document` (
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `document_category_id` (`docu_cat_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -727,14 +755,14 @@ DROP TABLE IF EXISTS `document_category`;
 CREATE TABLE `document_category` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
+  `description` mediumtext DEFAULT NULL,
   `status` enum('0','1') NOT NULL COMMENT '''0'' =''inactive'', ''1''=''active''',
   `created_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -763,7 +791,7 @@ CREATE TABLE `drop_category` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -787,12 +815,12 @@ CREATE TABLE `drop_logs` (
   `recruit_id` int(10) unsigned NOT NULL,
   `drop_category_id` int(10) unsigned NOT NULL,
   `date` date NOT NULL,
-  `remarks` text DEFAULT NULL,
+  `remarks` mediumtext DEFAULT NULL,
   `status` enum('1','2') NOT NULL COMMENT '''1'' => drafted, ''2'' => dropped',
   `updated_at` datetime NOT NULL,
   `updated_by` int(10) NOT NULL,
   PRIMARY KEY (`recruit_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -824,7 +852,7 @@ CREATE TABLE `event` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -853,7 +881,7 @@ CREATE TABLE `event_marking_lock` (
   `event_id` int(11) NOT NULL,
   `branch_id` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
-  `unlock_message` text DEFAULT NULL,
+  `unlock_message` mediumtext DEFAULT NULL,
   `locked_at` datetime NOT NULL,
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
@@ -863,7 +891,7 @@ CREATE TABLE `event_marking_lock` (
   KEY `module_id` (`module_id`),
   KEY `subject_id` (`subject_id`),
   KEY `platoon_id` (`branch_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -898,7 +926,7 @@ CREATE TABLE `event_wt_distr` (
   KEY `module_id` (`module_id`),
   KEY `subject_id` (`subject_id`),
   KEY `event_id` (`event_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -932,7 +960,7 @@ CREATE TABLE `gallery` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `updated_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -966,7 +994,7 @@ CREATE TABLE `instructor_wt_distr` (
   KEY `character_assessment_id` (`character_assessment_id`),
   KEY `batch_id` (`batch_id`),
   KEY `instructor_id` (`instructor_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -996,7 +1024,7 @@ CREATE TABLE `major_event` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1033,7 +1061,7 @@ CREATE TABLE `mark_limit` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `center_id` (`center_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1076,7 +1104,7 @@ CREATE TABLE `marking` (
   KEY `term_id` (`term_id`),
   KEY `recruit_id` (`recruit_id`),
   KEY `platoon_id` (`branch_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=24275 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=24275 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1102,7 +1130,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1133,7 +1161,7 @@ CREATE TABLE `module` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1163,7 +1191,7 @@ CREATE TABLE `module_wt_distr` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `module_id` (`module_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1198,7 +1226,7 @@ CREATE TABLE `no_of_particular` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `event_id` (`event_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=85 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=85 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1232,7 +1260,7 @@ CREATE TABLE `observation_marking` (
   KEY `batch_id` (`batch_id`),
   KEY `recruit_id` (`recruit_id`),
   KEY `observer_id` (`observer_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1256,14 +1284,14 @@ CREATE TABLE `observation_marking_lock` (
   `batch_id` int(11) NOT NULL,
   `observer_id` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock request',
-  `unlock_message` text DEFAULT NULL,
+  `unlock_message` mediumtext DEFAULT NULL,
   `locked_at` datetime NOT NULL,
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `batch_id_observer_id` (`batch_id`,`observer_id`),
   KEY `batch_id` (`batch_id`) USING BTREE,
   KEY `platoon_id` (`observer_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1294,7 +1322,7 @@ CREATE TABLE `observation_wt_distr` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `module_id` (`module_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1322,7 +1350,7 @@ CREATE TABLE `observer` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1352,7 +1380,7 @@ CREATE TABLE `parade_state_parameter_to_batch` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1383,7 +1411,7 @@ CREATE TABLE `parade_state_parameters` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1416,7 +1444,7 @@ CREATE TABLE `particular` (
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `center_id` (`center_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=131 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=131 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1446,7 +1474,7 @@ CREATE TABLE `particular_marking_lock` (
   `particular_id` int(11) DEFAULT NULL,
   `branch_id` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL DEFAULT '1' COMMENT '1 = lock, 2 = unlock Request ',
-  `unlock_message` text DEFAULT NULL,
+  `unlock_message` mediumtext DEFAULT NULL,
   `locked_at` datetime NOT NULL,
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
@@ -1457,7 +1485,7 @@ CREATE TABLE `particular_marking_lock` (
   KEY `particular_id` (`particular_id`),
   KEY `term_id` (`term_id`),
   KEY `platoon_id` (`branch_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1497,7 +1525,7 @@ CREATE TABLE `particular_wt_distr` (
   KEY `event_id` (`event_id`),
   KEY `trade_id` (`trade_id`),
   KEY `particular_id` (`particular_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=138 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=138 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1529,7 +1557,7 @@ CREATE TABLE `photo_album` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1561,7 +1589,7 @@ CREATE TABLE `post_code` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=129 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=129 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1591,7 +1619,7 @@ CREATE TABLE `punishments` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1615,7 +1643,7 @@ CREATE TABLE `rank` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   `code` varchar(255) NOT NULL,
-  `information` text DEFAULT NULL,
+  `information` mediumtext DEFAULT NULL,
   `order` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '''1'' =''active'', ''2''=''inactive''',
   `created_at` datetime NOT NULL,
@@ -1623,7 +1651,7 @@ CREATE TABLE `rank` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1652,7 +1680,7 @@ CREATE TABLE `rct_modify_position` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=864 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=864 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1676,11 +1704,11 @@ CREATE TABLE `rct_modify_position_lock` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `batch_id` int(11) NOT NULL,
   `status` enum('1','2') DEFAULT '1' COMMENT '1 =>''Lock'' , 2=>''Unlock Request''',
-  `unlock_message` text DEFAULT NULL,
+  `unlock_message` mediumtext DEFAULT NULL,
   `locked_at` datetime NOT NULL,
   `locked_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1707,8 +1735,8 @@ CREATE TABLE `rct_state` (
   `squad_id` int(11) DEFAULT NULL,
   `state_date` date NOT NULL,
   `status` enum('0','1','2') NOT NULL DEFAULT '0' COMMENT '0 = save as draft, 1 = lock, 2 = sent unlock request',
-  `unlock_message` text DEFAULT NULL,
-  `info` text NOT NULL,
+  `unlock_message` mediumtext DEFAULT NULL,
+  `info` mediumtext NOT NULL,
   `created_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `unlock_request_by` int(11) DEFAULT NULL,
@@ -1718,7 +1746,7 @@ CREATE TABLE `rct_state` (
   KEY `center_id` (`center_id`),
   KEY `term_id` (`term_id`),
   KEY `platoon_id` (`squad_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1739,11 +1767,11 @@ DROP TABLE IF EXISTS `rec_academic_level`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `rec_academic_level` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` mediumtext NOT NULL,
+  `name` longtext NOT NULL,
   `order` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '// 1 => ''Active'', ''2'' => ''Inactive''',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1770,17 +1798,17 @@ CREATE TABLE `rec_address` (
   `permanent_division_id` int(11) NOT NULL,
   `permanent_district_id` int(11) NOT NULL,
   `permanent_thana_id` int(11) NOT NULL,
-  `permanent_post_office` mediumtext NOT NULL,
+  `permanent_post_office` longtext NOT NULL,
   `permanent_post_code` int(11) DEFAULT NULL,
-  `permanent_vil_road_house` mediumtext DEFAULT NULL,
+  `permanent_vil_road_house` longtext DEFAULT NULL,
   `same_as_permanent` enum('0','1') DEFAULT NULL COMMENT '''0'' => ''Not as Permanent Address'', ''1'' => ''Yes as Permanent Address''',
   `present_country_id` int(11) DEFAULT NULL,
   `present_division_id` int(11) DEFAULT NULL,
   `present_district_id` int(11) DEFAULT NULL,
   `present_thana_id` int(11) DEFAULT NULL,
-  `present_post_office` mediumtext DEFAULT NULL,
+  `present_post_office` longtext DEFAULT NULL,
   `present_post_code` int(11) DEFAULT NULL,
-  `present_vil_road_house` mediumtext DEFAULT NULL,
+  `present_vil_road_house` longtext DEFAULT NULL,
   `border_from_permanent_address` decimal(10,2) DEFAULT NULL,
   `border_from_present_address` decimal(10,2) DEFAULT NULL,
   `created_at` datetime NOT NULL,
@@ -1788,7 +1816,7 @@ CREATE TABLE `rec_address` (
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1817,7 +1845,7 @@ CREATE TABLE `rec_civil_case_category` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1839,12 +1867,12 @@ DROP TABLE IF EXISTS `rec_division`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `rec_division` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` mediumtext NOT NULL,
+  `name` longtext NOT NULL,
   `category` enum('1','2') NOT NULL COMMENT '1: science, 2: non-science',
   `order` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '1 => ''Active'', ''2'' => ''Inactive''',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1870,18 +1898,18 @@ CREATE TABLE `rec_edu_level` (
   `academic_level_id` int(11) NOT NULL,
   `grade_id` int(11) NOT NULL,
   `division` int(11) DEFAULT NULL COMMENT '1->Arts,2->Commerce,3->Science,4->Technical,5->Other',
-  `institute_name` mediumtext DEFAULT NULL,
+  `institute_name` longtext DEFAULT NULL,
   `year_achivement` year(4) DEFAULT NULL,
   `registration_no` varchar(255) DEFAULT NULL,
   `board_id` int(11) NOT NULL,
-  `result` mediumtext DEFAULT NULL,
-  `remarks` mediumtext DEFAULT NULL,
+  `result` longtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1264 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1264 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1905,31 +1933,31 @@ CREATE TABLE `rec_fm_close_relatives` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
   `relation_close_relative_id` int(11) NOT NULL,
-  `name` mediumtext NOT NULL,
-  `age` mediumtext DEFAULT NULL,
+  `name` longtext NOT NULL,
+  `age` longtext DEFAULT NULL,
   `permanent_country_id` int(11) DEFAULT NULL,
   `permanent_division_id` int(11) DEFAULT NULL,
   `permanent_district_id` int(11) DEFAULT NULL,
   `permanent_thana_id` int(11) DEFAULT NULL,
-  `permanent_post_office` mediumtext DEFAULT NULL,
+  `permanent_post_office` longtext DEFAULT NULL,
   `permanent_post_code` int(11) DEFAULT NULL,
-  `permanent_vil_road_house` mediumtext DEFAULT NULL,
+  `permanent_vil_road_house` longtext DEFAULT NULL,
   `same_as_permanent` enum('0','1') DEFAULT NULL COMMENT '''0'' => ''Not as Permanent Address'', ''1'' => ''Yes as Permanent Address''',
   `present_country_id` int(11) DEFAULT NULL,
   `present_division_id` int(11) DEFAULT NULL,
   `present_district_id` int(11) DEFAULT NULL,
   `present_thana_id` int(11) DEFAULT NULL,
-  `present_post_office` mediumtext DEFAULT NULL,
+  `present_post_office` longtext DEFAULT NULL,
   `present_post_code` int(11) DEFAULT NULL,
-  `present_vil_road_house` mediumtext DEFAULT NULL,
+  `present_vil_road_house` longtext DEFAULT NULL,
   `profession_id` int(11) DEFAULT NULL,
-  `mobile` mediumtext DEFAULT NULL,
+  `mobile` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1951,7 +1979,7 @@ DROP TABLE IF EXISTS `rec_fm_earning_info`;
 CREATE TABLE `rec_fm_earning_info` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
-  `name` mediumtext NOT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
+  `name` longtext NOT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
   `relation_family_id` int(11) NOT NULL COMMENT '1 => ''Social'' , 2 => ''Cultural'', 3 => ''Service Oriented Activities''',
   `copy_from` enum('0','1') DEFAULT NULL COMMENT '0= no,1=yes',
   `copy_from_ralation_id` int(11) DEFAULT NULL,
@@ -1959,20 +1987,20 @@ CREATE TABLE `rec_fm_earning_info` (
   `division_id` int(11) DEFAULT NULL,
   `district_id` int(11) DEFAULT NULL,
   `thana_id` int(11) DEFAULT NULL,
-  `post_office` mediumtext DEFAULT NULL,
+  `post_office` longtext DEFAULT NULL,
   `post_code` int(11) DEFAULT NULL,
-  `vil_road_house` mediumtext DEFAULT NULL,
-  `mobile` mediumtext DEFAULT NULL,
+  `vil_road_house` longtext DEFAULT NULL,
+  `mobile` longtext DEFAULT NULL,
   `profession_id` int(11) DEFAULT NULL,
-  `nature_of_business` mediumtext DEFAULT NULL,
+  `nature_of_business` longtext DEFAULT NULL,
   `monthly_income` int(11) DEFAULT NULL,
-  `remarks` mediumtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1995,18 +2023,18 @@ CREATE TABLE `rec_fm_general_info` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
   `residence` enum('0','1','2') DEFAULT NULL COMMENT '0 => ''Default'' ,1 => ''Single'', 2 => ''Joint''',
-  `participation` mediumtext DEFAULT NULL,
-  `other` mediumtext DEFAULT NULL,
+  `participation` longtext DEFAULT NULL,
+  `other` longtext DEFAULT NULL,
   `civil_case_cat_id` int(11) DEFAULT NULL,
-  `section` mediumtext DEFAULT NULL,
-  `description` mediumtext DEFAULT NULL,
+  `section` longtext DEFAULT NULL,
+  `description` longtext DEFAULT NULL,
   `marital_status` enum('0','1','2','3','4') DEFAULT NULL COMMENT '0 => ''Default'',1 => ''Married'' , 2 => ''Unmarried'', 3 => ''Divorced'', 4 => ''Widowed''',
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2033,9 +2061,9 @@ CREATE TABLE `rec_fm_member` (
   `permanent_division_id` int(11) DEFAULT NULL,
   `permanent_district_id` int(11) DEFAULT NULL,
   `permanent_thana_id` int(11) DEFAULT NULL,
-  `permanent_post_office` mediumtext DEFAULT NULL,
+  `permanent_post_office` longtext DEFAULT NULL,
   `permanent_post_code` int(11) DEFAULT NULL,
-  `permanent_vil_road_house` mediumtext DEFAULT NULL,
+  `permanent_vil_road_house` longtext DEFAULT NULL,
   `same_as_permanent` enum('0','1') DEFAULT NULL COMMENT '''0'' => ''Not as Permanent Address'', ''1'' => ''Yes as Permanent Address''',
   `copy_from` enum('0','1') DEFAULT NULL COMMENT '''0'' => ''No '', ''1'' => ''Yes''',
   `present_country_id` int(11) DEFAULT NULL,
@@ -2043,19 +2071,19 @@ CREATE TABLE `rec_fm_member` (
   `present_division_id` int(11) DEFAULT NULL,
   `present_district_id` int(11) DEFAULT NULL,
   `present_thana_id` int(11) DEFAULT NULL,
-  `present_post_office` mediumtext DEFAULT NULL,
+  `present_post_office` longtext DEFAULT NULL,
   `present_post_code` int(11) DEFAULT NULL,
-  `present_vil_road_house` mediumtext DEFAULT NULL,
-  `name` mediumtext NOT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
+  `present_vil_road_house` longtext DEFAULT NULL,
+  `name` longtext NOT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
   `age` int(11) DEFAULT NULL,
   `profession_id` int(11) DEFAULT NULL,
-  `mobile` mediumtext DEFAULT NULL,
+  `mobile` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2077,18 +2105,18 @@ DROP TABLE IF EXISTS `rec_fm_overseas_relatives`;
 CREATE TABLE `rec_fm_overseas_relatives` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
-  `relation` mediumtext DEFAULT NULL COMMENT '1 => ''Social'' , 2 => ''Cultural'', 3 => ''Service Oriented Activities''',
-  `name` mediumtext DEFAULT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
+  `relation` longtext DEFAULT NULL COMMENT '1 => ''Social'' , 2 => ''Cultural'', 3 => ''Service Oriented Activities''',
+  `name` longtext DEFAULT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
   `age` int(11) DEFAULT NULL,
-  `residence_address` mediumtext DEFAULT NULL,
+  `residence_address` longtext DEFAULT NULL,
   `profession_id` int(11) DEFAULT NULL,
-  `remarks` mediumtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2110,27 +2138,27 @@ DROP TABLE IF EXISTS `rec_fm_serving_relatives`;
 CREATE TABLE `rec_fm_serving_relatives` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
-  `relation` mediumtext NOT NULL COMMENT '1 => ''Social'' , 2 => ''Cultural'', 3 => ''Service Oriented Activities''',
-  `name` mediumtext NOT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
-  `designation` mediumtext DEFAULT NULL,
-  `appointment` mediumtext DEFAULT NULL,
-  `organization` mediumtext DEFAULT NULL,
+  `relation` longtext NOT NULL COMMENT '1 => ''Social'' , 2 => ''Cultural'', 3 => ''Service Oriented Activities''',
+  `name` longtext NOT NULL COMMENT '1 => ''Single'', 2 => ''Joint''',
+  `designation` longtext DEFAULT NULL,
+  `appointment` longtext DEFAULT NULL,
+  `organization` longtext DEFAULT NULL,
   `country_id` int(11) DEFAULT NULL,
   `division_id` int(11) DEFAULT NULL,
   `district_id` int(11) DEFAULT NULL,
   `thana_id` int(11) DEFAULT NULL,
-  `post_office` mediumtext DEFAULT NULL,
+  `post_office` longtext DEFAULT NULL,
   `post_code` int(11) DEFAULT NULL,
-  `vil_road_house` mediumtext DEFAULT NULL,
-  `mobile` mediumtext DEFAULT NULL,
-  `remarks` mediumtext DEFAULT NULL,
+  `vil_road_house` longtext DEFAULT NULL,
+  `mobile` longtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `job_status` enum('1','2','3') DEFAULT NULL COMMENT '''1'' =>''Running Service'', ''2'' => ''Retired'', ''3'' => ''Disbiursement''',
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2156,14 +2184,14 @@ CREATE TABLE `rec_govt_job_experience` (
   `appointment` varchar(100) DEFAULT NULL,
   `from_date` date DEFAULT NULL,
   `to_date` date DEFAULT NULL,
-  `remarks` mediumtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `applicable_status` enum('1','2') DEFAULT '1' COMMENT '1->applicable,2->not applicable',
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2186,7 +2214,7 @@ CREATE TABLE `rec_grade` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2217,7 +2245,7 @@ CREATE TABLE `rec_health_profiles` (
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `recruit_id` (`recruit_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2246,7 +2274,7 @@ CREATE TABLE `rec_profession` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2268,11 +2296,11 @@ DROP TABLE IF EXISTS `rec_relations_close_relative`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `rec_relations_close_relative` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` mediumtext NOT NULL,
+  `name` longtext NOT NULL,
   `order` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '// 1 => ''Active'', ''2'' => ''Inactive''',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2294,11 +2322,11 @@ DROP TABLE IF EXISTS `rec_relations_family`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `rec_relations_family` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` mediumtext NOT NULL,
+  `name` longtext NOT NULL,
   `order` int(11) NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '// 1 => ''Active'', ''2'' => ''Inactive''',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2329,7 +2357,7 @@ CREATE TABLE `rec_skill` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2353,16 +2381,16 @@ CREATE TABLE `rec_special_skill` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
   `rec_skill_id` int(11) NOT NULL,
-  `award_inst` mediumtext DEFAULT NULL,
-  `achievement` mediumtext DEFAULT NULL,
+  `award_inst` longtext DEFAULT NULL,
+  `achievement` longtext DEFAULT NULL,
   `level` enum('1','2','3') DEFAULT NULL COMMENT '''1'' => district, ''2'' => division, ''3'' => national',
-  `remarks` mediumtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2384,18 +2412,18 @@ DROP TABLE IF EXISTS `rec_student_academic_activities`;
 CREATE TABLE `rec_student_academic_activities` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
-  `institute_name` mediumtext DEFAULT NULL,
+  `institute_name` longtext DEFAULT NULL,
   `achievement_year` year(4) DEFAULT NULL,
   `study_from_year` year(4) DEFAULT NULL,
   `study_to_year` year(4) DEFAULT NULL,
-  `class` mediumtext DEFAULT NULL,
-  `achievement` mediumtext DEFAULT NULL,
+  `class` longtext DEFAULT NULL,
+  `achievement` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2417,18 +2445,18 @@ DROP TABLE IF EXISTS `rec_student_political_activities`;
 CREATE TABLE `rec_student_political_activities` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recruit_id` int(11) NOT NULL,
-  `political_party_name` mediumtext DEFAULT NULL,
+  `political_party_name` longtext DEFAULT NULL,
   `year` year(4) DEFAULT NULL,
-  `designation` mediumtext DEFAULT NULL,
+  `designation` longtext DEFAULT NULL,
   `from_date` date DEFAULT NULL,
   `to_date` date DEFAULT NULL,
-  `remarks` mediumtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2453,13 +2481,13 @@ CREATE TABLE `rec_verificaion_info` (
   `sending_date` date NOT NULL,
   `received_date` date DEFAULT NULL,
   `status` enum('1','2') DEFAULT NULL COMMENT '''1'' => ''Yes'', ''2'' => ''No''',
-  `remarks` mediumtext DEFAULT NULL,
+  `remarks` longtext DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `created_by` int(11) NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2483,7 +2511,7 @@ CREATE TABLE `recruit` (
   `batch_id` int(11) unsigned NOT NULL,
   `bru_id` int(11) unsigned NOT NULL,
   `full_name` varchar(255) NOT NULL,
-  `photo` text DEFAULT NULL,
+  `photo` mediumtext DEFAULT NULL,
   `recruit_no` varchar(255) DEFAULT NULL,
   `army_no` varchar(255) DEFAULT NULL,
   `mobile_no` varchar(255) DEFAULT NULL,
@@ -2499,7 +2527,7 @@ CREATE TABLE `recruit` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `bru_id` (`bru_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=880 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=880 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2536,7 +2564,7 @@ CREATE TABLE `recruit_to_punishment` (
   KEY `updated_by` (`updated_by`),
   CONSTRAINT `FK_recruit_to_punishment_punishments` FOREIGN KEY (`punishment_id`) REFERENCES `punishments` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `FK_recruit_to_punishment_recruit` FOREIGN KEY (`recruit_id`) REFERENCES `recruit` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2570,7 +2598,7 @@ CREATE TABLE `recruit_to_squad` (
   KEY `term_id` (`term_id`),
   KEY `recruit_id` (`recruit_id`),
   KEY `platoon_id` (`squad_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=1864 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=1864 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2600,7 +2628,7 @@ CREATE TABLE `recruit_to_trade` (
   KEY `trade_id` (`trade_id`),
   CONSTRAINT `FK_recruit_to_trade_recruit` FOREIGN KEY (`recruit_id`) REFERENCES `recruit` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `FK_recruit_to_trade_trades` FOREIGN KEY (`trade_id`) REFERENCES `trades` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=880 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=880 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2630,7 +2658,7 @@ CREATE TABLE `recruit_to_unit` (
   KEY `trade_id` (`unit_id`) USING BTREE,
   CONSTRAINT `FK_recruit_to_unit_unit` FOREIGN KEY (`unit_id`) REFERENCES `unit` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `recruit_to_unit_ibfk_1` FOREIGN KEY (`recruit_id`) REFERENCES `recruit` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2658,7 +2686,7 @@ CREATE TABLE `rect_oic_to_batch` (
   PRIMARY KEY (`id`),
   KEY `batch_id` (`batch_id`),
   KEY `ci_id` (`rect_oic_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2689,7 +2717,7 @@ CREATE TABLE `slider` (
   `updated_at` datetime NOT NULL,
   `status` enum('1','2') NOT NULL COMMENT '1 = Active, 2 = Inactive',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2722,7 +2750,7 @@ CREATE TABLE `squad` (
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `center_id` (`center_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2750,7 +2778,7 @@ CREATE TABLE `squad_inst_obsn_marking_lock` (
   `squad_id` int(11) NOT NULL,
   `pl_role_id` int(11) NOT NULL,
   `status` enum('1','2') DEFAULT '1' COMMENT '''1''=> "Lock", ''2''=>"Unlock Request"',
-  `unlock_message` text DEFAULT NULL,
+  `unlock_message` mediumtext DEFAULT NULL,
   `locked_at` datetime DEFAULT current_timestamp(),
   `locked_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
@@ -2759,7 +2787,7 @@ CREATE TABLE `squad_inst_obsn_marking_lock` (
   KEY `term_id` (`term_id`) USING BTREE,
   KEY `pl_role_id` (`pl_role_id`),
   KEY `platoon_id` (`squad_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2789,7 +2817,7 @@ CREATE TABLE `squad_to_batch` (
   KEY `batch_id` (`batch_id`),
   KEY `center_id` (`center_id`),
   KEY `platoon_id` (`squad_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2820,7 +2848,7 @@ CREATE TABLE `subject` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2852,7 +2880,7 @@ CREATE TABLE `subject_wt_distr` (
   KEY `batch_id` (`batch_id`),
   KEY `module_id` (`module_id`),
   KEY `subject_id` (`subject_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2882,7 +2910,7 @@ CREATE TABLE `term` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2918,7 +2946,7 @@ CREATE TABLE `term_to_batch` (
   KEY `course_id` (`batch_id`),
   KEY `term_id` (`term_id`),
   KEY `center_id` (`center_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2951,7 +2979,7 @@ CREATE TABLE `term_to_event` (
   KEY `module_id` (`center_id`),
   KEY `event_id` (`event_id`),
   KEY `term_id` (`term_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=156 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=156 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2986,7 +3014,7 @@ CREATE TABLE `term_to_particular` (
   KEY `event_id` (`event_id`),
   KEY `term_id` (`term_id`),
   KEY `particular_id` (`particular_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=133 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=133 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3014,7 +3042,7 @@ CREATE TABLE `thana` (
   PRIMARY KEY (`id`),
   KEY `district_id` (`district_id`),
   CONSTRAINT `thana_ibfk_1` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=494 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=494 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3036,7 +3064,7 @@ DROP TABLE IF EXISTS `trade_distributions`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `trade_distributions` (
   `batch_id` int(11) unsigned NOT NULL,
-  `demand` text NOT NULL,
+  `demand` mediumtext NOT NULL,
   `distribution` longblob DEFAULT NULL,
   `status` enum('1','2') NOT NULL COMMENT '1 : drafted, 2 = locked',
   `created_at` datetime NOT NULL,
@@ -3044,7 +3072,7 @@ CREATE TABLE `trade_distributions` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`batch_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3076,7 +3104,7 @@ CREATE TABLE `trades` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3108,7 +3136,7 @@ CREATE TABLE `training_year` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3138,7 +3166,7 @@ CREATE TABLE `unit_branches` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3160,7 +3188,7 @@ DROP TABLE IF EXISTS `unit_distributions`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `unit_distributions` (
   `batch_id` int(11) unsigned NOT NULL,
-  `demand` text NOT NULL,
+  `demand` mediumtext NOT NULL,
   `distribution` longblob DEFAULT NULL,
   `status` enum('1','2') NOT NULL COMMENT '1 : drafted, 2 : locked',
   `created_at` datetime NOT NULL,
@@ -3168,7 +3196,7 @@ CREATE TABLE `unit_distributions` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) unsigned NOT NULL,
   PRIMARY KEY (`batch_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3198,7 +3226,7 @@ CREATE TABLE `units` (
   `updated_at` datetime NOT NULL,
   `updated_by` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3223,7 +3251,7 @@ CREATE TABLE `user_group` (
   `name` varchar(255) NOT NULL,
   `order` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3256,7 +3284,7 @@ CREATE TABLE `users` (
   `password` varchar(255) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
   `phone` varchar(255) DEFAULT NULL,
-  `photo` text DEFAULT NULL,
+  `photo` mediumtext DEFAULT NULL,
   `status` enum('1','2') NOT NULL COMMENT '''1''=''active'' , ''2''= ''inactive''',
   `remember_token` varchar(100) DEFAULT NULL,
   `created_at` datetime NOT NULL,
@@ -3268,7 +3296,7 @@ CREATE TABLE `users` (
   KEY `center_id` (`center_id`),
   KEY `rank_id` (`rank_id`),
   KEY `appointment_id` (`appointment_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3290,4 +3318,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-19 16:35:02
+-- Dump completed on 2024-12-19 16:48:07
