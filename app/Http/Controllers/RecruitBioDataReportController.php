@@ -38,11 +38,8 @@ use App\Models\VerificaitonInformation;
 use App\Models\RecDivision;
 use App\Models\BatteryToSquad;
 use App\Models\Profession;
-use Auth;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Helper;
 use Illuminate\Http\Request;
-use Validator;
 
 class RecruitBioDataReportController extends Controller
 {
@@ -108,23 +105,26 @@ class RecruitBioDataReportController extends Controller
                 ->leftJoin('battery_to_squad', function ($join) {
                     $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id');
                 })
+                ->leftJoin('recruit_to_trade', function ($join) {
+                    $join->on('recruit_to_trade.recruit_id', 'recruit.id');
+                })
                 ->leftJoin('trades', function ($join) {
-                    $join->on('trades.id', 'recruit.trade_id');
+                    $join->on('trades.id', 'recruit_to_trade.trade_id');
                 })
                 ->join('batches', function ($join) {
                     $join->on('batches.id', 'recruit.batch_id');
                 })
                 ->when(!empty($recruitNo), function ($query) use ($recruitNo) {
-                    return $query->whereIn('recruit.recruit_no', $recruitNo);
+                    $query->whereIn('recruit.recruit_no', $recruitNo);
                 })
                 ->when($request->battery_id, function ($query, $batteryId) {
-                    return $query->where('battery_to_squad.battery_id', $batteryId);
+                    $query->where('battery_to_squad.battery_id', $batteryId);
                 })
                 ->when($request->recruit_id, function ($query, $recruitId) {
-                    return $query->where('recruit.id', $recruitId);
+                    $query->where('recruit.id', $recruitId);
                 })
                 ->when($request->batch_id, function ($query, $batchId) {
-                    return $query->where('recruit.batch_id', $batchId);
+                    $query->where('recruit.batch_id', $batchId);
                 })
                 ->select(
                     'recruit.id as recruit_id',
@@ -132,7 +132,6 @@ class RecruitBioDataReportController extends Controller
                     'recruit.army_no',
                     'recruit.full_name',
                     'recruit.photo',
-                    'recruit.nick_name',
                     'batches.name as batch_name',
                     'trades.name as trade_name',
                     'batches.training_year_id'
@@ -140,7 +139,7 @@ class RecruitBioDataReportController extends Controller
                 ->orderBy('recruit_to_squad.squad_id', 'asc')
                 ->orderBy('recruit.recruit_no', 'asc')
                 ->get();
-        } 
+        }
         if (count($recruitInfoArr) == '1') {
             return redirect('recruitBioData/viewReport?recruit_id=' . $request->recruit_id . '&recruit_no=' . $request->recruit_no);
         } else {
@@ -507,9 +506,9 @@ class RecruitBioDataReportController extends Controller
         //get center list
 
         $batteryArr = BatteryToSquad::join('battery', 'battery.id', '=', 'battery_to_squad.battery_id')
-            ->where('battery_to_squad.batch_id', $request->batch_id)
-            ->where('battery_to_squad.center_id', 1)
-            ->pluck('battery.name', 'battery.id')->toArray();
+                                    ->where('battery_to_squad.batch_id', $request->batch_id)
+                                    // ->where('battery_to_squad.center_id', 1)
+                                    ->pluck('battery.name', 'battery.id')->toArray();
 
 
         $batteryList = array('0' => __('label.SELECT_BATTERY_OPT')) + $batteryArr;

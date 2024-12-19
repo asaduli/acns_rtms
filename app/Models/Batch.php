@@ -31,6 +31,10 @@ class Batch extends Model
         return $this->belongsToMany(ParadeStateParameter::class, ParadeStateParameterToBatch::class)->withPivot('absent_period_count')->withTimestamps();
     }
 
+    public function terms(){
+        return $this->belongsToMany(Term::class, TermToBatch::class)->withPivot(['initial_date', 'termination_date', 'number_of_week', 'active']);
+    }
+
     public function tradeDistribution(){
         return $this->hasOne(TradeDistribution::class);
     }

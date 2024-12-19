@@ -55,7 +55,7 @@
                             </div>
                         </div>
                     </div>
-{{-- 
+{{--
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="termId">@lang('label.TERM'):</label>
@@ -85,7 +85,7 @@
                 </div>
                 <div class="row">
 
-            
+
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="squad">@lang('label.SQUAD'):</label>
@@ -158,7 +158,7 @@
                                         <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.PHOTO')
                                         </th>
                                         <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.NAME')
-                                        </th>                                   
+                                        </th>
                                         @if (!empty(Request::get('batch_id')))
                                         <?php $numCol++; ?>
                                         <th class="text-center vcenter" rowspan="{{ $rowspan }}">
@@ -411,7 +411,7 @@
                             });
                         },
                         success: function(res) {
-                            $('#squad').html(res.html);
+                            $('#squadId').html(res.html);
                             $('.js-source-states').select2();
                             App.unblockUI();
                         },

@@ -84,4 +84,8 @@ class Recruit extends Model {
         return $this->hasOne(RecruitToUnit::class);
     }
 
+    public function squads(){
+        return $this->belongsToMany(Squad::class, RecruitToSquad::class)->withPivot('term_id');
+    }
+
 }

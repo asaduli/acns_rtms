@@ -19,11 +19,9 @@ use App\Models\Term;
 use App\Models\TermToBatch;
 use App\Models\Trade;
 use App\Models\TrainingYear;
-use Auth;
-use Barryvdh\DomPDF\Facade\Pdf;
-use DB;
 use Helper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 class RecruitProfileReportController extends Controller
@@ -84,9 +82,10 @@ class RecruitProfileReportController extends Controller
                 $chestNo = explode(',', $request->chest_no);
             }
 
-            $recruitInfoArr = Recruit::leftJoin('course_report', 'course_report.recruit_id', '=', 'recruit.id')
-                ->leftJoin('trades', 'trades.id', '=', 'recruit.trade_id')
-                ->join('batches', 'batches.id', '=', 'recruit.batch_id');
+            $recruitInfoArr = Recruit::leftJoin('course_report', 'course_report.recruit_id', 'recruit.id')
+                                        ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', 'recruit.id')
+                                        ->leftJoin('trades', 'trades.id', 'recruit_to_trade.trade_id')
+                                        ->join('batches', 'batches.id', 'recruit.batch_id');
 
             if (!empty($request->battery_id)) {
                 $recruitInfoArr = $recruitInfoArr->whereIn('recruit.id', $recruitToSquadArr);
@@ -112,7 +111,7 @@ class RecruitProfileReportController extends Controller
                 'recruit.recruit_no',
                 'recruit.full_name',
                 'recruit.photo',
-                'recruit.nick_name',
+                // 'recruit.nick_name',
                 'recruit.army_no',
                 'course_report.status as course_report_status',
                 'trades.name as tradeName',
@@ -122,7 +121,7 @@ class RecruitProfileReportController extends Controller
                 ->orderBy('recruit.id', 'asc')->get();
         }
         if (count($recruitInfoArr) == '1') {
-            return redirect('recruitProfile/viewReport?training_year_id=' . $request->training_year_id . '&batch_id=' . $request->batch_id . '&recruit_id=' . $request->recruit_id . '&recruit_no=' . $request->recruit_no . '&chest_no=' . $request->chest_no);
+            return redirect('recruitProfile/viewReport?training_year_id=' . $request->training_year_id . '&batch_id=' . $request->batch_id . '&recruit_id=' . $request->recruit_id . '&recruit_no=' . $request->recruit_no );
         } else {
             return view('report.recruitProfile.index')->with(compact(
                 'request',
@@ -145,11 +144,12 @@ class RecruitProfileReportController extends Controller
         $id = $request->recruit_id;
 
         //get recruit data for recruit profile option
-        $recruitInfo = Recruit::leftJoin('trades', 'trades.id', '=', 'recruit.trade_id')
+        $recruitInfo = Recruit::leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', 'recruit.id')
+                            ->leftJoin('trades', 'trades.id', 'recruit_to_trade.trade_id')
             ->select(
                 'recruit.id',
                 'recruit.full_name',
-                'recruit.nick_name',
+                // 'recruit.nick_name',
                 'recruit.recruit_no',
                 'recruit.army_no',
                 'recruit.photo',

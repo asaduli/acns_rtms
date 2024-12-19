@@ -20,7 +20,7 @@ class StoreUnitDistributionDemandRequest extends FormRequest
     {
         return [
             'demands.*' => 'array',
-            'demands.*.unit_id' => 'required|exists:unit,id',
+            'demands.*.unit_id' => 'required|exists:units,id',
             'demands.*.allocations' => 'array',
             'demands.*.allocations.*.trade_id' => 'required|exists:trades,id',
             'demands.*.allocations.*.number' => 'nullable|gt:0',

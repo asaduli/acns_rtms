@@ -230,7 +230,7 @@ class TermWiseResultReportController extends Controller
             $modifyPositionArr = $modifyLockInfo = [];
             $modifyLockInfo = ModifyRctPositionLock::where([
                 ['batch_id', $request->batch_id],
-                ['term_id', $termId],
+                // ['term_id', $termId],
             ])->first();
 
             if (!empty($modifyLockInfo)) {

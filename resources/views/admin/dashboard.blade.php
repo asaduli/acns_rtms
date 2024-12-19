@@ -975,63 +975,63 @@
                     toolbar: {
                         show: false
                     },
-                    events: {
-                        dataPointSelection: function(event, chartContext, config) {
+                    // events: {
+                    //     dataPointSelection: function(event, chartContext, config) {
 
-                            var absentState = config.w.config.series[0].data[config
-                                .dataPointIndex];
-                            var categoriesName = config.w.globals.labels[config
-                                .dataPointIndex];
-                            // console.log(config.w.globals.labels[config.dataPointIndex]);
-                            $.ajax({
-                                url: "{{ URL::to('dashboard/getAttendanceSummary') }}",
-                                type: "POST",
-                                dataType: "json",
-                                headers: {
-                                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]')
-                                        .attr('content')
-                                },
-                                data: {
-                                    categories_name: categoriesName,
-                                },
-                                beforeSend: function() {
-                                    //     App.blockUI({boxed: true});
-                                },
-                                success: function(res) {
-                                    $("#etsSummaryModal").modal("show");
-                                    $("#showEtsSummary").html(res.html);
-                                    $('.tooltips').tooltip();
-                                    //table header fix
-                                    $(".table-head-fixer-color")
-                                        .tableHeadFixer();
-                                },
-                                error: function(jqXhr, ajaxOptions,
-                                    thrownError) {
-                                    if (jqXhr.status == 400) {
-                                        var errorsHtml = '';
-                                        var errors = jqXhr.responseJSON
-                                            .message;
-                                        $.each(errors, function(key,
-                                            value) {
-                                            errorsHtml += '<li>' +
-                                                value[0] + '</li>';
-                                        });
-                                        toastr.error(errorsHtml, jqXhr
-                                            .responseJSON.heading,
-                                            options);
-                                    } else if (jqXhr.status == 401) {
-                                        toastr.error(jqXhr.responseJSON
-                                            .message, '', options);
-                                    } else {
-                                        toastr.error('Error',
-                                            'Something went wrong',
-                                            options);
-                                    }
-                                    //                        App.unblockUI();
-                                }
-                            }); //ajax
-                        }
-                    },
+                    //         var absentState = config.w.config.series[0].data[config
+                    //             .dataPointIndex];
+                    //         var categoriesName = config.w.globals.labels[config
+                    //             .dataPointIndex];
+                    //         // console.log(config.w.globals.labels[config.dataPointIndex]);
+                    //         $.ajax({
+                    //             url: "{{ URL::to('dashboard/getAttendanceSummary') }}",
+                    //             type: "POST",
+                    //             dataType: "json",
+                    //             headers: {
+                    //                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]')
+                    //                     .attr('content')
+                    //             },
+                    //             data: {
+                    //                 categories_name: categoriesName,
+                    //             },
+                    //             beforeSend: function() {
+                    //                 //     App.blockUI({boxed: true});
+                    //             },
+                    //             success: function(res) {
+                    //                 $("#etsSummaryModal").modal("show");
+                    //                 $("#showEtsSummary").html(res.html);
+                    //                 $('.tooltips').tooltip();
+                    //                 //table header fix
+                    //                 $(".table-head-fixer-color")
+                    //                     .tableHeadFixer();
+                    //             },
+                    //             error: function(jqXhr, ajaxOptions,
+                    //                 thrownError) {
+                    //                 if (jqXhr.status == 400) {
+                    //                     var errorsHtml = '';
+                    //                     var errors = jqXhr.responseJSON
+                    //                         .message;
+                    //                     $.each(errors, function(key,
+                    //                         value) {
+                    //                         errorsHtml += '<li>' +
+                    //                             value[0] + '</li>';
+                    //                     });
+                    //                     toastr.error(errorsHtml, jqXhr
+                    //                         .responseJSON.heading,
+                    //                         options);
+                    //                 } else if (jqXhr.status == 401) {
+                    //                     toastr.error(jqXhr.responseJSON
+                    //                         .message, '', options);
+                    //                 } else {
+                    //                     toastr.error('Error',
+                    //                         'Something went wrong',
+                    //                         options);
+                    //                 }
+                    //                 //                        App.unblockUI();
+                    //             }
+                    //         }); //ajax
+                    //     }
+                    // },
                 },
                 colors: colors,
                 plotOptions: {
@@ -1065,15 +1065,17 @@
                     name: "@lang('label.RECRUIT')",
                     data: [
                         <?php
-                        $cmh = !empty($otherAbsentArr[2]) ? count($otherAbsentArr[2]) : 0;
+                        $ppgf = !empty($otherAbsentArr[2]) ? count($otherAbsentArr[2]) : 0;
+                        $cmh = !empty($otherAbsentArr[3]) ? count($otherAbsentArr[3]) : 0;
                         $awol_osl = !empty($otherAbsentArr[4]) ? count($otherAbsentArr[4]) : 0;
-                        $comd = !empty($otherAbsentArr[6]) ? count($otherAbsentArr[6]) : 0;
-                        $leave = !empty($otherAbsentArr[7]) ? count($otherAbsentArr[7]) : 0;
-                        $tmc = !empty($otherAbsentArr[8]) ? count($otherAbsentArr[8]) : 0;
-                        $attn_b = !empty($otherAbsentArr[9]) ? count($otherAbsentArr[9]) : 0;
-                        $attn_c = !empty($otherAbsentArr[10]) ? count($otherAbsentArr[10]) : 0;
+                        $comd = !empty($otherAbsentArr[5]) ? count($otherAbsentArr[5]) : 0;
+                        $leave = !empty($otherAbsentArr[6]) ? count($otherAbsentArr[6]) : 0;
+                        $tmc = !empty($otherAbsentArr[7]) ? count($otherAbsentArr[7]) : 0;
+                        $attn_b = !empty($otherAbsentArr[8]) ? count($otherAbsentArr[8]) : 0;
+                        $attn_c = !empty($otherAbsentArr[9]) ? count($otherAbsentArr[9]) : 0;
                         ?>
 
+                        "{{ $ppgf }}",
                         "{{ $cmh }}",
                         "{{ $awol_osl }}",
                         "{{ $comd }}",
@@ -1092,6 +1094,7 @@
                         }
                     },
                     categories: [
+                        "@lang('label.PPGF')",
                         "@lang('label.CMH')",
                         "@lang('label.AWOL/OSL')",
                         "@lang('label.COMD')",

@@ -124,37 +124,38 @@ class ParadeStateParameterController extends Controller
         }
     }
 
-    public function destroy( Request $request, $id){
+    /* functional but commented as keys are used in elsewhere */
+    // public function destroy( Request $request, $id){
 
-        $target = ParadeStateParameter::find($id);
+    //     $target = ParadeStateParameter::find($id);
 
-        $qpArr = $request->all();
-        $pageNumber = !empty($qpArr['page']) ? "?page={$qpArr['page']}" : '?page=';
+    //     $qpArr = $request->all();
+    //     $pageNumber = !empty($qpArr['page']) ? "?page={$qpArr['page']}" : '?page=';
 
-        if (is_null($target)) {
-            Session::flash('error', __('label.INVALID_DATA_ID'));
-        }
+    //     if (is_null($target)) {
+    //         Session::flash('error', __('label.INVALID_DATA_ID'));
+    //     }
 
-        //Check Dependency before deletion
-        // $dependencyArr = ['User' => 'branch_id'];
+    //     //Check Dependency before deletion
+    //     // $dependencyArr = ['User' => 'branch_id'];
 
-        // foreach ($dependencyArr as $model => $key) {
-        //     $namespacedModel = '\\App\\Models\\' . $model;
-        //     $dependentData = $namespacedModel::where($key, $id)->first();
-        //     if (!empty($dependentData)) {
-        //         Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
-        //         return redirect('branch' . $pageNumber);
-        //     }
-        // }
+    //     // foreach ($dependencyArr as $model => $key) {
+    //     //     $namespacedModel = '\\App\\Models\\' . $model;
+    //     //     $dependentData = $namespacedModel::where($key, $id)->first();
+    //     //     if (!empty($dependentData)) {
+    //     //         Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL') . $model);
+    //     //         return redirect('branch' . $pageNumber);
+    //     //     }
+    //     // }
 
-        if ($target->delete()) {
-            Helper::deleteOrder($this->model, $target->order);
-            Session::flash('error', __('label.PARAMETER_DELETED_SUCCESSFULLY'));
-        } else {
-            Session::flash('error', __('label.PARAMETER_COULD_NOT_BE_DELETED'));
-        }
-        return redirect("paradeState$pageNumber");
-    }
+    //     if ($target->delete()) {
+    //         Helper::deleteOrder($this->model, $target->order);
+    //         Session::flash('error', __('label.PARAMETER_DELETED_SUCCESSFULLY'));
+    //     } else {
+    //         Session::flash('error', __('label.PARAMETER_COULD_NOT_BE_DELETED'));
+    //     }
+    //     return redirect("paradeState$pageNumber");
+    // }
 
     public function filter(Request $request){
         $url = 'fil_search=' . $request->fil_search;

@@ -333,7 +333,14 @@ class RecruitController extends Controller {
             $target->status = $validatedData->get('status');
             $target->photo = $fileName ?? $target->photo;
 
-            $target->recruitToTrade->trade_id = $validatedData->get('trade_id');
+            if($target->recruitToTrade){
+                $target->recruitToTrade->trade_id = $validatedData->get('trade_id');
+            }else if($validatedData->get('trade_id')){
+                $target->recruitToTrade()->create([
+                    'trade_id' => $validatedData->get('trade_id'),
+                    'trade_allocation_type' => '1',
+                ]);
+            }
 
             $target->push();
 

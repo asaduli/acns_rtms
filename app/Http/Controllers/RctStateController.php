@@ -86,7 +86,7 @@ class RctStateController extends Controller {
 
 
         // $rctStateArr = Helper::paradeStates('flatten');
-        $batch = Batch::with('paradeStateParameters')->find($request->batch_id);
+        $batch = Batch::with(['paradeStateParameters' => fn($query) => $query->orderBy('order')])->find($request->batch_id);
         // dd($batch->paradeStateParameters->pluck('pivot')->keyBy('parade_state_parameter_id')->toArray());
 
         // dd($prevDataInfo);

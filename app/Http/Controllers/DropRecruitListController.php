@@ -2,37 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\DropStatus; //model class
-use App\Models\DropCategory; //model class
-use App\Models\Recruit; //model class
-use App\Models\Batch; //model class
-use Auth; //model class
+use App\Models\DropCategory;
+use App\Models\Recruit;
+use App\Models\Batch;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ExcelExport;
 use App\Models\Battery;
 use App\Models\EduLevel;
-use Helper;
 use Illuminate\Support\Facades\DB;
-use Redirect;
-use Session;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Session;
 
 class DropRecruitListController extends Controller
 {
-
-    public function __construct()
-    {
-        //
-    }
 
     private $parentArr = [];
 
     public function index(Request $request)
     {
-
-
-
         $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::where('status', '!=', '0')
             ->orderBy('id', 'desc')
             ->pluck('name', 'id')->toArray();
@@ -110,7 +98,8 @@ class DropRecruitListController extends Controller
                 $join->on('battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
                     ->join('battery', 'battery.id', 'battery_to_squad.battery_id');
             })
-            ->leftJoin('trades', 'trades.id', '=', 'recruit.trade_id')
+            ->leftJoin('recruit_to_trade', 'recruit_to_trade.recruit_id', 'recruit.id')
+            ->leftJoin('trades', 'trades.id', 'recruit_to_trade.trade_id')
 
             ->leftJoin('rec_fm_member', function ($join) {
                 $join->on('rec_fm_member.recruit_id', 'recruit.id')
@@ -122,25 +111,25 @@ class DropRecruitListController extends Controller
             })
             ->where('drop_logs.status', '2')
             ->distinct('recruit_to_squad.recruit_id')
-            ->select(
-                'recruit.recruit_no',
-                'trades.name as trade_name',
-                'squad.name as squad_name',
-                'recruit.full_name',
-                'rec_fm_member.name as fathers_name',
-                'districts.name as district_name',
-                DB::raw('CONCAT(recruit.height_feet, ".", recruit.height_inch, "\"") as height'),
-                'drop_logs.remarks as remarks',
+            ->selectRaw(
+                'recruit.recruit_no,
+                trades.name as trade_name,
+                squad.name as squad_name,
+                recruit.full_name,
+                rec_fm_member.name as fathers_name,
+                districts.name as district_name,
+                CONCAT(recruit.height_feet, ".", recruit.height_inch, "\"") as height,
+                drop_logs.remarks as remarks'
             )
             ->orderBy('recruit.army_no', 'asc')
             ->when($request->fil_search, function ($query, $searchText) {
-                return $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');
+                $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');
             })->when($request->fil_batch_id, function ($query, $batchId) {
-                return $query->where('recruit.batch_id', '=', $batchId);
+                $query->where('recruit.batch_id', '=', $batchId);
             })->when($request->battery_id, function ($query, $batteryId) {
-                return $query->where('battery.id', $batteryId);
+                $query->where('battery.id', $batteryId);
             })->when($request->category_id, function ($query, $categoryId) {
-                return $query->where('drop_category.id', $categoryId);
+                $query->where('drop_category.id', $categoryId);
             });
 
         if (isset($request->view)) {
