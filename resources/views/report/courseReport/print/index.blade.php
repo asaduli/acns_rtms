@@ -1287,7 +1287,7 @@
                                                     class="bold">@lang('label.LOYALTY'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_1 == $key) {
+                                                if ($targetArr->character->loyalty) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //    $bgColor = "bg-blue-madison bg-font-blue-madison";
@@ -1320,7 +1320,7 @@
                                             </td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_2 == $key) {
+                                                if ($targetArr->character->honesty == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-blue-dark bg-font-blue-dark";
@@ -1339,7 +1339,7 @@
                                                     class="bold">@lang('label.DISCIPLINE'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_3 == $key) {
+                                               if ($targetArr->character->discipline == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-green-meadow bg-font-green-meadow";
@@ -1358,7 +1358,7 @@
                                                     class="bold">@lang('label.RELIABILITY'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_4 == $key) {
+                                                if ($targetArr->character->reliability == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-green-sharp bg-font-green-sharp";
@@ -1377,7 +1377,7 @@
                                                     class="bold">@lang('label.SPONTANEITY'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_5 == $key) {
+                                                if ($targetArr->character->spontaneity == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-yellow-soft bg-font-yellow-soft";
@@ -1396,7 +1396,7 @@
                                                     class="bold">@lang('label.RELATIONSHIPS_WITH_CO_WORKERS'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_6 == $key) {
+                                                if ($targetArr->character->co_operation == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     $bgColor = 'bg-white bg-font-white';
