@@ -154,7 +154,6 @@ class CourseReportController extends Controller
                                                 'recruit.army_no',
                                                 'recruit.full_name',
                                                 'recruit.photo',
-                                                'recruit.nick_name',
                                                 'course_report.status as course_report_status',
                                                 'trades.name as tradeName',
                                                 'units.name as unitName',
