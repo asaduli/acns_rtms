@@ -11,9 +11,9 @@
         <div class="portlet-body">
 
             {!! Form::open(['group' => 'form',
-                            'class' => ($batch->tradeDistribution->distribution) ? 'form-horizontal opacity-50' : 'form-horizontal',
+                            'class' => ($batch->tradeDistribution?->distribution) ? 'form-horizontal opacity-50' : 'form-horizontal',
                             'id' => 'tradeDemandForm',
-                            ($batch->tradeDistribution->distribution) ? 'inert' : null,
+                            ($batch->tradeDistribution?->distribution) ? 'inert' : null,
             ]) !!}
                 @php( $demandData = json_decode($batch->tradeDistribution?->demand) )
                 <div class="table-responsive">
@@ -103,7 +103,7 @@
                         </tbody>
                     </table>
                 </div>
-                @unless ($batch->tradeDistribution->distribution)
+                @unless ($batch->tradeDistribution?->distribution)
                     <div class="text-center">
                         <button type="submit" class="btn btn-circle blue-dark" value="save-demand">
                             @lang('label.SAVE')

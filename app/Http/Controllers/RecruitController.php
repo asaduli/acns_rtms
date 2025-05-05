@@ -202,10 +202,12 @@ class RecruitController extends Controller {
             $target->photo = $fileName;
             $target->save();
 
-            $target->recruitToTrade()->create([
-                'trade_id' => $validatedData->get('trade_id'),
-                'trade_allocation_type' => '1',
-            ]);
+            if($validatedData->get('trade_id')){
+                $target->recruitToTrade()->create([
+                    'trade_id' => $validatedData->get('trade_id'),
+                    'trade_allocation_type' => '1',
+                ]);
+            }
 
             $target->push();
             DB::commit();

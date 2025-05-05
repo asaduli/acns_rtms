@@ -154,7 +154,7 @@ class DynamicSearchController extends Controller
                 if (!empty($request->batch_id)) {
                     $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.batch_id', $request->batch_id);
                 }
-                $batteryWiseSquad = $batteryWiseSquad->where('battery_to_squad.center_id', 1)->pluck('battery_to_squad.squad_id')->toArray();
+                $batteryWiseSquad = $batteryWiseSquad->pluck('battery_to_squad.squad_id')->toArray();
 
 
                 $activeTerm = TermToBatch::where('status', '1');
@@ -189,7 +189,6 @@ class DynamicSearchController extends Controller
                     ->leftJoin('rec_fm_general_info', 'rec_fm_general_info.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_fm_member', 'rec_fm_member.recruit_id', '=', 'recruit.id')
                     ->leftJoin('rec_fm_earning_info', 'rec_fm_earning_info.recruit_id', '=', 'recruit.id')
-                    ->leftJoin('trades', 'trades.id', '=', 'recruit.trade_id')
                     ->leftJoin('rec_verificaion_info', 'rec_verificaion_info.recruit_id', '=', 'recruit.id')
                     ->leftJoin('batches', 'batches.id', '=', 'recruit.batch_id')
                     ->leftJoin('training_year', 'training_year.id', '=', 'batches.training_year_id')
@@ -205,7 +204,6 @@ class DynamicSearchController extends Controller
                         'recruit.photo',
                         'recruit.religion_id',
                         'recruit.mobile_no',
-                        'recruit.trade_id',
                         'recruit_to_unit.unit_id',
                         'batches.name as batch_name',
                         'rec_edu_level.academic_level_id',
@@ -222,7 +220,6 @@ class DynamicSearchController extends Controller
                         'rec_fm_earning_info.relation_family_id',
                         'rec_fm_earning_info.name as earner_name',
                         'rec_fm_earning_info.monthly_income',
-                        'recruit.indentification_mark',
                         'rec_address.border_from_permanent_address as border_distance',
                         'recruit.height_feet',
                         'recruit.height_inch',
@@ -344,7 +341,7 @@ class DynamicSearchController extends Controller
                     $markArr = $markArr->where('marking.batch_id', $request->batch_id);
                 }
 
-                $markArr = $markArr->where('marking.center_id', 1)->groupBy('marking.recruit_id')
+                $markArr = $markArr->groupBy('marking.recruit_id')
                     ->select(DB::raw('SUM(marking.weight) as total_weight'), 'marking.recruit_id')->get();
 
 
@@ -379,7 +376,7 @@ class DynamicSearchController extends Controller
                 if (!empty($request->batch_id)) {
                     $mutualAssmtMarkData =  $mutualAssmtMarkData->where('batch_id', $request->batch_id);
                 }
-                $mutualAssmtMarkData = $mutualAssmtMarkData->where('center_id', 1)->select(DB::raw('sum(weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
+                $mutualAssmtMarkData = $mutualAssmtMarkData->select(DB::raw('sum(weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
 
                 $ObsnMarkArr = ObservationMarking::whereIn('recruit_id', $recruitIdArr);
 
@@ -387,8 +384,7 @@ class DynamicSearchController extends Controller
                     $ObsnMarkArr =  $ObsnMarkArr->where('batch_id', $request->batch_id);
                 }
 
-                $ObsnMarkArr = $ObsnMarkArr->where('observation_marking.center_id', 1)
-                    ->select(DB::raw('sum(bn_comd_weight + dy_comdt_weight + comdt_weight) as totalWeight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
+                $ObsnMarkArr = $ObsnMarkArr->select(DB::raw('sum(bn_comd_weight + dy_comdt_weight + comdt_weight) as totalWeight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
 
 
 
@@ -398,8 +394,7 @@ class DynamicSearchController extends Controller
                 if (!empty($request->batch_id)) {
                     $bonusPenaltyAddlWtArr =  $bonusPenaltyAddlWtArr->where('batch_id', $request->batch_id);
                 }
-                $bonusPenaltyAddlWtArr = $bonusPenaltyAddlWtArr->where('center_id', 1)
-                    ->select(DB::raw('sum(additional_weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
+                $bonusPenaltyAddlWtArr = $bonusPenaltyAddlWtArr->select(DB::raw('sum(additional_weight) as weight ,recruit_id'))->groupBy('recruit_id')->get()->keyBy('recruit_id');
 
 
                 //endOf get bonus penalty addl wt data
@@ -682,7 +677,7 @@ class DynamicSearchController extends Controller
                 . '&grade_id=' . $request->grade_id . '&marital_status=' . $request->marital_status
                 . '&residence=' . $request->residence . '&case_id=' . $request->case_id . '&profession_id=' . $request->profession_id
                 . '&rel_fm_id=' . $request->rel_fm_id . '&trade_id=' . $request->trade_id . '&vf_status=' . $request->vf_status
-                . '&chest_no=' . $chestNo . '&ft=' . $request->ft . '&ft_to=' . $request->ft_to . '&trans_unit=' . $request->trans_unit 
+                . '&chest_no=' . $chestNo . '&ft=' . $request->ft . '&ft_to=' . $request->ft_to . '&trans_unit=' . $request->trans_unit
                 . '&ifc_mark=' . $request->ifc_mark . '&inch=' . $request->inch . '&inch_to=' . $request->inch_to . '&bor_dist_to=' . $request->bor_dist_to
                 . '&grade_id_to=' . $request->grade_id_to . '&battery_id=' . $request->battery_id . '&show_result=' . $request->show_result);
         }

@@ -213,9 +213,15 @@ class AssessmentController extends Controller
             //
 
             if (!empty($recruitArr)) {
+                $dropRct = Recruit::join('drop_logs', function ($join) {
+                                        $join->on('drop_logs.recruit_id', 'recruit.id');
+                                    })
+                                    ->where('recruit.batch_id', $request->batch_id)
+                                    ->where('drop_logs.status', 1)
+                                    ->pluck('recruit.id')
+                                    ->toArray();
 
-
-                $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'eventWtInfo', 'request'))->render();
+                $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'eventWtInfo', 'request', 'dropRct'))->render();
             }
             //get squad list
 
@@ -378,7 +384,7 @@ class AssessmentController extends Controller
         ->toArray();
 
         if (!empty($recruitArr)) {
-      
+
             $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request', 'dropRct'))->render();
         }
 
