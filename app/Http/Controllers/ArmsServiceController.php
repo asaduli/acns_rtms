@@ -5,13 +5,8 @@ namespace App\Http\Controllers;
 use Helper;
 use Validator;
 use App\Models\ArmsService;
-use App\Models\Rank;
 use Redirect;
 use Session;
-use App;
-use View;
-use PDF;
-use Auth;
 use Illuminate\Http\Request;
 
 class ArmsServiceController extends Controller {
@@ -20,7 +15,7 @@ class ArmsServiceController extends Controller {
 
     public function index(Request $request) {
 
-         $nameArr = ArmsService::select('code')->orderBy('order', 'asc')->get();
+        $nameArr = ArmsService::select('code')->orderBy('order', 'asc')->get();
 
         //passing param for custom function
         $qpArr = $request->all();
@@ -36,28 +31,15 @@ class ArmsServiceController extends Controller {
             });
         }
         //end filtering
-
-        if ($request->download == 'pdf') {
-            $targetArr = $targetArr->get();
-        } else {
-            $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
-        }
+        $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
 
         //change previous page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
             return redirect('/armsService?page=' . $page);
         }
-        if ($request->download == 'pdf') {
-            $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
 
-            $pdf = PDF::loadView('armsService.printArmsService', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
-                    ->setOptions(['defaultFont' => 'sans-serif']);
-            return $pdf->download('armsServiceList.pdf');
-        } else {
-             return view('armsService.index')->with(compact('targetArr', 'qpArr','nameArr'));
-        }
-
+        return view('armsService.index')->with(compact('targetArr', 'qpArr','nameArr'));
     }
 
     public function create(Request $request) { //passing param for custom function

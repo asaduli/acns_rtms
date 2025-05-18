@@ -2,28 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Validator;
 use App\Models\Rank;
-use App\Models\Service;
-use App\Models\User;
 use Session;
 use Redirect;
 use Helper;
-use Response;
-use App;
-use View;
-use Auth;
-use Input;
 use Illuminate\Http\Request;
 
 class RankController extends Controller {
 
     private $controller = 'Rank';
 
-    public function __construct() {
-
-    }
 
     public function index(Request $request) {
 
@@ -43,31 +32,16 @@ class RankController extends Controller {
                         ->orWhere('rank.code', 'LIKE', '%' . $searchText . '%');
             });
         }
-
-
         //end filtering
-
-        if ($request->download == 'pdf') {
-            $targetArr = $targetArr->get();
-        } else {
-            $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
-        }
-
+        
+        $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
 
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
             return redirect('/rank?page=' . $page);
         }
-
-        if ($request->download == 'pdf') {
-            $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
-            $pdf = Pdf::loadView('rank.printRank', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
-                    ->setOption(['defaultFont' => 'sans-serif']);
-            return $pdf->download('rankList.pdf');
-        } else {
-            return view('rank.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
-        }
+        return view('rank.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
     }
 
     public function create(Request $request) {

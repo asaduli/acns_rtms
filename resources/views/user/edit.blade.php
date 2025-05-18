@@ -21,19 +21,6 @@
                                 <span class="text-danger">{{ $errors->first('group_id') }}</span>
                             </div>
                         </div>
-                        {{-- <div id="centerHide">
-                            @if(($target->group_id >= 4) || (Input::old('group_id') >= '4'))
-                            <div class="form-group">
-                                <label class="control-label col-md-4" for="centerId">@lang('label.CENTER') :<span class="text-danger"> *</span></label>
-                                <div class="col-md-8">
-                                    {!! Form::select('center_id', $centerList,null, ['class' => 'form-control js-source-states', 'id' => 'centerId']) !!}
-                                    <span class="text-danger">{{ $errors->first('center_id') }}</span>
-                                </div>
-                            </div>
-                            @endif
-                        </div>
-                        <div id="showCenterId">
-                        </div> --}}
 
                         <div class="form-group">
                             <label class="control-label col-md-4" for="rankId">@lang('label.RANK') :<span class="text-danger hide-mandatory-sign"> *</span></label>
@@ -134,7 +121,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="status">@lang('label.STATUS') :</label>
                             <div class="col-md-8">
-                                {!! Form::select('status', ['1' => __('label.ACTIVE'), '2' => __('label.INACTIVE')], null, ['class' => 'form-control js-source-states-2', 'id' => 'status']) !!}
+                                {!! Form::select('status', ['1' => __('label.ACTIVE'), '2' => __('label.INACTIVE')], null, ['class' => 'form-control js-source-states', 'id' => 'status']) !!}
                                 <span class="text-danger">{{ $errors->first('status') }}</span>
                             </div>
                         </div>

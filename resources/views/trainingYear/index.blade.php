@@ -55,15 +55,6 @@
                     <!-- End Filter -->
                 </div>
 
-                {{-- <div class="row">
-                    <div class="col-md-offset-8 col-md-4" id="manageEvDiv">
-                        <a class="btn btn-icon-only btn-warning tooltips vcenter" title="Download PDF"
-                            href="{{ action('TrainingYearController@index', ['download' => 'pdf', 'fil_search' => Request::get('fil_search')]) }}">
-                            <i class="fa fa-download"></i>
-                        </a>
-                    </div>
-                </div> --}}
-
                 <div class="table-responsive">
                     <table class="table table-bordered table-hover">
                         <thead>

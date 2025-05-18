@@ -65,31 +65,4 @@
         </div>
     </div>
 </div>
-<script type="text/javascript">
-    $(function () {
-        $(document).on("change", "#serviceId", function () {
-            var serviceId = $("#serviceId").val();
-            $.ajax({
-                url: "{{URL::to('battery/getOrder')}}",
-                data: {
-                    service_id: serviceId,
-                    operation: 1,
-                },
-                type: "POST",
-                dataType: "json",
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (response) {
-                    $('#order').html(response.html);
-                    $('.js-source-states').select2();
-                },
-                error: function (jqXhr, ajaxOptions, thrownError) {
-                }
-            });//ajax
-        });
-
-
-    });
-</script>
 @stop

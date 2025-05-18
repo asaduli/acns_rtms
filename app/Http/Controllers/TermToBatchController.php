@@ -8,25 +8,17 @@ use Validator;
 use App\Models\TermToBatch;
 use App\Models\Batch;
 use App\Models\TrainingYear;
-use App\Models\CenterToBatch;
 use App\Models\ComdtObservationMarkingLock;
 use App\Models\BatteryInstObservationMarkingLock;
 use App\Models\DyComdtObservationMarkingLock;
-use App\Models\Wing;
 use App\Models\Term;
 use App\Models\EventMarkingLock;
-use App\Models\TermToParticular;
 use App\Models\ParticularMarkingLock;
-use App\Models\Event;
 use App\Models\InstructorParameters;
 use App\Models\MutualAssessmentMarkingLock;
 use App\Models\SquadInstObservationMarkingLock;
-use Session;
-use Redirect;
-use Helper;
 use Response;
 use Auth;
-use DB;
 use Illuminate\Http\Request;
 
 class TermToBatchController extends Controller {
