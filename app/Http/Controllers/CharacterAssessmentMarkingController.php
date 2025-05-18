@@ -266,7 +266,7 @@ class CharacterAssessmentMarkingController extends Controller
         if ($batchId != null) {
             $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->where('battery_to_squad.batch_id', $batchId)
-                ->where('battery_to_squad.center_id', 1)->pluck('battery.name', 'battery.id')->toArray();
+                ->pluck('battery.name', 'battery.id')->toArray();
         }
         if (!empty($batteryList)) {
             $viewBattery = view('characterAssessmentMarking.showBattery', compact('batteryList'))->render();
@@ -455,12 +455,10 @@ class CharacterAssessmentMarkingController extends Controller
         $rectList = RecruitToSquad::where('recruit_to_squad.batch_id', $batchId)
             ->join("recruit_to_trade", function ($join) {
                 $join->on("recruit_to_trade.batch_id", "=", "recruit_to_squad.batch_id")
-                    ->on("recruit_to_trade.center_id", "=", "recruit_to_squad.center_id")
                     ->on("recruit_to_trade.recruit_id", "=", "recruit_to_squad.recruit_id");
             })
             ->join("particular_wt_distr", function ($join) {
                 $join->on("particular_wt_distr.batch_id", "=", "recruit_to_trade.batch_id")
-                    ->on("particular_wt_distr.center_id", "=", "recruit_to_trade.center_id")
                     ->on("particular_wt_distr.trade_id", "=", "recruit_to_trade.trade_id");
             })->when($termId, function ($query, $termId) {
                 return $query->where('recruit_to_squad.term_id', $termId);
