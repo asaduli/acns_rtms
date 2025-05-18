@@ -180,7 +180,7 @@ class BatchController extends Controller
             , 'Marking' => 'batch_id', 'ObservationMarking' => 'batch_id', 'ObservationWtDistr' => 'batch_id'
             , 'ParticularMarkingLock' => 'batch_id', 'ParticularWtDistr' => 'batch_id'
             , 'SquadToBatch' => 'batch_id', 'RctState' => 'batch_id', 'Recruit' => 'batch_id'
-            , 'RecruitToSquad' => 'batch_id', 'RecruitToTrade' => 'batch_id'
+            , 'RecruitToSquad' => 'batch_id'
             , 'ModuleWtDistr' => 'batch_id', 'TermToBatch' => 'batch_id'
             , 'TermToEvent' => 'batch_id', 'TermToParticular' => 'batch_id'
         ];

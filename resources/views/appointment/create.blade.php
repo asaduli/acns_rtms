@@ -41,7 +41,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="type">@lang('label.TYPE') :<span class="text-danger"> *</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('type', $typeArr, null, ['class' => 'form-control', 'id' => 'type']) !!}
+                                {!! Form::select('type', $typeArr, null, ['class' => 'form-control js-source-states', 'id' => 'type']) !!}
                                 <span class="text-danger">{{ $errors->first('type') }}</span>
                             </div>
                         </div>
@@ -59,7 +59,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="status">@lang('label.STATUS') :</label>
                             <div class="col-md-8">
-                                {!! Form::select('status', ['1' => __('label.ACTIVE'), '2' => __('label.INACTIVE')], '1', ['class' => 'form-control', 'id' => 'status']) !!}
+                                {!! Form::select('status', ['1' => __('label.ACTIVE'), '2' => __('label.INACTIVE')], '1', ['class' => 'form-control js-source-states', 'id' => 'status']) !!}
                                 <span class="text-danger">{{ $errors->first('status') }}</span>
                             </div>
                         </div>
@@ -81,32 +81,4 @@
         </div>
     </div>
 </div>
-
-<script type="text/javascript">
-    $(function() {
-        $(document).on("change", "#serviceId", function() {
-            var serviceId = $("#serviceId").val();
-            $.ajax({
-                url: "{{URL::to('appointment/getOrder')}}",
-                data: {
-                    service_id: serviceId,
-                    operation: 1,
-                },
-                type: "POST",
-                dataType: "json",
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function(response) {
-                    $('#order').html(response.html);
-                    $('.js-source-states').select2();
-                },
-                error: function(jqXhr, ajaxOptions, thrownError) {
-                }
-            });//ajax
-        });
-
-
-    });
-</script>
 @stop

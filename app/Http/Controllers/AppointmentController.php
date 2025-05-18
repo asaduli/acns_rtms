@@ -41,13 +41,8 @@ class AppointmentController extends Controller
             });
         }
         //end filtering
-
-        if ($request->download == 'pdf') {
-            $targetArr = $targetArr->get();
-        } else {
-            $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
-        }
-
+        
+        $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
 
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
@@ -55,15 +50,7 @@ class AppointmentController extends Controller
             return redirect('/appointment?page=' . $page);
         }
 
-        if ($request->download == 'pdf') {
-            // $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
-
-            // $pdf = PDF::loadView('appointment.printAppointment', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
-            //     ->setOptions(['defaultFont' => 'sans-serif']);
-            // return $pdf->download('appointmentList.pdf');
-        } else {
-            return view('appointment.index')->with(compact('targetArr', 'qpArr', 'serviceList', 'nameArr'));
-        }
+        return view('appointment.index')->with(compact('targetArr', 'qpArr', 'serviceList', 'nameArr'));
     }
 
     public function create(Request $request)

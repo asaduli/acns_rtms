@@ -31,7 +31,6 @@ class BatteryToSquadController extends Controller {
                         ->toArray();
 
         $batteryList = ['0' => __('label.SELECT_BATTERY_OPT')] + Battery::where('status', '1')
-                        ->where('center_id', 1 )
                         ->orderBy('order', 'asc')
                         ->select(DB::raw('CONCAT(name," (",code,")") as batteryName'), 'id')
                         ->pluck('batteryName', 'id')->toArray();
@@ -46,7 +45,6 @@ class BatteryToSquadController extends Controller {
 
             $targetArr = SquadToBatch::join('squad', 'squad.id', '=', 'squad_to_batch.squad_id')
                             ->where('squad_to_batch.batch_id', $request->batch_id)
-                            ->where('squad_to_batch.center_id', 1 )
                             ->select('squad.id', 'squad.name')
                             ->orderBy('squad.order', 'asc')->get();
 
@@ -55,7 +53,6 @@ class BatteryToSquadController extends Controller {
             //checked
             $previousDataArr = BatteryToSquad::select('squad_id', 'id')
                             ->where('batch_id', $request->batch_id)
-                            ->where('center_id', 1 )
                             ->where('battery_id', $request->battery_id)
                             ->get()->toArray();
 
@@ -69,12 +66,10 @@ class BatteryToSquadController extends Controller {
             //checked
             //disable squad
             $batteryArr = Battery::orderBy('order', 'asc')
-                            ->where('center_id', 1 )
                             ->select(DB::raw('CONCAT(name," (",code,")") as batteryName'), 'id')
                             ->pluck('batteryName', 'id')->toArray();
 
             $disableSquadArr = BatteryToSquad::where('batch_id', $request->batch_id)
-                            ->where('center_id', 1 )
                             ->where('battery_id', '!=', $request->battery_id)
                             ->pluck('battery_id', 'squad_id')->toArray();
 
@@ -94,7 +89,6 @@ class BatteryToSquadController extends Controller {
             if (!empty($squadArr)) {
                 foreach ($squadArr as $key => $squadId) {
                     $data[$key]['batch_id'] = $request->batch_id;
-                    $data[$key]['center_id'] = 1 ;
                     $data[$key]['battery_id'] = $request->battery_id;
                     $data[$key]['squad_id'] = $squadId;
                     $data[$key]['updated_at'] = date('Y-m-d h:s:i');
@@ -103,7 +97,6 @@ class BatteryToSquadController extends Controller {
             }
 
             $deleteBatteryToPaltoon = BatteryToSquad::where('batch_id', $request->batch_id)
-                            ->where('center_id', 1 )
                             ->where('battery_id', $request->battery_id)->delete();
         }
 

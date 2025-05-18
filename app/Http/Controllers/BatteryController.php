@@ -44,20 +44,13 @@ class BatteryController extends Controller
 
 
         //end filtering
-
-        if ($request->download == 'pdf') {
-            $targetArr = $targetArr->get();
-        } else {
-            $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
-        }
-
+        $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
 
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
             return redirect('/battery?page=' . $page);
         }
-
 
         return view('battery.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
     }

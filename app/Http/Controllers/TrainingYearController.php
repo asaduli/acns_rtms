@@ -30,27 +30,14 @@ class TrainingYearController extends Controller {
         }
         //end filtering
 
-        if ($request->download == 'pdf') {
-            $targetArr = $targetArr->get();
-        } else {
-            $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
-        }
+        $targetArr = $targetArr->paginate(Session::get('paginatorCount'));
 
         //change page number after delete if no data has current page
         if ($targetArr->isEmpty() && isset($qpArr['page']) && ($qpArr['page'] > 1)) {
             $page = ($qpArr['page'] - 1);
             return redirect('/trainingYear?page=' . $page);
         }
-
-        if ($request->download == 'pdf') {
-            // $rankCode = Rank::select('code')->where('id', Auth::user()->rank_id)->first();
-
-            // $pdf = PDF::loadView('trainingYear.printTrainingYear', compact('targetArr', 'rankCode'))->setPaper('a4', 'portrait')
-            //         ->setOptions(['defaultFont' => 'sans-serif']);
-            // return $pdf->download('trainingYearList.pdf');
-        } else {
-            return view('trainingYear.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
-        }
+        return view('trainingYear.index')->with(compact('targetArr', 'qpArr', 'nameArr'));
     }
 
     public function create(Request $request) { //passing param for custom function

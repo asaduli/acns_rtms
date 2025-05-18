@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\DropCategory;
-use App\Models\Punishment;
 use Helper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;

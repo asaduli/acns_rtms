@@ -146,10 +146,6 @@ class UserController extends Controller {
         // End Security Check
         //passing param for custom function
         $qpArr = $request->all();
-
-        // dd($qpArr);
-
-
         $pageNumber = $qpArr['filter'];
 
         $rules = [
@@ -167,9 +163,6 @@ class UserController extends Controller {
         if (!empty($request->photo)) {
             $rules['photo'] = 'max:250|mimes:jpeg,png,jpg';
         }
-        // if ($request->group_id >= 4) {
-        //     $rules['center_id'] = 'required|not_in:0';
-        // }
 
         $messages = array(
             'password.complex_password' => __('label.WEAK_PASSWORD_FOLLOW_PASSWORD_INSTRUCTION'),
@@ -194,14 +187,6 @@ class UserController extends Controller {
 
         $target = new User;
         $target->group_id = $request->group_id;
-
-        // if ($request->group_id >= 4) {
-        //     if (!empty($request->center_id)) {
-        //         $target->center_id = $request->center_id;
-        //     }
-        // } else {
-        //     $target->center_id = null;
-        // }
         $target->rank_id = $request->rank_id;
         $target->appointment_id = $request->appointment_id;
         $target->personal_no = $request->personal_no;
@@ -296,10 +281,6 @@ class UserController extends Controller {
             $rules['conf_password'] = 'same:password';
         }
 
-        // if ($request->group_id >= 4) {
-        //     $rules['center_id'] = 'required|not_in:0';
-        // }
-
         $validator = Validator::make($request->all(), $rules, $messages);
 
 
@@ -325,7 +306,6 @@ class UserController extends Controller {
         if (!empty($file)) {
             $fileName = uniqid() . "_" . Auth::user()->id . "." . $file->getClientOriginalExtension();
             $uploadSuccess = $file->move('public/uploads/user', $fileName);
-//            echo '<pre>';print_r($fileName);exit;
         }
 
         $target->group_id = $request->group_id;
@@ -385,7 +365,7 @@ class UserController extends Controller {
             'Subject' => ['1' => 'created_by', '2' => 'updated_by'],
             'Event' => ['1' => 'created_by', '2' => 'updated_by'],
             'MajorEvent' => ['1' => 'created_by', '2' => 'updated_by'],
-            'CiToBatch' => ['1' => 'ci_id', '2' => 'updated_by'],
+            'RectOicToBatch' => ['1' => 'rect_oic_id', '2' => 'updated_by'],
             'CourseReport' => ['1' => 'created_by'],
             'DropCategory' => ['1' => 'created_by', '2' => 'updated_by'],
             'EventMarkingLock' => ['1' => 'locked_by'],
@@ -407,7 +387,6 @@ class UserController extends Controller {
             'TermToBatch' => ['1' => 'updated_by'],
             'TermToEvent' => ['1' => 'updated_by'],
             'TermToParticular' => ['1' => 'updated_by'],
-            'AbsentRecord' => ['1' => 'updated_by'],
             'Branch' => ['1' => 'created_by', '2' => 'updated_by'],
         ];
         foreach ($dependencyArr as $model => $val) {
