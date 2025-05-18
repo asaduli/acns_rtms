@@ -718,7 +718,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 });
 
-Route::group(['middleware' => ['auth', 'canAny:si']], function () {
+Route::group(['middleware' => ['auth', 'superadmin']], function () {
     Route::get('unlockRequest', [UnlockRequestController::class, 'index']);
     Route::post('unlockRequest/unlock', [UnlockRequestController::class, 'unlock']);
     Route::post('unlockRequest/deny', [UnlockRequestController::class, 'deny']);
