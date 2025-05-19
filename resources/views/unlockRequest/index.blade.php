@@ -46,12 +46,12 @@
 									<td>
 										<div class="text-center vcenter">
 											{!! Form::open(array('group' => 'form', 'url' => '#','class' => 'form-horizontal','id' => 'submitForm')) !!}
-											{!! Form::hidden('particular_id', !empty($target['particular_id']) ? $target['particular_id'] : null,['id'=>'particularId']) !!}
-											{!! Form::hidden('event_part_id', $target['id'],['id'=>'eventPartId']) !!}
-											<button class="btn btn-sm btn-primary tooltips" title="@lang('label.CLICK_HERE_TO_UNLOCK')" id="unlock" type="button" data-placement="top" data-rel="tooltip" data-original-title="@lang('label.CLICK_HERE_TO_UNLOCK')">
+											{{-- {!! Form::hidden('particular_id', !empty($target['particular_id']) ? $target['particular_id'] : null,['id'=>'particularId']) !!}
+											{!! Form::hidden('event_part_id', $target['id'],['id'=>'eventPartId']) !!} --}}
+											<button class="btn btn-sm btn-primary tooltips" title="@lang('label.CLICK_HERE_TO_UNLOCK')" id="unlock" type="button" data-placement="top" data-rel="tooltip" data-id="{{$target['id'] }}" data-original-title="@lang('label.CLICK_HERE_TO_UNLOCK')">
 												<i class="fa fa-unlock text-white"></i>
 											</button>
-											<button class="btn btn-sm btn-danger tooltips" title="@lang('label.CLICK_HERE_TO_DENY')" id="deny" type="button" data-placement="top" data-rel="tooltip" data-original-title="@lang('label.CLICK_HERE_TO_DENY')">
+											<button class="btn btn-sm btn-danger tooltips" title="@lang('label.CLICK_HERE_TO_DENY')" id="deny" type="button" data-placement="top" data-rel="tooltip" data-id="{{$target['id'] }}" data-original-title="@lang('label.CLICK_HERE_TO_DENY')">
 												<i class="fa fa-close text-white"></i>
 											</button>
 											{{ Form::close() }}
@@ -75,8 +75,7 @@
 <script type="text/javascript">
 	$(function () {
 		$(document).on("click", "#unlock", function () {
-			var particularId = $('#particularId').val();
-			var eventPartId = $('#eventPartId').val();
+			var id = $(this).data('id');
 			var options = {
                 closeButton: true,
                 debug: false,
@@ -103,8 +102,7 @@
 							'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 						},
 						data: {
-							particular_id: particularId,
-							event_part_id: eventPartId,
+							id: id,
 						},
 						beforeSend: function () {
 						   App.blockUI({boxed: true});
@@ -136,8 +134,7 @@
 		});
 
 		$(document).on("click", "#deny", function () {
-			var particularId = $('#particularId').val();
-			var eventPartId = $('#eventPartId').val();
+			var id =$(this).data('id');
 			var options = {
                 closeButton: true,
                 debug: false,
@@ -164,8 +161,7 @@
 							'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 						},
 						data: {
-							particular_id: particularId,
-							event_part_id: eventPartId,
+							id: id,
 						},
 						beforeSend: function () {
 						   App.blockUI({boxed: true});

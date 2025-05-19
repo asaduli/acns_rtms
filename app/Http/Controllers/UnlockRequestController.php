@@ -83,35 +83,19 @@ class UnlockRequestController extends Controller
 
         return view('unlockRequest.index')->with(compact('targetArr'));
     }
-
     public function unlock(Request $request)
     {
-
-        $activeBatch = Batch::where('status', '1')->first();
-
-        $activeTerm = TermToBatch::where('batch_id', $activeBatch->id)->where('active', '1')->first();
-
-        $target = !empty($request->particular_id) ? ParticularMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->get() : EventMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->get();
-
+        $target = ParticularMarkingLock::find($request->id) ?? EventMarkingLock::find($request->id) ;
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
-        }
-
-        if (!empty($request->particular_id)) {
-            ParticularMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->delete();
-
-        } else {
-            EventMarkingLock::where(['batch_id' => $activeBatch->id, 'term_id' => $activeTerm->term_id, 'id' => $request->event_part_id])->delete();
-        }
-
-        
+        }else{
+            $target->delete();
+        }  
         return Response::json(['success' => true, 'message' =>  __('label.REQUEST_HAS_BEEN_UNLOCKED')], 200);
-
     }
-
     public function deny(Request $request)
-    {
-        $target = !empty($request->particular_id) ? ParticularMarkingLock::find($request->event_part_id) : EventMarkingLock::find($request->event_part_id);
+    {   
+       $target = ParticularMarkingLock::find($request->id) ?? EventMarkingLock::find($request->id) ;
         if (empty($target)) {
             return Response::json(array('success' => false, 'message' => __("label.INVALID_DATA_ID")), 404);
         }
