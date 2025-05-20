@@ -18,6 +18,7 @@ use App\Http\Controllers\CharacterAssessmentMarkingController;
 use App\Http\Controllers\CharacterAssessmentToBrOicController;
 use App\Http\Controllers\CharacterAssmtWtDistrController;
 use App\Http\Controllers\CourseDetailsResultReportController;
+use App\Http\Controllers\CourseReportController;
 use App\Http\Controllers\CourseResultReportController;
 use App\Http\Controllers\CoyWiseResultReportController;
 use App\Http\Controllers\DetailEventWiseResultComController;
@@ -82,6 +83,7 @@ use App\Http\Controllers\SquadWiseGradingSystemController;
 use App\Http\Controllers\DetailEventResultReportController;
 use App\Http\Controllers\DistrictSummaryController;
 use App\Http\Controllers\DynamicSearchController;
+use App\Http\Controllers\LogReportController;
 use App\Http\Controllers\MarkWtDistrReportController;
 use App\Http\Controllers\NominalRollReportController;
 use App\Http\Controllers\ParadeStateReportController;
@@ -872,19 +874,22 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
     Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
 
-    // Route::post('courseReport/loadRecruitName', [CourseReportController::class, 'loadRecruitName']);
-    // Route::get('courseReport', [CourseReportController::class, 'index']);
-    // Route::post('courseReport/filter', [courseReportController::class, 'filter']);
-    // Route::post('courseReport/getBatch', [CourseReportController::class, 'getBatch']);
-    // Route::post('courseReport/getCenter', [CourseReportController::class, 'getCenter']);
-    // Route::get('courseReport/reportGenerate/{id}', [CourseReportController::class, 'reportGenerate']);
-    // Route::post('courseReport/reportGenerate/save', [CourseReportController::class, 'reportGenerateSave']);
-    // Route::get('courseReport/reportEdit/{id}', [CourseReportController::class, 'reportEdit']);
-    // Route::post('courseReport/reportEdit/save', [CourseReportController::class, 'reportEditSave']);
-    // Route::get('courseReport/reportView/{id}', [CourseReportController::class, 'reportView']);
-    // Route::delete('courseReport/deleteReport/{id}', [CourseReportController::class, 'reportDelete']);
-    // Route::post('courseReport/getBattery', [CourseReportController::class, 'getBattery']);
-    // Route::get('courseReport/docxDownload/{id}', [CourseReportController::class, 'docxDownload']);
+    Route::post('courseReport/loadRecruitName', [CourseReportController::class, 'loadRecruitName']);
+    Route::get('courseReport', [CourseReportController::class, 'index']);
+    Route::post('courseReport/filter', [courseReportController::class, 'filter']);
+    Route::post('courseReport/getBatch', [CourseReportController::class, 'getBatch']);
+    Route::post('courseReport/getBattery', [CourseReportController::class, 'getBattery']);
+    Route::post('courseReport/getSquad', [CourseReportController::class, 'getSquad']);
+    Route::get('courseReport/reportGenerate/{id}', [CourseReportController::class, 'reportGenerate']);
+    Route::post('courseReport/reportGenerate/save', [CourseReportController::class, 'reportGenerateSave']);
+    Route::get('courseReport/reportEdit/{id}', [CourseReportController::class, 'reportEdit']);
+    Route::post('courseReport/reportEdit/save', [CourseReportController::class, 'reportEditSave']);
+    Route::get('courseReport/reportView/{id}', [CourseReportController::class, 'reportView']);
+    Route::delete('courseReport/deleteReport/{id}', [CourseReportController::class, 'reportDelete']);
+    Route::get('courseReport/docxDownload/{id}', [CourseReportController::class, 'docxDownload']);
+
+    Route::get('logReport',[LogReportController::class,'index']);
+    Route::post('logReport/filter', [LogReportController::class, 'filter']);
 });
 
 

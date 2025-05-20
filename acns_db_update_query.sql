@@ -2124,6 +2124,21 @@ CREATE TABLE IF NOT EXISTS `unit_distributions` (
   PRIMARY KEY (`batch_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC;
 
+ALTER TABLE `course_report` DROP COLUMN `center_id`;
+
+CREATE TABLE `activity_log` (
+	`id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+	`log_type_id` INT(10) UNSIGNED NULL DEFAULT NULL COMMENT '"1"=>"User Login, LogOut"',
+	`causer_type_id` INT(10) UNSIGNED NULL DEFAULT NULL,
+	`causer_id` INT(10) UNSIGNED NULL DEFAULT NULL,
+	`info` LONGTEXT NULL DEFAULT NULL COLLATE 'utf8mb4_bin',
+	`log_date` DATE NULL DEFAULT NULL,
+	PRIMARY KEY (`id`) USING BTREE,
+	INDEX `causer` (`causer_type_id`, `causer_id`) USING BTREE,
+	INDEX `log_type_id` (`log_type_id`) USING BTREE
+)
+COLLATE='utf8mb4_unicode_ci' ENGINE=InnoDB AUTO_INCREMENT=1;
+
 ALTER TABLE `recruit`
 	DROP COLUMN `appointment_id`,
 	DROP COLUMN `arms_svc_id`,

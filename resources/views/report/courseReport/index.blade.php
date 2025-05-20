@@ -18,17 +18,6 @@
                     <div class="col-md-12">
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label class="control-label col-md-4" for="recruitNo">@lang('label.CHEST_NO'):</label>
-                                <div class="col-md-8">
-                                    {!! Form::text('chest_no[]', Request::get('chest_no'),
-                                     ['class' =>'form-control tooltips','placeholder'=>'Enter Chest No','autocomplete'=>'off','id' => 'chestNo',' data-placement'=>'bottom','title' =>__('label.CHEST_NO_FORMAT_SUPPORT'),]) !!}
-                                    {{-- <span class="font-blue-steel">@lang('label.CHEST_NO_FORMAT_SUPPORT')</span> --}}
-                                    <span class="text-danger">{{ $errors->first('chest_no') }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
                                 <label class="control-label col-md-4" for="recruitNo">@lang('label.RECRUIT_NO'):</label>
                                 <div class="col-md-8">
                                     {!! Form::text('recruit_no[]', Request::get('recruit_no'),
@@ -49,13 +38,7 @@
                                 </div>
                             </div>
                         </div>
-
-                    </div>
-                </div>
-                <div class="row">
-
-                    <div class="col-md-12">
-
+                        
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR'):</label>
@@ -65,6 +48,12 @@
                             </div>
                         </div>
                     </div>
+             
+                    </div>
+                </div>
+                <div class="row">
+                <div class="col-md-12">
+
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label col-md-4" for="batchId">@lang('label.BATCH'):</label>
@@ -84,6 +73,18 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label col-md-4" for="squad">@lang('label.SQUAD'):</label>
+                            <div class="col-md-8">
+                                {!! Form::select('squad_id', $squadList, Request::get('squad_id'), [
+                                    'class' => 'form-control js-source-states',
+                                    'id' => 'squadId',
+                                ]) !!}
+                                <span class="text-danger">{{ $errors->first('squad_id') }}</span>
+                            </div>
+                        </div>
+                    </div>
 
                 </div>
                 </div>
@@ -100,7 +101,7 @@
             {!! Form::close() !!}
             <!-- End Filter -->
 
-            @if($request->generate == 'true')
+            @if(request()->generate == 'true')
             <div id="reportBody">
                 <!-- START:: User Basic Info -->
                 <div class="portlet-body">
@@ -112,14 +113,12 @@
                                         <tr>
                                             <th class="vcenter">@lang('label.SL_NO')</th>
                                             <th class=" vcenter text-center">@lang('label.PHOTO')</th>
-                                            <th class=" vcenter text-center">@lang('label.CHEST_NO')</th>
                                             <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                                             <th class=" vcenter">@lang('label.NAME')</th>
-                                            <th class="text-center vcenter">@lang('label.ARMS_SERVICES')</th>
-                                            <th class=" vcenter">@lang('label.RANK_RECT')/@lang('label.TRADE')</th>
                                             <th class=" vcenter text-center">@lang('label.TRAINING_YEAR')</th>
                                             <th class=" vcenter text-center">@lang('label.BATCH')</th>
-                                            {{-- <th class=" vcenter text-center">@lang('label.CENTER')</th> --}}
+                                            <th class=" vcenter text-center">@lang('label.TRADE')</th>
+                                            <th class=" vcenter text-center">@lang('label.UNIT')</th>
                                             <th class=" vcenter text-center">@lang('label.STATUS')</th>
                                             <th class=" vcenter text-center">@lang('label.ACTION')</th>
                                         </tr>
@@ -137,16 +136,15 @@
                                                 <img width="50" height="60" src="{!! URL::to('/') !!}/public/img/unknown.png" alt="{!! $target->full_name !!}"/>
                                                 @endif
                                             </td>
-                                            <td class="vcenter text-center">{!! $target->army_no !!} </td>
                                             <td class="vcenter text-center">{!! $target->recruit_no !!} </td>
                                             <td class="vcenter">{!! $target->full_name . (!empty($target->nick_name) ? ' ('. $target->nick_name .')' : '') !!}</td>
-                                            <td class="vcenter text-center">{!! $target->arms_name !!} </td>
-                                            <td class="vcenter text-center">{{$target->tradeName}}</td>
                                             <td class="vcenter text-center">
-                                                {{!empty($trainingYearArr[$target->training_year_id])?$trainingYearArr[$target->training_year_id]:''}}
+                                                {{!empty($trainingYearList[$target->training_year_id])?$trainingYearList[$target->training_year_id]:''}}
                                             </td>
                                             <td class="vcenter text-center">{{$target->batch_name}}</td>
-                                            {{-- <td class="vcenter text-center">{{$target->center_name}}</td> --}}
+                                            <td class="vcenter text-center">{{$target->tradeName ??__('label.NOT_ASSIGNED_TRADE')}}</td>
+                                            <td class="vcenter text-center">{{$target->unitName ??__('label.NOT_ASSIGNED_YET')}}</td>
+                                         
                                             <td class="vcenter text-center">
                                                 @if($target->course_report_status == '2')
                                                 <label class="label label-sm label-warning">@lang('label.GENERATED_BUT_NOT_FINALIZED')</label>
@@ -214,10 +212,10 @@
         // start scrollbar //
         $('.sample').floatingScrollbar();
         $(document).on("change", "#trainingYearId", function () {
-            $('#centerId').html('<option value="0">@lang("label.SELECT_CENTER_OPT")</option>');
             $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
             $('#recruitId').html('<option value="0">@lang("label.SELECT_RECRUIT_OPT")</option>');
             $('#batteryId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
+            $('#squadId').html('<option value="0">@lang("label.SELECT_SQUAD_OPT")</option>');
             $('#reportBody').html('');
             var trainingYearId = $("#trainingYearId").val();
             var options = {
@@ -240,8 +238,14 @@
                     App.blockUI({boxed: true});
                 },
                 success: function (res) {
-                    if (res.html != '') {
-                        $('#batchId').html(res.html);
+                    if (res.batchList != '') {
+                          var optionList = '';
+                        $.each(res.batchList,function(index,value){
+                             optionList +=`<option value="${index}">${value}</option>`;
+                          });
+
+                          $('#batchId').html(optionList); 
+                      
                         $('.js-source-states').select2();
                     } else {
                         $('#batchId').html('<option value="0">@lang("label.SELECT_BATCH_OPT")</option>');
@@ -256,7 +260,6 @@
                 }
             }); //ajax
         });
-
 
         //get battery
         $(document).on("change", "#batchId", function () {
@@ -288,8 +291,15 @@
                 },
                 success: function (res) {
 
-                    if (res.battery != '') {
-                        $('#batteryId').html(res.battery);
+                    if (res.batteryList != '') {
+
+                        var optionList = '';
+                        $.each(res.batteryList,function(index,value){
+                             optionList +=`<option value="${index}">${value}</option>`;
+                          });
+
+                          $('#batteryId').html(optionList); 
+                        
                         $('.js-source-states').select2();
                     } else {
                         $('#reportBody').html('');
@@ -302,6 +312,62 @@
                 }
             }); //ajax
         });
+
+
+           //get squad
+           $(document).on("change", "#batteryId", function () {
+            $('#squadId').html('<option value="0">@lang("label.SELECT_BATTERY_OPT")</option>');
+            $('#reportBody').html('');
+            var batchId = $("#batchId").val();
+            var batteryId = $("#batteryId").val();
+            if (batchId == '0') {
+                $('#reportBody').html('');
+                return false;
+            }
+            var options = {
+                closeButton: true,
+                debug: false,
+                positionClass: "toast-bottom-right",
+                onclick: null
+            };
+            $.ajax({
+                url: "{{ URL::to('courseReport/getSquad')}}",
+                type: "POST",
+                dataType: "json",
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                data: {
+                    batch_id: batchId,
+                    battery_id: batteryId,
+                },
+                beforeSend: function () {
+                    App.blockUI({boxed: true});
+                },
+                success: function (res) {
+
+                    if (res.squadList != '') {
+
+                        var optionList = '';
+                        $.each(res.squadList,function(index,value){
+                             optionList +=`<option value="${index}">${value}</option>`;
+                          });
+
+                          $('#squadId').html(optionList); 
+
+                        $('.js-source-states').select2();
+                    } else {
+                        $('#reportBody').html('');
+                    }
+                    App.unblockUI();
+                },
+                error: function (jqXhr, ajaxOptions, thrownError) {
+                    toastr.error('@lang("label.SOMETHING_WENT_WRONG")', 'Error', options);
+                    App.unblockUI();
+                }
+            }); //ajax
+        });
+
 
         //name search
         //Type Batch Card
@@ -349,7 +415,10 @@
                             setRecruitText($(this));
                         });
                         App.unblockUI();
-                    }
+                    },
+                    error: function (jqXhr, ajaxOptions, thrownError) {
+                    App.unblockUI();
+                }
                 });
             }
         });

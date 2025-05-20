@@ -3,41 +3,39 @@
 <head>
     <title>@lang('label.RTMS_TITLE')</title>
     @if (Request::get('view') == 'print')
-        <link rel="shortcut icon" href="{{ URL::to('/') }}/public/img/favicon.ico" />
-        <link href="{{ asset('public/assets/layouts/layout/css/downloadPdfPrint/printBioData.css') }}" rel="stylesheet"
-            type="text/css" />
+        <link rel="shortcut icon" href="{{ URL::to('/') }}/public/img/favicon.png" />
+        <link href="{{ asset('public/assets/layouts/layout/css/downloadPdfPrint/printBioData.css') }}" rel="stylesheet"  type="text/css" />
         <!--<link href="{{ asset('public/assets/layouts/layout/css/downloadPdfPrint/courseReportPrint.css') }}" rel="stylesheet" type="text/css" />-->
     @elseif(Request::get('view') == 'pdf')
-        <link rel="shortcut icon" href="{!! base_path() !!}/public/img/favicon.ico" />
+        <link rel="shortcut icon" href="{!! base_path() !!}/public/img/favicon.png" />
         <link href="{{ base_path() . '/public/assets/layouts/layout/css/downloadPdfPrint/printBioData.css' }}"
             rel="stylesheet" type="text/css" />
         <link href="{{ base_path() . '/public/assets/layouts/layout/css/downloadPdfPrint/courseReportPdf.css' }}"
             rel="stylesheet" type="text/css" />
-        <link href="{{ base_path() . '/public/assets/layouts/layout/css/downloadPdfPrint/pdf.css' }}" rel="stylesheet"
-            type="text/css" />
+        {{-- <link href="{{ base_path() . '/public/assets/layouts/layout/css/downloadPdfPrint/pdf.css' }}" rel="stylesheet"
+            type="text/css" /> --}}
     @endif
 </head>
 
 <body>
-    <header>
-        <h4 class="text-center uppercase-r">@lang('label.RESTRICTED')</h4>
-    </header>
-    <!--        <div class="header-course-report">
-                    <h4 class="text-center uppercase-r">@lang('label.RESTRICTED')</h4>
-                </div>-->
+       <!-- For Using Conditon based report generate -->
+       @php
+       $isPdf = Request::get('view') == 'pdf'? true:false;
+      @endphp
+ 
     <div class="col-md-12">
         <div class="portlet box green">
             <div class="portlet-body">
                 <div id="reportBody">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="text-center signal-center-style">@lang('label.EAST_BENGAL_REGIMENTAL_CENTER')</div>
+                            <div class="text-center signal-center-style">@lang('label.ARTILLERY_CENTER_AND_SCHOOL')</div>
                             <div class="logo text-center">
                                 @if (Request::get('view') == 'pdf')
-                                    <img src="{!! base_path() !!}/public/img/logo.png" alt="RTMS Logo"
+                                    <img src="{!! base_path() !!}/public/img/logo.png" alt="ACNS Logo"
                                         height="150px" />
                                 @else
-                                    <img src="{{ URL::to('/') }}/public/img/logo.png" alt="RTMS Logo" height="150px" />
+                                    <img src="{{ URL::to('/') }}/public/img/logo.png" alt="ACNS Logo" height="100px" width="100px"/>
                                 @endif
 
 
@@ -55,7 +53,7 @@
                             </div>
                         </div>
                     </div>
-                    <!-- START:: User Basic Info -->
+            {{-- Recruit Basic Info Start --}}
                     <div class="portlet-body">
                         <div class="row">
                             <div class="col-md-12 margin-top-20 duration-style">
@@ -68,8 +66,8 @@
                                 <div class="table-responsive">
                                     <table class="table table-hover table-bordered">
                                         <tbody>
-                                            <tr>
-                                                <td>
+                                            <tr class="table-bordered">
+                                                <td class="table-bordered">
                                                     @if (!empty($recruitInfo->recruit_no))
                                                         <span class="bold">@lang('label.RECRUIT_NO'):
                                                             {{ $recruitInfo->recruit_no }}</span>
@@ -78,20 +76,20 @@
                                                             {{ $recruitInfo->army_no }}</span>
                                                     @endif
                                                 </td>
-                                                <td class="text-left"><span
+                                                <td class="text-left table-bordered"><span
                                                         class="bold">@lang('label.RANK_RECT')/@lang('label.TRADE'):
                                                         {{ !empty($recruitTradeInfo) ? $recruitTradeInfo->name : '' }}</span>
                                                 </td>
-                                                <td class="text-left"><span class="bold">@lang('label.NAME'):
+                                                <td class="text-left table-bordered"><span class="bold">@lang('label.NAME'):
                                                         {{ $recruitInfo->full_name }}</span></td>
                                             </tr>
-                                            <tr>
-                                                <td><span class="bold">@lang('label.DATE_OF_BIRTH'):
+                                            <tr  class="table-bordered">
+                                                <td  class="table-bordered"><span class="bold">@lang('label.DATE_OF_BIRTH'):
                                                         {{ Helper::printDate($recruitInfo->date_of_birth) }}</span>
                                                 </td>
-                                                <td class="text-left"><span class="bold">@lang('label.HEIGHT'):
+                                                <td class="text-left table-bordered"><span class="bold">@lang('label.HEIGHT'):
                                                         {{ $recruitInfo->height }} @lang('label.FEET')</span></td>
-                                                <td class="text-left"><span class="bold">@lang('label.TRANSFERRED_UNIT'):
+                                                <td class="text-left table-bordered"><span class="bold">@lang('label.TRANSFERRED_UNIT'):
                                                         {{ !empty($recruitUnitInfo->name) ? $recruitUnitInfo->name : __('label.N_A') }}</span>
                                                 </td>
                                             </tr>
@@ -101,151 +99,210 @@
                             </div>
                         </div>
                     </div>
-                    <!--physical-->
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="row">
-                                <div class="col-md-6 margin-bottom-10">
-                                    <span class="bold">1. </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
-                                        class="border-style-r2 bold">@lang('label.PHYSICAL_FITNESS').</span>
+            {{-- Recruit Basic Info End --}}
+
+            {{-- Physical Fitness Start --}}
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-md-6 margin-bottom-10">
+                                        <span class="bold">1. </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                            class="border-style-r2 bold">@lang('label.PHYSICAL_FITNESS').</span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="table-responsive margin-left-r">
-                                <table class="table borderless">
-                                    <tbody>
-                                        <tr>
-                                            <!--type 1-->
-                                            <td>
-                                                <div class="form-group margin-bottom-0">
-                                                    <div class="mt-checkbox-inline">
-                                                        <label>
-                                                            A.&nbsp;&nbsp;&nbsp; <span
-                                                                class="bold">@lang('label.STANDARD'): </span>
-                                                        </label>
-                                                        @if (strpos($recruitDataArr['physicalFitnessResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['physicalFitnessResult'] }}
-                                                        @else
-                                                            <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['physicalFitnessResult'] == '1' ? 'checked' : '' }}
-                                                                    disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
+                                <div class="table-responsive margin-left-r">
+                                    <table class="table borderless">
+                                        <tbody>
+                                            <tr>
+                                                <!--type 1-->
+                                                <td>
+                                                    <div class="form-group margin-bottom-0">
+                                                        <div class="mt-checkbox-inline">
+                                                            <label>
+                                                                A.&nbsp;&nbsp;&nbsp; <span
+                                                                    class="bold">@lang('label.STANDARD'): </span>
                                                             </label>
-                                                            <span class="course-report-breck-sl">&#47;</span>
-                                                            <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['physicalFitnessResult'] == '2' ? 'checked' : '' }}
-                                                                    disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
-                                                            </label>
-                                                            <span class="course-report-breck-sl">&#47;</span>
-                                                            <label class="mt-checkbox">
-                                                                @if (request()->view == 'print')
-                                                                    <input type="checkbox"
-                                                                        {{ $recruitDataArr['physicalFitnessResult'] == '3' ? 'checked' : '' }}
-                                                                        disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                    <span class="course-report-checkbox"></span>
-                                                                @else
-                                                                    <input type="checkbox"
-                                                                        {{ $recruitDataArr['physicalFitnessResult'] == '3' ? 'checked' : '' }}
-                                                                        disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                    <span class="course-report-checkbox"></span>
-                                                                    <span
-                                                                        style="font-family: DejaVu Sans, sans-serif;">✔</span>
+                                                            @if (empty($recruitDataArr['physicalFitnessResultPercentage']))
+                                                               @lang('label.N_A')
+                                                            @else
+                                                                    <!--For Pdf printing tick mark-->
+                                                                    @if($isPdf && $recruitDataArr['physicalFitnessResultPercentage'] == '1' )
+                                                                    <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                                    @endif
+                                                                    <!--End Pdf-->
+
+                                                                {{-- Print Start --}}
+                                                                <label class="mt-checkbox">
+                                                                    <input type={{ $isPdf?"hidden":"checkbox" }}  
+                                                                        {{ $recruitDataArr['physicalFitnessResultPercentage'] == '1' ? 'checked' : '' }}
+                                                                        disabled> @lang('label.GOOD')
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])>  </span>
+                                                                </label>
+                                                                {{-- Print End --}}
+
+                                                                <span class="course-report-breck-sl">&#47;</span>
+                                                                 <!--For Pdf printing tick mark-->
+                                                                 @if($isPdf && $recruitDataArr['physicalFitnessResultPercentage'] == '2' )
+                                                                 <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                                 @endif
+                                                                 <!--End Pdf-->
+
+                                                             {{--Print Start  --}}
+                                                                <label class="mt-checkbox">
+                                                                    <input type={{ $isPdf?"hidden":"checkbox" }}  
+                                                                        {{ $recruitDataArr['physicalFitnessResultPercentage'] == '2' ? 'checked' : '' }}
+                                                                        disabled> @lang('label.SATISFACTORY')
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])>  </span>
+                                                                </label>
+                                                            {{-- Print End  --}}
+
+                                                                <span class="course-report-breck-sl">&#47;</span>
+
+                                                                <!--For Pdf printing tick mark-->
+                                                                @if($isPdf && $recruitDataArr['physicalFitnessResultPercentage'] == '3' )
+                                                                <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
                                                                 @endif
-                                                            </label>
-                                                        @endif
+                                                                <!--End Pdf-->
+
+                                                                {{-- Print Start --}}
+                                                                <label class="mt-checkbox">
+                                                                        <input type={{ $isPdf?"hidden":"checkbox" }}  
+                                                                            {{ $recruitDataArr['physicalFitnessResultPercentage'] == '3' ? 'checked' : '' }}
+                                                                            disabled> @lang('label.NEED_DEVELOPMENT')
+                                                                            <span @class(["course-report-checkbox"=>!$isPdf,])>  </span>
+                                                                    
+                                                                </label>
+                                                                {{-- Print End --}}
+                                                            @endif
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <!--type 2-->
-                                            <td> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_TITLE_ONE'):
-                                                </span>{{ !empty($targetArr->pt->remark) ? $targetArr->pt->remark . '.' : __('label.N_A') }}
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <!--type 2-->
+                                                <td> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_TITLE_ONE'):
+                                                    </span>{{ !empty($targetArr->pt->remark) ? $targetArr->pt->remark . '.' : __('label.N_A') }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <!--End physical-->
-                    <!--Drill-->
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="row">
-                                <div class="col-md-6 margin-bottom-10">
-                                    <span class="bold">2. </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
-                                        class="border-style-r2 bold">@lang('label.DRILL').</span>
-                                </div>
+            {{-- Physical Fitness End --}}
+
+            {{-- Drill Start --}}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-6 margin-bottom-10">
+                                <span class="bold">2. </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="border-style-r2 bold">@lang('label.DRILL').</span>
                             </div>
-                            <div class="table-responsive margin-left-r">
-                                <table class="table borderless">
-                                    <tbody>
-                                        <tr>
-                                            <!--type 3-->
-                                            <td>
-                                                <div class="form-group margin-bottom-0">
-                                                    <div class="mt-checkbox-inline">
-                                                        <label>
-                                                            A.&nbsp;&nbsp;&nbsp; <span
-                                                                class="bold">@lang('label.STANDARD'): </span>
-                                                        </label>
-                                                        @if (strpos($recruitDataArr['drillResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['drillResult'] }}
-                                                        @else
-                                                            <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['drillResult'] == '1' ? 'checked' : '' }}
-                                                                    disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
-                                                            </label>
-                                                            <span class="course-report-breck-sl">&#47;</span>
-                                                            <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['drillResult'] == '2' ? 'checked' : '' }}
-                                                                    disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
-                                                            </label>
-                                                            <span class="course-report-breck-sl">&#47;</span>
-                                                            <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['drillResult'] == '3' ? 'checked' : '' }}
-                                                                    disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                <span class="course-report-checkbox"></span>
-                                                            </label>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <!--type 4 to type 9-->
-                                            <td> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_TITLE_two')
-                                                    :</span><br />
-                                                <div class="margin-left-r">
-                                                    <?php
-                                                    $sl = 1;
-                                                    ?>
-                                                    @if (!empty($drillFinalArr))
-                                                        @foreach ($drillFinalArr as $item)
-                                                            ({{ $sl++ }})
-                                                            &nbsp;{{ !empty($item) ? $item . '.' : __('label.N_A') }}<br />
-                                                        @endforeach
+                        </div>
+                        <div class="table-responsive margin-left-r">
+                            <table class="table borderless">
+                                <tbody>
+                                    <tr>
+                                        <!--type 3-->
+                                        <td>
+                                            <div class="form-group margin-bottom-0">
+                                                <div class="mt-checkbox-inline">
+                                                    <label>
+                                                        A.&nbsp;&nbsp;&nbsp; <span
+                                                            class="bold">@lang('label.STANDARD'): </span>
+                                                    </label>
+                                                    @if (empty($recruitDataArr['drillResultPercentage']))
+                                                      @lang('label.N_A')
                                                     @else
-                                                        @lang('label.N_A')
+                                                    
+                                                        <!--For Pdf printing tick mark-->
+                                                        @if($isPdf && $recruitDataArr['drillResultPercentage'] == '1')
+                                                        <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                        @endif
+                                                        <!--End Pdf-->
+
+                                                        {{--Print Start  --}}
+                                                        <label class="mt-checkbox">
+                                                              <!--Input type changed based on report type -->
+                                                              <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{ $recruitDataArr['drillResultPercentage'] == '1' ? 'checked' : '' }}
+                                                                disabled> @lang('label.GOOD')
+                                                            <span @class(["course-report-checkbox"=>!$isPdf,])></span>
+                                                        </label>
+                                                        {{-- End Print --}}
+                                                        
+                                                        <span class="course-report-breck-sl">&#47;</span>
+
+                                                         <!--For Pdf printing tick mark-->
+                                                         @if($isPdf && $recruitDataArr['drillResultPercentage'] == '2')
+                                                         <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                         @endif
+                                                         <!--End Pdf-->
+
+                                                        {{-- Print Start --}}
+                                                        <label class="mt-checkbox">
+                                                              <!--Input type changed based on report type -->
+                                                              <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{ $recruitDataArr['drillResultPercentage'] == '2' ? 'checked' : '' }}
+                                                                disabled> @lang('label.SATISFACTORY')
+                                                            <span @class(["course-report-checkbox"=>!$isPdf,])></span>
+                                                        </label>
+                                                        {{-- End Print --}}
+
+                                                        <span class="course-report-breck-sl">&#47;</span>
+
+                                                         <!--For Pdf printing tick mark-->
+                                                         @if($isPdf && $recruitDataArr['drillResultPercentage'] == '3')
+                                                         <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                         @endif
+                                                         <!--End Pdf-->
+
+                                                         {{-- Print Start --}}
+                                                        <label class="mt-checkbox">
+
+                                                            <!--Input type changed based on report type -->
+                                                            <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{ $recruitDataArr['drillResultPercentage'] == '3' ? 'checked' : '' }}
+                                                                disabled> @lang('label.NEED_DEVELOPMENT')
+                                                           <span @class(["course-report-checkbox"=>!$isPdf,])></span>
+                                                        </label>
+                                                        {{-- End Print --}}
                                                     @endif
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <!--type 4 to type 9-->
+                                        <td> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_IF_ANY')
+                                                :</span><br />
+                                            <div class="margin-left-r">
+                                                <?php
+                                                $sl = 1;
+                                                ?>
+                                                 @if (!empty($targetArr->drill->remarks))
+                                                 @foreach ($targetArr->drill->remarks as $item)
+                                                   @if(!empty($item))
+                                                     ({{ $sl++ }})
+                                                     &nbsp;{{ !empty($item) ? $drillArr[$item].(isset($targetArr->drill->text)? " : {$targetArr->drill->text}" :'')  :''}}<br />
+
+                                                    @endif    
+                                                 @endforeach
+                                                @else
+                                                    @lang('label.N_A')
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                    <!--End Drill-->
-                    <!--firing-->
+                </div>
+            {{-- Drill End --}}
+
+            {{-- Firing Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -269,35 +326,63 @@
                                                                 class="margin-left-r">(1)&nbsp;&nbsp;&nbsp;</span><span
                                                                 class="bold">@lang('label.STANDARD'): </span>
                                                         </label>
-                                                        @if (strpos($recruitDataArr['firingSmallArmsResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['firingSmallArmsResult'] }}
+                                                        @if (empty($recruitDataArr['firingSmallArmsResultPercentage']))
+                                                           @lang('label.N_A')
                                                         @else
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['firingSmallArmsResultPercentage'] == '1')
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            <!-- Print Start -->
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['firingSmallArmsResult'] == '1' ? 'checked' : '' }}
+                                                                {{-- Input type changed based on report type --}}
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['firingSmallArmsResultPercentage'] == '1' ? 'checked' : '' }}
                                                                     disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                            {{-- End Print --}}
                                                             <span class="course-report-breck-sl">&#47;</span>
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['firingSmallArmsResultPercentage'] == '2')
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['firingSmallArmsResult'] == '2' ? 'checked' : '' }}
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['firingSmallArmsResultPercentage'] == '2' ? 'checked' : '' }}
                                                                     disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                         {{-- End Print --}}
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['firingSmallArmsResultPercentage'] == '3')
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+                                                            
+                                                            {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['firingSmallArmsResult'] == '3' ? 'checked' : '' }}
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['firingSmallArmsResultPercentage'] == '3' ? 'checked' : '' }}
                                                                     disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                         @endif
                                                     </div>
                                                 </div>
                                                 <!--type 11-->
                                                 <span class="margin-left-r">(2)&nbsp;&nbsp;&nbsp;</span><span
-                                                    class="bold">@lang('label.REMARKS_TITLE_three'):</span>
+                                                    class="bold">@lang('label.REMARKS_IF_ANY'):</span>
                                                 @if (!empty($targetArr->firing->small_remarks))
                                                     {{ $targetArr->firing->small_remarks }}.
                                                 @else
@@ -316,35 +401,65 @@
                                                                 class="margin-left-r">(1)&nbsp;&nbsp;&nbsp;</span><span
                                                                 class="bold">@lang('label.STANDARD'): </span>
                                                         </label>
-                                                        @if (strpos($recruitDataArr['grenadeFiringResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['grenadeFiringResult'] }}
+                                                        @if (empty($recruitDataArr['grenadeFiringResultPercentage']))
+                                                            @lang('label.N_A')
                                                         @else
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['grenadeFiringResultPercentage'] == '1')
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                             {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['grenadeFiringResult'] == '1' ? 'checked' : '' }}
+
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['grenadeFiringResultPercentage'] == '1' ? 'checked' : '' }}
                                                                     disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                             <!--For Pdf printing tick mark-->
+                                                              @if($isPdf && $recruitDataArr['grenadeFiringResultPercentage'] == '2')
+                                                              <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                              @endif
+                                                              <!--End Pdf-->
+
+                                                              {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['grenadeFiringResult'] == '2' ? 'checked' : '' }}
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['grenadeFiringResultPercentage'] == '2' ? 'checked' : '' }}
                                                                     disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
+                                                             <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                             <!--For Pdf printing tick mark-->
+                                                             @if($isPdf && $recruitDataArr['grenadeFiringResultPercentage'] == '3')
+                                                             <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                             @endif
+                                                             <!--End Pdf-->
+
+                                                          {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['grenadeFiringResult'] == '3' ? 'checked' : '' }}
+                                                              <input  type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['grenadeFiringResultPercentage'] == '3' ? 'checked' : '' }}
                                                                     disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                          {{-- Print End --}}
+
                                                         @endif
                                                     </div>
                                                 </div>
                                                 <!--type 13-->
                                                 <span class="margin-left-r">(2)&nbsp;&nbsp;&nbsp;</span><span
-                                                    class="bold">@lang('label.REMARKS_TITLE_three'):</span>
+                                                    class="bold">@lang('label.REMARKS_IF_ANY'):</span>
                                                 @if (!empty($targetArr->firing->grenade_remarks))
                                                     {{ $targetArr->firing->grenade_remarks }}.
                                                 @else
@@ -358,8 +473,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end firing-->
-                    <!--assult-->
+            {{-- Firing End --}}
+
+            {{-- Assault Course Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -380,29 +496,57 @@
                                                             A.&nbsp;&nbsp;&nbsp; <span
                                                                 class="bold">@lang('label.STANDARD'): </span>
                                                         </label>
-                                                        @if (strpos($recruitDataArr['assaultCourseResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['assaultCourseResult'] }}
+                                                        @if (empty($recruitDataArr['assaultCourseResultPercentage']))
+                                                          @lang('label.N_A')
                                                         @else
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['assaultCourseResultPercentage'] == '1' )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['assaultCourseResult'] == '1' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['assaultCourseResultPercentage'] == '1' ? 'checked' : '' }}
                                                                     disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- End Print --}}
+                                                        
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['assaultCourseResultPercentage'] == '2' )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                          {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['assaultCourseResult'] == '2' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['assaultCourseResultPercentage'] == '2' ? 'checked' : '' }}
                                                                     disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{--Print End  --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['assaultCourseResultPercentage'] == '3' )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                        {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['assaultCourseResult'] == '3' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                    {{ $recruitDataArr['assaultCourseResultPercentage'] == '3' ? 'checked' : '' }}
                                                                     disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                        {{-- Print End --}}
                                                         @endif
                                                     </div>
                                                 </div>
@@ -410,7 +554,7 @@
                                         </tr>
                                         <tr>
                                             <!--type 15-->
-                                            <td> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_TITLE_FOUR'): </span>
+                                            <td> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_IF_ANY'): </span>
                                                 @if (!empty($targetArr->assault->remarks))
                                                     {{ $targetArr->assault->remarks }}.
                                                 @else
@@ -423,7 +567,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end assult-->
+            {{-- Assault Course End --}}
+
+            {{-- Bayonet Fighting Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -441,8 +587,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end final result-->
-                    <!--MAP_STRUCTURE-->
+            {{-- Bayonet Fighting End --}}
+            
+            {{-- Map Structure (BMR) Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -486,21 +633,42 @@
                                                         </label>
                                                         &nbsp;&nbsp;&nbsp;
 
-                                                        @if (strpos($recruitDataArr['bmrWrittenResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['bmrWrittenResult'] }}
+                                                        @if (empty($recruitDataArr['bmrWrittenPercentage']))
+                                                            @lang('label.N_A')
                                                         @else
+
+                                                          <!--For Pdf printing tick mark-->
+                                                          @if($isPdf && $recruitDataArr['bmrWrittenPercentage'] == '1'  )
+                                                          <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                          @endif
+                                                          <!--End Pdf-->
+
+                                                          {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['bmrWrittenResult'] == '1' ? 'checked' : '' }}
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['bmrWrittenPercentage'] == '1' ? 'checked' : '' }}
                                                                     disabled> @lang('label.PASS')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                        {{-- Print End --}}
+
+                                                        <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['bmrWrittenPercentage'] == '2'  )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
+
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['bmrWrittenResult'] == '2' ? 'checked' : '' }}
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['bmrWrittenPercentage'] == '2' ? 'checked' : '' }}
                                                                     disabled> @lang('label.FAIL')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
                                                         @endif
 
                                                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Obtained Marks:
@@ -522,25 +690,40 @@
                                                         </label>
 
                                                         &nbsp;&nbsp;&nbsp;
-                                                        @if (strpos($recruitDataArr['bmrPracticalResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['bmrPracticalResult'] }}
+                                                        @if (empty($recruitDataArr['bmrPracticalPercentage']))
+                                                            @lang('label.N_A')
                                                         @else
-                                                            @lang('label.PASS')
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['bmrPracticalPercentage'] == '1' )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                           <!--End Pdf-->
+
+                                                           {{-- Print Start --}}                                                    
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['bmrPracticalResult'] == '1' ? 'checked' : '' }}
-                                                                    disabled>
-                                                                <span class="course-report-checkbox"></span>
+                                                                <input  type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['bmrPracticalPercentage'] == '1' ? 'checked' : '' }}
+                                                                    disabled> @lang('label.PASS')
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
-                                                            {{-- <span class="course-report-breck-sl">&#47;</span> --}}
+                                                            {{-- Print End --}}
 
-                                                            @lang('label.FAIL')
+
+                                                            <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && $recruitDataArr['bmrPracticalPercentage'] == '2' )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                           <!--End Pdf-->
+
+                                                           {{-- Print Start --}}
                                                             <label class="mt-checkbox">
 
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['bmrPracticalResult'] == '2' ? 'checked' : '' }}
-                                                                    disabled>
-                                                                <span class="course-report-checkbox"></span>
+                                                                 <input  type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['bmrPracticalPercentage'] == '2' ? 'checked' : '' }}
+                                                                    disabled>  @lang('label.FAIL')
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
                                                         @endif
 
@@ -576,8 +759,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end MAP_STRUCTURE-->
-                    <!--boxing-->
+            {{-- Map Structure (BMR) End --}}
+
+            {{-- Boxing Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -592,33 +776,62 @@
                                         <tr>
                                             <!--type 22-->
                                             <td>
-                                                @if (!empty($recruitDataArr['boxingInfo']->physical_id))
+                                                @if (!empty($targetArr->boxing->physical_fitness))
                                                     <div class="form-group margin-bottom-0">
                                                         <div class="mt-checkbox-inline">
                                                             <label>
                                                                 A.&nbsp;&nbsp;&nbsp; <span
                                                                     class="bold">@lang('label.PHYSICAL_FITNESS'): </span>
                                                             </label>
+
+                                                              <!--For Pdf printing tick mark-->
+                                                              @if($isPdf && isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '1') )
+                                                              <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                              @endif
+                                                             <!--End Pdf-->
+
+                                                             {{-- Start Print --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->physical_id == '1' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '1') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- End Print --}}
                                                             <span class="course-report-breck-sl">&#47;</span>
-                                                            <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->physical_id == '2' ? 'checked' : '' }}
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '2') )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+                                                            
+                                                            {{-- Print Start --}}
+                                                            <label class="mt-checkbox">   
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '2') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                              <!--For Pdf printing tick mark-->
+                                                              @if($isPdf && isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '3') )
+                                                              <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                              @endif
+                                                              <!--End Pdf-->
+
+                                                              {{-- Start Print --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->physical_id == '3' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->physical_fitness) && ($targetArr->boxing->physical_fitness == '3') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+
+                                                            {{-- End Print --}}
 
                                                         </div>
                                                     </div>
@@ -630,33 +843,62 @@
                                             </td>
                                             <!--type 23-->
                                             <td>
-                                                @if (!empty($recruitDataArr['boxingInfo']->mental_id))
+                                                @if (!empty($targetArr->boxing->mental_courage))
                                                     <div class="form-group margin-bottom-0">
                                                         <div class="mt-checkbox-inline">
                                                             <label>
                                                                 B.&nbsp;&nbsp;&nbsp; <span
                                                                     class="bold">@lang('label.MENTAL_COURAGE'):</span>
                                                             </label>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '1') )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->mental_id == '1' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '1') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '2') )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->mental_id == '2' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '2') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                              <!--For Pdf printing tick mark-->
+                                                              @if($isPdf && isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '3') )
+                                                              <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                              @endif
+                                                              <!--End Pdf-->
+
+                                                              {{-- Start Print --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->mental_id == '3' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->mental_courage) && ($targetArr->boxing->mental_courage == '3') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- End Print --}}
 
                                                         </div>
                                                     </div>
@@ -670,63 +912,111 @@
                                         <tr>
                                             <!--type 24-->
                                             <td>
-                                                @if (!empty($recruitDataArr['boxingInfo']->state_id))
+                                                @if (!empty($targetArr->boxing->result))
                                                     <div class="form-group margin-bottom-0">
                                                         <div class="mt-checkbox-inline">
                                                             <label>
                                                                 C.&nbsp;&nbsp;&nbsp; <span
-                                                                    class="bold">@lang('label.STATE'): </span>
+                                                                    class="bold">@lang('label.RESULT'): </span>
                                                             </label>
-                                                            <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->state_id == '1' ? 'checked' : '' }}
+                                                            
+                                                              <!--For Pdf printing tick mark-->
+                                                              @if($isPdf && isset($targetArr->boxing->result) && ($targetArr->boxing->result == '1') )
+                                                              <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                              @endif
+                                                              <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
+                                                              <label class="mt-checkbox">
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->result) && ($targetArr->boxing->result == '1') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.WINNER')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                             <!--For Pdf printing tick mark-->
+                                                             @if($isPdf && isset($targetArr->boxing->result) && ($targetArr->boxing->result == '2') )
+                                                             <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                             @endif
+                                                             <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->state_id == '2' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->result) && ($targetArr->boxing->result == '2') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.VANQUISHED')
-                                                                <span class="course-report-checkbox"></span>
+                                                                 <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
                                                         </div>
                                                     </div>
                                                 @else
-                                                    C.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.STATE'):
+                                                    C.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.RESULT'):
                                                     </span>
                                                     @lang('label.N_A').
                                                 @endif
                                             </td>
                                             <!--type 25-->
                                             <td>
-                                                @if (!empty($recruitDataArr['boxingInfo']->overall_std_id))
+                                                @if (!empty($targetArr->boxing->overall_standard))
                                                     <div class="form-group margin-bottom-0">
                                                         <div class="mt-checkbox-inline">
                                                             <label>
                                                                 D.&nbsp;&nbsp;&nbsp; <span
                                                                     class="bold">@lang('label.OVERALL_STANDARD'): </span>
                                                             </label>
+
+                                                                <!--For Pdf printing tick mark-->
+                                                                @if($isPdf && isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '1') )
+                                                                <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                                @endif
+                                                                <!--End Pdf-->
+
+                                                                {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->overall_std_id == '1' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '1') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.GOOD')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '2') )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->overall_std_id == '2' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '2') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.SATISFACTORY')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
+
                                                             <span class="course-report-breck-sl">&#47;</span>
+
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf && isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '3') )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Start Print --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['boxingInfo']->overall_std_id == '3' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}}
+                                                                {{  isset($targetArr->boxing->overall_standard) && ($targetArr->boxing->overall_standard == '3') ?  'checked' : ''  }}
                                                                     disabled> @lang('label.NEED_DEVELOPMENT')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])></span>
                                                             </label>
+                                                            {{-- Print End --}}
                                                         </div>
                                                     </div>
                                                 @else
@@ -741,14 +1031,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end boxing-->
+            {{-- Boxing End --}}
 
-
-
-
-                    {{-- GMT Start --}}
-
-
+            {{-- GMT Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -772,26 +1057,45 @@
                                                         &nbsp;&nbsp;&nbsp;
 
                                                         <!-- START::ARPITA -->
-                                                        @if (strpos($recruitDataArr['gmtWrittenResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['gmtWrittenResult'] }}
+                                                        @if (empty($recruitDataArr['gmtWrittenPercentage']))
+                                                            @lang('label.N_A')
                                                         @else
+                                                            <!--For Pdf printing tick mark-->
+                                                            @if($isPdf &&  $recruitDataArr['gmtWrittenPercentage'] == '1'  )
+                                                            <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                            @endif
+                                                           <!--End Pdf-->
+
+                                                           {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['gmtWrittenResult'] == '1' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['gmtWrittenPercentage'] == '1' ? 'checked' : '' }}
                                                                     disabled> @lang('label.PASS')
-                                                                <span class="course-report-checkbox"></span>
+                                                                <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                          {{-- Print End --}}
+                                                         <span class="course-report-breck-sl">&#47;</span>
+
+                                                             <!--For Pdf printing tick mark-->
+                                                             @if($isPdf &&  $recruitDataArr['gmtWrittenPercentage'] == '2'  )
+                                                             <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                             @endif
+                                                            <!--End Pdf-->
+
+                                                            {{-- Start Print --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['gmtWrittenResult'] == '2' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['gmtWrittenPercentage'] == '2' ? 'checked' : '' }}
                                                                     disabled> @lang('label.FAIL')
-                                                                <span class="course-report-checkbox"></span>
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
                                                             </label>
+                                                            {{-- End Print --}}
                                                         @endif
 
                                                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Obtained Marks:
                                                         {{ $recruitDataArr['gmtWrittenPercentage'] }}
-                                                        <!-- END::ARPITA -->
+                                                       
+                                                        
                                                     </div>
                                                 </div>
                                             </td>
@@ -809,26 +1113,41 @@
                                                         </label>
 
                                                         &nbsp;&nbsp;&nbsp;
-                                                        @if (strpos($recruitDataArr['gmtPracticalResult'], 'N/A') !== false)
-                                                            {{ $recruitDataArr['gmtPracticalResult'] }}
+                                                        @if (empty($recruitDataArr['gmtPracticalPercentage']))
+                                                           @lang('label.N_A')
                                                         @else
-                                                            @lang('label.PASS')
+                                                         <!--For Pdf printing tick mark-->
+                                                         @if($isPdf &&  $recruitDataArr['gmtPracticalPercentage'] == '1'  )
+                                                         <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                         @endif
+                                                        <!--End Pdf-->
+                                                           
+                                                        {{-- Print Start --}}
                                                             <label class="mt-checkbox">
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['gmtPracticalResult'] == '1' ? 'checked' : '' }}
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['gmtPracticalPercentage'] == '1' ? 'checked' : '' }}
+                                                                    disabled> @lang('label.PASS')
+                                                                    <span @class(["course-report-checkbox"=>!$isPdf,])> </span>
+                                                            </label>
+                                                        {{-- Print End  --}}
+                                                            <span class="course-report-breck-sl">&#47;</span>
+
+                                                        <!--For Pdf printing tick mark-->
+                                                        @if($isPdf &&  $recruitDataArr['gmtPracticalPercentage'] == '2'  )
+                                                        <span style="font-family: DejaVu Sans, sans-serif;border:1px solid black"> ✔ </span>
+                                                        @endif
+                                                        <!--End Pdf-->
+
+
+                                                       {{-- Start Print --}}
+                                                            <label class="mt-checkbox">                                                   
+                                                                <input type={{ $isPdf?"hidden":"checkbox"}} 
+                                                                    {{ $recruitDataArr['gmtPracticalPercentage'] == '2' ? 'checked' : '' }}
                                                                     disabled>
                                                                 <span class="course-report-checkbox"></span>
                                                             </label>
-                                                            {{-- <span class="course-report-breck-sl">&#47;</span> --}}
-
-                                                            @lang('label.FAIL')
-                                                            <label class="mt-checkbox">
-
-                                                                <input type="checkbox"
-                                                                    {{ $recruitDataArr['gmtPracticalResult'] == '2' ? 'checked' : '' }}
-                                                                    disabled>
-                                                                <span class="course-report-checkbox"></span>
-                                                            </label>
+                                                        {{-- End Print --}}
+                                                        
                                                         @endif
 
                                                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Obtained Marks:
@@ -861,101 +1180,83 @@
                         </div>
                     </div>
 
+            {{-- GMT END --}}
 
-
-                    {{-- GMT END --}}
-
-
-
-
-                    <!--final result-->
-                    {{-- <div class="row">
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <div class="col-md-6 margin-bottom-10">
-                                        <span class="bold">8. </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.FINAL_RESULT').</span>
-                                    </div>
-                                </div>
-                                <div class="table-responsive margin-left-r">
-                                    <table class="table borderless">
-                                        <tbody>
-                                            <tr>
-                                                <!--type 26 & 27-->
-                                                <td class="w-41"> A.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.RESULT'): </span>
-                                                    {{Helper::mapReadingBmrGrade($recruitDataArr['finalResultParcentage'])}}.
-                                                </td>
-                                                <!--type 28-->
-                                                <td class="w-59"> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.OBTAINED_NUMBER'): </span>
-                                                    {{Helper::numberFormat($recruitDataArr['finalResultParcentage'])}}@lang('label.PARCENTAGE').
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <!--type 29-->
-                                                <td colspan="2"> C.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_TITLE_FIVE'): </span>
-                                                    @if (!empty($targetArr->final_result->val_4))
-                                                    {{$targetArr->final_result->val_4}}.
-                                                    @else
-                                                    @lang('label.N_A')
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+            <!--final result-->
+                {{-- <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6 margin-bottom-10">
+                                    <span class="bold">8. </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="border-style-r2 bold">@lang('label.FINAL_RESULT').</span>
                                 </div>
                             </div>
-                        </div> --}}
-                    <!--end final result-->
+                            <div class="table-responsive margin-left-r">
+                                <table class="table borderless">
+                                    <tbody>
+                                        <tr>
+                                            <!--type 26 & 27-->
+                                            <td class="w-41"> A.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.RESULT'): </span>
+                                                {{Helper::mapReadingBmrGrade($recruitDataArr['finalResultParcentage'])}}.
+                                            </td>
+                                            <!--type 28-->
+                                            <td class="w-59"> B.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.OBTAINED_NUMBER'): </span>
+                                                {{Helper::numberFormat($recruitDataArr['finalResultParcentage'])}}@lang('label.PARCENTAGE').
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <!--type 29-->
+                                            <td colspan="2"> C.&nbsp;&nbsp;&nbsp; <span class="bold">@lang('label.REMARKS_TITLE_FIVE'): </span>
+                                                @if (!empty($targetArr->final_result->val_4))
+                                                {{$targetArr->final_result->val_4}}.
+                                                @else
+                                                @lang('label.N_A')
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div> --}}
+            <!--end final result-->
 
-                    <!--academic-->
+            {{-- Academic Result Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
                                 <div class="col-md-6 margin-bottom-10">
                                     <span class="bold">9. </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
-                                        class="border-style-r2 bold">@lang('label.ACADEMIC').</span>
+                                        class="border-style-r2 bold ">@lang('label.ACADEMIC').</span>
                                 </div>
                             </div>
                             <div class="table-responsive margin-left-r">
                                 <table class="table table-hover table-bordered">
                                     <thead>
-                                        <tr>
-                                            <th class="text-center">@lang('label.DESCRIPTION')</th>
-                                            <th class="text-center">@lang('label.EXAM')</th>
-                                            <th class="text-center">@lang('label.YEAR_ACHIVEMENT')</th>
-                                            <th class="text-center">@lang('label.DIVISION')</th>
-                                            <th class="text-center">@lang('label.RESULT')</th>
-                                            <th class="text-center">@lang('label.REMARKS')</th>
+                                        <tr class="table-bordered">
+                                            <th class="text-center table-bordered">@lang('label.DESCRIPTION')</th>
+                                            <th class="text-center table-bordered">@lang('label.EXAM')</th>
+                                            <th class="text-center table-bordered">@lang('label.YEAR_ACHIVEMENT')</th>
+                                            <th class="text-center table-bordered">@lang('label.DIVISION')</th>
+                                            <th class="text-center table-bordered">@lang('label.RESULT')</th>
+                                            <th class="text-center table-bordered">@lang('label.REMARKS')</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @if (!$educationLevelArr->isEmpty())
-                                            <?php $i = 0; ?>
-
-                                            <td class="text-left" rowspan="{{ count($educationLevelArr) }}">
-                                                @lang('label.ADMISSION_TIME')</td>
-                                            @foreach ($educationLevelArr as $target)
-                                                @if (Request::get('view') == 'print')
-                                                    <?php
-                                                    if ($i > 0) {
-                                                        echo '<tr>';
-                                                    }
-                                                    ?>
-                                                @else
-                                                    <?php
-                                                    if ($i >= 0) {
-                                                        echo '<tr>';
-                                                    }
-                                                    ?>
-                                                @endif
-                                                <td>{{ $target->academic_name }} </td>
-                                                <td> {{ $target->year_achivement }} </td>
-                                                <td>{{ helper::eduDivision($target->division) }} </td>
-                                                <td>{{ $target->grade }} ({{ $target->result }})</td>
-                                                <td>{{ !empty($target->remarks) ? $target->remarks : 'Nill' }}</td>
-                                                </tr>
-                                                <?php $i++; ?>
-                                                </tr>
-                                            @endforeach
+                                                @foreach ($educationLevelArr as $target)
+                                                <tr class="table-bordered">              
+                                                    @if($loop->first)
+                                                    <td class="text-left table-bordered vcenter" rowspan="{{ count($educationLevelArr) }}">@lang('label.ADMISSION_TIME')</td>   
+                                                    @endif                                                                              
+                                                   <td class="table-bordered">{{ $target->academic_name }} </td>
+                                                    <td class="table-bordered"> {{ $target->year_achivement }} </td>
+                                                    <td class="table-bordered">{{ helper::eduDivision($target->division) }} </td>
+                                                    <td class="table-bordered">{{ $target->grade }} ({{ $target->result }})</td>
+                                                    <td class="table-bordered">{{ !empty($target->remarks) ? $target->remarks : 'Nill' }}</td>
+                                                    </tr>
+                                                 
+                                                    </tr>
+                                                @endforeach
                                         @else
                                             <tr>
                                                 <td colspan="6">@lang('label.N_A')</td>
@@ -966,8 +1267,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end academic-->
-                    <!--character-->
+            {{-- Academic Result End --}}
+
+            {{-- Character Evaluation Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -985,7 +1287,7 @@
                                                     class="bold">@lang('label.LOYALTY'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_1 == $key) {
+                                                if ($targetArr->character->loyalty) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //    $bgColor = "bg-blue-madison bg-font-blue-madison";
@@ -1018,7 +1320,7 @@
                                             </td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_2 == $key) {
+                                                if ($targetArr->character->honesty == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-blue-dark bg-font-blue-dark";
@@ -1037,7 +1339,7 @@
                                                     class="bold">@lang('label.DISCIPLINE'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_3 == $key) {
+                                               if ($targetArr->character->discipline == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-green-meadow bg-font-green-meadow";
@@ -1056,7 +1358,7 @@
                                                     class="bold">@lang('label.RELIABILITY'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_4 == $key) {
+                                                if ($targetArr->character->reliability == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-green-sharp bg-font-green-sharp";
@@ -1075,7 +1377,7 @@
                                                     class="bold">@lang('label.SPONTANEITY'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_5 == $key) {
+                                                if ($targetArr->character->spontaneity == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     //                                                $bgColor = "bg-yellow-soft bg-font-yellow-soft";
@@ -1094,7 +1396,7 @@
                                                     class="bold">@lang('label.RELATIONSHIPS_WITH_CO_WORKERS'): </span></td>
                                             @foreach ($characterValueArr as $key => $item)
                                                 <?php
-                                                if ($targetArr->character->val_6 == $key) {
+                                                if ($targetArr->character->co_operation == $key) {
                                                     $bgColor = 'bg-red bg-font-red';
                                                 } else {
                                                     $bgColor = 'bg-white bg-font-white';
@@ -1113,8 +1415,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end character-->
-                    <!--sports-->
+            {{-- Character Evaluation End --}}
+
+            {{-- Sports & Others Skill Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -1146,8 +1449,9 @@
                             </div>
                         </div>
                     </div>
-                    <!--end sports-->
-                    <!--special skils-->
+            {{-- Sports & Other Skill End --}}
+
+            {{-- Special Skill Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -1159,7 +1463,7 @@
                             <div class="table-responsive margin-left-r">
                                 <table class="table borderless">
                                     <tbody>
-                                        @if (!empty($targetArr->specialist))
+                                        @if (!empty($targetArr->specialist->val_1))
                                             <?php
                                             $i = 0;
                                             ?>
@@ -1185,11 +1489,10 @@
                             </div>
                         </div>
                     </div>
-                    <!--end special skils-->
-                    <!--Overall value-->
+            {{-- Special Skill End --}}
 
-
-                    {{-- <div class="row">
+           {{-- Overall Evaluation Start --}}
+                    <div class="row">
                             <div class="col-md-12">
                                 <div class="row">
                                     <div class="col-md-12 margin-bottom-10">
@@ -1201,18 +1504,17 @@
                                         <tbody>
                                             <tr>
                                                 <td>
-                                                    {{!empty($targetArr->other_Info->val)?$targetArr->other_Info->val:__('label.N_A')}}.
+                                                    {{!empty($targetArr->overall_evaluation)?$targetArr->overall_evaluation:__('label.N_A')}}.
                                                 </td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
-                        </div> --}}
+                        </div>
+           {{-- Overall Evaluation End --}}
 
-
-                    <!--end Overall value-->
-                    <!--FINAL_RESULT-->
+           {{-- Final Result Start --}}
                     <div class="row">
                         <div class="col-md-12">
                             <div class="row">
@@ -1226,17 +1528,17 @@
                                     <div class="table-responsive margin-left-r">
                                         <table class="table table-hover table-bordered">
                                             <thead>
-                                                <tr>
-                                                    <th class="text-center">@lang('label.EARNED_POSITION')</th>
-                                                    <th class="text-center">@lang('label.TOTAL_RECRUIT')</th>
+                                                <tr class="table-bordered">
+                                                    <th class="text-center table-bordered">@lang('label.EARNED_POSITION')</th>
+                                                    <th class="text-center table-bordered">@lang('label.TOTAL_RECRUIT')</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr>
-                                                    <td class="text-center">
+                                                <tr class="table-bordered">
+                                                    <td class="text-center table-bordered">
                                                         {{ $recruitDataArr['rectPosition'] }}
                                                     </td>
-                                                    <td class="text-center">
+                                                    <td class="text-center table-bordered">
                                                         {{ $recruitDataArr['totalRect'] }}
                                                     </td>
                                                 </tr>
@@ -1247,26 +1549,23 @@
                             </div>
                         </div>
                     </div>
-                    <!--end FINAL_RESULT-->
-                    <!--signature-->
+           {{-- Final Result End --}}
+
+            {{-- Signature Start --}}
                     <div class="row margin-top-20">
                         <div class="col-md-12">
                             <div class="table-responsive margin-left-r">
                                 <table class="table borderless">
                                     <tbody>
                                         <tr>
-                                            <td class="text-center col-md-4">
-                                                <div class="border-top-style col-md-offset-1 col-md-9">
-                                                    <span>@lang('label.BATTERY_COMD')</span>
-                                                </div>
-                                            </td>
-                                            <td class="text-center col-md-4">
-                                                <div class="border-top-style col-md-offset-1 col-md-9">
+                                         
+                                            <td class="text-center col-md-4 ">
+                                                <div class="border-top-style col-md-offset-1 col-md-3">
                                                     <span>@lang('label.OIC_COY')</span>
                                                 </div>
                                             </td>
                                             <td class="text-center col-md-4">
-                                                <div class="border-top-style col-md-offset-1 col-md-9">
+                                                <div class="border-top-style col-md-offset-1 col-md-3">
                                                     <span>@lang('label.HEAD_TEACHER')</span>
                                                 </div>
                                             </td>
@@ -1278,15 +1577,11 @@
                                 <table class="table borderless">
                                     <tbody>
                                         <tr>
-                                            <td class="text-center col-md-4">
-                                                <span class="">@lang('label.DATE'):
-                                                </span><span>_____________________</span>
-                                            </td>
-                                            <td class="text-center col-md-4">
+                                            <td class="text-center col-md-6">
                                                 <span class="margin-right-style">@lang('label.DATE'):
                                                 </span></span><span>________________________</span>
                                             </td>
-                                            <td class="text-center col-md-4">
+                                            <td class="text-center col-md-6">
                                                 <span class="margin-right-style">@lang('label.DATE'):
                                                 </span></span><span>________________________</span>
                                             </td>
@@ -1296,8 +1591,8 @@
                             </div>
                         </div>
                     </div>
-                    <!--end signature-->
-                    <!--end div-->
+            {{-- Signature End --}}
+                   
                 </div>
             </div>
         </div>
@@ -1309,7 +1604,7 @@
                     </div>
                 </div>-->
     <footer>
-        <h4 class="text-center uppercase-r">@lang('label.RESTRICTED')</h4>
+        {{-- <h4 class="text-center uppercase-r">@lang('label.RESTRICTED')</h4> --}}
         <table class="table borderless margin-top-20">
             <tr>
                 <td class="borderless text-center">@lang('label.REPORT_GENERATED_ON')

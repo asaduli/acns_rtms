@@ -2,20 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Validator;
 use App\Models\User; //model class
 use App\Models\UserGroup; //model class
 use App\Models\Rank; //model class
 use App\Models\Appointment; //model class
-use Session;
-use Response;
 use Redirect;
-use Auth;
-use Input;
 use File;
-use URL;
 use Hash;
+use Input;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
+
 
 class UserController extends Controller {
 
@@ -32,6 +32,7 @@ class UserController extends Controller {
     }
 
     public function index(Request $request) {
+
         // Security Check *************** access superAdmn / admin
         if (Auth::user()->group_id !=2) {
             return redirect('dashboard');

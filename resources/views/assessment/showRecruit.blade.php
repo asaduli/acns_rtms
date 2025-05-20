@@ -19,33 +19,22 @@
                 <thead>
                     <tr style="outline: 0.5px solid #c3c3c3;">
                         <th class="vcenter">@lang('label.SL_NO')</th>
-                        <th class="text-center vcenter">@lang('label.CHEST_NO')</th>
                         <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                         <th class="text-center vcenter">@lang('label.PHOTO')</th>
                         <th class="vcenter">@lang('label.NAME')</th>
-                        {{-- <th class="text-center vcenter">@lang('label.ARMS_SERVICE')</th> --}}
-                        {{-- @if (!empty($bayonetFightingEvent))
-                        <th class="text-center vcenter">@lang('label.COMPLETED_IN_MINUTE') <span class="text-danger"> * </span></th>
-                        @endif --}}
                         <th class="text-center vcenter">@lang('label.MKS')<span class="text-danger"> * </span>
-                            @if (!empty($recruitArr['eventPartWt']))
-                                <p>({!! Helper::numberformat($recruitArr['eventPartWt']->mark) !!})</p>
-                                {!! Form::hidden('event_part_mark', $recruitArr['eventPartWt']->mark, ['id' => 'eventPartMark']) !!}
+                            @if (!empty($eventWtInfo))
+                                <p>({!! Helper::numberformat($eventWtInfo['mark']) !!})</p>
+                                {!! Form::hidden('event_part_mark', $eventWtInfo['mark'], ['id' => 'eventPartMark']) !!}
                             @endif
                         </th>
-                        <th class="text-center vcenter">@lang('label.WT') @if (!empty($recruitArr['eventPartWt']))
-                                <p>({!! Helper::numberformat($recruitArr['eventPartWt']->weight) !!})</p>
-                                {!! Form::hidden('event_part_wt', $recruitArr['eventPartWt']->weight, ['id' => 'eventPartWt']) !!}
+                        <th class="text-center vcenter">@lang('label.WT')
+                             @if (!empty($eventWtInfo))
+                                <p>({!! Helper::numberformat($eventWtInfo['weight']) !!})</p>
+                                {!! Form::hidden('event_part_wt', $eventWtInfo['weight'], ['id' => 'eventPartWt']) !!}
                             @endif
                         </th>
                         <th class="text-center vcenter">@lang('label.REMARKS') <span class="text-danger"> * </span></th>
-
-                        @if (!empty($boxingCourseEvent))
-                            <th class="text-center vcenter">@lang('label.PHYSICAL_FITNESS') <span class="text-danger"> * </span></th>
-                            <th class="text-center vcenter">@lang('label.MENTAL_COURAGE') <span class="text-danger"> * </span></th>
-                            <th class="text-center vcenter">@lang('label.STATE') <span class="text-danger"> * </span></th>
-                            <th class="text-center vcenter">@lang('label.OVERALL_STANDARD') <span class="text-danger"> * </span></th>
-                        @endif
                         <th class="text-center vcenter">@lang('label.POSITION')</th>
                     </tr>
                 </thead>
@@ -59,12 +48,12 @@
                         ?>
                         @foreach ($recruitArr['recruit'] as $target)
                         @php
-                        $rowOutline = in_array($target->id, $dropRct) ? 'outline: 1px solid red;' : '';
+                        $rowOutline = in_array($target->id, $dropDraftedRecruits) ? 'outline: 0.5px solid #e84b17' : '';
                         @endphp
                             <!-- foreach recruitArr -->
                             <tr style="{{ $rowOutline }}">
                                 <td class="vcenter">{!! ++$sl !!}</td>
-                                <td class="vcenter text-center">{!! $target->army_no !!}</td>
+                                {{-- <td class="vcenter text-center">{!! $target->army_no !!}</td> --}}
                                 <td class="vcenter text-center">
                                     {!! $target->recruit_no !!}
                                     {!! Form::hidden('chest_number[' . $target->id . ']', $target->army_no, [
@@ -111,7 +100,7 @@
                                             : null,
                                         [
                                             'id' => 'mark-' . $target->id,
-                                            'class' => 'form-control integer-decimal-only text-right mark w-75',
+                                            'class' => 'form-control  text-right mark w-75',
                                             'data-id' => $target->id,
                                             'autocomplete' => 'off',
                                             $disabled,
@@ -287,28 +276,28 @@
 
 <script src="{{ asset('public/js/custom.js') }}" type="text/javascript"></script>
 <script type="text/javascript">
-    $(document).ready(function() {
-        $(document).on("keyup", ".mark", function() {
-            var recruitId = $(this).data('id');
-            $('#mark-' + recruitId).css({
-                'border-color': '#E1E1E1'
-            });
-        });
+    // $(document).ready(function() {
+    //     $(document).on("keyup", ".mark", function() {
+    //         var recruitId = $(this).data('id');
+    //         $('#mark-' + recruitId).css({
+    //             'border-color': '#E1E1E1'
+    //         });
+    //     });
 
-        $('.form-control.remarks').on('change', function() {
-            var targetId = $(this).data('recruit');
-            var selectedValue = $(this).val().toLowerCase();
+    //     $('.form-control.remarks').on('change', function() {
+    //         var targetId = $(this).data('recruit');
+    //         var selectedValue = $(this).val().toLowerCase();
 
-            if (selectedValue !== '1' && selectedValue !== '2') {
-                $('#mark-' + targetId).val('0.00');
-                $('#weight_2-' + targetId).val('0.00');
-                $('#weight_6-' + targetId).val('0.00');
+    //         if (selectedValue !== '1' && selectedValue !== '2') {
+    //             $('#mark-' + targetId).val('0.00');
+    //             $('#weight_2-' + targetId).val('0.00');
+    //             $('#weight_6-' + targetId).val('0.00');
 
-            } else {
-                $('#mark-' + targetId).val('');
-                $('#weight_2-' + targetId).val('');
-                $('#weight_6-' + targetId).val('');
-            }
-        });
-    });
+    //         } else {
+    //             $('#mark-' + targetId).val('');
+    //             $('#weight_2-' + targetId).val('');
+    //             $('#weight_6-' + targetId).val('');
+    //         }
+    //     });
+    // });
 </script>
