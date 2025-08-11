@@ -25,9 +25,9 @@
                             <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR') :<span class="text-danger"> *</span></label>
                             <div class="col-md-8">
                                 {!! Form::select('training_year_id', $trainingYearList, request('training_year_id') ?? $trainingYears->where('status', '1')->first()?->id , [
-                                    'class' => 'form-control js-source-states',
-                                    'id' => 'trainingYearId',
-                                ]) !!}
+                                        'class' => 'form-control js-source-states',
+                                        'id' => 'trainingYearId',
+                                    ]) !!}
                                 <span class="text-danger">{{ $errors->first('training_year_id') }}</span>
                             </div>
                         </div>
@@ -89,7 +89,7 @@
                                         'date_of_state',
                                         request('date_of_state'),
                                         ['id' => 'dateOfState', 'class' => 'form-control', 'placeholder' => 'yyyy-mm-dd', 'readonly' => ''],
-                                    ) !!}
+                                        ) !!}
                                     <span class="input-group-btn">
                                         <button class="btn default reset-date" type="button" remove="dateOfState">
                                             <i class="fa fa-times"></i>
@@ -172,6 +172,15 @@
                                                         <td class="text-center"> {{ $target['recruit_count'] - $target['info']->pluck('recruits')->collapse()->count() }} </td>
                                                     </tr>
                                                 @endforeach
+                                                <tr>
+                                                    <td>@lang('label.TOTAL')</td>
+                                                    <td class="text-center"> {{ $targetArr->pluck('recruit_count')->sum() }} </td>
+                                                    @foreach ($targetArr->pluck('info')->collapse()->groupBy('parade_state_name') as $target)
+                                                            <td class="text-center"> {{ $target->pluck('recruits')->collapse()->count() }}</td>
+                                                    @endforeach
+                                                    <td class="text-center"> {{ $targetArr->pluck('info')->collapse()->pluck('recruits')->collapse()->count() }} </td>
+                                                    <td class="text-center"> {{ $targetArr->sum('recruit_count') - $targetArr->pluck('info')->collapse()->pluck('recruits')->collapse()->count() }} </td>
+                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>

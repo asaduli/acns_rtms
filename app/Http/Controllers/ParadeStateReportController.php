@@ -69,6 +69,7 @@ class ParadeStateReportController extends Controller
         $recruits = $batches->where('id', $request->batch_id)
                             ->first()
                             ->recruits()
+                            ->doesntHave('dropLog')
                             ->with(['squads' => function($query) use($batches){
                                         $query->wherePivot('term_id', $batches->where('id', request('batch_id'))->first()->terms()->wherePivot('active', '1')->first()->id);
                                     },
@@ -89,6 +90,7 @@ class ParadeStateReportController extends Controller
                             ->transform(function($item, $key) use($absentParadeParameters, $recruits){
                                 $item->info = collect(json_decode($item->info, true))
                                             ->filter(fn($item, $key) => in_array($item['parade_state'], $absentParadeParameters->whereIn('id', request('absent_ids'))->pluck('id')->all()))
+                                            ->filter(fn($item, $key) => $recruits->where('id', $key)->first())
                                             ->transform(function($item, $key) use($absentParadeParameters, $recruits){
                                                 $item['recruit_name'] = $recruits->where('id', $key)->first()->full_name;
                                                 $item['recruit_photo'] = $recruits->where('id', $key)->first()->photo;
@@ -116,6 +118,7 @@ class ParadeStateReportController extends Controller
                             });
 
         $targetArr = $recruits->flatMap->squads->flatMap->batteries->whereIn('id', $request->collect('battery_ids')->intersect($rctStates->keys()))
+                                                                    ->sortBy('order')
                                                                     ->groupBy('id')->transform(function($item, $key) use($rctStates){
                                                                         return [
                                                                             'battery_id' => $item->first()->id,
@@ -129,15 +132,6 @@ class ParadeStateReportController extends Controller
                                                                         $item['info'] = $item['info']->map(fn($item1, $key1) => ['parade_state_name' => $absentParadeParameters->where('id', $key1)->first()->name, 'recruits' => $item1]);
                                                                         return $item;
                                                                     });
-        $rctStates->transform(function($item,$batteryId){
-
-                        $count = collect($item['info'])->transform(function($info,$id){
-                                              return collect($info)->count();
-                        });
-                        return $count;    
-        })->flatmap(function($item,$key){
-            return $item;
-        })->dd();                                                      
 
         // dd($rctStates, $targetArr);
 
