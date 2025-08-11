@@ -96,8 +96,8 @@
                         <tr>
                             <th class="text-center vcenter">@lang('label.SL_NO')</th>
                             <th class="text-center vcenter">@lang('label.PHOTO')</th>
-                            <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                             <th class="text-center vcenter">@lang('label.ARMY_NO')</th>
+                            <th class="text-center vcenter">@lang('label.RECRUIT_NO')</th>
                             <th class="text-center vcenter">@lang('label.FULL_NAME')</th>
                             {{-- <th class="text-center vcenter">@lang('label.BATTERY')</th> --}}
                             {{-- <th class="text-center vcenter">@lang('label.BATCH')</th> --}}

@@ -121,7 +121,7 @@ class DropRecruitListController extends Controller
                 CONCAT(recruit.height_feet, ".", recruit.height_inch, "\"") as height,
                 drop_logs.remarks as remarks'
             )
-            ->orderBy('recruit.army_no', 'asc')
+            ->orderBy('recruit.recruit_no', 'asc')
             ->when($request->fil_search, function ($query, $searchText) {
                 $query->where('recruit.full_name', 'LIKE', '%' . $searchText . '%');
             })->when($request->fil_batch_id, function ($query, $batchId) {

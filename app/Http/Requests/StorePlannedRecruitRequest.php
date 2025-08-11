@@ -11,11 +11,7 @@ use Illuminate\Validation\Rule;
 
 class StorePlannedRecruitRequest extends FormRequest
 {
-    // public function authorize()
-    // {
-    //     return false;
-    // }
-
+  
     public function rules()
     {
         return [

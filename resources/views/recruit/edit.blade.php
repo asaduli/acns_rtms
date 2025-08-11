@@ -210,6 +210,76 @@
                             </div>
                         </div> --}}
 
+                         <fieldset class="mb-15  border-subtle padding-revert col-md-offset-1">
+                            <legend class="border-revert width-revert margin-revert p-inline-10">@lang('label.EDUCATION')</legend>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="text-center">@lang('label.SSC')</div>
+                                    <hr>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-5" for="sscDivisionId">@lang('label.DIVISION') :<span class="text-danger"> *</span></label>
+                                        <div class="col-md-7">
+                                            {!! Form::select('ssc_division_id', $educationDivisionArr,  $target->educationSsc->division, ['class' => 'form-control js-source-states', 'id' => 'sscDivisionId', 'tabindex'=>'1']) !!}
+                                            <span class="text-danger">{{ $errors->first('ssc_division_id') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-5" for="sscBoardId">@lang('label.BOARD') :<span class="text-danger"> *</span></label>
+                                        <div class="col-md-7">
+                                            {!! Form::select('ssc_board_id', $educationBoardArr,$target->educationSsc->board_id, ['class' => 'form-control js-source-states', 'id' => 'sscBoardId', 'tabindex'=>'1']) !!}
+                                            <span class="text-danger">{{ $errors->first('ssc_board_id') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-5" for="sscGradeId">@lang('label.GRADE') :<span class="text-danger"> *</span></label>
+                                        <div class="col-md-7">
+                                            {!! Form::select('ssc_grade_id', $educationGradeArr, $target->educationSsc->grade_id, ['class' => 'form-control js-source-states', 'id' => 'sscGradeId', 'tabindex'=>'1']) !!}
+                                            <span class="text-danger">{{ $errors->first('ssc_grade_id') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-5" for="sscResult">@lang('label.RESULT') :<span class="text-danger"> *</span></label>
+                                        <div class="col-md-7">
+                                            {!! Form::text('ssc_result', $target->educationSsc->result, ['id'=> 'sscResult', 'class' => 'form-control', 'autocomplete' => 'off', 'tabindex'=>'4']) !!}
+                                            <span class="text-danger">{{ $errors->first('ssc_result') }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="text-center">@lang('label.HSC')</div>
+                                    <hr>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-4" for="hscDivisionId">@lang('label.DIVISION') :</label>
+                                        <div class="col-md-8">
+                                            {!! Form::select('hsc_division_id', $educationDivisionArr, $target->educationHsc->division??null, ['class' => 'form-control js-source-states', 'id' => 'hscDivisionId', 'tabindex'=>'1']) !!}
+                                            <span class="text-danger">{{ $errors->first('hsc_division_id') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-4" for="hscBoardId">@lang('label.BOARD') :</label>
+                                        <div class="col-md-8">
+                                            {!! Form::select('hsc_board_id', $educationBoardArr, $target->educationHsc->board_id??null, ['class' => 'form-control js-source-states', 'id' => 'hscBoardId', 'tabindex'=>'1']) !!}
+                                            <span class="text-danger">{{ $errors->first('hsc_board_id') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-4" for="hscGradeId">@lang('label.GRADE') :</label>
+                                        <div class="col-md-8">
+                                            {!! Form::select('hsc_grade_id', $educationGradeArr, $target->educationHsc->grade_id??null, ['class' => 'form-control js-source-states', 'id' => 'hscGradeId', 'tabindex'=>'1']) !!}
+                                            <span class="text-danger">{{ $errors->first('hsc_grade_id') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-12 mx-0">
+                                        <label class="control-label col-md-4" for="hscResult">@lang('label.RESULT') :</label>
+                                        <div class="col-md-8">
+                                            {!! Form::text('hsc_result', $target->educationHsc->result??null, ['id'=> 'hscResult', 'class' => 'form-control', 'autocomplete' => 'off', 'tabindex'=>'4']) !!}
+                                            <span class="text-danger">{{ $errors->first('hsc_result') }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+
                         <div class="form-group">
                             <label class="control-label col-md-4" for="player">@lang('label.PLAYER') :</label>
                             <div class="col-md-8 checkbox-center md-checkbox has-success">
@@ -222,6 +292,29 @@
                                 <h6 class="text-success">@lang('label.PUT_TICK_MARK_IF_THIS_RECRUIT_ADMITTED_AS_A_PLAYER')</h6>
                             </div>
                         </div>
+                    <fieldset @class(["mb-15", "border-subtle", "padding-revert", "col-md-offset-1",
+                    
+                                  "display-none"=>(empty($target->is_player))&&(empty(old('is_player')))]) id="playerSkill">
+                            <legend class="border-revert width-revert margin-revert p-inline-10">@lang('label.PLAYER_SKILL')</legend>
+
+                         <div class="form-group">
+                                <label class="control-label col-md-4" for="sportSkillId">@lang('label.SKILL_NAME') :</label>
+                                <div class="col-md-8">
+                                    {!! Form::select('sport_skill_id', ['0' => __('label.SELECT_SKILL_OPT')] + $skill->where('type', '1')->pluck('name', 'id')->toArray(), $target->SpecialSkill[0]->rec_skill_id ?? null , ['class' => 'form-control js-source-states', 'id' => 'sportSkillId', 'tabindex'=>'2']) !!}
+                                    <span class="text-danger">{{ $errors->first('sport_skill_id') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label col-md-4" for="sportLevelId">@lang('label.SKILL_LEVEL') :</label>
+                                <div class="col-md-8">
+                                    {!! Form::select('sport_playing_level_id', $skillLevel, $target->SpecialSkill[0]->level ?? null, ['class' => 'form-control', 'id' => 'sportLevelId', 'tabindex'=>'2']) !!}
+                                    <span class="text-danger">{{ $errors->first('sport_playing_level_id') }}</span>
+                                </div>
+                            </div>
+
+                    </fieldset>        
+
 
                         {{-- <div class="form-group interview-remarks">
                             <label class="control-label col-md-4" for="interviewRemarks">@lang('label.INTERVIEW_REMARKS') :</label>
@@ -280,19 +373,20 @@
 <script type="text/javascript">
     $(function () {
 
-        // $('#interviewTaken').on('click', function () {
-        //     if ($(this).is(":checked")) {
-        //         $(".interview-remarks").show();
-        //     } else {
-        //         $("#interviewRemarks").val('');
-        //         $(".interview-remarks").hide();
-        //     }
-        // });
-        // $('#interviewTaken').trigger('click');
-
         $('#tradeId').select2({
             placeholder: "{{ __('label.SELECT_TRADE_OPT') }}",
         });
+ 
+        $('#player').on('change', function() {
+             
+
+            if($(this).is(":checked")){
+
+                $("#playerSkill").show();
+            }else{
+                   $("#playerSkill").hide();
+            }
+            });
     });
 </script>
 @stop

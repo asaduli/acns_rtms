@@ -32,4 +32,12 @@ class DropLog extends Model
     public function recruit(){
         return $this->belongsTo(Recruit::class);
     }
+
+    public function scopeDropped($query,$recruitIdArray=null){
+        $query->where('status',2)
+         ->when($recruitIdArray,function($query,$recruitIdArray){
+             return $query->whereIn('recruit_id',$recruitIdArray);
+         });
+
+    }
 }

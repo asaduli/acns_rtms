@@ -147,16 +147,6 @@ class ArmsServiceController extends Controller {
         }
 
         //Check Dependency before deletion
-        $dependencyArr = ['Recruit' => 'arms_svc_id'];
-
-        foreach($dependencyArr as $model => $key){
-            $namespacedModel = '\\App\\Models\\' . $model;
-            $dependentData = $namespacedModel::where($key, $id)->first();
-            if(!empty($dependentData)){
-                Session::flash('error', __('label.COULD_NOT_DELETE_DATA_HAS_RELATION_WITH_MODEL'). $model);
-                return redirect('armsService' . $pageNumber);
-            }
-        }
 
         if ($target->delete()) {
             Helper :: deleteOrder($this->controller, $target->order);

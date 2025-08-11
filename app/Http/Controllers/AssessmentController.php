@@ -26,6 +26,7 @@ use App\Models\TermToEvent;
 use App\Models\TermToParticular;
 use App\Models\Trade;
 use App\Models\BranchToBatch;
+use App\Models\Remark;
 use App\Models\TrainingYear;
 use Helper;
 use Illuminate\Http\Request;
@@ -33,44 +34,28 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class AssessmentController extends Controller
 {
-    private $remarksArr = [
-        1 => ['remarks' => 'Pass', 'label' => 'success', 'primary' => 'text-white'], 2 => ['remarks' => 'Fail', 'label' => 'danger', 'primary' => 'text-white'], 3 => ['remarks' => 'Absent', 'label' => 'primary', 'primary' => 'text-white'], 4 => ['remarks' => 'CMH', 'label' => 'warning', 'primary' => 'text-white'], 5 => ['remarks' => 'Not Attend', 'label' => 'warning', 'primary' => 'text-white'],
-        6=>['remarks'=>'TMC','label'=>'warning','primary'=>'text-white'],7=>['remarks'=>'Attn C','label'=>'default','primary'=>'text-white'],8=>['remarks'=>'Attn B','label'=>'default','primary'=>'text-white'],9=>['remarks'=>'PPGF','label'=>'info','primary'=>'text-white'],10=>['remarks'=>'OSL/AWOL','label'=>'warning','primary'=>'text-white'],11=>['remarks'=>'COMD','label'=>'info','primary'=>'text-white'],
-        12=>['remarks'=>'Leave','label'=>'danger','primary'=>'text-white']
-    ];
-    private $valuesArr = [
-        1 => ['values' => 'Good', 'label' => 'success', 'primary' => 'text-white'], 2 => ['values' => 'Satisfactory', 'label' => 'primary', 'primary' => 'text-white'], 3 => ['values' => 'need development', 'label' => 'danger', 'primary' => 'text-white']
-    ];
-    private $resultArr = [
-        1 => ['state' => 'Winner', 'label' => 'success', 'primary' => 'text-white'], 2 => ['state' => 'Vanquished', 'label' => 'danger', 'primary' => 'text-white']
-    ];
-    //
+
 
     public function index(Request $request)
     {
-        //get only active training year
-        $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
+            //get only active training year
+            $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
-        $subjectList =  $termList = [];
-        $moduleInfo = $subjectInfo = $moduleId =  '';
+            $subjectInfo  =  '';
 
-        if (empty($activeTrainingYearInfo)) {
-            $void['header'] = __('label.EVENT_ASSESSMENT');
-            $void['body'] = __('label.THERE_IS_NO_ACTIVE_TRAINING_YEAR');
-            return view('layouts.void', compact('void'));
-        }
-        $activeBatchInfo = Batch::where('status', '1')
-            ->where('training_year_id', $activeTrainingYearInfo->id)->first();
+            $activeBatchInfo = Batch::where('status', '1') ->where('training_year_id', $activeTrainingYearInfo->id)->first();
+            
 
-        $activeTermInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
-                                        ->where('term_to_batch.batch_id', $activeBatchInfo->id)
-                                        ->where('term_to_batch.active', '1')
-                                        ->select('term.name', 'term.id')->first();
+            $activeTermInfo = TermToBatch::join('term', 'term.id', 'term_to_batch.term_id')
+                                            ->where('term_to_batch.batch_id', $activeBatchInfo->id)
+                                            ->where('term_to_batch.active', '1')
+                                            ->select('term.name', 'term.id')->first();
 
-        $userGroupId = Auth::user()->group_id;
+            $userGroupId = Auth::user()->group_id;
 
 
           // get subject list for Trg Cell Oic/ Trg Cell Clerk
@@ -86,89 +71,49 @@ class AssessmentController extends Controller
                                          ->where('branch_to_batch.batch_id',$activeBatchInfo->id)
                                          ->where('branch_to_batch.branch_oic_id',Auth::user()->id)
                                          ->select('branch.name', 'branch.id')->first();
-
-            $subjectInfo = Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
-                ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
-                ->where('branch_to_subject.branch_id', $branchInfo->id)
-                ->select('subject.name', 'subject.id')->first();
-
-            $termList = ['0' => __('label.SELECT_TERM_OPT')] + Term::join('term_to_batch', 'term_to_batch.term_id', 'term.id')->where('term_to_batch.batch_id',  $activeBatchInfo->id)
-                ->pluck('term.name', 'term.id')->toArray();
+              if(!empty($branchInfo)){
+                 $subjectInfo = Subject::join('branch_to_subject', 'branch_to_subject.subject_id', 'subject.id')
+                                    ->where('branch_to_subject.batch_id', $activeBatchInfo->id)
+                                    ->where('branch_to_subject.branch_id', $branchInfo->id)
+                                    ->select('subject.name', 'subject.id')
+                                    ->first();                              
+                                    
+              }                
+            if(empty($subjectInfo)){
+                   $label = Str::of($request->path())->afterLast('/')->snake()->upper()->__toString();
+                    $void['header'] = __("label.$label");
+                    $void['body'] = __('label.THERE_IS_NO_SUBJECT_FOR_THIS_BRANCH');
+                    return view('layouts.void', compact('void'));
+            }
+           
         }
 
-        return view('assessment.index', compact('activeTrainingYearInfo', 'activeBatchInfo', 'termList', 'subjectInfo', 'subjectList', 'moduleId', 'activeTermInfo'));
+        return view('assessment.index', compact('activeTrainingYearInfo', 'activeBatchInfo', 'subjectInfo', 'subjectList', 'activeTermInfo'));
     }
-
-    public function  getTerm(Request $request)
-    {
-        // declare empty variable and empty array
-        $termView = $moduleInfo = $moduleId = '';
-
-
-        //get Module Info for selected subject
-        if (empty($request->moduleId)) {
-            $moduleInfo = SubjectWtDistr::join('module', 'module.id', 'subject_wt_distr.module_id')
-                ->where('subject_wt_distr.subject_id', $request->subject_id)
-                ->select('module.name', 'module.id')
-                ->first();
-        }
-
-        //for return only module id
-        if (!empty($moduleInfo)) {
-            $moduleId = $moduleInfo->id;
-        }
-        $termList = ['0' => __('label.SELECT_TERM_OPT')] + Term::join('term_to_batch', 'term_to_batch.term_id', 'term.id')->where('term_to_batch.batch_id',  $request->batch_id)
-            ->pluck('term.name', 'term.id')->toArray();
-
-        // get batch and center wise active termInfo
-        if (!empty($termList)) {
-            $termView = view('assessment.showTerm', compact('termList'))->render();
-        }
-
-        return response()->json(['termView' => $termView, 'moduleId' => $moduleId]);
-    }
+    
     public function getEvent(Request $request)
-    {
-        $moduleInfo = $moduleId = '';
-        if (empty($request->moduleId)) {
-            $moduleInfo = SubjectWtDistr::join('module', 'module.id', 'subject_wt_distr.module_id')
-                ->where('subject_wt_distr.subject_id', $request->subject_id)
-                ->select('module.name', 'module.id')
-                ->first();
-        }
-
-        if (!empty($moduleInfo)) {
-            $moduleId = $moduleInfo->id;
-        }
-
-        $eventIdList = EventWtDistr::select('event_id')
-            ->where('batch_id', $request->batch_id)
-            ->where('subject_id', $request->subject_id)
-            ->get();
-
-        $eventIdArr = [];
-        foreach ($eventIdList  as $eventId) {
-            array_push($eventIdArr, $eventId->event_id);
-        }
-
-        $eventListArr = ['0' => __('label.SELECT_EVENT_OPT')] + TermToEvent::join('event', 'event.id', '=', 'term_to_event.event_id')
-            ->where('term_to_event.batch_id', $request->batch_id)
-            ->where('term_to_event.center_id', 1)
-            ->where('term_to_event.term_id', $request->term_id)
-            ->whereIn('event.id', $eventIdArr)
-            ->pluck('event.name', 'event.id')->toArray();
+    { 
+        $eventListArr = TermToEvent::join('event', 'event.id', 'term_to_event.event_id')
+                                     ->join('event_wt_distr',function($join) use($request){
+                                           $join->on('event.id','event_wt_distr.event_id')
+                                            ->where('event_wt_distr.batch_id',$request->batch_id)
+                                            ->where('event_wt_distr.subject_id',$request->subject_id);
+                                          }) 
+                                        ->where('term_to_event.batch_id', $request->batch_id)
+                                        ->where('term_to_event.term_id', $request->term_id)
+                                        ->pluck('event.name', 'event.id')->prepend(__('label.SELECT_EVENT_OPT'),0);
 
         $eventView = view('assessment.showEvent', compact('eventListArr'))->render();
-        return response()->json(['eventView' => $eventView, 'moduleId' => $moduleId]);
+        return response()->json(['eventView' => $eventView]);
     }
 
     public function getRectId(Request $request)
     {
         $batchId = $request->batch_id;
-        $chestNoArr = $request->chest_arr;
+        $recruitNoArr = $request->recruit_no_array;
 
-        $rectIdArr = Recruit::where('batch_id', $batchId)->whereIn('recruit.army_no', $chestNoArr)
-            ->pluck('id', 'army_no')->toArray();
+        $rectIdArr = Recruit::where('batch_id', $batchId)->whereIn('recruit.recruit_no', $recruitNoArr)
+            ->pluck('id', 'recruit_no')->toArray();
 
         return response($rectIdArr);
     }
@@ -177,43 +122,31 @@ class AssessmentController extends Controller
     {
       // empty variable
         $viewParticular = $eventWtInfo = $viewSquad = $viewRecruit = $viewTrade = $viewBattery = '';
-        $squadList = [];
-        $batteryList = [];
+
         // get event info
         //$eventInfo = Event::find($request->event_id);
-        $eventInfo = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
-            ->where('event_wt_distr.batch_id', $request->batch_id)
-            ->where('event_wt_distr.event_id', $request->event_id)
-            ->select('event.*', 'event_wt_distr.particular')->first();
+        $eventWtInfo = EventWtDistr::join('event', 'event.id', '=', 'event_wt_distr.event_id')
+                                    ->where('event_wt_distr.batch_id', $request->batch_id)
+                                    ->where('event_wt_distr.event_id', $request->event_id)
+                                    ->select('event.*', 'event_wt_distr.*')->first();
 
-        $tradeId = $request->trade_id;
+    
 
-        if ($eventInfo->trade == '1') {
-            $tradeList = ['0' => __('label.SELECT_TRADE_OPT')] + Trade::where('status', '1')->orderBy('order', 'asc')
-                ->pluck('name', 'id')->toArray();
-            $viewTrade = view('assignMks.showTrade', compact('tradeList', 'tradeId'))->render();
-        } else if ($eventInfo->trade != '1') {
-
-            $particularList = TermToParticular::join('particular', 'particular.id', '=', 'term_to_particular.particular_id')
-                ->where('term_to_particular.batch_id', $request->batch_id)
-                ->where('term_to_particular.center_id', 1)
-                ->where('term_to_particular.term_id', $request->term_id)
-                ->where('term_to_particular.event_id', $request->event_id)
-                ->pluck('particular.name', 'particular.id')->toArray();
+        $particularList = TermToParticular::join('particular', 'particular.id', '=', 'term_to_particular.particular_id')
+                                            ->where('term_to_particular.batch_id', $request->batch_id)
+                                            ->where('term_to_particular.term_id', $request->term_id)
+                                            ->where('term_to_particular.event_id', $request->event_id)
+                                            ->pluck('particular.name', 'particular.id')->toArray();
             if (!empty($particularList)) {
                 $particularList = ['0' => __('label.SELECT_PARTICULAR_OPT')] + $particularList;
                 $viewParticular = view('assessment.showParticular', compact('particularList'))->render();
             }
-        }
-        if (!empty($eventInfo) && $eventInfo->particular != '1') {
-            $recruitArr = $this->getRecruit($request->batch_id, $request->term_id, $request->module_id, $request->subject_id, $request->event_id, $request->particular_id);
 
-            //                    echo '<pre>';
-            //                    print_r($recruitArr->toArray());exit;
-            //
+          if (!empty($eventWtInfo) && $eventWtInfo->particular != '1') {
+            $recruitArr = $this->getRecruit($request->batch_id, $request->term_id, $request->subject_id, $request->event_id, $request->particular_id);
 
             if (!empty($recruitArr)) {
-                $dropRct = Recruit::join('drop_logs', function ($join) {
+                $dropDraftedRecruits = Recruit::join('drop_logs', function ($join) {
                                         $join->on('drop_logs.recruit_id', 'recruit.id');
                                     })
                                     ->where('recruit.batch_id', $request->batch_id)
@@ -221,7 +154,7 @@ class AssessmentController extends Controller
                                     ->pluck('recruit.id')
                                     ->toArray();
 
-                $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'eventWtInfo', 'request', 'dropRct'))->render();
+                $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request', 'dropDraftedRecruits'))->render();
             }
             //get squad list
 
@@ -238,25 +171,21 @@ class AssessmentController extends Controller
         ]);
     }
     // this function reuse with this controller
-    private function getRecruit($batchId = null, $termId = null, $moduleId = null, $subjectId = null, $eventId = null, $particularId = null, $squadId = null, $batteryId = null)
+    private function getRecruit($batchId = null, $termId = null, $subjectId = null, $eventId = null, $particularId = null, $squadId = null, $batteryId = null)
     {
 
         $eventInfo = Event::find($eventId);
         $squadInfo = Squad::find($squadId);
         $batteryInfo = Battery::find($batteryId);
-        $moduleInfo = Module::find($moduleId);
         $subjectInfo = Subject::find($subjectId);
         $eventPartWtInfo = '';
         if (empty($particularId)) {
             $eventPartWtInfo = EventWtDistr::where('batch_id', $batchId)
-                ->where('module_id', $moduleId)
                 ->where('subject_id', $subjectId)
                 ->where('event_id', $eventId)
                 ->first();
         } else {
             $eventPartWtInfo = ParticularWtDistr::where('batch_id', $batchId)
-                ->where('center_id', 1)
-                ->where('module_id', $moduleId)
                 ->where('subject_id', $subjectId)
                 ->where('event_id', $eventId)
                 ->where('particular_id', $particularId)
@@ -287,12 +216,9 @@ class AssessmentController extends Controller
                                     ->distinct()
                                     ->get();
 
-        $remarksList = Helper::remarksArray();
-
         // get previous data
         $prevDataArr = Marking::where('batch_id', $batchId)
                                     ->where('term_id', $termId)
-                                    ->where('module_id', $moduleId)
                                     ->where('subject_id', $subjectId)
                                     ->where('event_id', $eventId)
                                     ->where('particular_id', $particularId)
@@ -319,7 +245,6 @@ class AssessmentController extends Controller
                 ->join('rank', 'rank.id', '=', 'users.rank_id')
                 ->where('event_marking_lock.batch_id', $batchId)
                 ->where('event_marking_lock.term_id', $termId)
-                ->where('event_marking_lock.module_id', $moduleId)
                 ->where('event_marking_lock.subject_id', $subjectId)
                 ->where('event_marking_lock.event_id', $eventId)
                 // ->where('event_marking_lock.squad_id', $squadId)
@@ -330,7 +255,6 @@ class AssessmentController extends Controller
                 ->join('rank', 'rank.id', '=', 'users.rank_id')
                 ->where('particular_marking_lock.batch_id', $batchId)
                 ->where('particular_marking_lock.term_id', $termId)
-                ->where('particular_marking_lock.module_id', $moduleId)
                 ->where('particular_marking_lock.subject_id', $subjectId)
                 ->where('particular_marking_lock.event_id', $eventId)
                 ->where('particular_marking_lock.particular_id', $particularId)
@@ -338,25 +262,15 @@ class AssessmentController extends Controller
                 ->select('particular_marking_lock.*', 'users.full_name', 'users.official_name', 'rank.code as rank')
                 ->first();
 
-            // dd($lockInfo);
         } //EOF-If Particular is set
 
-
-        $lockStatus1 =[];
-        $lockStatus2 =[];
-        $lockStatus3 =[];
-
-        $remarksArr = $this->remarksArr;
-        $valuesArr = $this->valuesArr;
-        $resultArr = $this->resultArr;
-
+        $remarksArr = Remark::active()->pluck('name','id');
+      
 
         return $targetArr = [
-            'recruit' => $recruitArr, 'remarks' => $remarksList, 'eventPartWt' => $eventPartWtInfo, 'prevDataArr' => $previousDataArr,
+            'recruit' => $recruitArr, 'eventPartWtInfo' => $eventPartWtInfo, 'prevDataArr' => $previousDataArr,
             'lockInfo' => $lockInfo, 'remarksArr' => $remarksArr, 'eventInfo' => $eventInfo, 'batteryInfo' => $batteryInfo, 'squadInfo' => $squadInfo,
-            'positionArr' => $positionArr, 'moduleInfo' => $moduleInfo, 'subjectInfo' => $subjectInfo,
-            'valuesArr' => $valuesArr, 'resultArr' => $resultArr,
-            'lockStatus1' => $lockStatus1, 'lockStatus2' => $lockStatus2, 'lockStatus3' => $lockStatus3
+            'positionArr' => $positionArr, 'subjectInfo' => $subjectInfo,
         ];
     }
     public function getRecruitInfo(Request $request)
@@ -368,14 +282,13 @@ class AssessmentController extends Controller
         $recruitArr = $this->getRecruit(
             $request->batch_id,
             $request->term_id,
-            $request->module_id,
             $request->subject_id,
             $request->event_id,
             $request->particular_id,
             $request->squad_id,
             $request->battery_id,
         );
-        $dropRct = Recruit::join('drop_logs', function ($join) {
+        $dropDraftedRecruits = Recruit::join('drop_logs', function ($join) {
             $join->on('drop_logs.recruit_id', 'recruit.id');
         })
         ->where('recruit.batch_id', $request->batch_id)
@@ -385,7 +298,7 @@ class AssessmentController extends Controller
 
         if (!empty($recruitArr)) {
 
-            $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request', 'dropRct'))->render();
+            $viewRecruit = view('assessment.showRecruit', compact('recruitArr', 'request', 'dropDraftedRecruits'))->render();
         }
 
         if ($request->squad_id) {
@@ -446,15 +359,14 @@ class AssessmentController extends Controller
     }
     public function markSave(Request $request)
     {
-
         $branchInfo = BranchToSubject::where('subject_id', $request->subject_id)->first();
         $recruitArr = $request->recruit_id;
-        $ChestNoArr = $request->chest_number;
+        $recruitNumberArray = $request->recruit_number;
         $markArr = $request->mark;
         $weightArr = $request->weight;
         $weightTwoArr = $request->weight_2;
         $remarksArr = $request->remarks_id;
-        $module = $request->module_id;
+        $module = SubjectWtDistr::where('batch_id',$request->batch_id)->where('subject_id',$request->subject_id)->pluck('module_id')->first();
         $subject = $request->subject_id;
         $eventPartMark = $request->event_part_mark;
         $eventPartWt = $request->event_part_wt;
@@ -485,8 +397,8 @@ class AssessmentController extends Controller
             foreach ($recruitArr as $recruitId) {
                 $rules['mark.' . $recruitId] = 'required|numeric';
                 $rules['remarks_id.' . $recruitId] = 'required|not_in:0';
-                $messages['mark.' . $recruitId . '.required'] = 'Chest No ' . $ChestNoArr[$recruitId] . ' ' . __("label.MARK_NOT_PUT");
-                $messages['remarks_id.' . $recruitId . '.not_in'] = 'Chest No ' . $ChestNoArr[$recruitId] . ' ' . __("label.REMARKS_NOT_SET");
+                $messages['mark.' . $recruitId . '.required'] = 'Recruit No ' . $recruitNumberArray[$recruitId] . ' ' . __("label.MARK_NOT_PUT");
+                $messages['remarks_id.' . $recruitId . '.not_in'] = 'Recruit No ' . $recruitNumberArray[$recruitId] . ' ' . __("label.REMARKS_NOT_SET");
             }
             $validator = Validator::make($request->all(), $rules, $messages);
             if ($validator->fails()) {
@@ -551,7 +463,7 @@ class AssessmentController extends Controller
             // echo '<pre>';
             // print_r($e->getMessage());
             // exit;
-            return Response::json(array('success' => false, 'message' =>__('label.MARK_CAN_NOT_SAVED_OR_LOCKED')), 401);
+            return Response::json(array('success' => false, 'message' =>$e->getMessage()), 401);
         }
         // If we reach here, then
         // data is valid and working.
@@ -564,14 +476,14 @@ class AssessmentController extends Controller
     {
         $particularId = (!empty($request->particular_id)) ? $request->particular_id : null;
         $deleteMarking = Marking::where('batch_id', $request->batch_id)->where('term_id', $request->term_id)
-            ->where('module_id', $request->module_id)->where('subject_id', $request->subject_id)
-            ->where('event_id', $request->event_id)->where('particular_id', $particularId)
-            ->delete();
+                                ->where('subject_id', $request->subject_id)
+                                ->where('event_id', $request->event_id)->where('particular_id', $particularId)
+                                ->delete();
 
         if ($deleteMarking) {
             return Response::json(['success' => true], 200);
         } else {
-            return Response::json(array('success' => false, 'message' => __('label.MARK_NOT_PUT')), 401);
+            return Response::json(array('success' => false, 'message' => __('label.MARK_CAN_NOT_REMOVED')), 401);
         }
     }
     public function unlockRequest(Request $request)

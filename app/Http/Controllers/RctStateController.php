@@ -67,9 +67,12 @@ class RctStateController extends Controller {
                                 });
         // dd($prevDataInfo);
         $prevDataInfo->info = RecruitToSquad::join('recruit', 'recruit.id', 'recruit_to_squad.recruit_id')
+                                             ->leftJoin('drop_logs', function($join) {
+                                                 $join->on('drop_logs.recruit_id', 'recruit.id');
+                                                 
+                                            })
+                                    ->whereNull('drop_logs.status')
                                     ->where([['recruit_to_squad.batch_id', $request->batch_id], ['recruit_to_squad.term_id', $activeTerm->id]])
-                                    // ->where('recruit_to_squad.center_id', 1)
-                                    // ->where()
                                     ->where('recruit_to_squad.squad_id', $request->squad_id)
                                     ->where('recruit.status', '1')
                                     // ->where('recruit.drop_status', '0')
@@ -95,8 +98,6 @@ class RctStateController extends Controller {
     }
 
     public function stateSave(Request $request) {
-
-        // dd($request->all());
         $request->validate([
             'batch_id' => 'required',
             'state_date' => ['required', 'date'],

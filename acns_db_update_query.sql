@@ -2255,3 +2255,19 @@ ALTER TABLE `unit_branches` COLLATE='utf8mb4_unicode_ci', CONVERT TO CHARSET utf
 ALTER TABLE `unit_distributions` COLLATE='utf8mb4_unicode_ci', CONVERT TO CHARSET utf8mb4 COLLATE 'utf8mb4_unicode_ci';
 ALTER TABLE `users` COLLATE='utf8mb4_unicode_ci', CONVERT TO CHARSET utf8mb4 COLLATE 'utf8mb4_unicode_ci';
 ALTER TABLE `user_group` COLLATE='utf8mb4_unicode_ci', CONVERT TO CHARSET utf8mb4 COLLATE 'utf8mb4_unicode_ci';
+
+CREATE TABLE `remarks` (
+	`id` INT(10) NOT NULL AUTO_INCREMENT,
+	`name` VARCHAR(255) NOT NULL COLLATE 'utf8mb4_unicode_ci',
+	`order` INT(10) NOT NULL,
+	`status` ENUM('1','2') NOT NULL COMMENT '\'1\' =\'active\', \'2\'=\'inactive\'' COLLATE 'utf8mb4_unicode_ci',
+	`created_at` DATETIME NOT NULL,
+	`created_by` INT(10) NOT NULL,
+	`updated_at` DATETIME NOT NULL,
+	`updated_by` INT(10) NOT NULL,
+	PRIMARY KEY (`id`) USING BTREE
+)
+COLLATE='utf8mb4_unicode_ci'
+ENGINE=InnoDB
+;
+

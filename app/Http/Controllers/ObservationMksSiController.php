@@ -67,7 +67,6 @@ class ObservationMksSiController extends Controller
         if ($batchId != null) {
             $batteryList = ['0' => __('label.ALL_BATTERY')] + BatteryToSquad::join('battery', 'battery.id', 'battery_to_squad.battery_id')
                 ->where('battery_to_squad.batch_id', $batchId)
-                ->where('battery_to_squad.center_id', 1)
                 ->pluck('battery.name', 'battery.id')->toArray();
         }
         return $batteryList;
@@ -173,7 +172,6 @@ class ObservationMksSiController extends Controller
         $particularArr = ParticularWtDistr::join('term_to_particular', 'term_to_particular.particular_id', 'particular_wt_distr.particular_id')
                                             ->where('term_to_particular.batch_id', $batchId)
                                             ->where('particular_wt_distr.batch_id', $batchId)
-                                            ->where('particular_wt_distr.center_id', 1)
                                             ->select(DB::raw('sum(particular_wt_distr.mark) as mark'), DB::raw('sum(particular_wt_distr.weight) as weight'), 'particular_wt_distr.event_id')
                                             ->groupBy('particular_wt_distr.event_id')
                                             ->get();

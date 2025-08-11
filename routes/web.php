@@ -92,6 +92,7 @@ use App\Http\Controllers\RecruitBioDataReportController;
 use App\Http\Controllers\RecruitPerformanceController;
 use App\Http\Controllers\RecruitProfileReportController;
 use App\Http\Controllers\RecruitPunishmentReportController;
+use App\Http\Controllers\RemarkController;
 use App\Http\Controllers\RevisedEventController;
 use App\Http\Controllers\RevisedNoOfParticularController;
 use App\Http\Controllers\ReportAnalysisController;
@@ -331,6 +332,9 @@ Route::group(['middleware' => ['auth', 'superadmin']], function () {
 
     Route::post('characterAssessment/filter/', [CharacterAssessmentController::class, 'filter']);
     Route::resource('characterAssessment', CharacterAssessmentController::class);
+
+    Route::post('remark/filter/', [RemarkController::class, 'filter']);
+    Route::resource('remark', RemarkController::class);
 
     Route::post('postCode/filter/', [PostCodeController::class, 'filter']);
     Route::post('postCode/getDivisionWiseDistrict', [PostCodeController::class, 'getDivisionWiseDistrict']);
@@ -720,7 +724,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 });
 
-Route::group(['middleware' => ['auth', 'superadmin']], function () {
+Route::group(['middleware' => ['auth', 'superadmin','active.batch']], function () {
     Route::get('unlockRequest', [UnlockRequestController::class, 'index']);
     Route::post('unlockRequest/unlock', [UnlockRequestController::class, 'unlock']);
     Route::post('unlockRequest/deny', [UnlockRequestController::class, 'deny']);
@@ -774,7 +778,8 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     // Route::post('recruitPunishment/getPunishmentModal', [RecruitPunishmentController::class, 'getPunishmentModal']);
     // Route::post('dropRecruit/savevDropRecruit', [DropRecruitController::class, 'savevDropRecruit']);
     // Route::get('dropRecruit', [DropRecruitController::class, 'index']);
-
+     
+    Route::group(['middleware' => ['active.batch']],function(){
     Route::get('assessment', [AssessmentController::class, 'index']);
     Route::post('assessment/getEvent', [AssessmentController::class, 'getEvent']);
     Route::post('assessment/getTerm', [AssessmentController::class, 'getTerm']);
@@ -793,6 +798,9 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     Route::post('characterAssessmentMarking/unlockRequest', [CharacterAssessmentMarkingController::class, 'unlockRequest']);
     Route::post('characterAssessmentMarking/forwardedStatus', [CharacterAssessmentMarkingController::class, 'forwardedStatus']);
     Route::post('characterAssessmentMarking/getPunishmentInfo', [CharacterAssessmentMarkingController::class, 'getPunishmentInfo']);
+
+    });
+
 });
 
 
@@ -822,7 +830,7 @@ Route::group(['middleware' => ['auth', 'can:ci']], function () {
 });
 
 //Observation (ReactOic, SI, CI) unlock request
-Route::group(['middleware' => ['auth', 'canAny:si,ci']], function () {
+Route::group(['middleware' => ['auth', 'canAny:si,ci,super_admin']], function () {
     Route::get('unlockObsnMark/unlockReqObsn', [UnlockObsnMarkController::class, 'unlockReqObsn']);
     Route::post('unlockObsnMark/getUnlockReqObsn', [UnlockObsnMarkController::class, 'getUnlockReqObsn']);
     Route::post('unlockObsnMark/unlockObsn', [UnlockObsnMarkController::class, 'unlockObsn']);

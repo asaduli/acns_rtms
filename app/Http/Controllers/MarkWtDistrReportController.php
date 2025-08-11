@@ -37,14 +37,22 @@ class MarkWtDistrReportController extends Controller
         $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
 
         //get batchList 
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id ?? $activeTrainingYearInfo->id)
+        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::when($request->training_year_id,function($query)use($request){
+                                                                    $query->where('training_year_id', $request->training_year_id);
+                                                                })
+                                                                ->when( $activeTrainingYearInfo,function($query) use($activeTrainingYearInfo){
+                                                                            $query->where('training_year_id', $activeTrainingYearInfo->id);
+                                                                })
                                                                 ->where('status', '!=', '0')
                                                                 ->orderBy('id', 'desc')
-                                                                ->pluck('name', 'id')->toArray();
+                                                                ->pluck('name', 'id')
+                                                                ->toArray();
         // get activeBatchInfo 
-        $activeBatch = Batch::where('training_year_id', $activeTrainingYearInfo->id)
-            ->where('status', '1')
-            ->first();
+        $activeBatch = Batch::when($activeTrainingYearInfo,function($query) use($activeTrainingYearInfo){
+                                    $query->where('training_year_id',$activeTrainingYearInfo->id);
+                                    })
+                                    ->where('status', '1')
+                                    ->first();
 
             $combinedData=collect();
 

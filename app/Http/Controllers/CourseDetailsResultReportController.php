@@ -41,7 +41,7 @@ class CourseDetailsResultReportController extends Controller
 
             $batchId = $request->batch_id;
 
-            $sortByList = ['army_no' => __('label.ARMY_NO'), 'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
+            $sortByList = [ 'recruit_no' => __('label.RECRUIT_NO'),'army_no' => __('label.ARMY_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
             //get batch list
             $batchList = Batch::where('training_year_id', $request->training_year_id)
@@ -220,11 +220,7 @@ class CourseDetailsResultReportController extends Controller
                 ->when($request->battery_id, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
                 })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                ->when(($request->sort == 'recruit_no'), function ($query) {
-                    return $query->orderBy('recruit.recruit_no', 'asc');
-                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                    return $query->orderBy('recruit.army_no', 'asc');
-                })->get();
+                ->get();
 
             //get assigned mark data
             $markArr = Marking::where('batch_id', $request->batch_id)->select('marking.*')->get();
@@ -572,7 +568,7 @@ class CourseDetailsResultReportController extends Controller
                 } elseif ($sortOrder === 'recruit_no') {
                     return $a['recruit_no'] <=> $b['recruit_no'];
                 } else {
-                    return $a['army_no'] <=> $b['army_no'];
+                    return $a['recruit_no'] <=> $b['recruit_no'];
                 }
             });
 

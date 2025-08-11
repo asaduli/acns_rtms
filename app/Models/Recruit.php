@@ -70,6 +70,14 @@ class Recruit extends Model {
         );
     }
 
+     public function educationHsc(){
+        return $this->hasOne(EduLevel::class)->ofMany([],
+            function($query){
+                $query->whereAcademicLevelId(2);
+            }
+        );
+    }
+
     // public function trade(){
     //     return $this->recruitToTrade;
     // }

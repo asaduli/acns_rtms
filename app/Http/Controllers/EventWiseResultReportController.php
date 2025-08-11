@@ -12,6 +12,7 @@ use App\Models\Module;
 use App\Models\ParticularWtDistr;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
+use App\Models\Remark;
 use App\Models\Subject;
 use App\Models\TermToEvent;
 use App\Models\TrainingYear;
@@ -24,10 +25,6 @@ use Validator;
 
 class EventWiseResultReportController extends Controller
 {
-
-    private $remarksArr = [
-        1 => ['remarks' => 'Pass', 'label' => 'success', 'primary' => 'text-white'], 2 => ['remarks' => 'Fail', 'label' => 'danger', 'primary' => 'text-white'], 3 => ['remarks' => 'Absent', 'label' => 'primary', 'primary' => 'text-white'], 4 => ['remarks' => 'Hospitalized', 'label' => 'warning', 'primary' => 'text-white'],
-    ];
 
     public function index(Request $request)
     {
@@ -53,7 +50,7 @@ class EventWiseResultReportController extends Controller
 
         if ($request->generate == 'true') {
 
-            $sortByList = ['army_no' => __('label.ARMY_NO'), 'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
+            $sortByList = ['recruit_no' => __('label.RECRUIT_NO'),'army_no' => __('label.ARMY_NO'),  'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
             $batchList = Batch::where('training_year_id', $request->training_year_id)
                 ->where('batches.status', '!=', '0')
@@ -109,9 +106,9 @@ class EventWiseResultReportController extends Controller
                 })->when($request->squad_id, function ($query, $squadId) {
                 return $query->where('recruit_to_squad.squad_id', $squadId);
             })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                ->when(($request->sort == 'recruit_no'), function ($query) {
+                ->when(($request->sort == 'recruit_no' || empty($request->sort)), function ($query) {
                     return $query->orderBy('recruit.recruit_no', 'asc');
-                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
+                })->when(($request->sort == 'army_no'), function ($query) {
                 return $query->orderBy('recruit.army_no', 'asc');
             })->get();
 
@@ -297,8 +294,7 @@ class EventWiseResultReportController extends Controller
             }
 
             //get remarks arr
-            $remarksList = Helper::remarksArray();
-            $remarksArr = $this->remarksArr;
+            $remarksList = Remark::pluck('name','id');
 
             $positionArr = [];
             foreach ($targetArr as $target) {
@@ -360,7 +356,6 @@ class EventWiseResultReportController extends Controller
                     'eventData',
                     'headerMksWtTotalArr',
                     'targetArr',
-                    'remarksArr',
                     'remarksList',
                     'positionArr',
                     'eventMksWtArr',
@@ -412,7 +407,6 @@ class EventWiseResultReportController extends Controller
                     'eventData',
                     'headerMksWtTotalArr',
                     'targetArr',
-                    'remarksArr',
                     'remarksList',
                     'positionArr',
                     'eventMksWtArr',
@@ -443,7 +437,6 @@ class EventWiseResultReportController extends Controller
                 $data['eventData'] = $eventData;
                 $data['headerMksWtTotalArr'] = $headerMksWtTotalArr;
                 $data['targetArr'] = $targetArr;
-                $data['remarksArr'] = $remarksArr;
                 $data['remarksList'] = $remarksList;
                 $data['positionArr'] = $positionArr;
                 $data['eventMksWtArr'] = $eventMksWtArr;
@@ -465,11 +458,10 @@ class EventWiseResultReportController extends Controller
                     'batchList',
                     'subjectList',
                     'eventList',
-                    'recruitArr',
+                    'remarksList',
                     'eventData',
                     'headerMksWtTotalArr',
                     'targetArr',
-                    'remarksArr',
                     'remarksList',
                     'positionArr',
                     'eventMksWtArr',

@@ -2294,4 +2294,16 @@ return [
     'PRISONER'=>'Prisoner',
     'ABSENT_CATEGORY'=>'Absent Category',
     'LOG_REPORT'=>'Log Report',
+    'REMARK'=>'Remark',
+    'CREATE_NEW_REMARK'=>'Create New Remark',
+    'NO_REMARKS_FOUND'=>'No Remarks Found',
+    'REMARK_CREATED_SUCCESSFULLY'=>'Remark Created Successfully',
+    'REMARK_COULD_NOT_BE_CREATED'=>'Remark could not be created',
+    'EDIT_REMARK'=>'Edit Remark',
+    'REMARK_UPDATED_SUCCESSFULLY'=>'Remark updated successfully',
+    'REMARK_COULD_NOT_BE_UPDATED'=>'Remark could not be updated',
+    'THERE_IS_NO_SUBJECT_FOR_THIS_BRANCH'=>'Sorry, There is no subject for this branch',
+    'MARK_CAN_NOT_REMOVED'=>'Mark can not be removed',
+    'PLAYER_SKILL'=>'Player Skill',
+
 ];

@@ -742,49 +742,6 @@ class Helper
         return date('jS F , Y', strtotime($date));
     }
 
-    public static function getCoyPlInfo($roleId = null)
-    {
-        $model = "";
-        if ($roleId == 3) {
-            $model = "App\Models\CoyComdMarking";
-        }
-
-        if ($roleId == 4) {
-
-            $model = 'App\Models\CoyAdminJcoMarking';
-        }
-
-        if ($roleId == 5) {
-
-            $model = 'App\Models\CoyTrgIncrgMarking';
-        }
-
-        if ($roleId == 6) {
-
-            $model = 'App\Models\CoyTrgCoordMarking';
-        }
-        if ($roleId == 7) {
-
-            $model = 'App\Models\PlPtInstrMarking';
-        }
-        if ($roleId == 8) {
-
-            $model = 'App\Models\PlDrillInstrMarking';
-        }
-        if ($roleId == 9) {
-
-            $model = 'App\Models\PlBmrInstrMarking';
-        }
-        if ($roleId == 10) {
-
-            $model = 'App\Models\PlWpnInstrMarking';
-        }
-        if ($roleId == 12) {
-
-            $model = 'App\Models\PlTacInstrMarking';
-        }
-        return $model;
-    }
 
     //this function is for converting Eng number only to Bangla number
     public static function getBanNum($num = null)
@@ -816,52 +773,52 @@ class Helper
         }
     }
 
-    public static function paradeStates($category = null)
-    {
-        $rctState = collect([
-            'present' => [
-                '1' => __('label.ON_PARADE'),
+    // public static function paradeStates($category = null)
+    // {
+    //     $rctState = collect([
+    //         'present' => [
+    //             '1' => __('label.ON_PARADE'),
                
-            ],
-            'absent' => [
-                '2' => __('label.CMH'),
-                '3' => __('label.MIFM'),
-                '4' => __('label.REPORT_TO_CMH'),
-                '5' => __('label.LINE_SICK'),
-                '6' => __('label.PPGF'),
-                '7' => __('label.AWOL'),
-                '8' => __('label.OSL'),
-                '9' => __('label.PLAYER'),
-                '10' => __('label.SWIMMING'),
-                '11' => __('label.WORKING'),
-                '12' => __('label.FIRING'),
-                '13' => __('label.GRENADE_FIRING'),
-                '14' => __('label.WEAK_PT'),
-                '15' => __('label.PRISONER'),
-            ],
-        ]);
+    //         ],
+    //         'absent' => [
+    //             '2' => __('label.CMH'),
+    //             '3' => __('label.MIFM'),
+    //             '4' => __('label.REPORT_TO_CMH'),
+    //             '5' => __('label.LINE_SICK'),
+    //             '6' => __('label.PPGF'),
+    //             '7' => __('label.AWOL'),
+    //             '8' => __('label.OSL'),
+    //             '9' => __('label.PLAYER'),
+    //             '10' => __('label.SWIMMING'),
+    //             '11' => __('label.WORKING'),
+    //             '12' => __('label.FIRING'),
+    //             '13' => __('label.GRENADE_FIRING'),
+    //             '14' => __('label.WEAK_PT'),
+    //             '15' => __('label.PRISONER'),
+    //         ],
+    //     ]);
 
     
-        if ($category == 'flatten') {
-            $arr = [];
-            $rctState->each(function ($value, $category) use (&$arr) {
-                collect($value)->each(function ($rctState, $id) use (&$arr) {
-                    return $arr[$id] = $rctState;
-                });
-            });
-            return $arr;
-        } else if (in_array($category, $rctState->keys()->toArray())) {
-            return $rctState->get($category);
-        } else if (blank($category)) {
-            return $rctState->toArray();
-        }
-    }
+    //     if ($category == 'flatten') {
+    //         $arr = [];
+    //         $rctState->each(function ($value, $category) use (&$arr) {
+    //             collect($value)->each(function ($rctState, $id) use (&$arr) {
+    //                 return $arr[$id] = $rctState;
+    //             });
+    //         });
+    //         return $arr;
+    //     } else if (in_array($category, $rctState->keys()->toArray())) {
+    //         return $rctState->get($category);
+    //     } else if (blank($category)) {
+    //         return $rctState->toArray();
+    //     }
+    // }
 
-    public static function remarksArray()
-    {
-        $remarksList = ['1' => __('label.PASS'), '2' => __('label.FAIL'), '3' => __('label.ABSENT'), '4' => __('label.HOSPITALIZED'), '5' => __('label.NOT_ATTEND'), '6' => __('label.TMC'), '7' => __('label.ATTN_C'), '8' => __('label.ATTN_B'), '9' => __('label.PPGF'), '10' => __('label.OSL_AWOL'), '11' => __('label.COMD'), '12' => __('label.LEAVE')];
-        return $remarksList;
-    }
+    // public static function remarksArray()
+    // {
+    //     $remarksList = ['1' => __('label.PASS'), '2' => __('label.FAIL'), '3' => __('label.ABSENT'), '4' => __('label.HOSPITALIZED'), '5' => __('label.NOT_ATTEND'), '6' => __('label.TMC'), '7' => __('label.ATTN_C'), '8' => __('label.ATTN_B'), '9' => __('label.PPGF'), '10' => __('label.OSL_AWOL'), '11' => __('label.COMD'), '12' => __('label.LEAVE')];
+    //     return $remarksList;
+    // }
 
     public static function skillLevel($levelId = null)
     {

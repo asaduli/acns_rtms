@@ -357,7 +357,6 @@
                 }); //ajax
             });
 
-
             //name search
             //Type Batch Card
 

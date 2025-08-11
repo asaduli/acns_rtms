@@ -3,16 +3,27 @@
 
         <span><strong>@lang('label.BATTERY'): </strong> {!! $recruitArr['batteryInfo']->name ?? 'ALL' !!} | </span>
         <span><strong>@lang('label.SQUAD'): </strong> {!! $recruitArr['squadInfo']->name ?? 'ALL' !!} | </span>
-
-        <span><strong>@lang('label.MODULE'): </strong>{!! $recruitArr['moduleInfo']->name ?? '' !!} | </span>
         <span><strong>@lang('label.SUBJECT'):</strong> {{ $recruitArr['subjectInfo']->name ?? '' }}</span>
 
     </div>
-    <div class="col-md-2">
+
+    <div class="row pull-right">
+        @if(empty($recruitArr['lockInfo']))
+        <div class="col-md-3 ">
+        <a href="#setMksModal" class="btn btn-circle bg-green-steel  tooltips" data-toggle="modal" title="@lang('label.SET_MKS')">@lang('label.SET_MKS') <i class="fa fa-pencil-square-o"></i> </a>
+       </div>
+       @endif
+
+      <div class="col-md-2 col-md-offset-1">
         @if (!empty($recruitArr['prevDataArr']['mark']) && empty($recruitArr['lockInfo']))
-            <button type="button" class="btn red-soft pull-right" id="removeAllMark">@lang('label.REMOVE_ALL_MARKS')</button>
+            <button type="button" class="btn btn-circle red-soft " id="removeAllMark">@lang('label.REMOVE_ALL_MARKS') <i class="fa fa-times"></i></button>
         @endif
     </div>
+
+    </div>
+   
+    
+
     <div class="col-md-12 margin-top-10">
         <div class="table-responsive">
             <table class="table table-bordered table-hover" style="border-collapse: separate; border-spacing: 0px 1px;">
@@ -23,15 +34,15 @@
                         <th class="text-center vcenter">@lang('label.PHOTO')</th>
                         <th class="vcenter">@lang('label.NAME')</th>
                         <th class="text-center vcenter">@lang('label.MKS')<span class="text-danger"> * </span>
-                            @if (!empty($eventWtInfo))
-                                <p>({!! Helper::numberformat($eventWtInfo['mark']) !!})</p>
-                                {!! Form::hidden('event_part_mark', $eventWtInfo['mark'], ['id' => 'eventPartMark']) !!}
+                            @if (!empty($recruitArr['eventPartWtInfo']))
+                                <p>({!! Helper::numberformat($recruitArr['eventPartWtInfo']['mark']) !!})</p>
+                                {!! Form::hidden('event_part_mark', $recruitArr['eventPartWtInfo']['mark'], ['id' => 'eventPartMark']) !!}
                             @endif
                         </th>
                         <th class="text-center vcenter">@lang('label.WT')
-                             @if (!empty($eventWtInfo))
-                                <p>({!! Helper::numberformat($eventWtInfo['weight']) !!})</p>
-                                {!! Form::hidden('event_part_wt', $eventWtInfo['weight'], ['id' => 'eventPartWt']) !!}
+                             @if (!empty($recruitArr['eventPartWtInfo']))
+                                <p>({!! Helper::numberformat($recruitArr['eventPartWtInfo']['weight']) !!})</p>
+                                {!! Form::hidden('event_part_wt', $recruitArr['eventPartWtInfo']['weight'], ['id' => 'eventPartWt']) !!}
                             @endif
                         </th>
                         <th class="text-center vcenter">@lang('label.REMARKS') <span class="text-danger"> * </span></th>
@@ -56,8 +67,8 @@
                                 {{-- <td class="vcenter text-center">{!! $target->army_no !!}</td> --}}
                                 <td class="vcenter text-center">
                                     {!! $target->recruit_no !!}
-                                    {!! Form::hidden('chest_number[' . $target->id . ']', $target->army_no, [
-                                        'id' => 'recruitNo-' . $target->army_no,
+                                    {!! Form::hidden('recruit_number[' . $target->id . ']', $target->recruit_no, [
+                                        'id' => 'recruitNo-' . $target->recruit_no,
                                     ]) !!}
                                 </td>
 
@@ -75,23 +86,7 @@
 
                                 <td class="vcenter">{!! $target->full_name . (!empty($recruit->nick_name) ? ' (' . $recruit->nick_name . ')' : '') !!}</td>
                                 {{-- <td class="vcenter text-center">{!! $target->arms_service !!}</td> --}}
-                                @if (!empty($bayonetFightingEvent))
-                                    <td class="vcenter">
-                                        {!! Form::text(
-                                            'completed_in_minute[' . $target->id . ']',
-                                            isset($recruitArr['prevDataArr']['completed_in_minute'][$target->id])
-                                                ? $recruitArr['prevDataArr']['completed_in_minute'][$target->id]
-                                                : null,
-                                            [
-                                                'id' => 'minute-' . $target->id,
-                                                'class' => 'form-control integer-decimal-only text-right',
-                                                'data-id' => $target->id,
-                                                'autocomplete' => 'off',
-                                                $disabled,
-                                            ],
-                                        ) !!}
-                                    </td>
-                                @endif
+                 
                                 <td class="vcenter">
                                     {!! Form::text(
                                         'mark[' . $target->id . ']',
@@ -126,29 +121,53 @@
                                     ) !!}
                                 </td>
 
-
-
-
-
                                 <td class="vcenter text-center">
                                     @if (!empty($recruitArr['lockInfo']))
+
+                                    @php
+                                        switch ($recruitArr['prevDataArr']['remarks_id'][$target->id]??0) {
+                                            case 1:
+                                                $label = 'primary';
+                                                break;
+                                            case 2:
+                                             $label = 'danger';
+                                            break;  
+                                             case 3:
+                                             $label = 'warning';
+                                            break;  
+                                             case 4:
+                                             $label = 'info';
+                                            break;  
+                                             case 5:
+                                             $label = 'warning';
+                                            break;  
+                                             case 6:
+                                             $label = 'primary';
+                                            break;  
+                                             case 7:
+                                             $label = 'info';
+                                            break;  
+
+                                            default:
+                                                $label ="default";
+                                                break;
+                                        }
+                                    @endphp
+                                     
                                         <!-- check lock -->
                                         <span
-                                            class="label label-sm tooltips label-{!! $recruitArr['remarksArr'][$recruitArr['prevDataArr']['remarks_id'][$target->id]]['label'] ?? '' !!} {!! $recruitArr['remarksArr'][$recruitArr['prevDataArr']['remarks_id'][$target->id]]['primary'] ?? '' !!}">
-                                            @if (isset($recruitArr['remarksArr'][$recruitArr['prevDataArr']['remarks_id'][$target->id]]['remarks']))
+                                            class="label label-sm tooltips label-{{ $label }}">
+                                            @if (isset($recruitArr['prevDataArr']['remarks_id'][$target->id]))
                                                 <!-- check prev data for specific remarks-->
-                                                {!! $recruitArr['remarksArr'][$recruitArr['prevDataArr']['remarks_id'][$target->id]]['remarks'] !!}
-                                                {!! Form::hidden('remarks_id[' . $target->id . ']', $recruitArr['prevDataArr']['remarks_id'][$target->id], [
-                                                    'id' => 'remarksId-' . $target->id,
-                                                    'tabindex'=>-1,
-                                                ]) !!}
+                                                {!! $recruitArr['remarksArr'][$recruitArr['prevDataArr']['remarks_id'][$target->id]] ?? '' !!}
+
                                             @endif
                                             <!-- check prev data for specific remarks-->
                                         </span>
                                     @else
                                         {!! Form::select(
                                             'remarks_id[' . $target->id . ']',
-                                            $recruitArr['remarks'],
+                                            $recruitArr['remarksArr'],
                                             !empty($recruitArr['prevDataArr']['remarks_id'][$target->id])
                                                 ? $recruitArr['prevDataArr']['remarks_id'][$target->id]
                                                 : null,

@@ -7,12 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\CharacterAssessment;
 use App\Models\CharacterAssessmentMarkingLock;
+use App\Models\DropLog;
 use App\Models\Event;
 use App\Models\EventMarkingLock;
 use App\Models\EventWtDistr;
 use App\Models\MajorEvent;
 use App\Models\ObservationMarkingLock;
 use App\Models\ObservationWtDistr;
+use App\Models\ParadeStateParameter;
 use App\Models\ParticularMarkingLock;
 use App\Models\ParticularWtDistr;
 use App\Models\RctState;
@@ -78,54 +80,36 @@ class DashboardController extends Controller
 
         // Total Recruit Count
         $recruitJoint = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
-            ->where('batches.training_year_id', $activeTrainingYear->id)
-            ->count();
+                                ->where('batches.training_year_id', $activeTrainingYear->id)
+                                ->count();
 
-        $recruitCurrent = Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
-            ->where('batches.training_year_id', $activeTrainingYear->id)
-            ->where('recruit.batch_id', $activeBatchId)
-            ->count();
-        // dd($recruitCurrent);
-        $droppedRecruit = 0;
+         $currentRecruitData =     Recruit::join('batches', 'batches.id', '=', 'recruit.batch_id')
+                                    ->where('batches.training_year_id', $activeTrainingYear->id)
+                                    ->where('recruit.batch_id', $activeBatchId);                  
+
+        $recruitCurrent = $currentRecruitData->get()->count();
+
+    
+        $droppedRecruit = DropLog::dropped($currentRecruitData->pluck('recruit.id')->toArray())->count();
 
         // all center & all batches on-parade & absent :: Today Date
+
+
+        $absentParameterList= ParadeStateParameter::absent()->pluck('name','id');
         $today = date('Y-m-d');
         $getRctStateDetails = RctState::where('state_date', $today)
                                         ->select('rct_state.*')
-                                        ->get();
-
-        $RctStateinfoArr = [];
-        foreach ($getRctStateDetails as $value) {
-            $RctStateinfoArr[] = json_decode($value->info);
-        }
-        $onParadeArr = $ppgfArr = $absentArr = $otherAbsentArr = [];
-        $ppgfCount = $onParadeCount = $absentcount = 0;
-
-        // dd($RctStateinfoArr);
-        foreach ($RctStateinfoArr as $val) {
-            // $val = json_decode($val);
-            foreach ($val as $recruitId => $item) {
-                if ($item->parade_state == 1) {
-                    $onParadeArr[] = $item->parade_state;
-                    $onParadeCount = count($onParadeArr);
-                } else {
-                    $otherAbsentArr[$item->parade_state][] = $recruitId;
-                    $absentArr[] = $item->parade_state;
-                    $absentcount = count($absentArr);
-                }
-            }
-        }
-
-        if (empty($recruitPlanned)) {
-            $recruitJoint = 0;
-            $recruitCurrent = 0;
-            $onParadeCount = 0;
-            $ppgfCount = 0;
-            $absentcount = 0;
-            $otherAbsentArr = '';
-        }
-
-        //****** active training year wise batch wise all center *******
+                                        ->get()
+                                        ->transform(function($item, $key) use($absentParameterList){
+                                             $item->info = collect(json_decode($item->info, true))
+                                                  ->filter(fn($item, $key) => in_array($item['parade_state'], $absentParameterList->keys()->toArray()));
+                                              return $item->info;
+                                          })->flatten(1)
+                                            ->sortBy('parade_state')
+                                            ->groupBy('parade_state')
+                                            ->transform(function($item,$absentParameterId){
+                                                  return $item->count();
+                                            });
         // On parade & Absent end
 
         $activeYearRecruitPlain = Batch::where('training_year_id', $activeTrainingYear->id)->get()->toArray();
@@ -146,43 +130,12 @@ class DashboardController extends Controller
             // ->select('center.name', 'center.id', DB::raw('count(recruit.id) as total'))
             // ->orderBy('center.id', 'asc')
             ->get();
-        $recruitAbsent = null;
-        $recruitDrop = null;
+    
         $countRecruitJoined = null;
 
-        $totalDropArr = [];
-        // if (!$recruitJoinedCount->isEmpty()) {
-        //     if (!$recruitDropStatus->isEmpty()) {
-        //         foreach ($recruitJoinedCount as $joinedItem) {
-        //             $totaljoinedArr[$joinedItem->id] = $joinedItem->total;
-        //             foreach ($recruitDropStatus as $item) {
-        //                 if ($joinedItem->id == $item->id) {
-        //                     if (!empty($activeYearRecruitPlain)) {
-        //                         $totalDropArr[$item->id] = (100 * $item->drop_total) / $totaljoinedArr[$item->id];
-        //                         $totalDropArr[$item->id] = Helper::numberFormat($totalDropArr[$item->id]);
-        //                     } else {
-        //                         $totalDropArr[$item->id] = Helper::numberFormat(0);
-        //                     }
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
-
-        if (empty($recruitPlanned)) {
-            $totalDropArr = [];
-        }
-
-        //active year  drop status end
         // active year :: current batch ::center :: event :: joined recruit :: PL CMDR count
         $countCurrentBatch = Batch::where('training_year_id', $activeTrainingYear->id)->where('status', '1')->count();
 
-        // dd($countCurrentBatch);
-
-        // $countCenter = RecruitBatch::join('center_to_batch', 'center_to_batch.batch_id', '=', 'batches.id')
-        //                 ->groupBy('center_to_batch.center_id')
-        //                 ->select('center_to_batch.center_id')
-        //                 ->where('batches.training_year_id', $activeTrainingYear->id)->get();
 
         $countTotalEvent = Batch::join('event_wt_distr', 'event_wt_distr.batch_id', '=', 'batches.id')
             ->groupBy('event_wt_distr.event_id')
@@ -444,19 +397,11 @@ class DashboardController extends Controller
             // dd($recruitCurrent),
             'majorEvent',
             'recruitJoint',
-            'recruitAbsent',
-            'recruitDrop',
-            'recruitDropStatus',
-            'totalDropArr',
             'countCurrentBatch',
             'countRecruitJoined',
             'countTotalEvent',
             'batchList',
             'activeYearRecruitPlain',
-            'onParadeCount',
-            'ppgfCount',
-            'absentcount',
-            'otherAbsentArr',
             'userDashboard',
             'dashboardLayout',
             'termWisePercent',
@@ -467,6 +412,8 @@ class DashboardController extends Controller
             'recruitPlanned',
             'plannedBatchRecruit',
             'totalGradedEvent',
+            'absentParameterList',
+            'getRctStateDetails'
         ));
         // }
 
