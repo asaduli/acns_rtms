@@ -40,7 +40,7 @@
                                         {!! Form::select(
                                             'training_year_id',
                                             $trainingYearList,
-                                            Request::get('training_year_id') ?? $activeTrainingYearInfo->id,
+                                            Request::get('training_year_id') ?? $activeTrainingYearInfo->id ??null,
                                             [
                                                 'class' => 'form-control js-source-states',
                                                 'id' => 'trainingYearId',
@@ -56,7 +56,7 @@
                                     <label class="control-label col-md-4" for="batchId">@lang('label.BATCH'):<span
                                             class="text-danger"> *</span></label>
                                     <div class="col-md-8">
-                                        {!! Form::select('batch_id', $batchList, Request::get('batch_id') ?? $activeBatch->id, [
+                                        {!! Form::select('batch_id', $batchList, Request::get('batch_id') ?? $activeBatch->id??null, [
                                             'class' => 'form-control js-source-states',
                                             'id' => 'batchId',
                                         ]) !!}

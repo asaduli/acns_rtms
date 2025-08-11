@@ -46,7 +46,7 @@ class TermWiseResultReportController extends Controller
 
         if ($request->generate == 'true') {
 
-            $sortByList = ['army_no' => __('label.ARMY_NO'), 'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
+            $sortByList = [ 'recruit_no' => __('label.RECRUIT_NO'),'army_no' => __('label.ARMY_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
             $batchList = Batch::where('training_year_id', $request->training_year_id)
                 ->where('status', '!=', '0')
@@ -95,12 +95,7 @@ class TermWiseResultReportController extends Controller
                                             return $query->where('battery_to_squad.battery_id', $batteryId);
                                         })->when($request->squad_id, function ($query, $squadId) {
                                         return $query->where('recruit_to_squad.squad_id', $squadId);
-                                    })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                                        ->when(($request->sort == 'recruit_no'), function ($query) {
-                                            return $query->orderBy('recruit.recruit_no', 'asc');
-                                        })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                                        return $query->orderBy('recruit.army_no', 'asc');
-                                    })->get();
+                                    })->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')->get();
 
                                     //get event and particular mark / wt
             $eventArr = EventWtDistr::join('event', 'event.id', 'event_wt_distr.event_id')

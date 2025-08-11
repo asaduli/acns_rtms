@@ -24,7 +24,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="trainingYearId">@lang('label.TRAINING_YEAR') :<span class="text-danger"> *</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('training_year_id', $trainingYearList, request('training_year_id') ?? $trainingYears->where('status', '1')->first()->id, [
+                                {!! Form::select('training_year_id', $trainingYearList, request('training_year_id') ?? $trainingYears->where('status', '1')->first()?->id , [
                                     'class' => 'form-control js-source-states',
                                     'id' => 'trainingYearId',
                                 ]) !!}
@@ -36,7 +36,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-4" for="batchId">@lang('label.BATCH') :<span class="text-danger"> *</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('batch_id', $batchList, request('batch_id') ?? $batches->where('status', '1')->first()->id, [
+                                {!! Form::select('batch_id', $batchList, request('batch_id') ?? $batches->where('status', '1')->first()?->id, [
                                     'class' => 'form-control js-source-states',
                                     'id' => 'batchId',
                                 ]) !!}
@@ -110,7 +110,7 @@
                             <label class="control-label col-md-4" for="absentIds">@lang('label.PARAMETERS') :</label>
                             <div class="col-md-8">
                                 <span class="multiselect-native-select">
-                                    {!! Form::select('absent_ids[]', $absentList, request('absent_ids'), [
+                                    {!! Form::select('absent_ids[]', $absentList ?? [], request('absent_ids'), [
                                         'class' => 'mt-multiselect btn btn-default',
                                         'id' => 'absentIds',
                                         'multiple',

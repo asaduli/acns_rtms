@@ -236,7 +236,7 @@
                         </td>
                     </tr>
 
-                    <tr>
+                    {{-- <tr>
                         <td width="100%" colspan="2">
                             <div class="margin-top-20">
                                 <div class="md-checkbox-inline">
@@ -251,7 +251,7 @@
                                 </div>
                             </div>
                         </td>
-                    </tr>
+                    </tr> --}}
                 </tbody>
             </table>
             {!! Form::hidden('column_id_2', $request->column_id) !!}

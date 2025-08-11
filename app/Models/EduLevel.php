@@ -10,6 +10,7 @@ class EduLevel extends Model {
     protected $primaryKey = 'id';
     protected $table = 'rec_edu_level';
     public $timestamps = true;
+    protected $fillable = ['recruit_id','academic_level_id','grade_id','board_id','division','result'];
 
     public static function boot() {
         parent::boot();

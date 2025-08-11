@@ -53,11 +53,11 @@
                             ]) !!}
                         </div>
                         @elseif(Auth::user()->group_id == '7')
-                        {!! Form::hidden('subject_id', $subjectInfo->id, ['id' => 'subjectId']) !!}
                         <label class="control-label col-md-4" for="">@lang('label.SUBJECT') :</label>
                         <div class="col-md-8">
                             <div class="control-label pull-left"> <strong> {{ $subjectInfo->name }} </strong></div>
                         </div>
+                        {!! Form::hidden('subject_id', $subjectInfo->id, ['id' => 'subjectId']) !!}
                         @endif
                     </div>
 
@@ -71,11 +71,8 @@
                     <div id="showParticular"></div>
                     <div id="showBattery"></div>
                     <div id="showSquad"></div>
-
-
                     <!--get module data-->
                     <div id="showRecruit"></div>
-
                     <div id="setMksModal" class="modal fade bs-modal-lg" tabindex="-1">
                         <div class="modal-dialog modal-dialog-centered modal-md">
                             <div class="modal-content">
@@ -100,20 +97,14 @@
 
                                     <div class="row margin-top-10">
                                         <div class="form-group">
-                                            <label class="control-label col-md-4 text-right" for="chestNo">@lang('label.CHEST_NO'): <span class="text-danger"> *</span></label>
+                                            <label class="control-label col-md-4 text-right" for="chestNo">@lang('label.RECRUIT_NO'): <span class="text-danger"> *</span></label>
                                             <div class="col-md-8">
                                                 <!--<div class="input-icon right">-->
                                                     {{-- <i class="fa fa-warning tooltips" data-original-title="@lang('label.FORMAT_SUPPORT')"></i> --}}
-                                                {!! Form::text('chest_no', Request::get('recruit_no'), ['class' =>'form-control','placeholder'=>'Enter Chest No','autocomplete'=>'off','id' => 'chestNo']) !!}
+                                                {!! Form::text('recruit_no', Request::get('recruit_no'), ['class' =>'form-control','placeholder'=>'Enter Recruit Number','autocomplete'=>'off','id' => 'recruitNo']) !!}
 
-                                                <!--FOR VALIDATION-->
-                                                {{-- @if(Request::get('recruit_no'))
-                                                {!! Form::hidden('recruit_No',1, ['id'=>'recruitNoCheck']) !!}
-                                                @else
-                                                {!! Form::hidden('recruit_No',null, ['id'=>'recruitNoCheck']) !!}
-                                                @endif --}}
-                                                <span class="text-danger" id="chestErrorMsg"></span><br/>
-                                                <span class="font-blue-steel">@lang('label.CHEST_NO_FORMAT_SUPPORT')</span>
+                                                <span class="text-danger" id="recruitNoErrorMsg"></span><br/>
+                                                <span class="font-blue-steel">@lang('label.RECRUIT_NO_FORMAT_SUPPORT')</span>
                                                 <!--END OF VALIDATION-->
                                                 <!--</div>-->
                                             </div>
@@ -121,8 +112,8 @@
                                     </div>
 
                                     <div class=" col-md-offset-2 text-center col-md-8 margin-top-20">
-                                        <button type="submit" class="btn btn-md green filter-submit margin-bottom-20" id="setMarkBtn">
-                                             @lang('label.SET_MKS')
+                                        <button type="submit" class="btn  btn-circle btn-md green filter-submit margin-bottom-20" id="setMarkBtn">
+                                             @lang('label.SET_MKS')  <i class="fa fa-pencil-square-o"></i>
                                         </button>
                                     </div>
 
@@ -135,6 +126,7 @@
                         </div>
 
                     </div>
+                
 
 
                 </div>
@@ -151,12 +143,10 @@
 
           $(function() {
 
-           var  subjectId =$("#subjectId").val();
-
+            var  subjectId =$("#subjectId").val();
             if(subjectId){
 
                     var batchId = $("#batchId").val();
-
                     var termId = $("#termId").val();
                     var options = {
                         closeButton: true,
@@ -262,8 +252,7 @@
                 $('#showParticular').html('');
                 $('#showSquad').html('');
                 $('#showRecruit').html('');
-                var subjecId = $("#subjectId").val();
-                var moduleId = $("#moduleId").val();
+                var subjectId = $("#subjectId").val()
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
                 var eventId = $(this).val();
@@ -282,8 +271,7 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: {
-                        module_id: moduleId,
-                        subject_id: subjecId,
+                        subject_id: subjectId,
                         batch_id: batchId,
                         term_id: termId,
                         event_id: eventId,
@@ -337,15 +325,13 @@
             $(document).on("change", "#particularId, #squadId, #batteryId", function() {
                 // $('#showSquad').html('');
                 $('#showRecruit').html('');
-                var batchId = $("#batchId").val();
-                var moduleId = $("#moduleId").val();
+                var batchId = $("#batchId").val();;
                 var subjectId = $("#subjectId").val();
                 var termId = $("#termId").val();
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
                 var batteryId = $('#batteryId').val();
                 var squadId = $('#squadId').val();
-                var tradeId = $('#tradeId').val();
 
                 var options = {
                     closeButton: true,
@@ -364,14 +350,12 @@
                         },
                         data: {
                             batch_id: batchId,
-                            module_id: moduleId,
                             subject_id: subjectId,
                             term_id: termId,
                             event_id: eventId,
                             particular_id: particularId,
                             battery_id:batteryId,
                             squad_id: squadId,
-                            trade_id: tradeId,
                         },
                         beforeSend: function() {
                             App.blockUI({
@@ -417,47 +401,47 @@
                 var mark = $("#markModal").val();
 
                 //get chest no string from modal input field
-                var chestNo = $("#chestNo").val();
+                var recruitNo = $("#recruitNo").val();
 
 
                 //check wather input field are empty !
-               if(chestNo=="" || mark =="" ){
+               if(recruitNo=="" || mark =="" ){
 
                 //showing validation msg in chest no input feild
-                if(chestNo == ""){
-                    $("#chestErrorMsg").text("Chest no feild is required");
+                if(recruitNo == ""){
+                    $("#recruitNoErrorMsg").text("Recruit no field is required");
                 }
 
                 //showing validation msg in mark_modal input feild
                if (mark==""){
-                    $("#mrkErrorMsg").text("Set Mks feild is required");
+                    $("#mrkErrorMsg").text("Set Mks field is required");
                 }
 
                }else{
 
                 //remove validation msg text
-                $("#chestErrorMsg").text("");
+                $("#recruitNoErrorMsg").text("");
                 $("#mrkErrorMsg").text("");
 
 
                 //covert array from chest no input stirng.
-                var chestNoArray =  chestNo.split(",");
-
-                let chestNoIntArr =[];
+                
+                var recruitNoArray =  recruitNo.split(",");
+                let recruitNoIntArr =[];
 
                 //remove while space from array & convert string into number
-                chestNoArray.forEach((element,index) => {
+                recruitNoArray.forEach((element,index) => {
 
                     if(isNaN(Number(element))){
-                        $("#chestErrorMsg").text("Supported Format not matched");
-                        $("#chestNo").val("");
+                        $("#recruitNoErrorMsg").text("Supported Format not matched");
+                        $("#recruitNo").val("");
                     }
                     else{
-                        chestNoIntArr.push(Number(element.trim()));
+                        recruitNoIntArr.push(Number(element.trim()));
                    }
 
                 });
-              if(chestNoArray.length == chestNoIntArr.length){
+              if(recruitNoArray.length == recruitNoArray.length){
 
                 var batchId = $("#batchId").val();
 
@@ -471,7 +455,7 @@
                     data: {
                         batch_id: batchId,
 
-                        chest_arr: chestNoIntArr,
+                        recruit_no_array: recruitNoIntArr,
                     },
                     beforeSend: function() {
                         App.blockUI({
@@ -500,7 +484,7 @@
 
                          $('#setMksModal').modal('toggle');
                          $("#markModal").val("");
-                         $("#chestNo").val("");
+                         $("#recruitNo").val("");
                         App.unblockUI();
                     },
                     error: function(jqXhr, ajaxOptions, thrownError) {
@@ -520,7 +504,7 @@
 
             });
 
-            $(document).on("blur", ".mark", function() {
+            $(document).on("blur", ".mark", function() { 
 
                 var particularId = $('#particularId').val();
                 var recruitId = $(this).data('id');
@@ -766,11 +750,10 @@
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
                 var subjectId = $('#subjectId').val();
-                var moduleId = $('#moduleId').val();
                 var eventId = $("#eventId").val();
                 var particularId = $('#particularId').val();
+                var batteryId = $('#batteryId').val();
                 var squadId = $('#squadId').val();
-                var tradeId = $('#tradeId').val();
 
 
                 if (typeof particularId === "undefined") {
@@ -808,12 +791,11 @@
                             data: {
                                 batch_id: batchId,
                                 term_id: termId,
-                                module_id: moduleId,
                                 subject_id: subjectId,
                                 event_id: eventId,
                                 particular_id: particularId,
+                                  battery_id:batteryId,
                                 squad_id: squadId,
-                                trade_id: tradeId,
                             },
                             beforeSend: function() {
                                 App.blockUI({
@@ -824,47 +806,14 @@
                                 toastr.success(res,'@lang('label.MARK_HAS_BEEN_REMOVED')',options);
                                 App.unblockUI();
 
-                                if (particularId != '0') {
-                                    $.ajax({
-                                        url: "{{ URL::to('assessment/getRecruit') }}",
-                                        type: "POST",
-                                        dataType: "json",
-                                        headers: {
-                                            'X-CSRF-TOKEN': $(
-                                                    'meta[name="csrf-token"]')
-                                                .attr('content')
-                                        },
-                                        data: {
-                                            batch_id: batchId,
-                                            term_id: termId,
-                                            module_id: moduleId,
-                                            subject_id: subjectId,
-                                            event_id: eventId,
-                                            particular_id: particularId,
-                                            squad_id: squadId,
-                                            trade_id: tradeId,
-                                        },
-                                        beforeSend: function() {
-                                            App.blockUI({
-                                                boxed: true
-                                            });
-                                        },
-                                        success: function(res) {
-                                            if (res.viewRecruit != '') {
-                                                $('#showRecruit').html(res
-                                                    .viewRecruit);
-                                            } else {
-                                                $('#showRecruit').html('');
-                                            }
-                                            App.unblockUI();
-                                        },
-                                        error: function(jqXhr, ajaxOptions,
-                                            thrownError) {
-                                            toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
-                                            App.unblockUI();
-                                        }
-                                    }); //ajax
-                                }
+                            //reload the page for changes
+                               if(particularId !=''){
+
+                                $("#particularId, #squadId, #batteryId").trigger('change');
+
+                               }else{
+                                     $("#eventId").trigger('change');
+                               }
                             },
                             error: function(jqXhr, ajaxOptions, thrownError) {
                                 if (jqXhr.status == 400) {
@@ -1001,6 +950,18 @@
                         }); //ajax
                     };
                 });
+            });
+            $(document).on("change",".remarks",function(){
+
+                var  remarkId=parseInt($(this).val());
+                if(remarkId >2){
+                 var recruitId = $(this).data('recruit');
+                 $('#mark-' + recruitId).val('0.00');
+                 $('#weight_2-' + recruitId).val('0.00');
+                 $('#weight_6-' + recruitId).val('0.00');
+
+                }
+
             });
 
 

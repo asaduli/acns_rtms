@@ -46,22 +46,22 @@ class DynamicSearchController extends Controller
         //filter
         $trainingYearList = ['0' => __('label.SELECT_TRAINING_YEAR_OPT')] + TrainingYear::where('status', '!=', '0')->orderBy('id', 'desc')->pluck('name', 'id')->toArray();
         $batchList = ['0' => __('label.SELECT_OPT_2')] + Batch::where('status', '!=', '0')
-            ->orderBy('id', 'desc')
-            ->pluck('name', 'id')->toArray();
+                                                                ->orderBy('id', 'desc')
+                                                                ->pluck('name', 'id')->toArray();
 
         //get center List before and after generate report
         $centerList = $targetArr = $batchTotalWtList = $achieveWt = $courseReportArr = [];
         $armsServiceList = array('0' => __('label.SELECT_OPT_2')) + ArmsService::orderBy('order', 'asc')
-            ->where('status', '1')
-            ->pluck('code', 'id')->toArray();
+                                                                            ->where('status', '1')
+                                                                            ->pluck('code', 'id')->toArray();
         $religionList = array(
-            '0' => __('label.SELECT_OPT_2'),
-            '1' => __('label.ISLAM'),
-            '2' => __('label.HINDUISM'),
-            '3' => __('label.BUDDHISM'),
-            '4' => __('label.CHRISTIANITY'),
-            '5' => __('label.OTHERS')
-        );
+                            '0' => __('label.SELECT_OPT_2'),
+                            '1' => __('label.ISLAM'),
+                            '2' => __('label.HINDUISM'),
+                            '3' => __('label.BUDDHISM'),
+                            '4' => __('label.CHRISTIANITY'),
+                            '5' => __('label.OTHERS')
+                        );
 
         $skillList = ['0' => __('label.SELECT_OPT_2')] + Skill::orderBy('order', 'asc')->pluck('name', 'id')->toArray();
         $divisionList = ['0' => __('label.SELECT_OPT_2')] + Division::where('country_id', '18')->pluck('name', 'id')->toArray();

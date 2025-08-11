@@ -69,10 +69,11 @@
                        @endif
 
                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.SQUAD')</th>
+                       <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.BATTERY')</th>
                        {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.MOBILE')</th> --}}
                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.TRADE')</th>
                        {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.TRANSFERRED_UNIT')</th> --}}
-                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.GRAND_TOTAL')
+                       <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.GRAND_TOTAL') (@lang('label.WEIGHT'))
                         </th>
                         <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.SQUAD_POSITION')
                         </th>
@@ -150,6 +151,7 @@
                                <td class="vcenter  text-center">{!! !empty($batchList[$item->batch_id]) ? $batchList[$item->batch_id] : '' !!}</td>
                                @endif
                                <td class="vcenter text-center">{!! $squadList[$item->squad_id] ?? '' !!}</td>
+                               <td class="vcenter text-center">{!! $batteryList[$item->battery_id] ?? '' !!}</td>
                                {{-- <td class="vcenter text-left">{!! $item->mobile_no !!}</td> --}}
                                <td class="vcenter text-center">{!! !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.TRADE_1') !!}</td>
                                {{-- <td class="vcenter  text-center">{!! isset($unitArr[$item->id]) ? $unitArr[$item->id] : ""  !!}</td> --}}
@@ -274,6 +276,9 @@
                        <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                            {{ __('label.SQUAD') }}</th>
+                       <th class="vcenter text-center"
+                           style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
+                           {{ __('label.BATTERY') }}</th>
                        {{-- <th class="vcenter text-center"
                            style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                            @lang('label.MOBILE')</th> --}}
@@ -285,7 +290,7 @@
                         {{ __('label.TRANSFERRED_UNIT') }}</th> --}}
                         <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
-                        @lang('label.GRAND_TOTAL')</th>
+                        @lang('label.GRAND_TOTAL') (@lang('label.WEIGHT'))</th>
                         <th class="vcenter text-center"
                         style="border:1px solid #000; text-align : center; vertical-align: middle;font-weight:bold;" rowspan="2">
                         @lang('label.SQUAD_POSITION')</th>
@@ -388,6 +393,10 @@
                                <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
                                    {{ $squadList[$item->squad_id] ?? ''}}
+                               </td>
+                               <td class="vcenter text-center"
+                                   style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">
+                                   {{ $batteryList[$item->battery_id] ?? ''}}
                                </td>
                                {{-- <td class="vcenter text-center"
                                    style="border:1px solid #000; text-align : center; display: inline-block; vertical-align: middle;">

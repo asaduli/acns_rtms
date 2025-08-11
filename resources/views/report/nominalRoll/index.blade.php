@@ -32,7 +32,7 @@
                                     class="text-danger">*</span></label>
 
                                 <div class="col-md-8">
-                                    {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id') ?? $activeTrainingYearInfo->id, [
+                                    {!! Form::select('training_year_id', $trainingYearList, Request::get('training_year_id') ?? $activeTrainingYearInfo->id??null, [
                                         'class' => 'form-control js-source-states',
                                         'id' => 'trainingYearId',
                                     ]) !!}
@@ -47,7 +47,7 @@
                             <label class="control-label col-md-4" for="batchId">@lang('label.BATCH'):<span
                                     class="text-danger">*</span></label>
                             <div class="col-md-8">
-                                {!! Form::select('batch_id', $batchList, Request::get('batch_id') ??  $activeBatch->id, [
+                                {!! Form::select('batch_id', $batchList, Request::get('batch_id') ??  $activeBatch->id??null, [
                                     'class' => 'form-control js-source-states',
                                     'id' => 'batchId',
                                 ]) !!}
@@ -138,7 +138,7 @@
                                 {{ !empty(request()->battery_id) ? $batteryList[request()->battery_id] : __('label.ALL') }}</span>
                             |
                             <span>@lang('label.SQUAD'):
-                                {{ !empty(request()->squad) ? $squadList[request()->squad_id] :__('label.ALL') }}</span>
+                                {{ !empty(request()->squad_id) ? $squadList[request()->squad_id] :__('label.ALL') }}</span>
                         </h5>
                         <div class="sample webkit-scrollbar" style="max-height: 550px;">
                             <table class="table table-bordered table-hover table-head-fixer-color" id="fixTable">
@@ -165,6 +165,7 @@
                                             @lang('label.BATCH')</th>
                                         @endif
                                         <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.SQUAD')
+                                        <th class="vcenter text-center" rowspan="{{ $rowspan }}">@lang('label.BATTERY')
                                         {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.MOBILE') --}}
                                         </th>
                                         </th>
@@ -172,7 +173,7 @@
                                         </th>
                                         {{-- <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.TRANSFERRED_UNIT') --}}
                                         </th>
-                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.GRAND_TOTAL')
+                                        <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.GRAND_TOTAL') (@lang('label.WEIGHT'))
                                         </th>
                                         <th class="text-center vcenter" rowspan="{{ $rowspan }}">@lang('label.SQUAD_POSITION')
                                         </th>
@@ -237,6 +238,7 @@
                                                 <td class="vcenter text-center">{!! !empty($batchList[$item->batch_id]) ? $batchList[$item->batch_id] : '' !!}</td>
                                                 @endif
                                                 <td class="vcenter text-center">{!! $squadList[$item->squad_id] ?? '' !!}</td>
+                                                <td class="vcenter text-center">{!! $batteryList[$item->battery_id] ?? '' !!}</td>
                                                 {{-- <td class="vcenter text-left">{!! $item->mobile_no !!}</td> --}}
                                                 <td class="vcenter text-center">{!! !empty($tradeArr[$item->id]) ? $tradeArr[$item->id] : __('label.TRADE_1') !!}</td>
                                                 {{-- <td class="vcenter text-center">{!! isset($unitArr[$item->id]) ? $unitArr[$item->id] : "" !!} </td> --}}

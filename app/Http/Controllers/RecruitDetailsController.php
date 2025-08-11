@@ -19,6 +19,7 @@ use App\Models\GovtJobExperience;
 use App\Models\Grade;
 use App\Models\Member;
 use App\Models\OverseasRelative;
+use App\Models\ParadeStateParameter;
 use App\Models\PoliticalActivity;
 use App\Models\Profession;
 use App\Models\RctState;
@@ -176,7 +177,7 @@ class RecruitDetailsController extends Controller
 
         $paradeStateInfo = $paradeStateInfoArr = $rctStateArr = $infoArr = [];
 
-        $rctStateArr = Helper::paradeStates('flatten');
+        $rctStateArr =ParadeStateParameter::pluck('name','id');
         // Get Parade State Information
 
         if (!empty($recruitProfile)) {

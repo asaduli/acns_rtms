@@ -19,9 +19,10 @@ class RecruitPerformanceController extends Controller {
     public function index(Request $request) {
 
         $batchList = ['0' => __('label.SELECT_BATCH_OPT')];
-        $batches = TrainingYear::active()
-                                ->first()
-                                ->batches();
+        $batches = TrainingYear::with('batches')
+                                ->active()
+                                ->limit(1)
+                                ->get();
 
         $batchList += $batches->pluck('name', 'id')->toArray();
 

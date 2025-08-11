@@ -19,7 +19,7 @@ class BatteryController extends Controller
     {
 
         $nameArr = Battery::select('code')->orderBy('order', 'asc')->get();
-
+        
         //passing param for custom function
         $qpArr = $request->all();
 

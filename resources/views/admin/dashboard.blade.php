@@ -239,19 +239,19 @@
                                                                     <div class="tabbable-line">
                                                                         <ul class="nav nav-tabs ">
                                                                             @if (!empty($batchList))
-    <?php
-    $sl = 0;
-    ?>
-                                                                                @foreach ($batchList as $batchId => $item)
-    <?php
-    ++$sl;
-    if ($sl == 1) {
-        $active = 'active';
-    } else {
-        $active = '';
-    }
-    ?>
-                                                                                    <li class="{{ $active }}">
+                    <?php
+                    $sl = 0;
+                    ?>
+        @foreach ($batchList as $batchId => $item)
+                        <?php
+                        ++$sl;
+                        if ($sl == 1) {
+                                            $active = 'active';
+                                        } else {
+                                            $active = '';
+                                        }
+                                        ?>
+                                                                                                                        <li class="{{ $active }}">
                                                                                         <a class="batch" data-id="{{ $batchId }}"
                                                                                             data-toggle="tab">{{ $item }}</a>
                                                                                     </li>
@@ -1063,27 +1063,7 @@
                 },
                 series: [{
                     name: "@lang('label.RECRUIT')",
-                    data: [
-                        <?php
-                        $ppgf = !empty($otherAbsentArr[2]) ? count($otherAbsentArr[2]) : 0;
-                        $cmh = !empty($otherAbsentArr[3]) ? count($otherAbsentArr[3]) : 0;
-                        $awol_osl = !empty($otherAbsentArr[4]) ? count($otherAbsentArr[4]) : 0;
-                        $comd = !empty($otherAbsentArr[5]) ? count($otherAbsentArr[5]) : 0;
-                        $leave = !empty($otherAbsentArr[6]) ? count($otherAbsentArr[6]) : 0;
-                        $tmc = !empty($otherAbsentArr[7]) ? count($otherAbsentArr[7]) : 0;
-                        $attn_b = !empty($otherAbsentArr[8]) ? count($otherAbsentArr[8]) : 0;
-                        $attn_c = !empty($otherAbsentArr[9]) ? count($otherAbsentArr[9]) : 0;
-                        ?>
-
-                        "{{ $ppgf }}",
-                        "{{ $cmh }}",
-                        "{{ $awol_osl }}",
-                        "{{ $comd }}",
-                        "{{ $leave }}",
-                        "{{ $tmc }}",
-                        "{{ $attn_b }}",
-                        "{{ $attn_c }}",
-                    ]
+                    data:Object.values(@json($getRctStateDetails))
                 }, ],
                 xaxis: {
                     labels: {
@@ -1093,16 +1073,17 @@
                             fontSize: '14px'
                         }
                     },
-                    categories: [
-                        "@lang('label.PPGF')",
-                        "@lang('label.CMH')",
-                        "@lang('label.AWOL/OSL')",
-                        "@lang('label.COMD')",
-                        "@lang('label.LEAVE')",
-                        "@lang('label.TMC')",
-                        "@lang('label.ATTN_B')",
-                        "@lang('label.ATTN_C/LINE_SICK')",
-                    ],
+
+                    categories:<?php 
+                                  $absentArray =[];
+                                  foreach($getRctStateDetails as $key=>$value){
+                                        array_push($absentArray,$absentParameterList[$key]);
+                                  }
+                                 ?>
+                                 @json($absentArray),
+                                
+                    
+
                 },
                 yaxis: {
                     title: {
@@ -1131,6 +1112,9 @@
                     }
                 }
             }
+
+          var obj= @json($getRctStateDetails);
+          console.log(Object.values(obj))
 
             var chart2 = new ApexCharts(
                 document.querySelector("#absentChartDiv"),

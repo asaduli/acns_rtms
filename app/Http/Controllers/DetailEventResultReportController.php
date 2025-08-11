@@ -12,6 +12,7 @@ use App\Models\Module;
 use App\Models\ParticularWtDistr;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
+use App\Models\Remark;
 use App\Models\Squad;
 use App\Models\SquadToBatch;
 use App\Models\Subject;
@@ -65,7 +66,7 @@ class DetailEventResultReportController extends Controller
 
         if ($request->generate == 'true') {
 
-            $sortByList = ['army_no' => __('label.ARMY_NO'), 'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
+            $sortByList = [ 'recruit_no' => __('label.RECRUIT_NO'), 'army_no' => __('label.ARMY_NO'),'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
             //get batchList
             $batchList = Batch::where('training_year_id', $request->training_year_id)
@@ -159,12 +160,12 @@ class DetailEventResultReportController extends Controller
                                         })->when($request->squad_id, function ($query, $squadId) {
                                             $query->where('recruit_to_squad.squad_id', $squadId);
                                         })
-                                        ->when(($request->sort == 'recruit_no'), function ($query) {
+                                        ->when(($request->sort == 'recruit_no' || empty($request->sort)), function ($query) {
                                             $query->orderBy('recruit.recruit_no', 'asc');
                                         })
-                                        // ->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
-                                        //     $query->orderBy('recruit.army_no', 'asc');
-                                        // })
+                                        ->when(($request->sort == 'army_no' ), function ($query) {
+                                            $query->orderBy('recruit.army_no', 'asc');
+                                        })
                                         ->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
                                         ->get();
 
@@ -395,8 +396,8 @@ class DetailEventResultReportController extends Controller
             }
 
             //get remarks arr from helper function
-            $remarksList = Helper::remarksArray();
-            $remarksArr = $this->remarksArr;
+            $remarksList =Remark::pluck('name','id');
+
 
             $positionArr = [];
             foreach ($targetArr as $target) {
@@ -475,7 +476,6 @@ class DetailEventResultReportController extends Controller
                     'eventInfo',
                     'headerPartMksWtTotalArr',
                     'targetArr',
-                    'remarksArr',
                     'remarksList',
                     'positionArr',
                     'termList',
@@ -512,7 +512,6 @@ class DetailEventResultReportController extends Controller
                     'eventInfo',
                     'headerPartMksWtTotalArr',
                     'targetArr',
-                    'remarksArr',
                     'remarksList',
                     'positionArr',
                     'termList',
@@ -549,7 +548,6 @@ class DetailEventResultReportController extends Controller
                 $data['eventInfo'] = $eventInfo;
                 $data['headerPartMksWtTotalArr'] = $headerPartMksWtTotalArr;
                 $data['targetArr'] = $targetArr;
-                $data['remarksArr'] = $remarksArr;
                 $data['remarksList'] = $remarksList;
                 $data['positionArr'] = $positionArr;
                 $data['moduleInfo'] = $moduleInfo;
@@ -579,7 +577,6 @@ class DetailEventResultReportController extends Controller
                     'eventInfo',
                     'headerPartMksWtTotalArr',
                     'targetArr',
-                    'remarksArr',
                     'remarksList',
                     'positionArr',
                     'termList',

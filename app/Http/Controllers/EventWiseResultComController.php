@@ -61,7 +61,7 @@ class EventWiseResultComController extends Controller
             })->pluck('event.name', 'event.id')->toArray();
 
         if ($request->generate == 'true') {
-            $sortByList = ['army_no' => __('label.ARMY_NO'), 'recruit_no' => __('label.RECRUIT_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
+            $sortByList = [ 'recruit_no' => __('label.RECRUIT_NO'),'army_no' => __('label.ARMY_NO'), 'position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC')];
 
             $eventIdArr = '';
             if (!empty($request->event_id)) {
@@ -92,9 +92,9 @@ class EventWiseResultComController extends Controller
                 ->when($request->battery_id, function ($query, $batteryId) {
                     return $query->where('battery_to_squad.battery_id', $batteryId);
                 })->select('recruit.*','recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                ->when(($request->sort == 'recruit_no'), function ($query) {
+                ->when(($request->sort == 'recruit_no' || empty($request->sort)), function ($query) {
                     return $query->orderBy('recruit.recruit_no', 'asc');
-                })->when(($request->sort == 'army_no' || empty($request->sort)), function ($query) {
+                })->when(($request->sort == 'army_no'), function ($query) {
                 return $query->orderBy('recruit.army_no', 'asc');
             })->get();
 

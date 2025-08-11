@@ -24,5 +24,10 @@ class CharacterAssessment extends Model
         static::updating(function($post) {
             $post->updated_by = Auth::user()->id;
         });
+
+
+    }
+    public function scopeActive($query){
+        $query->where('status', '1');
     }
 }

@@ -38,36 +38,45 @@ class NominalRollReportController extends Controller
 
         //get training year list
         $trainingYearList =  TrainingYear::where('status', '!=', '0')
-                                        ->orderBy('id', 'desc')
-                                        ->pluck('name', 'id')
-                                        ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')->toArray();
+                                            ->orderBy('id', 'desc')
+                                            ->pluck('name', 'id')
+                                            ->prepend(__('label.SELECT_TRAINING_YEAR_OPT'),'0')
+                                            ->toArray();
 
         //get active training year info
-        $activeTrainingYearInfo = TrainingYear::where('status', '1')->first();
+        $activeTrainingYearInfo = TrainingYear::active()->first();
 
         //get batchList
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::where('training_year_id', $request->training_year_id ?? $activeTrainingYearInfo->id)
-                                                                    ->where('status', '!=', '0')
-                                                                    ->orderBy('id', 'desc')
-                                                                    ->pluck('name', 'id')->toArray();
+       $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::when($request->training_year_id,function($query)use($request){
+                                                                    $query->where('training_year_id', $request->training_year_id);
+                                                                })
+                                                                ->when( $activeTrainingYearInfo,function($query) use($activeTrainingYearInfo){
+                                                                            $query->where('training_year_id', $activeTrainingYearInfo->id);
+                                                                })
+                                                                ->where('status', '!=', '0')
+                                                                ->orderBy('id', 'desc')
+                                                                ->pluck('name', 'id')
+                                                                ->toArray();
 
         // get activeBatchInfo
-        $activeBatch = Batch::where('training_year_id', $activeTrainingYearInfo->id)
-                            ->where('status', '1')
-                            ->first();
-
+      $activeBatch = Batch::when($activeTrainingYearInfo,function($query) use($activeTrainingYearInfo){
+                                    $query->where('training_year_id',$activeTrainingYearInfo->id);
+                                    })
+                                    ->where('status', '1')
+                                    ->first();
         //get empty batteryList
 
         $batteryList =     BatteryToSquad::when($request->batch_id,function($query,$batchId){
                                     return $query->where('battery_to_squad.batch_id',$batchId);
-                               },function($query)use($activeBatch){
-                                    return $query->where('battery_to_squad.batch_id',$activeBatch->id);
-                               })->join('battery','battery.id','battery_to_squad.battery_id')
+                               })
+                                 ->when($activeBatch,function($query) use($activeBatch){
+                                $query->where('battery_to_squad.batch_id',$activeBatch->id);
+                                    
+                                 })
+                                ->join('battery','battery.id','battery_to_squad.battery_id')
                                 ->pluck('battery.name','battery.id')
                                 ->prepend(__('label.SELECT_BATTERY_OPT'),'0')->toArray();
 
-        // //get empty term list
-        // $termList = ['0' => __('label.SELECT_TERM_OPT')] ;
 
         //get empty squad list
 
@@ -140,158 +149,57 @@ class NominalRollReportController extends Controller
                                                 ->orderBy('term.order', 'desc')
                                                 ->select('term.id as term_id')->first();
 
-            $termIds = '';
-            if (!empty($activeTerm)) {
-                $termIds = $activeTerm->term_id;
-            } else {
-                if (!empty($lastCloseTerm)) {
-                    $termIds = $lastCloseTerm->term_id;
-                }
-            }
+            $termIds = $activeTerm->term_id ?? $lastCloseTerm->term_id ;
 
-
-            //get recruit list
-                $targetArr = RecruitToSquad::join('recruit', 'recruit.id', '=', 'recruit_to_squad.recruit_id')
-                                                // ->leftJoin('arms_service', 'arms_service.id', '=', 'recruit.arms_svc_id')
-                                                ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
-                                                ->leftJoin('rec_edu_level', 'rec_edu_level.recruit_id', 'recruit.id')
-                                                ->where('recruit_to_squad.batch_id', $request->batch_id)
-                                                ->where('recruit_to_squad.term_id', $termIds)
-                                                ->when($request->squad_id,function($query,$squadId){
-                                                    $query->where('recruit_to_squad.squad_id', $squadId);
-                                                })->when($request->battery_id , function($query, $batteryId){
-                                                    $query->where('battery_to_squad.battery_id', $batteryId);
-                                                })
-                                                ->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
-                                                ->orderBy('recruit_to_squad.squad_id', 'asc')
-                                                ->orderBy('recruit.recruit_no', 'asc')
-                                                ->get()
-                                                ->keyBy('id');
-
-            $eventMarkingArr = Marking::where('batch_id', $request->batch_id)
+                  $totalMarking = DB::table('marking')->where('batch_id', $request->batch_id)
                                         ->groupBy('recruit_id')
                                         ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
-                                        ->get()
-                                        ->keyBy('recruit_id');
-
-
-            $CharacterObservationMarkingArr = CharacterAssessmentMarking::where('batch_id', $request->batch_id)
+                                        ->unionAll(DB::table('character_assessment_marking')->where('batch_id', $request->batch_id)
+                                                                                ->groupBy('recruit_id')
+                                                                                ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')                                                                           
+                                        )->unionAll(
+                                            DB::table('observation_marking')->where('batch_id', $request->batch_id)
                                                                         ->groupBy('recruit_id')
                                                                         ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
-                                                                        ->get()
-                                                                        ->keyBy('recruit_id');
+                                        );
 
-            $observationMarkingArr = ObservationMarking::where('batch_id', $request->batch_id)
-                                                                        ->groupBy('recruit_id')
-                                                                        ->selectRaw('recruit_id,SUM(mark)as total_mark,SUM(weight)AS total_weight')
-                                                                        ->get()
-                                                                        ->keyBy('recruit_id');
+            //get recruit list
+                $targetArr =RecruitToSquad::joinSub($totalMarking,'totalMarking',function($join){
+                                                $join->on('totalMarking.recruit_id', 'recruit_to_squad.recruit_id');
+                                            })
+                                            ->join('recruit', 'recruit.id', 'recruit_to_squad.recruit_id')
+                                            ->leftJoin('battery_to_squad', 'battery_to_squad.squad_id', 'recruit_to_squad.squad_id')
+                                            // ->leftJoin('rec_edu_level', 'rec_edu_level.recruit_id', 'recruit.id')
+                                            ->where('recruit_to_squad.batch_id', $request->batch_id)
+                                            ->where('recruit_to_squad.term_id', $termIds)
+                                            // ->select('recruit.*', 'recruit_to_squad.squad_id', 'battery_to_squad.battery_id')
+                                            ->selectRaw('recruit.*, recruit_to_squad.squad_id, battery_to_squad.battery_id,
+                                                            dense_rank() over (order by SUM(coalesce(total_weight,0)) desc) as position,
+                                                            dense_rank() over (partition by battery_id order by SUM(coalesce(total_weight,0)) desc) as battery_position,
+                                                            dense_rank() over (partition by squad_id order by SUM(coalesce(total_weight,0)) desc) as squad_position,
+                                                            SUM(total_mark) as total_mark, SUM(total_weight) as total_weight')
+                                            ->orderBy('position')
+                                            // ->orderBy('recruit.recruit_no')
+                                            ->groupBy('recruit.id')
+                                            ->get();
+                dd($targetArr->toArray());
 
 
 
-            foreach($targetArr AS $recruits){
+            
+               //filtering by battery and squad
+               
+               $targetArr= $targetArr->when($request->battery_id,function($collection,$batteryId){
+                                           return $collection->where('battery_id',$batteryId);
+                                       })->when($request->squad_id,function($collection,$squadId){
+                                           return $collection->where('squad_id',$squadId);
+                                       });
 
-                $targetArr[$recruits->id]['total_weight'] = (isset($eventMarkingArr[$recruits->id])? $eventMarkingArr[$recruits->id]['total_weight']: 0 )+
-                                                        (isset($CharacterObservationMarkingArr[$recruits->id])? $CharacterObservationMarkingArr[$recruits->id]['total_weight']:0) +
-                                                        (isset($observationMarkingArr[$recruits->id])?$observationMarkingArr[$recruits->id]['total_weight']:0) ;
-            }
-
-            // Here: Calculate overall positions based on 'total_weight'
+                            
+                     
 
 
-            $positionArr =$targetArr->sortBy([fn($a,$b)=>$b['total_weight']<=>$a['total_weight']]);
-
-            $currentPosition = 1; // Start from position 1
-            $previousWeight = null; // To keep track of the previous total_weight
-            $positionCounter = 1; // Counter to track the unique positions
-
-            foreach ($positionArr as $recruitId => $data) {
-                if ($previousWeight !== null && $data['total_weight'] == $previousWeight) {
-                    // If the current total_weight is the same as the previous, assign the same position
-                    $data['position'] = $currentPosition;
-                } else {
-                    // If different, assign a new position and update the current position
-                    $data['position'] = $positionCounter;
-                    $currentPosition = $positionCounter;
-                }
-                $targetArr[$recruitId]['position'] = $currentPosition; //assign position to main array
-                $previousWeight = $data['total_weight'];
-                $positionCounter++; // Increment the position counter for the next unique entry
-            }
-
-            // Here: Calculate battery and squad positions based on 'total_weight' within each battery and squad group
-
-            // Group recruits by 'battery_id' and 'squad_id'
-            $batteryGroups = $squadGroups = [];
-            foreach ($targetArr as $recruitId => $data) {
-                $batteryGroups[$data['battery_id']][$recruitId] = $data;
-                $squadGroups[$data['squad_id']][$recruitId] = $data;
-            }
-
-            // Calculate positions within each 'battery_id'
-            foreach ($batteryGroups as $batteryId => $group) {
-                uasort($group, function ($a, $b) {
-                    return $b['total_weight'] <=> $a['total_weight'];
-                });
-
-                $currentPosition = 1; // Start from position 1 for each battery
-                $previousWeight = null; // To keep track of the previous total_weight within the battery
-                $positionCounter = 1; // Counter to track the unique positions within the battery
-
-                foreach ($group as $recruitId => $data) {
-                    if ($previousWeight !== null && $data['total_weight'] == $previousWeight) {
-                        // If the current total_weight is the same as the previous, assign the same position
-                        $data['battery_position'] = $currentPosition;
-                    } else {
-                        // If different, assign a new position and update the current position
-                        $data['battery_position'] = $positionCounter;
-                        $currentPosition = $positionCounter;
-                    }
-                    $batteryGroups[$batteryId][$recruitId]['battery_position'] = $currentPosition; //assign battery position to batteryGroups array
-                    $previousWeight = $data['total_weight'];
-                    $positionCounter++; // Increment the position counter for the next unique entry
-                }
-            }
-
-            // Here: Update the original array with battery positions
-            foreach ($batteryGroups as $batteryId => $group) {
-                foreach ($group as $recruitId => $data) {
-                    $targetArr[$recruitId]['battery_position'] = $data['battery_position'];
-                }
-            }
-
-            // Calculate positions within each 'squad_id'
-            foreach ($squadGroups as $squadId => $group) {
-                uasort($group, function ($a, $b) {
-                    return $b['total_weight'] <=> $a['total_weight'];
-                });
-
-                $currentPosition = 1; // Start from position 1 for each squad
-                $previousWeight = null; // To keep track of the previous total_weight within the squad
-                $positionCounter = 1; // Counter to track the unique positions within the squad
-
-                foreach ($group as $recruitId => $data) {
-                    if ($previousWeight !== null && $data['total_weight'] == $previousWeight) {
-                        // If the current total_weight is the same as the previous, assign the same position
-                        $data['squad_position'] = $currentPosition;
-                    } else {
-                        // If different, assign a new position and update the current position
-                        $data['squad_position'] = $positionCounter;
-                        $currentPosition = $positionCounter;
-                    }
-                    $squadGroups[$squadId][$recruitId]['squad_position'] = $currentPosition; // Assign squad position to squadGroups array
-                    $previousWeight = $data['total_weight'];
-                    $positionCounter++; // Increment the position counter for the next unique entry
-                }
-            }
-
-            // Here: Update the original array with squad positions
-            foreach ($squadGroups as $squadId => $group) {
-                foreach ($group as $recruitId => $data) {
-                    $targetArr[$recruitId]['squad_position'] = $data['squad_position'];
-                }
-            }
-
+            
 
         if ($request->view == 'print') {
             return view('report.nominalRoll.print.index')->with(compact( 'trainingYearList', 'batchList' , 'squadList', 'targetArr', 'tradeArr','unitArr'

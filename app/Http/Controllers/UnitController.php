@@ -56,7 +56,7 @@ class UnitController extends Controller
         $qpArr = $request->all();
         $pageNumber = !empty($qpArr['page']) ? $qpArr['page'] : '';
         $validator = Validator::make($request->all(), [
-            'name' => 'required|unique:unit',
+            'name' => 'required|unique:units',
             'unit_branch_id' => 'required|not_in:0',
             'order' => 'required|not_in:0'
         ]);
@@ -106,7 +106,7 @@ class UnitController extends Controller
         $pageNumber = $qpArr['filter'];
 
         $validator = Validator::make($request->all(), [
-            'name' => 'required|unique:unit,name,' . $id,
+            'name' => 'required|unique:units,name,' . $id,
             'unit_branch_id' => 'required|not_in:0',
             'order' => 'required|not_in:0'
         ]);

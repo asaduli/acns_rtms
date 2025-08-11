@@ -44,20 +44,47 @@ use Illuminate\Validation\Rule;
 class RecruitController extends Controller {
 
 
+
+    // common properties for all  function
+    
+    
+     public $batchArray;
+     public $bruArray;
+     public $tradeArray;
+     public $religionArray;
+     public $educationDivisionArray;
+     public $educationBoardArray;
+     public $educationGradeArray;
+     public $skillArray;
+     public $skillLevelArray;
+
+     public function __construct(){
+
+         $this->batchArray =  Batch::orderBy('id', 'asc')->where('status', '1')->pluck('name', 'id')->prepend(__('label.SELECT_BATCH_OPT'),'0')->toArray();
+         $this->bruArray= Bru::orderBy('order')->pluck('name', 'id')->prepend(__('label.SELECT_BRU_OPT'),'0')->toArray();
+         $this->religionArray = ['0' => __('label.SELECT_RELIGION_OPT'),'1' => __('label.ISLAM'),'2' => __('label.HINDUISM'), '3' => __('label.BUDDHISM'), '4' => __('label.CHRISTIANITY'),'5' => __('label.OTHERS')];
+         $this->educationDivisionArray = RecDivision::orderBy('order')->pluck('name', 'id')->prepend(__('label.SELECT_DIVISION_OPT'),'0')->toArray();
+         $this->educationBoardArray = Board::pluck('name', 'id')->prepend(__('label.SELECT_BOARD_OPT'),'0')->toArray();
+         $this->educationGradeArray =  Grade::pluck('name', 'id')->prepend(__('label.SELECT_GRADE_OPT'),'0')->toArray();
+         $this->skillArray = Skill::active()->get();
+         $this->skillLevelArray = ['0' => __('label.SELECT_SKILL_LEVEL_OPT')] + Helper::skillLevel();
+         $this->tradeArray = Trade::orderBy('order')
+                            ->selectRaw("id, name, CASE WHEN type = 1 THEN 'Trade 1' WHEN type = 2 THEN 'Trade 2' END as type")
+                            ->get()
+                            ->groupBy('type')
+                            ->transform(function($value, $index){
+                                return $value->transform(fn($value, $index) => [$value['id'] => $value['name']])->mapWithKeys(fn($value) => $value);
+                            })
+                            ->toArray();
+     }
+
     public function index(Request $request) {
 
         $qpArr = $request->all();
 
-        // dd($request->all(), explode(',', $request->recruit_no), explode(',', $request->army_no));
+        $batchList =$this->batchArray;
 
-        $batchList = array('0' => __('label.SELECT_BATCH_OPT')) + Batch::orderBy('id', 'asc')
-                                                                        ->where('status', '1')
-                                                                        ->pluck('name', 'id')
-                                                                        ->toArray();
-
-        $batteryList =  array('0' => __('label.SELECT_BATTERY_OPT')) + Battery::where('battery.center_id', '1')
-                                                                            ->pluck('battery.name', 'battery.id')
-                                                                            ->toArray();
+        $batteryList =Battery::pluck('battery.name', 'battery.id')->prepend(__('label.SELECT_BATTERY_OPT'),'0')->toArray();  
 
         $nameArr = Recruit::where('status', '1')->orderBy('id', 'asc')->pluck('full_name');
 
@@ -80,7 +107,7 @@ class RecruitController extends Controller {
                             ->when($request->recruit_no, fn($query, $recruitNo) => $query->whereIn('recruit_no', explode(',', $recruitNo)))
 
                             ->select('batches.name as batch_name','recruit.*','battery.name as battery')
-                            ->orderBy('recruit.army_no', 'asc')
+                            ->orderBy('recruit.recruit_no', 'asc')
                             ->distinct('recruit.id')
                             // dd($targetArr);
                             ->paginate(Session::get('paginatorCount'));
@@ -97,42 +124,18 @@ class RecruitController extends Controller {
 
     public function create(Request $request) {
 
-        // if (empty($batchList)) {
-        //     $void['header'] = __('label.RECRUIT_LIST');
-        //     $void['body'] = __('label.THERE_IS_NO_RELATION_CENTER_TO_BATCH');
-        //     return view('layouts.void', compact('void'));
-        // }
-
         $qpArr = $request->all();
-        $batchList = ['0' => __('label.SELECT_BATCH_OPT')] + Batch::orderBy('id', 'asc')
-                                                                    ->where('status', '1')
-                                                                    ->pluck('name', 'id')->toArray();
+        $batchList = $this->batchArray;
+        $bruArr = $this->bruArray;
+        $religionList = $this->religionArray;
+        $educationDivisionArr = $this->educationDivisionArray;
+        $educationBoardArr = $this->educationBoardArray;
+        $educationGradeArr = $this->educationGradeArray;
+        $skill = $this->skillArray;
+        $skillLevel = $this->skillLevelArray;
+        $tradeArr = $this->tradeArray;
 
-        $bruArr = ['0' => __('label.SELECT_BRU_OPT')] + Bru::orderBy('order')->pluck('name', 'id')->toArray();
-
-        $tradeArr = Trade::orderBy('order')
-                            ->selectRaw("id, name, CASE WHEN type = 1 THEN 'Trade 1' WHEN type = 2 THEN 'Trade 2' END as type")
-                            ->get()
-                            ->groupBy('type')
-                            ->transform(function($value, $index){
-                                return $value->transform(fn($value, $index) => [$value['id'] => $value['name']])->mapWithKeys(fn($value) => $value);
-                            })
-                            ->toArray();
-
-        $religionList = ['0' => __('label.SELECT_RELIGION_OPT'),
-                        '1' => __('label.ISLAM'),
-                        '2' => __('label.HINDUISM'),
-                        '3' => __('label.BUDDHISM'),
-                        '4' => __('label.CHRISTIANITY'),
-                        '5' => __('label.OTHERS')];
-
-        $appointmentArr = ['0' => __('label.SELECT_BATCH_OPT')] + Appointment::where([['type', '2'],['status', '1']])->pluck('code', 'id')->toArray();
-        // $armsServiceList = ['0' => __('label.SELECT_ARMS_AND_SVC')] + ArmsService::orderBy('order', 'asc')
-        //                                                                                 ->where('status', '1')
-        //                                                                                 ->pluck('code', 'id')->toArray();
-        // $bloodGroupList = array('0'=>__('label.SELECT_BLOOD_GROUP_OPT')) + Helper::bloodGroup();
-
-        return view('recruit.create')->with(compact('qpArr', 'batchList', 'appointmentArr', 'bruArr', 'religionList', 'tradeArr'));
+        return view('recruit.create')->with(compact('qpArr', 'batchList', 'bruArr', 'religionList', 'tradeArr','educationDivisionArr','educationBoardArr','educationGradeArr','skill','skillLevel'));
     }
 
     public function store(Request $request) {
@@ -151,6 +154,18 @@ class RecruitController extends Controller {
             'religion_id' => 'religion',
             'height_feet' => 'height (feet)',
             'height_inch' => 'height (inch)',
+            
+            'ssc_division_id' => 'division',
+            'ssc_board_id' => 'board',
+            'ssc_grade_id' => 'grade',
+            'ssc_result' => 'result',
+
+            'hsc_division_id' => 'division',
+            'hsc_board_id' => 'board',
+            'hsc_grade_id' => 'grade',
+            'hsc_result' => 'result',
+            'sport_skill_id'=>'skill name',
+            'sport_playing_level_id'=>'player skill level',
         ];
         $rules = [
             'batch_id' => ['required', 'not_in:0', Rule::exists(Batch::class, 'id')->where('status', '1')],
@@ -161,11 +176,24 @@ class RecruitController extends Controller {
             'full_name' => 'required',
             'religion_id' => 'required|not_in:0',
             'mobile_no' => 'nullable',
-            'height_feet' => ['nullable', 'required_with:height_inch'],
-            'height_inch' => ['nullable', 'required_with:height_feet'],
+            'height_feet' => 'required',
+            'height_inch' => ['required_with:height_feet'],
             'is_player' => 'sometimes|accepted',
             'photo' => 'sometimes|nullable|max:250|mimes:jpeg,png,jpg',
-            'status' => 'required|in:0,1'
+            'status' => 'required|in:0,1',
+            
+            'ssc_division_id' => 'required|not_in:0|exists:App\Models\RecDivision,id',
+            'ssc_board_id' => 'required|not_in:0|exists:App\Models\Board,id',
+            'ssc_grade_id' => 'required|not_in:0|exists:App\Models\Grade,id',
+            'ssc_result' => 'required',
+
+            'hsc_division_id' => ['nullable', Rule::requiredIf(request()->hsc_board_id != '0' || request()->hsc_grade_id != '0' || request()->filled('hsc_result')), Rule::excludeIf(request()->hsc_division_id == '0' && request()->hsc_board_id == '0' && request()->hsc_grade_id == '0' && !request()->filled('hsc_result')), 'not_in:0', 'exists:App\Models\RecDivision,id'],
+            'hsc_board_id' => ['nullable', Rule::requiredIf(request()->hsc_division_id != '0' || request()->hsc_grade_id != '0' || request()->filled('hsc_result')), Rule::excludeIf(request()->hsc_division_id == '0' && request()->hsc_board_id == '0' && request()->hsc_grade_id == '0' && !request()->filled('hsc_result')), 'not_in:0', 'exists:App\Models\Grade,id'],
+            'hsc_grade_id' => ['nullable', Rule::requiredIf(request()->hsc_division_id != '0' || request()->hsc_board_id != '0' || request()->filled('hsc_result')), Rule::excludeIf(request()->hsc_division_id == '0' && request()->hsc_board_id == '0' && request()->hsc_grade_id == '0' && !request()->filled('hsc_result')), 'not_in:0', 'exists:App\Models\Grade,id'],
+            'hsc_result' => ['nullable', Rule::requiredIf(request()->hsc_division_id != '0' || request()->hsc_board_id != '0' || request()->hsc_grade_id != '0')],
+
+            'sport_skill_id' => [Rule::excludeIf(request()->missing('is_player')), Rule::requiredIf(request()->is_player =='1'),'not_in:0', Rule::exists(Skill::class, 'id')->where('type', '1')],
+            'sport_playing_level_id' => [Rule::excludeIf(request()->missing('is_player')),Rule::requiredIf(request()->is_player =='1'),'not_in:0',Rule::in(array_keys(Helper::skillLevel()))],
         ];
 
         $validator = Validator::make($request->all(), $rules, $messages, $customAttributes);
@@ -208,6 +236,35 @@ class RecruitController extends Controller {
                     'trade_allocation_type' => '1',
                 ]);
             }
+             #region education
+            $education = new EduLevel;
+            $education->recruit_id = $target->id;
+            $education->academic_level_id = 1; // 1 for ssc
+            $education->grade_id = $validatedData->get('ssc_grade_id');
+            $education->board_id = $validatedData->get('ssc_board_id');
+            $education->division = $validatedData->get('ssc_division_id');
+            $education->result = $validatedData->get('ssc_result');
+            $education->save();
+
+            if($validatedData->has(['hsc_division_id', 'hsc_grade_id', 'hsc_result'])){
+                $education = new EduLevel;
+                $education->recruit_id = $target->id;
+                $education->academic_level_id = 2; // 1 for ssc
+                $education->grade_id = $validatedData->get('hsc_grade_id');
+                $education->board_id = $validatedData->get('hsc_board_id');
+                $education->division = $validatedData->get('hsc_division_id');
+                $education->result = $validatedData->get('hsc_result');
+                $education->save();
+            }
+            #endregion education
+
+            if($validatedData->has(['is_player'])){
+                $skill = new SpecialSkill;
+                $skill->recruit_id = $target->id;
+                $skill->rec_skill_id = $validatedData->get('sport_skill_id');
+                $skill->level = $validatedData->get('sport_playing_level_id');
+                $skill->save();
+        }
 
             $target->push();
             DB::commit();
@@ -225,6 +282,7 @@ class RecruitController extends Controller {
 
     public function edit(Request $request, $id) {
 
+
         // dd(Recruit::find($id)->isPlanned());
         $qpArr = $request->all();
         $target = Recruit::find($id);
@@ -239,33 +297,17 @@ class RecruitController extends Controller {
                                                                     ->when($target->isPlanned(), fn($query) => $query->where('status', '0'),
                                                                     fn($query) => $query->where('status', '1'))
                                                                     // ->where('status', '1')
-                                                                    ->pluck('name', 'id')->toArray();
-
-        $bruArr = ['0' => __('label.SELECT_BRU_OPT')] + Bru::orderBy('order')->pluck('name', 'id')->toArray();
-
-        $tradeArr = Trade::orderBy('order')
-                            ->selectRaw("id, name, CASE WHEN type = 1 THEN 'Trade 1' WHEN type = 2 THEN 'Trade 2' END as type")
-                            ->get()
-                            ->groupBy('type')
-                            ->transform(function($value, $index){
-                                return $value->transform(fn($value, $index) => [$value['id'] => $value['name']])->mapWithKeys(fn($value) => $value);
-                            })
-                            ->toArray();
-
-        $religionList = ['0' => __('label.SELECT_RELIGION_OPT'),
-                        '1' => __('label.ISLAM'),
-                        '2' => __('label.HINDUISM'),
-                        '3' => __('label.BUDDHISM'),
-                        '4' => __('label.CHRISTIANITY'),
-                        '5' => __('label.OTHERS')];
-
-        $appointmentArr = ['0' => __('label.SELECT_BATCH_OPT')] + Appointment::where([['type', '2'],['status', '1']])->pluck('code', 'id')->toArray();
-        // $armsServiceList = ['0' => __('label.SELECT_ARMS_AND_SVC')] + ArmsService::orderBy('order', 'asc')
-        //                                                                                 ->where('status', '1')
-        //                                                                                 ->pluck('code', 'id')->toArray();
-        // $bloodGroupList = array('0'=>__('label.SELECT_BLOOD_GROUP_OPT')) + Helper::bloodGroup();
-
-        return view('recruit.edit')->with(compact('qpArr', 'target', 'batchList', 'appointmentArr', 'bruArr', 'religionList', 'tradeArr'));
+                                                              ->pluck('name', 'id')->toArray();
+        $bruArr = $this->bruArray;
+        $religionList = $this->religionArray;
+        $educationDivisionArr =$this->educationDivisionArray;
+        $educationBoardArr = $this->educationBoardArray;
+        $educationGradeArr = $this->educationGradeArray;
+        $tradeArr = $this->tradeArray;
+        $skill = $this->skillArray;
+        $skillLevel = $this->skillLevelArray;
+            
+        return view('recruit.edit')->with(compact('qpArr', 'target', 'batchList', 'bruArr', 'religionList', 'tradeArr','educationDivisionArr','educationBoardArr','educationGradeArr','skill','skillLevel'));
     }
 
     public function update(Request $request, $id) {
@@ -284,6 +326,17 @@ class RecruitController extends Controller {
             'religion_id' => 'religion',
             'height_feet' => 'height (feet)',
             'height_inch' => 'height (inch)',
+             'ssc_division_id' => 'division',
+            'ssc_board_id' => 'board',
+            'ssc_grade_id' => 'grade',
+            'ssc_result' => 'result',
+
+            'hsc_division_id' => 'division',
+            'hsc_board_id' => 'board',
+            'hsc_grade_id' => 'grade',
+            'hsc_result' => 'result',
+            'sport_skill_id'=>'skill name',
+            'sport_playing_level_id'=>'player skill level',
         ];
         $rules = [
             'batch_id' => ['required', 'not_in:0', Rule::exists(Batch::class, 'id')->where('status', '1')],
@@ -298,13 +351,26 @@ class RecruitController extends Controller {
             'height_inch' => ['nullable', 'required_with:height_feet'],
             'is_player' => 'sometimes|accepted',
             'photo' => 'sometimes|nullable|max:250|mimes:jpeg,png,jpg',
-            'status' => 'required|in:0,1'
+            'status' => 'required|in:0,1',
+            'ssc_division_id' => 'required|not_in:0|exists:App\Models\RecDivision,id',
+            'ssc_board_id' => 'required|not_in:0|exists:App\Models\Board,id',
+            'ssc_grade_id' => 'required|not_in:0|exists:App\Models\Grade,id',
+            'ssc_result' => 'required',
+
+            'hsc_division_id' => ['nullable', Rule::requiredIf(request()->hsc_board_id != '0' || request()->hsc_grade_id != '0' || request()->filled('hsc_result')), Rule::excludeIf(request()->hsc_division_id == '0' && request()->hsc_board_id == '0' && request()->hsc_grade_id == '0' && !request()->filled('hsc_result')), 'not_in:0', 'exists:App\Models\RecDivision,id'],
+            'hsc_board_id' => ['nullable', Rule::requiredIf(request()->hsc_division_id != '0' || request()->hsc_grade_id != '0' || request()->filled('hsc_result')), Rule::excludeIf(request()->hsc_division_id == '0' && request()->hsc_board_id == '0' && request()->hsc_grade_id == '0' && !request()->filled('hsc_result')), 'not_in:0', 'exists:App\Models\Grade,id'],
+            'hsc_grade_id' => ['nullable', Rule::requiredIf(request()->hsc_division_id != '0' || request()->hsc_board_id != '0' || request()->filled('hsc_result')), Rule::excludeIf(request()->hsc_division_id == '0' && request()->hsc_board_id == '0' && request()->hsc_grade_id == '0' && !request()->filled('hsc_result')), 'not_in:0', 'exists:App\Models\Grade,id'],
+            'hsc_result' => ['nullable', Rule::requiredIf(request()->hsc_division_id != '0' || request()->hsc_board_id != '0' || request()->hsc_grade_id != '0')],
+
+            'sport_skill_id' => [Rule::excludeIf(request()->missing('is_player')), Rule::requiredIf(request()->is_player =='1'),'not_in:0', Rule::exists(Skill::class, 'id')->where('type', '1')],
+            'sport_playing_level_id' => [Rule::excludeIf(request()->missing('is_player')),Rule::requiredIf(request()->is_player =='1'),'not_in:0',Rule::in(array_keys(Helper::skillLevel()))],
         ];
 
         $validator = Validator::make($request->all(), $rules, $messages, $customAttributes);
+      
 
         if ($validator->fails()) {
-            return redirect('recruit/' . $id . '/edit' . $pageNumber)
+            return redirect('recruit/' . $id . '/edit' . $pageNumber)       
                             ->withInput()
                             ->withErrors($validator);
         }
@@ -344,6 +410,69 @@ class RecruitController extends Controller {
                 ]);
             }
 
+            #region ssc result
+            if($target->educationSsc){
+            $target->educationSsc->grade_id = $validatedData->get('ssc_grade_id');
+            $target->educationSsc->board_id = $validatedData->get('ssc_board_id');
+            $target->educationSsc->division = $validatedData->get('ssc_division_id');
+            $target->educationSsc->result = $validatedData->get('ssc_result');
+
+            }else{
+             $target->educationSsc()->create([
+            'academic_level_id' => 1, // 1 for ssc
+            'recruit_id' => $target->id,
+            'grade_id' => $validatedData->get('ssc_grade_id'),
+            'board_id' => $validatedData->get('ssc_board_id'),
+            'division' => $validatedData->get('ssc_division_id'),
+            'result' => $validatedData->get('ssc_result')
+             ]);
+
+            }
+            #endregion 
+
+            #region Hsc result
+
+            if($target->educationHsc){
+                $target->educationHsc->grade_id = $validatedData->get('hsc_grade_id');
+                $target->educationHsc->board_id = $validatedData->get('hsc_board_id');
+                $target->educationHsc->division = $validatedData->get('hsc_division_id');
+                $target->educationHsc->result = $validatedData->get('hsc_result');
+            }else if($validatedData->has(['hsc_division_id', 'hsc_grade_id', 'hsc_result'])){
+                $target->educationHsc()->create([
+                         'recruit_id' => $target->id,
+                         'academic_level_id' => 2, // 1 for ssc
+                         'grade_id' => $validatedData->get('hsc_grade_id'),
+                         'board_id' => $validatedData->get('hsc_board_id'),
+                         'division' => $validatedData->get('hsc_division_id'),
+                         'result' => $validatedData->get('hsc_result')
+                      ]);
+                        
+            }
+
+            if($validatedData->has('is_player')){
+
+                if($target->SpecialSkill->first()){
+                     $target->SpecialSkill[0]->rec_skill_id = $validatedData->get('sport_skill_id');
+                     $target->SpecialSkill[0]->level = $validatedData->get('sport_playing_level_id');
+                }else{
+                     $target->SpecialSkill()->create([
+                    'recruit_id' => $target->id,
+                    'rec_skill_id' => $validatedData->get('sport_skill_id'),
+                    'level' => $validatedData->get('sport_playing_level_id'),
+                     ]);
+
+                }
+            }else{
+
+                   SpecialSkill::find($target->SpecialSkill[0]->id)->delete();
+
+            }
+
+            #endregion
+   
+
+            // dd($target);
+ 
             $target->push();
 
             DB::commit();
@@ -443,20 +572,13 @@ class RecruitController extends Controller {
         $presentDistrictArr += old('present_division_id') ? District::where('division_id', old('present_division_id'))->pluck('name', 'id')->toArray() : [];
         $presentThanaArr += old('present_district_id') ? Thana::where('district_id', old('present_district_id'))->pluck('name', 'id')->toArray() : [];
 
-        $educationDivisionArr = ['0' => __('label.SELECT_DIVISION_OPT')] + RecDivision::orderBy('order')->pluck('name', 'id')->toArray();
-        $educationBoardArr = ['0' => __('label.SELECT_BOARD_OPT')] + Board::pluck('name', 'id')->toArray();
-        $educationGradeArr = ['0' => __('label.SELECT_GRADE_OPT')] + Grade::pluck('name', 'id')->toArray();
-
-        $bruArr = ['0' => __('label.SELECT_BRU_OPT')] + Bru::orderBy('order')->pluck('name', 'id')->toArray();
-        $skill = Skill::active()->get();
-        $skillLevel = ['0' => __('label.SELECT_SKILL_LEVEL_OPT')] + Helper::skillLevel();
-        $religionArr = array('0' => __('label.SELECT_RELIGION_OPT'),
-                            '1' => __('label.ISLAM'),
-                            '2' => __('label.HINDUISM'),
-                            '3' => __('label.BUDDHISM'),
-                            '4' => __('label.CHRISTIANITY'),
-                            '5' => __('label.OTHERS'));
-
+        $educationDivisionArr = $this->educationDivisionArray;
+        $educationBoardArr = $this->educationBoardArray;
+        $educationGradeArr = $this->educationGradeArray;
+        $bruArr = $this->bruArray;
+        $skill = $this->skillArray;
+         $skillLevel = $this->skillLevelArray;
+        $religionArr = $this->religionArray;
 
         // session()->flash('error', 'ok');
 

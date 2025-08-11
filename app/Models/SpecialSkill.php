@@ -11,6 +11,8 @@ class SpecialSkill extends Model
     protected $table='rec_special_skill';
     public $timestamps = true;
 
+    protected $fillable=['recruit_id','rec_skill_id','level'];
+
     public static function boot()
     {
         parent::boot();

@@ -50,10 +50,7 @@ class ParadeStateReportController extends Controller
                                             }, function($collection){
                                                 return $collection->where('status', '1');
                                             })
-                                            ->first()
-                                            ->paradeStateParameters()
-                                            ->absent()
-                                            ->orderBy('parade_state_parameters.order')
+                                            ->first()?->paradeStateParameters()?->absent()?->orderBy('parade_state_parameters.order')
                                             ->get();
 
 
@@ -65,7 +62,7 @@ class ParadeStateReportController extends Controller
                                                                 'batchList'          => $batches->pluck('name', 'id')->prepend(__('label.SELECT_BATCH_OPT'),'0'),
                                                                 'batteriesWithSquad' => $batteriesWithSquad,
                                                                 'batteryList'        => $batteriesWithSquad->sortBy('battery_order')->pluck('battery_name', 'battery_id'),
-                                                                'absentList'         => $absentParadeParameters->pluck('name', 'id'),
+                                                                'absentList'         => $absentParadeParameters?->pluck('name', 'id'),
                                                             ]);
         }
 
@@ -132,6 +129,15 @@ class ParadeStateReportController extends Controller
                                                                         $item['info'] = $item['info']->map(fn($item1, $key1) => ['parade_state_name' => $absentParadeParameters->where('id', $key1)->first()->name, 'recruits' => $item1]);
                                                                         return $item;
                                                                     });
+        $rctStates->transform(function($item,$batteryId){
+
+                        $count = collect($item['info'])->transform(function($info,$id){
+                                              return collect($info)->count();
+                        });
+                        return $count;    
+        })->flatmap(function($item,$key){
+            return $item;
+        })->dd();                                                      
 
         // dd($rctStates, $targetArr);
 
