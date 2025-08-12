@@ -960,7 +960,9 @@
                     //     App.unblockUI();
                     // }
                 });
-            }
+            };
+            
+            $(document).on('submit','#submitForm',function(event){event.preventDefault();})
 
         });
     </script>

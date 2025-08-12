@@ -4,17 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Exports\ExcelExport;
 use App\Models\BatteryToSquad;
-use App\Models\EventWtDistr;
-use App\Models\InstructorWtDistr;
-use App\Models\Marking;
-use App\Models\MutualAssmtWtDistr;
-use App\Models\ObservationWtDistr;
-use App\Models\ParticularWtDistr;
 use App\Models\SquadToBatch;
-use App\Models\Recruit;
 use App\Models\Batch;
-use App\Models\CharacterAssessmentMarking;
-use App\Models\ObservationMarking;
 use App\Models\RecruitToSquad;
 use App\Models\RecruitToTrade;
 use App\Models\RecruitToUnit;
@@ -23,8 +14,9 @@ use App\Models\TrainingYear;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
-use Validator;
+
 
 class NominalRollReportController extends Controller
 {
@@ -89,7 +81,7 @@ class NominalRollReportController extends Controller
 
         if ($request->generate == 'true') {
 
-
+            $sortByList = ['position_asc' => __('label.POSITION_ASC'), 'position_desc' => __('label.POSITION_DESC'), 'recruit_no' => __('label.RECRUIT_NO')];
             //get batch list
             $batchList =  Batch::where('training_year_id', $request->training_year_id)
                                                             ->where('status', '!=', '0')
@@ -178,22 +170,36 @@ class NominalRollReportController extends Controller
                                                             dense_rank() over (partition by battery_id order by SUM(coalesce(total_weight,0)) desc) as battery_position,
                                                             dense_rank() over (partition by squad_id order by SUM(coalesce(total_weight,0)) desc) as squad_position,
                                                             SUM(total_mark) as total_mark, SUM(total_weight) as total_weight')
-                                            ->orderBy('position')
-                                            // ->orderBy('recruit.recruit_no')
                                             ->groupBy('recruit.id')
                                             ->get();
-                dd($targetArr->toArray());
-
-
-
-            
-               //filtering by battery and squad
                
                $targetArr= $targetArr->when($request->battery_id,function($collection,$batteryId){
                                            return $collection->where('battery_id',$batteryId);
-                                       })->when($request->squad_id,function($collection,$squadId){
+                                         })
+                                       ->when($request->squad_id,function($collection,$squadId){
                                            return $collection->where('squad_id',$squadId);
-                                       });
+                                         })
+                                         ->when($request->sort,function($collection,$sort){
+
+                                               switch ($sort) {
+                                                    case 'army_no':
+                                                          return  $collection->sortBy('army_no');
+                                                        break;
+
+                                                    case 'recruit_no':
+                                                            return  $collection->sortBy('recruit_no');
+                                                        break;
+
+                                                    case 'position_desc':
+                                                            return  $collection->sortByDesc('position');
+                                                        break;      
+                                                    
+                                                    default:
+                                                             return  $collection->sortBy('position');
+                                                        break;
+                                                }
+
+                                         });
 
                             
                      
@@ -247,8 +253,7 @@ class NominalRollReportController extends Controller
             return Excel::download(new ExcelExport($viewFile, $data), $downLoadFileName);
 
         } else {
-            return view('report.nominalRoll.index')->with(compact('trainingYearList', 'batchList' , 'squadList', 'targetArr', 'tradeArr','unitArr'
-                , 'batteryList', 'batchTotalWtList'));
+            return view('report.nominalRoll.index')->with(compact('trainingYearList', 'batchList' , 'squadList', 'targetArr', 'tradeArr','unitArr', 'batteryList', 'batchTotalWtList','sortByList'));
         }
 
      }else{
@@ -330,13 +335,13 @@ class NominalRollReportController extends Controller
         if ($validator->fails()) {
             return redirect('nominalRoll?training_year_id='
                 . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&term_id=' . $request->term_id . '&squad_id=' . $request->squad_id
-                . '&battery_id=' . $request->battery_id . '&show_result=' . $request->show_result)
+                . '&battery_id=' . $request->battery_id . '&show_result=' . $request->show_result . '&sort=' . $request->sort)
                 ->withInput()
                 ->withErrors($validator);
         }
 
         return redirect('nominalRoll?generate=true&training_year_id='
-            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&squad_id=' . $request->squad_id . '&battery_id=' . $request->battery_id);
+            . $request->training_year_id . '&batch_id=' . $request->batch_id . '&center_id=1' . '&squad_id=' . $request->squad_id . '&battery_id=' . $request->battery_id  . '&sort=' . $request->sort);
     }
 
 }
