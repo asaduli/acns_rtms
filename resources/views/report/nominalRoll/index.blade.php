@@ -122,10 +122,26 @@
 
                 </div>
 
-                {!! Form::close() !!}
+               
                 <!-- End Filter -->
 
                 @if (request()->generate == 'true')
+
+                
+                <div class="row">
+                        <div class="text-right col-md-4 col-md-offset-8">
+                            <label class="control-label" for="sortBy">@lang('label.SORT_BY') :</label>&nbsp;
+                            <label class="control-label" for="sortBy">
+                                {!! Form::select('sort', $sortByList, Request::get('sort'), ['class' => 'form-control', 'id' => 'sortBy']) !!}
+                            </label>
+                            <button class="btn green-jungle" id="sortByHref" type="submit">
+                                <i class="fa fa-arrow-right"></i> @lang('label.GO')
+                            </button>
+                        </div>
+                </div>
+                
+                 {!! Form::close() !!}
+
                     <div id="reportBody">
                         <h5 class="bold bg-blue-dark bg-font-blue-dark" style="padding: 10px;">
                             <span>@lang('label.TRAINING_YEAR'): {{ $trainingYearList[request()->training_year_id] }}</span> |

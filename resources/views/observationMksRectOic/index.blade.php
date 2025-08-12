@@ -387,6 +387,8 @@
                 });
             });
 
+            $(document).on('submit','#submitForm',function(event){event.preventDefault();});
+
         });
     </script>
 @stop

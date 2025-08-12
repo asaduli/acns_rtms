@@ -10,7 +10,7 @@
         </div>
 
         <div class="portlet-body">
-            {!! Form::open(['group' => 'form', 'url' => '#', 'class' => 'form-horizontal', 'id' => 'submitForm']) !!}
+            {!! Form::open(['group' => 'form', 'url' => "javascript:void(0)", 'class' => 'form-horizontal', 'id' => 'submitForm']) !!}
             {!! Form::hidden('batch_id', $activeBatchInfo->id, ['id' => 'batchId']) !!}
             {{ Form::hidden('term_id', $activeTermInfo->id, ['id' => 'termId']) }}
 
@@ -142,7 +142,6 @@
 <script type="text/javascript">
 
           $(function() {
-
             var  subjectId =$("#subjectId").val();
             if(subjectId){
 
@@ -587,10 +586,10 @@
                 App.unblockUI();
             });
 
-            $(document).on('click', '#saveAsDraft, #submitBtn', function() {
+            $(document).on('click', '#saveAsDraft, #submitBtn', function(e) {
+                e.preventDefault();
                 var saveAsDraftId = $('#saveAsDraft').val();
                 var submitId = $('#submitBtn').val();
-
                 // recall recruit after assign mark
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();
@@ -628,7 +627,7 @@
                     closeOnCancel: true
                 }, function(isConfirm) {
                     if (isConfirm) {
-
+            
                         $.ajax({
                             url: "{{ URL::to('assessment/markSave') }}",
                             type: "POST",
@@ -641,9 +640,8 @@
                             processData: false,
                             data: resultFormData,
                             beforeSend: function() {
-                                App.blockUI({
-                                    boxed: true
-                                });
+                              App.blockUI({ boxed: true});
+                             
                             },
                             success: function(res) {
                                 if (res.save_as_draft == 1) {
@@ -675,14 +673,13 @@
                                             trade_id: tradeId,
                                         },
                                         beforeSend: function() {
-                                            App.blockUI({
-                                                boxed: true
-                                            });
+                                    
+                                            App.blockUI({ boxed:true });
+                                             
                                         },
                                         success: function(res) {
                                             if (res.viewRecruit != '') {
-                                                $('#showRecruit').html(res
-                                                    .viewRecruit);
+                                                $('#showRecruit').html(res.viewRecruit);
                                             } else {
                                                 $('#showRecruit').html('');
                                             }
@@ -963,6 +960,7 @@
                 }
 
             });
+            $(document).on('submit','#submitForm',function(event){event.preventDefault();});
 
 
         });
