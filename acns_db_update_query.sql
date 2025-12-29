@@ -2271,3 +2271,21 @@ COLLATE='utf8mb4_unicode_ci'
 ENGINE=InnoDB
 ;
 
+CREATE TABLE `rec_personal_remarks` (
+	`id` INT(11) NOT NULL AUTO_INCREMENT,
+	`recruit_id` INT(11) NOT NULL,
+	`personal_achievement` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_unicode_ci',
+	`good_side` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_unicode_ci',
+	`bad_side` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_unicode_ci',
+	`others` TEXT NULL DEFAULT NULL COLLATE 'utf8mb4_unicode_ci',
+	`created_at` DATETIME NOT NULL,
+	`created_by` INT(11) UNSIGNED NOT NULL,
+	`updated_at` DATETIME NOT NULL,
+	`updated_by` INT(11) UNSIGNED NOT NULL,
+	PRIMARY KEY (`id`) USING BTREE
+)
+COLLATE='utf8mb4_unicode_ci'
+ENGINE=InnoDB
+;
+
+

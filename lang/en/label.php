@@ -2305,5 +2305,16 @@ return [
     'THERE_IS_NO_SUBJECT_FOR_THIS_BRANCH'=>'Sorry, There is no subject for this branch',
     'MARK_CAN_NOT_REMOVED'=>'Mark can not be removed',
     'PLAYER_SKILL'=>'Player Skill',
-
+    'PERSONAL_ACHIEVEMENT'=>'Personal Achievement',
+    'GOOD_SIDE'=>'Good Side',
+    'BAD_SIDE'=>'Bad Side',
+    'OTHERS'=>'Others',
+    'PERSONAL_REMARKS'=>'Personal Remarks',
+    'ADD_PERSONAL_REMARKS'=>'Add Personal Remarks',
+    'UPDATE_PERSONAL_REMARKS'=>'Update Personal Remarks',
+    'PERSONAL_REMARKS_HAVE_BEEN_UPDATED_SUCCESSFULLY'=>'Personal Remarks have been updated Successfully',
+    'PERSONAL_REMARKS_HAVE_BEEN_ADDED_SUCCESSFULLY'=>'Personal Remarks have been added Successfully',
+    'PERSONAL_REMARKS_HAVE_BEEN_DELETED_SUCCESSFULLY'=>'Personal Remarks have been deleted Successfully',
+    'PERSONAL_REMARKS_COULD_NOT_BE_DELETED'=>'Personal Remarks could not be Deleted',
+    'CREATE_PERSONAL_REMARKS'=>'Create Personal Remarks',
 ];

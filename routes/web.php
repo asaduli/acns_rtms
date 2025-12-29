@@ -778,7 +778,7 @@ Route::group(['middleware' => ['auth', 'canAny:br_oic,rect_oic,super_admin']], f
     // Route::post('recruitPunishment/getPunishmentModal', [RecruitPunishmentController::class, 'getPunishmentModal']);
     // Route::post('dropRecruit/savevDropRecruit', [DropRecruitController::class, 'savevDropRecruit']);
     // Route::get('dropRecruit', [DropRecruitController::class, 'index']);
-     
+
     Route::group(['middleware' => ['active.batch']],function(){
     Route::get('assessment', [AssessmentController::class, 'index']);
     Route::post('assessment/getEvent', [AssessmentController::class, 'getEvent']);
@@ -1029,6 +1029,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('recruitDetails/deleteVerificationInfo', [RecruitDetailsController::class, 'deleteVerificationInfo']);
     Route::post('recruitDetails/getVerificationInfo', [RecruitDetailsController::class, 'getVerificationInfo']);
     Route::post('recruitDetails/saveVerificationInfo', [RecruitDetailsController::class, 'saveVerificationInfo']);
+
+    Route::delete('recruitDetails/deletePersonalRemark', [RecruitDetailsController::class, 'deletePersonalRemark']);
+    Route::post('recruitDetails/getPersonalRemark', [RecruitDetailsController::class, 'getPersonalRemark']);
+    Route::post('recruitDetails/savePersonalRemark', [RecruitDetailsController::class, 'savePersonalRemark']);
 
     Route::post('slider/filter/', [SliderController::class, 'filter']);
     Route::resource('slider', SliderController::class);
