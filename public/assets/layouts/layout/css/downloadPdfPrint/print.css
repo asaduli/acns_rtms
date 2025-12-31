@@ -102,3 +102,44 @@ table.no-border,table.no-border tr th,table.no-border tr td, td.no-border{
 .bold {
     font-weight: 700!important;
 }
+/* Ensure consistent box model across all elements */
+* {
+  box-sizing: border-box;
+}
+
+.custom-container {
+  width: 90%; /* Example width, can be fluid or fixed */
+  margin: 0 auto; /* Center the container */
+  padding: 0 15px; /* Add some padding */
+}
+
+/* Custom row class using flexbox */
+.row {
+  display: flex;
+  flex-wrap: wrap; /* Allows columns to wrap to a new line if needed */
+  margin-left: -15px; /* Negative margin to offset column padding */
+  margin-right: -15px;
+}
+
+/* Base styles for all custom columns (stacked by default on extra small screens) */
+[class*="custom-col-"] {
+  padding-left: 15px; /* Creates the gutter (space between columns) */
+  padding-right: 15px;
+  width: 100%; /* Stacks columns by default on smaller screens */
+}
+
+/* The custom-col-md-6 class applies to medium devices and up (screen width >= 768px) */
+@media (min-width: 768px) {
+  .col-md-6 {
+    width: 50%; /* 6 out of 12 columns (6/12 * 100% = 50%) */
+    /* Float is not needed with flexbox, flex items automatically align */
+  }
+}
+
+/* Optional: Add some styling for visualization */
+.col-md-6 {
+  border: 1px solid #ccc;
+  padding: 20px;
+  margin-bottom: 20px; /* Add space below columns */
+}
+

@@ -810,7 +810,51 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
             ];
             ?>
             <li <?php
-            $current = in_array($controllerName, ['detaileventresultreport', 'droprecruitlist', 'markwtdistrreport', 'eventwiseresultreport', 'eventwiseresultcom', 'recruitlistreport', 'courseresultreport', 'coursedetailsresultreport', 'squadlistreport', 'recruitprofilereport', 'recruitbiodatareport', 'coursereport', 'religionwisesummaryreport', 'maritalstatusreport', 'familystatusreport', 'politicallyinvolvedlist', 'rectskillsetreport', 'jobexperiencedlist', 'zonalstate', 'academicreport', 'resultanalysis', 'borderdistancereport', 'querybuilderreport', 'subjectstate', 'squadanalysis', 'batteryanalysis', 'districtsummary', 'sschsccomreport', 'bruanalysis', 'reportanalysis', 'recruitperformance', 'nominalrollreport', 'termwiseresultreport', 'coywiseresultreport', 'instructorgradeanalysis', 'instructortraitreport', 'recruithealthprofilereport', 'detaileventwiseresultcom', 'recruitpunishmentreport', 'paradestatereport','coursereport','logreport']) ? 'start active open' : '';
+            $current = in_array($controllerName, [
+                                                  'detaileventresultreport',
+                                                   'droprecruitlist', 
+                                                   'markwtdistrreport',
+                                                   'eventwiseresultreport',
+                                                    'eventwiseresultcom', 
+                                                    'recruitlistreport',
+                                                    'courseresultreport',
+                                                    'coursedetailsresultreport', 
+                                                    'squadlistreport', 
+                                                    'recruitprofilereport',
+                                                    'recruitbiodatareport',
+                                                    'coursereport',
+                                                    'religionwisesummaryreport',
+                                                    'maritalstatusreport', 
+                                                    'familystatusreport',
+                                                    'politicallyinvolvedlist',
+                                                    'rectskillsetreport',
+                                                    'jobexperiencedlist', 
+                                                    'zonalstate',
+                                                    'academicreport', 
+                                                    'resultanalysis',
+                                                    'borderdistancereport',
+                                                    'querybuilderreport',
+                                                    'subjectstate',
+                                                    'squadanalysis',
+                                                    'batteryanalysis',
+                                                    'districtsummary',
+                                                    'sschsccomreport',
+                                                    'bruanalysis',
+                                                    'reportanalysis',
+                                                    'recruitperformance',
+                                                    'nominalrollreport',
+                                                    'termwiseresultreport',
+                                                    'coywiseresultreport',
+                                                    'instructorgradeanalysis',
+                                                    'instructortraitreport', 
+                                                    'recruithealthprofilereport',
+                                                    'detaileventwiseresultcom',
+                                                    'recruitpunishmentreport',
+                                                    'paradestatereport',
+                                                    'coursereport',
+                                                    'logreport',
+                                                    'recruitassessmentprofilereport'
+                                                    ]) ? 'start active open' : '';
             ?> class="nav-item {{ $current }}">
                 <a href="javascript:;" class="nav-link nav-toggle">
                     <i class="fa fa-file-text-o"></i>
@@ -918,10 +962,17 @@ $routeName = strtolower(Route::getFacadeRoot()->current()->uri());
                             <span class="title">@lang('label.BATCH_WISE_SQUAD')</span>
                         </a>
                     </li>
-                    <li <?php $current = in_array($controllerName, ['recruitprofilereport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                    {{-- <li <?php $current = in_array($controllerName, ['recruitprofilereport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
                         <a href="{{ url('recruitProfile') }}" class="nav-link ">
                             <i class="{{ !empty($iconArr[14]) ? $iconArr[14] : '' }}"></i>
                             <span class="title">@lang('label.RECRUIT_PROFILE')</span>
+                        </a>
+                    </li> --}}
+
+                    <li <?php $current = in_array($controllerName, ['recruitassessmentprofilereport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">
+                        <a href="{{ route('recruitAssessmentProfile.index') }}" class="nav-link ">
+                            <i class="{{ !empty($iconArr[14]) ? $iconArr[14] : '' }}"></i>
+                            <span class="title">@lang('label.RECRUIT_ASSESSMENT_PROFILE')</span>
                         </a>
                     </li>
                     <li <?php $current = in_array($controllerName, ['coursereport']) ? 'start active open' : ''; ?> class="nav-item {{ $current }}">

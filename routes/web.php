@@ -88,6 +88,7 @@ use App\Http\Controllers\MarkWtDistrReportController;
 use App\Http\Controllers\NominalRollReportController;
 use App\Http\Controllers\ParadeStateReportController;
 use App\Http\Controllers\QueryBuilderReportController;
+use App\Http\Controllers\RecruitAssessmentProfileReportController;
 use App\Http\Controllers\RecruitBioDataReportController;
 use App\Http\Controllers\RecruitPerformanceController;
 use App\Http\Controllers\RecruitProfileReportController;
@@ -881,6 +882,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('recruitProfile/getCenter', [RecruitProfileReportController::class, 'getCenter']);
     Route::post('recruitProfile/getRecruit', [RecruitProfileReportController::class, 'getRecruit']);
     Route::post('recruitProfile/getBattery', [RecruitProfileReportController::class, 'getBattery']);
+
+
+    Route::get('recruit-assessment-profile',[RecruitAssessmentProfileReportController::class,'index'])->name('recruitAssessmentProfile.index');
+    Route::get('recruit-assessment-profile/{recruit_id}/view-profile', [RecruitAssessmentProfileReportController::class, 'viewProfile'])->name('recruitAssessmentProfile.viewProfile');
+    Route::post('recruit-assessment-profile/filter', [RecruitAssessmentProfileReportController::class, 'filter'])->name('recruitAssessmentProfile.filter');
 
     Route::post('courseReport/loadRecruitName', [CourseReportController::class, 'loadRecruitName']);
     Route::get('courseReport', [CourseReportController::class, 'index']);

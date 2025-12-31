@@ -2316,5 +2316,8 @@ return [
     'PERSONAL_REMARKS_HAVE_BEEN_ADDED_SUCCESSFULLY'=>'Personal Remarks have been added Successfully',
     'PERSONAL_REMARKS_HAVE_BEEN_DELETED_SUCCESSFULLY'=>'Personal Remarks have been deleted Successfully',
     'PERSONAL_REMARKS_COULD_NOT_BE_DELETED'=>'Personal Remarks could not be Deleted',
-    'CREATE_PERSONAL_REMARKS'=>'Create Personal Remarks',
+    'CREATE_PERSONAL_REMARKS'=>'Create Personal Remarks',    'RECRUIT_ASSESSMENT_PROFILE'=>'Recruit Assessment Profile',
+    'ASSESSMENT_INFO'=>'Assessment Info',
+    'PERCENTAGE'=>'Percentage',
+
 ];

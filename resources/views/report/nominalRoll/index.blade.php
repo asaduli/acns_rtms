@@ -221,19 +221,7 @@
                                         $squad = null;
                                         ?>
                                         @foreach ($targetArr as $item)
-                                            {{-- <?php
-                                            if ($item->squad != $squad){
-                                                $squad = $item->squad;
-
-                                                if (!empty($squadList[$item->squad])) {
-                                                    $squadme = $squadList[$item->squasquad];
-                                                } else {
-                                                    $squadme = null;
-                                                }
-                                                echo '<tr class="bg-grey-steel">  <th colspan="' . $numCol . '" class="text-center">' . $squadme . '</th> </tr>';
-                                            }
-                                            ?> --}}
-
+                                        
                                             <tr>
                                                 <td class="vcenter text-center">{!! ++$sl !!}</td>
                                                 <td class="vcenter text-center">{!! $item->recruit_no !!}</td>
@@ -354,49 +342,7 @@
                 }); //ajax
             });
 
-            // $(document).on("change", "#batchId", function() {
-            //     var batchId = $("#batchId").val();;
-            //     $('#termId').html('<option value="0">@lang('label.SELECT_TERM_OPT')</option>');
-            //     $('#squad').html('<option value="0">@lang('label.SELECT_SQUAD_OPT')</option>');
-            //     $('#batteryId').html('<option value="0">@lang('label.SELECT_BATTERY_OPT')</option>');
-            //     $('#reportBody').html('');
-            //     $('#showRecruit').html('');
-            //     $('#reportBody').html('');
-            //     $('.js-source-states').select2();
-            //     var options = {
-            //         closeButton: true,
-            //         debug: false,
-            //         positionClass: "toast-bottom-right",
-            //         onclick: null
-            //     };
-            //     $.ajax({
-            //         url: "{{ URL::to('nominalRoll/getTerm') }}",
-            //         type: "POST",
-            //         dataType: "json",
-            //         headers: {
-            //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            //         },
-            //         data: {
-            //             batch_id: batchId,
-
-            //         },
-            //         beforeSend: function() {
-            //             App.blockUI({
-            //                 boxed: true
-            //             });
-            //         },
-            //         success: function(res) {
-            //             $('#termId').html(res.html);
-            //             $('.js-source-states').select2();
-            //             App.unblockUI();
-            //         },
-            //         error: function(jqXhr, ajaxOptions, thrownError) {
-            //             toastr.error('@lang('label.SOMETHING_WENT_WRONG')', 'Error', options);
-            //             App.unblockUI();
-            //         }
-            //     }); //ajax
-            // });
-            $(document).on("change", "#termId,#batteryId", function() {
+            $(document).on("change", "#batteryId", function() {
 
                 var batchId = $("#batchId").val();
                 var termId = $("#termId").val();

@@ -454,12 +454,11 @@ class CharacterAssessmentMarkingController extends Controller
 
         $rectList = RecruitToSquad::where('recruit_to_squad.batch_id', $batchId)
             ->join("recruit_to_trade", function ($join) {
-                $join->on("recruit_to_trade.batch_id", "=", "recruit_to_squad.batch_id")
-                    ->on("recruit_to_trade.recruit_id", "=", "recruit_to_squad.recruit_id");
+                $join->on("recruit_to_trade.recruit_id", "=", "recruit_to_squad.recruit_id");
             })
             ->join("particular_wt_distr", function ($join) {
-                $join->on("particular_wt_distr.batch_id", "=", "recruit_to_trade.batch_id")
-                    ->on("particular_wt_distr.trade_id", "=", "recruit_to_trade.trade_id");
+                $join->on("particular_wt_distr.batch_id", "=", "recruit_to_squad.batch_id");
+             
             })->when($termId, function ($query, $termId) {
                 return $query->where('recruit_to_squad.term_id', $termId);
             })->get(['particular_wt_distr.particular_id', 'recruit_to_squad.squad_id']);
