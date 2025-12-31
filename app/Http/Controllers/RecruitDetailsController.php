@@ -27,6 +27,7 @@ use App\Models\RecDivision;
 use App\Models\RecHealthProfile;
 use App\Models\Recruit;
 use App\Models\RecruitToUnit;
+use App\Models\RectPersonalRemark;
 use App\Models\RelationCloseRelative;
 use App\Models\RelationFamily;
 use App\Models\ServingRelative;
@@ -175,6 +176,11 @@ class RecruitDetailsController extends Controller
             ->where('recruit_id', $request->id)
             ->get();
 
+        //Get Recruit Personal Remarks
+        $rectPersonalRemark = RectPersonalRemark::select('*')
+            ->where('recruit_id', $request->id)
+            ->get();
+
         $paradeStateInfo = $paradeStateInfoArr = $rctStateArr = $infoArr = [];
 
         $rctStateArr =ParadeStateParameter::pluck('name','id');
@@ -207,7 +213,7 @@ class RecruitDetailsController extends Controller
             , 'divisionArr', 'professionArr', 'rectSkillArr', 'academicLevelArr', 'gradeArr'
             , 'boardArr', 'familyRelationArr', 'countryArr', 'divisionArr', 'districtArr', 'thanaArr'
             , 'countryWiseDivisionArr', 'civilCaseCatArr', 'closeRelationArr', 'tradeArr'
-            , 'armsServiceArr', 'allotedTradeArr', 'religionList', 'verificationInfo', 'paradeStateInfoArr', 'rctStateArr'));
+            , 'armsServiceArr', 'allotedTradeArr', 'religionList', 'verificationInfo', 'rectPersonalRemark', 'paradeStateInfoArr', 'rctStateArr'));
     }
 
     public function getAddress(Request $request)
@@ -1186,6 +1192,61 @@ class RecruitDetailsController extends Controller
             return Response::json(['success' => true, 'heading' => 'Success', 'message' => $msg], 200);
         } else {
             return Response::json(['success' => false, 'heading' => 'Error', 'message' => __('label.VERIFICATION_INFORMATION_NOT_BE_DELETED')], 401);
+        }
+    }
+
+    /*     * ****************** Personal Remarks ******** */
+    public function getPersonalRemark(Request $request){
+        $existingData = RectPersonalRemark::find($request->per_rem_id);
+        $html = view('recruitDetails.personalRemark.getPersonalRemark', compact('request', 'existingData'))->render();
+        return response()->json(['html' => $html]);
+    }
+
+    //For Personal Remarks Save and Update
+    public function savePersonalRemark(Request $request){
+         $rules = [
+            'personal_achievement' => 'required',
+            'good_side' => 'required',
+            'bad_side' => 'required',
+        ];
+        $messages =[
+            'personal_achievement' => 'Please Provide Recruit Personal Achievement',
+            'good_side' => 'Please Provide Recruit Good Side',
+            'bad_side' => 'Please Provide Recruit Bad Side',
+        ];
+        $validator = Validator::make($request->all(), $rules, $messages);
+        if ($validator->fails()) {
+            return response()->json(array('heading' => 'Error', 'message' => $validator->errors()), 400);
+        } else {
+            if (!empty($request->per_rem_id)) {
+                $personalRemark = RectPersonalRemark::find($request->per_rem_id);
+                $msg = __('label.PERSONAL_REMARKS_HAVE_BEEN_UPDATED_SUCCESSFULLY');
+            } else {
+                $personalRemark = new RectPersonalRemark;
+                $msg = __('label.PERSONAL_REMARKS_HAVE_BEEN_ADDED_SUCCESSFULLY');
+            }
+            $personalRemark->recruit_id = $request->recruit_id;
+            $personalRemark->personal_achievement = $request->personal_achievement;
+            $personalRemark->good_side = $request->good_side;
+            $personalRemark->bad_side = $request->bad_side;
+            $personalRemark->others = $request->others;
+            $personalRemark->save();
+            return response()->json(array('heading' => 'Success', 'message' => $msg), 200);
+        }
+    }
+
+    // For Delete Personal Remarks
+    public function deletePersonalRemark(Request $request){
+        $msg = __('label.PERSONAL_REMARKS_HAVE_BEEN_DELETED_SUCCESSFULLY');
+        $deletePersonalRemarks = RectPersonalRemark::find($request->per_rem_id);
+
+        if (empty($deletePersonalRemarks)) {
+            return Response::json(['success' => false, 'heading' => 'Error', 'message' => __('label.INVALID_DATA_ID')], 401);
+        }
+        if ($deletePersonalRemarks->delete()) {
+            return Response::json(['success' => true, 'heading' => 'Success', 'message' => $msg], 200);
+        } else {
+            return Response::json(['success' => false, 'heading' => 'Error', 'message' => __('label.PERSONAL_REMARKS_COULD_NOT_BE_DELETED')], 401);
         }
     }
 

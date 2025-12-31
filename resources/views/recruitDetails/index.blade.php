@@ -1831,6 +1831,79 @@
 </div>
 <!-- End:: Verification Information -->
 
+<!-- Start:: Personal Remarks  -->
+<div class="col-md-12 column sortable">
+    <div class="portlet portlet-sortable box green-color-style">
+        <div class="portlet-title ui-sortable-handle">
+            <div class="caption">
+                <i class="fa fa-info-circle green-color-style-color"></i>@lang('label.PERSONAL_REMARKS')
+            </div>
+            <div class="tools">
+                <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
+            </div>
+            @if (count($rectPersonalRemark) <= 0) <div class="actions">
+                <a href="#personalRemarkModal" role="button"
+                    class="btn border border-default btn-sm tooltips personal-remark"
+                    data-recruit-id="{{ !empty($recruitProfile->id) ? $recruitProfile->id : '' }}" data-toggle="modal"
+                    title="@lang('label.CREATE_PERSONAL_REMARKS')">
+                    <i class="fa fa-plus"></i>&nbsp;{{ __('label.ADD') }}
+                </a>
+
+        </div>
+        @endif
+    </div>
+    <div class="portlet-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th class="vcenter"> @lang('label.SERIAL') </th>
+                        <th class="vcenter">@lang('label.PERSONAL_ACHIEVEMENT')</th>
+                        <th class="vcenter"> @lang('label.GOOD_SIDE') </th>
+                        <th class="vcenter">@lang('label.BAD_SIDE') </th>
+                        {{-- <th class="vcenter">@lang('label.OTHERS') </th> --}}
+                        <th class="text-center vcenter"> @lang('label.ACTION')</th>
+                    </tr>
+                </thead>
+                @if (!$rectPersonalRemark->isEmpty())
+                <?php $serial = 1; ?>
+                @foreach ($rectPersonalRemark as $info)
+                <tr>
+                    <td class="vcenter fit"> {!! $serial++ !!}</td>
+                    <td class="vcenter">{!! $info->personal_achievement !!}</td>
+                    <td class="vcenter">{!! $info->good_side !!}</td>
+                    <td class="vcenter">{!! $info->bad_side !!}</td>
+                    {{-- <td class="vcenter">{!! $info->others !!}</td> --}}
+                    <td class="vcenter">
+                        <div class='text-center'>
+                            <a class="btn btn-primary btn-xs personal-remark tooltips" data-toggle="modal"
+                                data-per-rem-id="{{ !empty($info->id) ? $info->id : '' }}"
+                                data-recruit-id="{{ !empty($info->recruit_id) ? $info->recruit_id : '' }}"
+                                href="#personalRemarkModal" title="@lang('label.EDIT')">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <button class="btn btn-danger btn-xs delete-personal-remark tooltips vcenter"
+                                title="@lang('label.DELETE')" data-per-rem-id="{{ !empty($info->id) ? $info->id : '' }}"
+                                data-token="{{ csrf_token() }}" type="button" data-placement="top" data-rel="tooltip"
+                                data-original-title="@lang('label.DELETE')">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                @endforeach
+                @else
+                <tr>
+                    <td colspan="9">@lang('label.NO_DATA_FOUND')</td>
+                </tr>
+                @endif
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+<!-- End:: Personal Remarks -->
+
 <!-- Start:: Parade State Information  -->
 {{-- <div class="col-md-12 column sortable">
     <div class="portlet portlet-sortable box green-color-style">
@@ -2027,6 +2100,18 @@
     </div>
 </div>
 <!-- END:: Verification Information -->
+
+<!-- START:: Personal Remark -->
+<div id="personalRemarkModal" class="modal fade bs-modal-lg" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div id="viewPersonalRemark">
+            </div>
+        </div>
+    </div>
+</div>
+<!-- END:: Personal Remark -->
+
 
 <!-- END:: Modal Block -->
 <link rel="stylesheet" href="{{ asset('public/assets/pages/css/profile.min.css') }}">
@@ -4580,6 +4665,180 @@
                     });
             });
             /* END: Delete Verfication Information */
+
+
+             /*************************************** Personal Remarks ********************/
+            /* START:: To Get Personal Remark Modal */
+            $(document).on("click", ".personal-remark", function() {
+                var recruitId = $(this).attr("data-recruit-id");
+                var perRemId = $(this).attr("data-per-rem-id");
+                $.ajax({
+                    url: "{{ URL::to('recruitDetails/getPersonalRemark') }}",
+                    type: "POST",
+                    dataType: "json",
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {
+                        recruit_id: recruitId,
+                        per_rem_id: perRemId,
+                    },
+                    beforeSend: function() {
+                        App.blockUI({
+                            boxed: true
+                        });
+                    },
+                    success: function(res) {
+                        $('#viewPersonalRemark').html(res.html);
+                        App.unblockUI();
+                    },
+                    error: function(jqXhr, ajaxOptions, thrownError) {
+
+                        var errorsHtml = '';
+                        if (jqXhr.status == 400) {
+                            var errors = jqXhr.responseJSON.message;
+                            $.each(errors, function(key, value) {
+                                errorsHtml += '<li>' + value[0] + '</li>';
+                            });
+                            toastr.error(errorsHtml, jqXhr.responseJSON.heading, {
+                                "closeButton": true,
+                                "positionClass": "toast-top-right"
+                            });
+                        } else if (jqXhr.status == 500) {
+                            toastr.error(jqXhr.responseJSON.error.message, jqXhr.statusText, {
+                                "closeButton": true,
+                                "positionClass": "toast-top-right"
+                            });
+                        } else if (jqXhr.status == 401) {
+                            toastr.error(jqXhr.responseJSON.message, jqXhr.responseJSON
+                            .heading, {
+                                "closeButton": true,
+                                "positionClass": "toast-top-right"
+                            });
+                        }
+
+                    }
+                });
+            });
+            /* END:: To Get Personal Remark Modal */
+
+
+            /* START:: Save and Update Personal Remarks  */
+            $(document).on("click", "#personalRemarkButtonSubmit", function() {
+                var formData = new FormData($('#personalRemarkInfo')[0]);
+                var options = {
+                    closeButton: true,
+                    debug: false,
+                    positionClass: "toast-bottom-right",
+                    onclick: null
+                };
+                $.ajax({
+                    url: "{{ URL::to('recruitDetails/savePersonalRemark') }}",
+                    type: "POST",
+                    datatype: 'json',
+                    cache: false,
+                    contentType: false,
+                    processData: false,
+                    data: formData,
+                    beforeSend: function() {
+                        App.blockUI({
+                            boxed: true
+                        });
+                    },
+                    success: function(res) {
+                        $('#viewPersonalRemark').html(res.html);
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                        toastr.success(res.message, options);
+                        App.unblockUI();
+                    },
+                    error: function(jqXhr, ajaxOptions, thrownError) {
+                        if (jqXhr.status == 400) {
+                            var errorsHtml = '';
+                            var errors = jqXhr.responseJSON.message;
+                            $.each(errors, function(key, value) {
+                                errorsHtml += '<li>' + value[0] + '</li>';
+                            });
+                            toastr.error(errorsHtml, jqXhr.responseJSON.heading, options);
+                        } else if (jqXhr.status == 401) {
+                            toastr.error(jqXhr.responseJSON.message, jqXhr.responseJSON.heading,
+                                options);
+                        } else {
+                            toastr.error('Error', 'Something went wrong', options);
+                        }
+                        App.unblockUI();
+                    }
+                });
+            });
+            /* END:: Save and Update Personal Remark  */
+
+            /* START: Delete Personal Remarks */
+            $(document).on('click', '.delete-personal-remark', function(e) {
+                e.preventDefault();
+                var perRemId = $(this).attr("data-per-rem-id");
+                var token = $(this).data("token");
+                var options = {
+                    closeButton: true,
+                    debug: false,
+                    positionClass: "toast-bottom-right",
+                    onclick: null
+                };
+                swal({
+                        title: "@lang('label.ARE_YOU_SURE')",
+                        text: "@lang('label.YOU_WILL_NOT_BE_ABLE_TO_RECOVER_THIS_DATA')",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#DD6B55",
+                        confirmButtonText: "@lang('label.YES_DELETE_IT')",
+                        closeOnConfirm: true
+                    },
+                    function() {
+                        $.ajax({
+                            type: "POST",
+                            dataType: "json",
+                            url: "{{ url('recruitDetails/deletePersonalRemark') }}",
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            },
+                            data: {
+                                per_rem_id: perRemId,
+                                "_method": 'DELETE',
+                                "_token": token,
+                            },
+                            beforeSend: function() {
+                                App.blockUI({
+                                    boxed: true
+                                });
+                            },
+                            success: function(res) {
+                                setTimeout(function() {
+                                    location.reload();
+                                }, 1000)
+                                toastr.success(res.message, options);
+                                App.unblockUI();
+                            },
+                            error: function(jqXhr, ajaxOptions, thrownError) {
+                                if (jqXhr.status == 400) {
+                                    var errorsHtml = '';
+                                    var errors = jqXhr.responseJSON.message;
+                                    $.each(errors, function(key, value) {
+                                        errorsHtml += '<li>' + value[0] + '</li>';
+                                    });
+                                    toastr.error(jqXhr.responseJSON.heading, errorsHtml,
+                                        options);
+                                } else if (jqXhr.status == 401) {
+                                    toastr.error(jqXhr.responseJSON.heading, jqXhr
+                                        .responseJSON.message, options);
+                                } else {
+                                    toastr.error('Error', 'Something went wrong', options);
+                                }
+                                App.unblockUI();
+                            }
+                        });
+                    });
+            });
+            /* END: Delete Personal Remark */
 
 
 
